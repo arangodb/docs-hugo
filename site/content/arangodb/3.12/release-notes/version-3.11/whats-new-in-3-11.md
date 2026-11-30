@@ -1434,6 +1434,17 @@ for that particular transaction. The default value as well as the maximum value
 are defined by the `--transaction.streaming-max-transaction-size` startup option.
 See [HTTP interface for Stream Transactions](../../develop/http-api/transactions/stream-transactions.md#begin-a-stream-transaction).
 
+### Sorted `COLLECT` reuses a preceding `SORT`
+
+<small>Introduced in: v3.11.14-7</small>
+
+If a [`COLLECT` operation](../../aql/high-level-operations/collect.md) uses the
+`sorted` method, the AQL optimizer no longer adds a `SORT` operation on the
+group variables if a preceding `SORT` already groups the rows. This is the
+case if the group variables are the leading sort keys of the `SORT`, in any
+order and direction. For example, `SORT d.value DESC COLLECT v = d.value` only
+sorts once, which an index on `value` can serve.
+
 ## Client tools
 
 ### arangodump
