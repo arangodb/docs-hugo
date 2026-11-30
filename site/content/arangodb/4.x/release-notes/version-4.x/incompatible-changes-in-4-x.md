@@ -855,13 +855,13 @@ old startup options names.
 ### Active Failover options removed
 
 Active Failover for single server deployments is unsupported since v3.12.0 and
-two related leftover startup options are now obsolete:
+the related leftover startup options `--replication.active-failover` and
+`--replication.automatic-failover` have been removed. They are no longer
+recognized and throw errors if set.
 
-- `--replication.active-failover`
-- `--replication.automatic-failover`
-
-You can still specify the options without causing errors about unknown options
-at startup but they don't have any effect.
+The `--replication.active-failover-leader-grace-period` startup option is
+obsolete. You can still specify it without causing an error about an unknown
+option at startup but it doesn't have any effect.
 
 ### Vector index enabled by default
 
@@ -982,6 +982,108 @@ and throw errors if set:
 - `--query.allow-collections-in-expressions`
 - `--rocksdb.exclusive-writes`
 
+### Obsolete and renamed startup options removed
+
+Startup options that have been obsolete for a long time, as well as the old
+names of startup options that have been renamed in earlier versions, have been
+removed from _arangod_. They are no longer recognized and throw errors if set.
+Remove them from your configuration files and scripts. If an option has been
+renamed, use the new name instead.
+
+| Removed option | Replacement |
+|:---------------|:------------|
+| `--check-version` | `--database.check-version` |
+| `--database.disable-query-tracking` | `--query.tracking` (inverted meaning) |
+| `--database.query-cache-max-results` | `--query.cache-entries` |
+| `--database.query-cache-mode` | `--query.cache-mode` |
+| `--log.escape` | `--log.escape-control-chars` |
+| `--log.tty` | `--log.foreground-tty` |
+| `--rocksdb.delayed_write_rate` | `--rocksdb.delayed-write-rate` |
+| `--scheduler.threads` | `--server.maximal-threads` |
+| `--server.backlog-size` | `--tcp.backlog-size` |
+| `--server.cafile` | `--tls.cafile` |
+| `--server.keep-alive-timeout` | `--http.keep-alive-timeout` |
+| `--server.keyfile` | `--tls.keyfile` |
+| `--server.reuse-address` | `--tcp.reuse-address` |
+| `--server.ssl-cache` | `--tls.session-cache` |
+| `--server.ssl-cipher-list` | `--tls.cipher-list` |
+| `--server.ssl-options` | `--tls.options` |
+| `--server.ssl-protocol` | `--tls.protocol` |
+| `--temp-path` | `--temp.path` |
+| `--upgrade` | `--database.auto-upgrade` |
+
+The following removed options have no replacement:
+
+- `--cluster.agency-prefix`
+- `--cluster.arangod-path`
+- `--cluster.coordinator-config`
+- `--cluster.data-path`
+- `--cluster.dbserver-config`
+- `--cluster.disable-dispatcher-frontend`
+- `--cluster.disable-dispatcher-kickstarter`
+- `--cluster.log-path`
+- `--cluster.my-id`
+- `--cluster.my-local-info`
+- `--cluster.password`
+- `--cluster.username`
+- `--database.check-30-revisions`
+- `--database.force-sync-properties`
+- `--database.index-threads`
+- `--database.maximal-journal-size`
+- `--database.old-system-collections`
+- `--database.replication-applier`
+- `--database.revision-cache-chunk-size`
+- `--database.revision-cache-target-size`
+- `--database.throw-collection-not-loaded-error`
+- `--frontend.proxy-request-check`
+- `--frontend.trusted-proxy`
+- `--frontend.version-check`
+- `--http.allow-method-override`
+- `--http.hide-product-header`
+- `--javascript.endpoints-blacklist`
+- `--javascript.endpoints-whitelist`
+- `--javascript.environment-variables-blacklist`
+- `--javascript.environment-variables-whitelist`
+- `--javascript.files-whitelist`
+- `--javascript.startup-options-blacklist`
+- `--javascript.startup-options-whitelist`
+- `--log.application`
+- `--log.content-filter`
+- `--log.facility`
+- `--log.source-filter`
+- `--no-server`
+- `--nonce.size`
+- `--query.parallelize-gather-writes`
+- `--rocksdb.edge-cache`
+- `--rocksdb.enabled`
+- `--server.allow-method-override`
+- `--server.check-max-memory-mappings`
+- `--server.disable-authentication`
+- `--server.disable-authentication-unix-sockets`
+- `--server.disable-replication-applier`
+- `--server.disable-statistics`
+- `--server.flush-interval`
+- `--server.foxx-queues`
+- `--server.foxx-queues-poll-interval`
+- `--server.hide-product-header`
+- `--server.max-number-detached-threads`
+- `--server.threads`
+- `--ttl.only-loaded-collection`
+- `--wal.allow-oversize-entries`
+- `--wal.directory`
+- `--wal.flush-timeout`
+- `--wal.historic-logfiles`
+- `--wal.ignore-logfile-errors`
+- `--wal.ignore-recovery-errors`
+- `--wal.logfile-size`
+- `--wal.open-logfiles`
+- `--wal.reserve-logfiles`
+- `--wal.slots`
+- `--wal.sync-interval`
+- `--wal.throttle-wait`
+- `--wal.throttle-when-pending`
+- `--wal.use-mlock`
+
 ### Read write metrics option renamed
 
 The `--server.export-read-write-metrics` startup option has been renamed to
@@ -1016,6 +1118,13 @@ They are no longer recognized and throw errors if set:
 - `--log.performance`
 - `--log.use-local-time`
 - `--log.use-microtime`
+
+The following long-obsolete startup options have been removed from
+_arangodump_ and _arangorestore_. They are no longer recognized and throw
+errors if set:
+
+- _arangodump_: `--envelope`, `--tick-start`, `--tick-end`
+- _arangorestore_: `--envelope`, `--recycle-ids`
 
 ### `--ssl.protocol` renamed
 
