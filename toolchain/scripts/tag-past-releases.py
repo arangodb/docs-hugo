@@ -27,7 +27,19 @@ import subprocess
 import sys
 
 REPO = "arangodb/docs-hugo"
-RELEASE_BRANCH = re.compile(r"^RELEASE_(\d+\.\d+\.\d+)-\d+$")
+# The version can have a pre-release suffix, e.g. RELEASE_4.0.0-beta.1-123 (same
+# as ARANGODB_VERSION_PATTERN in .circleci/generate_config.py)
+RELEASE_BRANCH = re.compile(r"^RELEASE_(\d+\.\d+\.\d+(?:[.-][A-Za-z0-9.-]+)?)-\d+$")
+
+
+def version_key(version):
+    """Sort key for versions like 4.0.0, with pre-releases (4.0.0-beta.1) before the release"""
+    match = re.match(r"^(\d+)\.(\d+)\.(\d+)(.*)$", version)
+    release = tuple(int(x) for x in match.group(1, 2, 3))
+    suffix = match.group(4)
+    # Numeric parts of the suffix compare as numbers (beta.2 < beta.10)
+    parts = tuple((0, int(p), "") if p.isdigit() else (1, 0, p) for p in re.split(r"[.-]", suffix.lstrip(".-")) if p)
+    return (release, 0 if suffix else 1, parts)
 
 
 def git(*args):
@@ -75,7 +87,7 @@ def main():
 
     todo = []
     releases = release_prs()
-    for version in sorted(releases, key=lambda v: tuple(int(x) for x in v.split("."))):
+    for version in sorted(releases, key=version_key):
         commit, merged_at, number, title = releases[version]
         tag = f"v{version}"
         if subprocess.run(["git", "merge-base", "--is-ancestor", commit, main_ref]).returncode != 0:
@@ -89,7 +101,7 @@ def main():
             state = "local"
         else:
             state = "new"
-        print(f"{tag:<10} {commit[:9]} {merged_at[:10]} {state:<6} #{number:<5} {title}{note}")
+        print(f"{tag:<14} {commit[:9]} {merged_at[:10]} {state:<6} #{number:<5} {title}{note}")
         if state != "exists":
             todo.append((tag, commit, merged_at, f"Pull request #{number}: {title}", state))
 

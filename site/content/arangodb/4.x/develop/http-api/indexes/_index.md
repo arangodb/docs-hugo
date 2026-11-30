@@ -26,6 +26,14 @@ following:
 http://localhost:8529/_db/mydb/_api/index/demo/63563528
 ```
 
+{{< info >}}
+In a cluster, the index endpoints check whether the user account you
+authenticate with has at least `ro` access to the collection before they look the
+collection up. If it doesn't, they report the collection as not found
+(HTTP `404`, error code `1203`) rather than revealing that it exists.
+On single servers, the request is rejected with HTTP `403` instead.
+{{< /info >}}
+
 ## List all indexes of a collection
 
 ```openapi
@@ -42,6 +50,15 @@ paths:
         The user account you authenticate with needs at least `ro` access to
         the collection. In cluster deployments, Coordinators didn't check
         this access level for all requests up to v3.12.12.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -139,6 +156,15 @@ paths:
         The user account you authenticate with needs at least `ro` access to
         the collection. In cluster deployments, Coordinators didn't check
         this access level for all requests up to v3.12.12.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -274,6 +300,18 @@ paths:
         The optional attribute **inBackground** can be set to `true` to keep the
         collection/shards available for write operations by not using an exclusive
         write lock for the duration of the index creation.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:<collection>"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -325,6 +363,20 @@ paths:
       operationId: deleteIndex
       description: |
         Deletes an index with `index-id`.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteMeta
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:<collection>"
+          if: on a single server
       parameters:
         - name: database-name
           in: path

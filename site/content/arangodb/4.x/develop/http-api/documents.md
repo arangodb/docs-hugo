@@ -80,6 +80,15 @@ paths:
         - `_id`, containing the document identifier with the format `<collection-name>/<document-key>`.
         - `_key`, containing the document key that uniquely identifies a document within the collection.
         - `_rev`, containing the document revision.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
       parameters:
         - name: database-name
           in: path
@@ -243,6 +252,15 @@ paths:
         Like `GET`, but only returns the header fields and not the body. You
         can use this call to get the current revision of a document or check if
         the document was deleted.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
       parameters:
         - name: database-name
           in: path
@@ -400,6 +418,17 @@ paths:
         If the query parameter `returnNew` is `true`, then, for each
         generated document, the complete new document is returned under
         the `new` attribute in the result.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -569,9 +598,10 @@ paths:
             `waitForSync` was `false`.
         '400':
           description: |
-            The request body does not contain a valid JSON representation
-            of a document. The response body contains
-            an error document in this case.
+            The request body does not contain a valid JSON representation of a
+            document, you specified the removed `overwrite` query parameter, or
+            you specified a numeric collection ID instead of a collection name.
+            The response body contains an error document in this case.
         '403':
           description: |
             If the error code is `1004`, the specified write concern for the
@@ -846,6 +876,17 @@ paths:
 
         If the document does not exist, then a *HTTP 404* is returned and the
         body of the response contains an error document.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -1186,6 +1227,17 @@ paths:
 
         If the document does not exist, then a *HTTP 404* is returned and the
         body of the response contains an error document.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -1504,6 +1556,17 @@ paths:
         If the query parameter `returnOld` is `true`, then
         the complete previous revision of the document
         is returned under the `old` attribute in the result.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -1786,6 +1849,18 @@ paths:
         - `_id`, containing the document identifier with the format `<collection-name>/<document-key>`.
         - `_key`, containing the document key that uniquely identifies a document within the collection.
         - `_rev`, containing the document revision.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -1956,6 +2031,17 @@ paths:
         error codes and how often each kind of error occurred. For example,
         `1200:17,1205:10` means that in 17 cases the error 1200 ("revision conflict")
         has happened, and in 10 cases the error 1205 ("illegal document handle").
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -2126,8 +2212,10 @@ paths:
             The individual operations have been processed and `waitForSync` was `false`.
         '400':
           description: |
-            The request body does not contain a valid JSON representation
-            of an array of documents.
+            The request body does not contain a valid JSON representation of an
+            array of documents, you specified the removed `overwrite` query
+            parameter, or you specified a numeric collection ID instead of a
+            collection name.
         '403':
           description: |
             If the error code is `1004`, the specified write concern for the
@@ -2299,6 +2387,17 @@ paths:
         error codes and how often each kind of error occurred. For example,
         `1200:17,1205:10` means that in 17 cases the error 1200 ("revision conflict")
         has happened, and in 10 cases the error 1205 ("illegal document handle").
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -2541,6 +2640,17 @@ paths:
         error codes and how often each kind of error occurred. For example,
         `1200:17,1205:10` means that in 17 cases the error 1200 ("revision conflict")
         has happened, and in 10 cases the error 1205 ("illegal document handle").
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -2781,6 +2891,17 @@ paths:
         error codes and how often each kind of error occurred. For example,
         `1200:17,1205:10` means that in 17 cases the error 1200 ("revision conflict")
         has happened, and in 10 cases the error 1205 ("illegal document handle").
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path

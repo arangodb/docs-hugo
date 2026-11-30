@@ -185,7 +185,7 @@ The decoded payload of a JWT can contain the following fields (claims):
 | `server_id` | An arbitrary string identifier. Required if `preferred_username` is not set, which makes the token a superuser token. |
 | `exp` | The expiry time as Unix timestamp in seconds. Optional, but session tokens always have it. |
 | `iat` | The time the token has been issued as Unix timestamp in seconds. Optional. |
-| `allowed_paths` | An array of request paths that the token can be used for, without the `/_db/<database-name>` prefix, like `"/_api/version"`. Requests to other paths are rejected. Optional. |
+| `allowed_paths` | An array of request paths that the token can be used for, without the `/_arango/<api-version>` and `/_db/<database-name>` prefixes, like `"/_api/version"`. Requests to other paths are rejected. Optional. |
 
 If you generate tokens yourself, set the `alg` field in the JWT header to the
 algorithm that matches the active JWT secret, `HS256` for a shared secret or `ES256`
@@ -313,6 +313,7 @@ paths:
         The lifetime for the token is controlled by the `--server.session-timeout`
         startup option, unless you specify a different lifetime with the
         `expiryTime` attribute.
+      x-rbac-access: public
       requestBody:
         content:
           application/json:
@@ -500,6 +501,12 @@ paths:
         Creating access tokens is not possible if the server is in read-only
         mode, unless you authenticate with a [superuser JWT](#jwt-superuser-tokens)
         (introduced in v3.12.11).
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:WriteMeta
+          resource: "db:user:{user}"
       parameters:
         - name: user
           in: path
@@ -786,6 +793,12 @@ paths:
         to the `_system` database if you want to list the access tokens for a
         different user. You can always list your own access tokens,
         regardless of database access levels.
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:user:{user}"
       parameters:
         - name: user
           in: path
@@ -978,6 +991,12 @@ paths:
         Deleting access tokens is not possible if the server is in read-only
         mode, unless you authenticate with a [superuser JWT](#jwt-superuser-tokens)
         (introduced in v3.12.11).
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:WriteMeta
+          resource: "db:user:{user}"
       parameters:
         - name: user
           in: path
@@ -1147,6 +1166,13 @@ paths:
       operationId: getServerJwtSecretHashes
       description: |
         Get the SHA-256 hashes of the currently loaded JWT secrets.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -1228,6 +1254,7 @@ paths:
 
         This endpoint requires a [superuser JWT](#jwt-superuser-tokens). User accounts,
         including `root`, are not sufficient.
+      x-rbac-predefined-roles: []
       responses:
         '200':
           description: |
