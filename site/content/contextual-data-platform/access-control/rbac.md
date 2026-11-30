@@ -151,7 +151,7 @@ cannot be excluded from it. ArangoDB RBAC remains optional.
 ## Enable RBAC
 
 You enable RBAC with feature flags of the ArangoDB Kubernetes Operator
-(`kube-arangodb`) in version 1.4.7 or later:
+(`kube-arangodb`) in version 1.4.8 or later:
 
 | Feature flag | Default | Description |
 |---|---|---|
@@ -181,7 +181,7 @@ To enable RBAC in enforced mode, add the flags to the arguments of the operator
 when you install or upgrade it with Helm, for example:
 
 ```sh
-VERSION_OPERATOR='1.4.7' # Use a newer version if available
+VERSION_OPERATOR='1.4.8' # Use a newer version if available
 
 helm upgrade --install operator \
   --namespace arango \
@@ -196,7 +196,12 @@ helm upgrade --install operator \
   --set "operator.architectures={amd64}"
 ```
 
-RBAC also requires authentication to be enabled for the deployment.
+`rbac-coredb` is optional. Leave it out to enforce RBAC for the AI services
+only, and keep the [classic permissions](authorization.md) of ArangoDB.
+
+RBAC also requires authentication, as well as the `gateway` and `jwt-rotation`
+feature flags. Both flags are enabled by default, so you only need to make sure
+that they are not turned off.
 
 The operator implements `rbac-coredb` by starting the ArangoDB servers with the
 `--server.external-rbac-service` startup option. Enabling it also changes which
@@ -227,7 +232,7 @@ expect the fully qualified name.
 | Role | Purpose |
 |------|---------|
 | `super-admin` | Full access. Reserved - bound automatically to the `root` user and not assignable |
-| `tenant-admin` | Manages ArangoDB users. Assigning roles needs `root` |
+| `tenant-admin` | Manages ArangoDB users, but grants no access to databases and cannot assign roles. Only the `root` user can assign roles, through the `super-admin` role |
 | `coredb-reader` | Read-only database operations on scoped resources |
 | `coredb-developer` | Read and write database operations on scoped resources |
 | `coredb-admin` | Everything `coredb-developer` can do, plus managing the structure and lifecycle of scoped resources and managing ArangoDB users (a superset of `tenant-admin`). With the **Everything** scope, also the server administration actions, such as shutdown, hot backups, and log levels |
@@ -241,6 +246,11 @@ expect the fully qualified name.
 user automatically and rejects any attempt to assign it to somebody else, so
 it appears in the lists with `root` as its holder but cannot be handed out.
 {{< /info >}}
+
+If ArangoDB RBAC is enabled, every user needs at least one `coredb-*` role
+scoped to at least one database to see and work with data. `coredb-reader` is
+the minimum. The other roles, such as `ai-user`, `ai-developer`,
+`secret-admin`, and `tenant-admin`, don't grant access to databases.
 
 For the endpoints of the ArangoDB core database system, the
 [HTTP API documentation](../../arangodb/4.x/develop/http-api/_index.md) lists
@@ -318,10 +328,10 @@ Keep the following rules in mind when you assign the AI roles:
   secrets, which you need to select an API key when you configure a service,
   but only if the scope includes the secrets. To let a developer also manage
   secrets, assign both `ai-developer` and `secret-admin`.
-- The AI roles don't grant access to the data in ArangoDB. To access the data
-  directly, for example, to explore the graph that AutoGraph creates or to run
-  AQL queries, you additionally need a `coredb-*` role, or classic permissions if
-  ArangoDB RBAC is disabled. See
+- The AI roles don't grant access to the data in ArangoDB. To see and work with
+  data, for example, to list databases, explore the graph that AutoGraph
+  creates, or run AQL queries, you additionally need a `coredb-*` role, or
+  classic permissions if ArangoDB RBAC is disabled. See
   [Access to the data in ArangoDB](#access-to-the-data-in-arangodb).
 - You don't need to grant anything for the File Parser, the internal service
   that converts documents for AutoGraph and the Importer. They use it with
