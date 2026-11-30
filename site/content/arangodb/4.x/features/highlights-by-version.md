@@ -16,6 +16,12 @@ description: >-
   Join queries in sharded clusters and SmartGraphs only involve the DB-Servers
   that hold the relevant documents instead of all of them.
 
+{{< comment >}}
+- [**Graph pattern matching**](../release-notes/version-4.x/whats-new-in-4-x.md#graph-pattern-matching-with-match-experimental):
+  Query graphs by describing the pattern of nodes and edges you want to find
+  with the new `MATCH` operation in AQL, using a syntax similar to Cypher and GQL.
+{{< /comment >}}
+
 Also see [What's New in 4.x](../release-notes/version-4.x/whats-new-in-4-x.md).
 
 ## Version 3.12
