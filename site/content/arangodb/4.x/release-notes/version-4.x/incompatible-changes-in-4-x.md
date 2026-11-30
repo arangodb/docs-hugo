@@ -349,6 +349,21 @@ You can get more detailed information for monitoring ArangoDB via the
 [`/_admin/metrics` endpoint](../../develop/http-api/monitoring/metrics.md)
 in Prometheus format.
 
+## Unix domain sockets removed
+
+The ArangoDB server and the client tools no longer support Unix domain sockets.
+You can no longer specify endpoints like `unix:///tmp/arangodb.sock` or
+`http+unix:///tmp/arangodb.sock` with the `--server.endpoint` startup option.
+Use TCP endpoints like `tcp://127.0.0.1:8529` instead.
+
+The `--server.authentication-unix-sockets` startup option is now obsolete.
+You can still specify it without causing a fatal error during startup, but it
+doesn't have any effect anymore.
+
+The `endpointType` reported by the
+[`GET /_arango/experimental/_admin/activities` endpoint](../../develop/http-api/monitoring/activities.md)
+can no longer be `UNIX`.
+
 ## AQL
 
 ### Duplicate attribute names in object literals
