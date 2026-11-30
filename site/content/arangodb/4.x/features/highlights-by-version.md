@@ -18,8 +18,8 @@ description: >-
 
 {{< comment >}}
 - [**Graph pattern matching**](../release-notes/version-4.x/whats-new-in-4-x.md#graph-pattern-matching-with-match-experimental):
-  Query graphs by describing the pattern of nodes and edges you want to find
-  with the new `MATCH` operation in AQL, using a syntax similar to Cypher and GQL.
+  Query graphs by describing the pattern of nodes and edges that you want to
+  find with the new `MATCH` operation in AQL.
 {{< /comment >}}
 
 Also see [What's New in 4.x](../release-notes/version-4.x/whats-new-in-4-x.md).
