@@ -336,6 +336,15 @@ fails with an HTTP `403 Forbidden` error and the error number `1004`
 
 ### Endpoint return value changes
 
+#### `replicationFactor` reported by single servers
+
+The endpoints of the collections API that return the collection properties,
+like `GET /_api/collection/{collection-name}/properties`, now include the
+`replicationFactor` attribute in single server deployments, too. Previously,
+it was only reported in cluster deployments, or for SatelliteCollections and
+the collections of SmartGraphs and EnterpriseGraphs on single servers.
+The attribute has no effect on single servers.
+
 #### Foxx master removed from server status
 
 The `GET /_admin/status` endpoint no longer includes the sub-attributes
