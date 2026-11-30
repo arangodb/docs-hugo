@@ -622,6 +622,9 @@ The Datacenter-to-Datacenter Replication for cluster deployments including the
 _arangosync_ tool is not supported in 3.11 OEM LTS (v3.11.14-1 or later)
 and from v3.12 onward.
 
+From v3.11.14-5 onward, the _arangosync_ executable is no longer included in
+the packages and container images.
+
 ## Pregel unsupported
 
 <small>Deprecated in: v3.11.14-1</small>
