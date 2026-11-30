@@ -159,9 +159,8 @@ The expressions of [computed values](../../concepts/data-structure/documents/com
 and the queries of [`aql` Analyzers](../../indexes-and-search/analyzers.md#aql)
 now support accessing array elements by position with the `[n]` syntax,
 including negative positions to count from the end of an array. Previously,
-such expressions were rejected and you needed to use functions like
-[`NTH()`](../../aql/functions/array.md#nth) or
-[`LAST()`](../../aql/functions/array.md#last) instead.
+such expressions were rejected and you needed to use functions like `NTH()` or
+`LAST()` instead.
 
 For example, you can now define an `aql` Analyzer that extracts the last word
 of a text like this:
