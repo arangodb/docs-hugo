@@ -18,11 +18,11 @@ Authentication uses a Bearer token in the `Authorization` header. See
 [Obtaining a Bearer token](_index.md#obtaining-a-bearer-token) for how to
 generate one.
 
-If role-based access control (RBAC) is enabled, every endpoint additionally
-requires a permission. Expand the **Role-based access control (RBAC)** box
-below the URL of an endpoint to see the required permission and the predefined
-roles that grant it. The scope
-of your role assignment needs to cover the resource as well. Without the
+If role-based access control (RBAC) is enabled, every endpoint except the
+health check additionally requires a permission. Expand the
+**Role-based access control (RBAC)** box below the URL of an endpoint to see
+the required permission and the predefined roles that grant it. The scope of
+your role assignment needs to cover the resource as well. Without the
 permission, requests fail with `403`. See
 [Role-based access control for the ACP](rbac.md) for details.
 

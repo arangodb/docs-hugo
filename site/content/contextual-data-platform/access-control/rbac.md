@@ -230,7 +230,7 @@ expect the fully qualified name.
 | `tenant-admin` | Manages ArangoDB users. Assigning roles needs `root` |
 | `coredb-reader` | Read-only database operations on scoped resources |
 | `coredb-developer` | Read and write database operations on scoped resources |
-| `coredb-admin` | Manages the structure and lifecycle of scoped resources |
+| `coredb-admin` | Everything `coredb-developer` can do, plus managing the structure and lifecycle of scoped resources and managing ArangoDB users (a superset of `tenant-admin`). With the **Everything** scope, also the server administration actions, such as shutdown, hot backups, and log levels |
 | `ai-user` | Uses the AI services and reads their results, for example, runs AutoRAG queries and views the state of AutoGraph projects, in the scoped databases and shared services |
 | `ai-developer` | Installs, configures, and runs the AI services in the scoped databases and shared services, and reads secrets |
 | `platform-operator` | Intended for operating the data platform and bundled services, viewing observability, and starting containers. Has no permissions yet, so assigning it has no effect |
@@ -1108,6 +1108,11 @@ resources:
   query the data of the `sales` database, both the `ai-user` and the
   `coredb-reader` assignment need a scope that covers the `sales` database, with
   the respective resources.
+
+Restricting actions is only possible with the HTTP API. The web interface
+always allows all actions and only lets you choose the resources. It shows
+a scope that restricts actions as a read-only custom scope, see
+[Custom scopes](#custom-scopes).
 - The ArangoDB core database system checks the `db:UseApiVersion` action on the
   `db:apiversion:<version>` resource for every request. Include
   `db:apiversion:*` in every scope for the `coredb-*` and `tenant-admin` roles,

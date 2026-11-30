@@ -15,7 +15,7 @@ actions:
     resource: ai:database:<database>
     roles: [ai-developer]
   - name: ai:importer.data.manage
-    summary: Rebuild the communities of a partition and retire an import
+    summary: Rebuild the communities of a partition
     resource: ai:database:<database>
     roles: [ai-developer]
 endpoints:
@@ -36,7 +36,4 @@ endpoints:
     action: ai:importer.read
   - method: POST
     path: /v1/recluster
-    action: ai:importer.data.manage
-  - method: POST
-    path: /v1/jobs/{job_id}/retire
     action: ai:importer.data.manage

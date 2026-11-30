@@ -17,8 +17,7 @@ the database that the Importer service is installed for, for example,
 To use the Importer directly, you thus need:
 
 - A predefined role that grants the action, which is `ai-user` for reading the
-  status of import jobs, and `ai-developer` for importing, reclustering, and
-  retiring imports.
+  status of import jobs, and `ai-developer` for importing and reclustering.
 - A scope for the role assignment that covers the database of the project,
   like `ai:database:sales`, or all databases.
 
@@ -31,8 +30,7 @@ instead. See [Role-based access control for AutoGraph](../reference/rbac.md).
 
 Import jobs are not attributed to a user. Everyone who holds
 `ai:importer.read` on the database can read every job of the Importer
-service of that database, and everyone who holds `ai:importer.data.manage`
-can retire it.
+service of that database.
 
 The resource is always the database that the service is installed for. It is
 taken from the configuration of the service and not from your request, so you

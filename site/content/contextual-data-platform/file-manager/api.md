@@ -16,10 +16,11 @@ following storage categories:
 
 Authentication uses a Bearer token in the `Authorization` header.
 
-If role-based access control (RBAC) is enabled, every endpoint additionally
-requires a permission. Expand the **Role-based access control (RBAC)** box
-below the URL of an endpoint to see the required permission and the predefined
-roles that grant it. Without the permission, requests fail with `403`. See
+If role-based access control (RBAC) is enabled, every endpoint except the
+health check additionally requires a permission. Expand the
+**Role-based access control (RBAC)** box below the URL of an endpoint to see
+the required permission and the predefined roles that grant it. Without the
+permission, requests fail with `403`. See
 [Role-based access control for the File Manager](rbac.md) for details.
 
 ## Health Check
