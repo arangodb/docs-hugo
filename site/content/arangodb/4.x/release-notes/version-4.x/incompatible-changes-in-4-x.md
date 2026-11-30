@@ -516,8 +516,8 @@ backwards compatible, but behavioral changes on the provider side or of
 technical nature may require that you modify the configuration.
 
 The version of the bundled rclone has been updated in the ArangoDB hotfix releases
-3.12.9-2 and 3.12.9-4. These and later versions may therefore require action
-regarding the rclone configuration:
+3.12.9-2 and 3.12.9-4 as well as in 4.0.0. These and later versions may
+therefore require action regarding the rclone configuration:
 
 | ArangoDB version | Rclone version    |
 |:-----------------|:------------------|
@@ -526,6 +526,7 @@ regarding the rclone configuration:
 | v3.12.9-2        | v1.73.5 (updated) |
 | v3.12.9-3        | v1.73.5           |
 | v3.12.9-4        | v1.74.3 (updated) |
+| v4.0.0           | v1.75.1 (updated) |
 
 You should check for the following things in particular:
 
