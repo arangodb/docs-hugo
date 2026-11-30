@@ -1108,11 +1108,6 @@ resources:
   query the data of the `sales` database, both the `ai-user` and the
   `coredb-reader` assignment need a scope that covers the `sales` database, with
   the respective resources.
-
-Restricting actions is only possible with the HTTP API. The web interface
-always allows all actions and only lets you choose the resources. It shows
-a scope that restricts actions as a read-only custom scope, see
-[Custom scopes](#custom-scopes).
 - The ArangoDB core database system checks the `db:UseApiVersion` action on the
   `db:apiversion:<version>` resource for every request. Include
   `db:apiversion:*` in every scope for the `coredb-*` and `tenant-admin` roles,
@@ -1133,6 +1128,11 @@ a scope that restricts actions as a read-only custom scope, see
 - The names of databases and service types in `ai:` resources cannot contain
   `:` or `*`. Besides an exact name, you can use a prefix pattern like
   `ai:database:sales_*`.
+
+Restricting actions is only possible with the HTTP API. The web interface
+always allows all actions and only lets you choose the resources. It shows
+a scope that restricts actions as a read-only custom scope, see
+[Custom scopes](#custom-scopes).
 
 ### Get all roles
 
