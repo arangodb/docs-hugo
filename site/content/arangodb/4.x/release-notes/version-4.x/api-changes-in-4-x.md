@@ -131,6 +131,17 @@ like `/_api/collection/357` or `/_api/view/468` is no longer supported.
 Reference the data source by its name instead, like `/_api/collection/coll`
 or `/_api/view/myView`.
 
+#### SmartGraph edge collections require `distributeShardsLike`
+
+Creating an edge collection with `isSmart` set to `true` via the
+`POST /_api/collection` endpoint now requires the `distributeShardsLike`
+attribute to be set to the name of a SmartGraph node collection. Otherwise,
+the request fails with an HTTP `400 Bad Request` error and the error number
+`10` (`ERROR_BAD_PARAMETER`).
+
+This doesn't affect the creation of SmartGraphs and their collections via the
+[Graph API](../../develop/http-api/graphs/named-graphs.md) (`/_api/gharial`).
+
 ### Privilege changes
 
 
