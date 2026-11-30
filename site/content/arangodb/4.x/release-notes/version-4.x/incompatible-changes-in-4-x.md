@@ -384,7 +384,8 @@ in Prometheus format.
 The ArangoDB server and the client tools no longer support Unix domain sockets.
 You can no longer specify endpoints like `unix:///tmp/arangodb.sock` or
 `http+unix:///tmp/arangodb.sock` with the `--server.endpoint` startup option.
-Use TCP endpoints like `tcp://127.0.0.1:8529` instead.
+Use TCP/IP endpoints instead, like `http://127.0.0.1:8529`, or
+`https://127.0.0.1:8529` for TLS-encrypted connections.
 
 The `--server.authentication-unix-sockets` startup option is now obsolete.
 You can still specify it without causing a fatal error during startup, but it
