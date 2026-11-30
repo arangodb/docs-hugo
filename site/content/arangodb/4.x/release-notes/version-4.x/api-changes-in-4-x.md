@@ -137,6 +137,21 @@ like `/_api/collection/357` or `/_api/view/468` is no longer supported.
 Reference the data source by its name instead, like `/_api/collection/coll`
 or `/_api/view/myView`.
 
+#### Collection name required in document API paths
+
+The document API endpoints for creating, replacing, and updating documents
+no longer accept the collection name in a `collection` query parameter, which
+was an undocumented legacy form. Specify the collection name in the path
+instead, like `POST /_api/document/{collection}`:
+
+- `POST /_api/document?collection={collection}` fails with an HTTP
+  `400 Bad Request` error and the error number `1204`
+  (`ERROR_ARANGO_COLLECTION_PARAMETER_MISSING`).
+- `PUT /_api/document?collection={collection}` and
+  `PATCH /_api/document?collection={collection}` fail with an HTTP
+  `400 Bad Request` error and the error number `400`
+  (`ERROR_HTTP_BAD_PARAMETER`).
+
 #### SmartGraph edge collections require `distributeShardsLike`
 
 Creating an edge collection with `isSmart` set to `true` via the
