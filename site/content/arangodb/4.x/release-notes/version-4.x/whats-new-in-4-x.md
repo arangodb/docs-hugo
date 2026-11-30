@@ -401,3 +401,15 @@ and the `LIKE` operator in `SEARCH` operations as well as to wildcards in
 
 Such queries now respect the `maxRuntime` query option and can be killed like
 other queries, instead of running until the preparation is complete.
+
+## Internal changes
+
+### Upgraded bundled library versions
+
+For ArangoDB 4.0, the bundled version of rclone is 1.75.1. Check if your
+rclone configuration files require changes, see
+[Rclone upgrades possibly requiring configuration changes](incompatible-changes-in-4-x.md#rclone-upgrades-possibly-requiring-configuration-changes).
+
+The bundled version of the OpenSSL library is 3.5.9.
+
+The bundled version of the RocksDB library is 9.6.0.
