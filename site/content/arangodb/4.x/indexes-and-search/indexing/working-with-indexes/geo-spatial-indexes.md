@@ -403,8 +403,6 @@ This `FILTER` clause can be combined with a `SORT` clause using `GEO_DISTANCE()`
 
 ### Query for Results containing a Geometry
 
-<small>Introduced in: v4.0.0</small>
-
 A query which returns documents whose stored geometry contains a given GeoJSON
 object, for example, the polygons that contain a point:
 

@@ -298,8 +298,8 @@ key attribute defined for each collection.
 
 The SmartJoins optimization requires that the involved collections are
 joined on their shard key attributes (or `smartJoinAttribute`) using an equality
-comparison. From v4.0.0 onward, the filter conditions may contain `OR`
-conditions in addition to the join condition, like
+comparison. The filter conditions may contain `OR` conditions in addition to
+the join condition, like
 `FILTER doc1._key == doc2.parent AND (doc2.x == 1 OR doc2.y == 2)`.
 
 Finally, the operations between the joined `FOR` loops are restricted:

@@ -474,7 +474,7 @@ In these examples, you would create the index for the collection `coll`, on the
 attribute `geo`. You need to set the `geoJson` index option to `true`.
 The `geoJson` variable needs to evaluate to a valid GeoJSON object.
 The first form tests whether `geoJson` contains `doc.geo`, the second form
-(supported by indexes from v4.0.0 onward) whether `doc.geo` contains `geoJson`.
+whether `doc.geo` contains `geoJson`.
 
 ### GEO_DISTANCE()
 

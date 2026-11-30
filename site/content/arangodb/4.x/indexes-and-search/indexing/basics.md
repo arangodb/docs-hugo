@@ -28,9 +28,8 @@ user-defined indexes (except the inverted index type). This applies to the
 store in a persistent index using `storedValues`. Indexing and storing
 the `_key`, `_rev`, `_from`, and `_to` system attributes is possible.
 
-From v4.0.0 onward, persistent indexes treat `_id` and `_key` as
-interchangeable because the document identifier is composed of the collection
-name and the document key:
+Persistent indexes treat `_id` and `_key` as interchangeable because the
+document identifier is composed of the collection name and the document key:
 
 - A persistent index with `_key` in its `fields` can be used for filter
   conditions on `_id`, like `FILTER doc._id == @id` or `FILTER doc._id IN @ids`.
