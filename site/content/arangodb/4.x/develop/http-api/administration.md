@@ -132,6 +132,8 @@ paths:
                       - endianness
                       - failure-tests
                       - faiss
+                      - faiss-simd-dynamic-dispatch
+                      - faiss-simd-level
                       - fd-client-event-handler
                       - fd-setsize
                       - full-version-string
@@ -264,6 +266,18 @@ paths:
                         description: |
                           The FAISS library version, if linked.
                         type: string
+                      faiss-simd-dynamic-dispatch:
+                        description: |
+                          Whether the FAISS library selects the level of SIMD
+                          instructions at runtime based on the CPU capabilities.
+                        type: string
+                        enum: ["true", "false"] # Boolean as string!
+                      faiss-simd-level:
+                        description: |
+                          The level of SIMD instructions the FAISS library uses
+                          for vector search.
+                        type: string
+                        enum: [NONE, AVX2, AVX512, AVX512_VPOPCNT, AVX512_SPR, ARM_NEON, ARM_SVE, RISCV_RVV]
                       fd-client-event-handler:
                         description: |
                           Which method is used to handle fd-sets, typically `poll`

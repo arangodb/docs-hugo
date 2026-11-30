@@ -86,6 +86,18 @@ under `details` when requesting the detailed version information. This is
 due to the removal of the emergency console (`arangod --console`) and the
 V8 JavaScript engine in general from the server-side.
 
+The `version` attribute is now always included in the response. Previously, it
+was omitted for user accounts without administrative access if the
+`--server.harden` startup option was enabled.
+
+The `details` object has two new attributes about the vector search library:
+
+- `faiss-simd-level` (string): The level of SIMD instructions that FAISS uses,
+  like `AVX2`, `AVX512`, or `ARM_NEON`.
+- `faiss-simd-dynamic-dispatch` (string): Whether FAISS selects the SIMD level
+  at runtime based on the CPU capabilities (`"true"`) or uses the level it was
+  compiled for (`"false"`).
+
 #### Status API
 
 The `GET /_admin/status` endpoint no longer includes the following attributes
