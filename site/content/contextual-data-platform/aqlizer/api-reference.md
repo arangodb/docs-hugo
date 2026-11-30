@@ -123,7 +123,7 @@ If no answer can be produced, the request still succeeds with HTTP status
 | `error` | Meaning |
 |---------|---------|
 | `Can not generate AQL` | Generating is not available because the AQLizer started without its internal MCP server.|
-| `Can not add template` | `add_template` was `true` but the query could not be saved, for example because you don't have write access to the `Tools` collection. |
+| `Can not add template` | `add_template` was `true` but the query could not be saved, for example because RBAC is enabled and your role doesn't grant the `ai:mcp.template.manage` action. |
 | `Can not change data: text-to-AQL only reads` | The question asks to add, change, or delete data. |
 | `Query contains write operation '<OPERATION>'`, followed by a snippet of the query | The query would modify data, so it did not run. |
 | `I can only answer questions about the data in this database.` | The question is not about the data in the database. |
@@ -179,8 +179,12 @@ support them.
 {{< /info >}}
 
 Set `add_template` to `true` to save the query as a template in the `Tools`
-collection, so that the AQLizer can reuse it for similar questions. This
-requires write access to the `Tools` collection.
+collection, so that the AQLizer can reuse it for similar questions. The
+AQLizer writes the template with its own service identity, so you don't need
+write access to the `Tools` collection. If role-based access control (RBAC) is
+enabled, saving templates requires the `ai:mcp.template.manage` action, which
+only the `ai-developer` role grants. See
+[Role-based access control for the AQLizer](rbac.md).
 
 When a question closely matches a saved template, the AQLizer adapts the
 template to the question, mainly by filling in its bind parameters. This takes

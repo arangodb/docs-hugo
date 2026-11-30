@@ -14,6 +14,10 @@ endpoints:
   - method: POST
     path: /txt2aql
     action: ai:reasoner.query
+    also:
+      - actions: [ai:mcp.template.manage]
+        resource: ai:database:<database>
+        if: if `add_template` is `true`
   - method: POST
     path: /query
     action: ai:reasoner.query
