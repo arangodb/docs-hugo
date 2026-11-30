@@ -1526,7 +1526,7 @@ Upgraded OpenSSL to version 3.5.5.
 
 <small>Introduced in: v3.11.14-4</small>
 
-Upgraded ArangoDB Starter to version 0.18.24.
+Upgraded ArangoDB Starter to version 0.18.25.
 
 Upgraded Rclone to version 1.73.5, compiled with Go version 1.25.10 and
 updated dependencies.
@@ -1557,13 +1557,15 @@ Upgraded OpenSSL to version 3.5.8.
 
 ---
 
-<small>Introduced in: v3.11.14-6</small>
+<small>Introduced in: v3.11.14-7</small>
 
-Upgraded ArangoDB Starter to version 0.18.34.
+Upgraded ArangoDB Starter to version 0.18.36.
 
-Upgraded Rclone to version 1.75.1, compiled with Go version 1.26.10 and
+Upgraded Rclone to version 1.75.1, compiled with Go version 1.26.11 and
 updated dependencies.
 
 Upgraded OpenSSL to version 3.5.9.
 
 Updated the timezone data (tzdata) to the version as of 2026-10-05.
+
+Upgraded the base of the container images to Alpine 3.24.
