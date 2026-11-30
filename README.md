@@ -1131,6 +1131,8 @@ The following shortcodes also exist but are rarely used:
   names in the web interface come from
   [`site/data/rbac_scope.yaml`](site/data/rbac_scope.yaml). For the endpoints
   of ArangoDB, see [Predefined RBAC roles](#predefined-rbac-roles).
+- `{{< full-version "3.12" >}}` renders the full ArangoDB version (e.g. `3.12.14`)
+  of a docs version as set in `site/data/versions.yaml`. It is currently unused.
 
 ### Content Guidelines
 
