@@ -3,8 +3,9 @@ title: Features and Improvements in ArangoDB 4.x
 menuTitle: What's New in 4.x
 weight: 5
 description: >-
-  Faster joins in sharded clusters and SmartGraphs, spread syntax and easier
-  string concatenation in AQL
+  HTTP API versioning, faster joins in sharded clusters and SmartGraphs, spread
+  syntax and easier string concatenation in AQL, and experimental graph pattern
+  matching
 ---
 ArangoDB 4.x streamlines the database core. The server (_arangod_) no longer
 executes JavaScript: [Foxx microservices](incompatible-changes-in-4-x.md#foxx-removed),
@@ -21,27 +22,6 @@ full list and how to migrate.
 The following list shows in detail which features have been added or improved in
 ArangoDB 4.x. ArangoDB 4.x also contains several bug fixes that are not listed
 here.
-
-## ArangoSearch
-
-### Abort wildcard searches
-
-Search queries with complex wildcard patterns can now be aborted while
-ArangoSearch prepares the pattern matching, which can take a long time for some
-patterns. This applies to the [`LIKE()` function](../../aql/functions/arangosearch.md#like)
-and the `LIKE` operator in `SEARCH` operations as well as to wildcards in
-[`PHRASE()`](../../aql/functions/arangosearch.md#phrase) queries.
-
-Such queries now respect the `maxRuntime` query option and can be killed like
-other queries, instead of running until the preparation is complete.
-
-## Analyzers
-
-
-
-## Web interface
-
-
 
 ## AQL
 
@@ -409,18 +389,15 @@ header to let the server reject requests it cannot serve.
 See [HTTP API versioning](../../develop/http-api/api-versioning.md) and
 [API changes in ArangoDB 4.x](api-changes-in-4-x.md#api-versioning) for details.
 
-## Server options
-
-
-
 ## Miscellaneous changes
 
+### Abort wildcard searches in ArangoSearch
 
+Search queries with complex wildcard patterns can now be aborted while
+ArangoSearch prepares the pattern matching, which can take a long time for some
+patterns. This applies to the [`LIKE()` function](../../aql/functions/arangosearch.md#like)
+and the `LIKE` operator in `SEARCH` operations as well as to wildcards in
+[`PHRASE()`](../../aql/functions/arangosearch.md#phrase) queries.
 
-## Client tools
-
-
-
-## Internal changes
-
-
+Such queries now respect the `maxRuntime` query option and can be killed like
+other queries, instead of running until the preparation is complete.

@@ -7,6 +7,11 @@ description: >-
 ---
 ## Version 4.x
 
+- [**HTTP API versioning**](../release-notes/version-4.x/whats-new-in-4-x.md#http-api-versioning):
+  The HTTP API has a version of its own, independent of the server version,
+  so that server upgrades don't break your client code as long as the server
+  serves the API version you use.
+
 - [**Improved joins in clusters**](../release-notes/version-4.x/whats-new-in-4-x.md#improved-joins-in-sharded-clusters):
   Join queries in sharded clusters and SmartGraphs only involve the DB-Servers
   that hold the relevant documents instead of all of them.
