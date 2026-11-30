@@ -329,13 +329,14 @@ header to let the server reject requests it cannot serve.
 See [HTTP API versioning](../../develop/http-api/api-versioning.md) and
 [API changes in ArangoDB 4.x](api-changes-in-4-x.md#api-versioning) for details.
 
-## Server options
+## Security and compliance
 
 ### FIPS 140-3 mode (experimental)
 
 ArangoDB can now be restricted to cryptography that is approved by the
-FIPS 140-3 standard (Federal Information Processing Standards), which is
-required in some regulated environments.
+FIPS 140-3 standard (Federal Information Processing Standards). FIPS-validated
+cryptography is required for systems in regulated environments, for example,
+for U.S. federal agencies and cloud services that need FedRAMP authorization.
 
 If you enable the new `--server.fips-enable` startup option, the server loads
 the OpenSSL FIPS provider on startup and uses it for all cryptographic
@@ -354,6 +355,8 @@ Note the following limitation of this experimental feature:
 - You cannot use TLS encryption for the server endpoints at the same time.
   The server refuses to start if you set the `--tls.keyfile` or
   `--tls.cafile` startup option together with `--server.fips-enable`.
+
+## Server options
 
 
 
