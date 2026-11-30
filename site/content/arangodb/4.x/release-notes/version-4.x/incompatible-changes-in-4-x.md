@@ -419,6 +419,26 @@ the [`CONCAT()`](../../aql/functions/string.md#concat) function.
 
 For more information, see [String operators](../../aql/operators.md#string-operators).
 
+### `CONTAINS()` requires string arguments
+
+The [`CONTAINS()` AQL function](../../aql/functions/string.md#contains) now
+returns `null` and raises a warning (`invalid argument type in call to function
+'CONTAINS()'`) if the `text` or `search` argument is not a string.
+Previously, non-string arguments were implicitly converted to strings, so that
+`CONTAINS(4, 4)` and `CONTAINS([1, 2, 3], 2)` returned `true`, for example.
+
+This also applies to `null` values, like for missing attributes.
+`CONTAINS(doc.missing, "foo")` previously returned `false` and now returns
+`null` with a warning. In a `FILTER` operation, `null` is falsy like `false`,
+but the warning makes the query fail if you enable the `failOnWarning` query
+option.
+
+If you call `CONTAINS()` with values that are not necessarily strings, convert
+them explicitly using the [`TO_STRING()`](../../aql/functions/type-check-and-cast.md#to_string)
+function, like `CONTAINS(TO_STRING(doc.value), "42")`. To check whether an array
+contains an element, use the [`POSITION()`](../../aql/functions/array.md#position)
+function or the `IN` operator instead.
+
 ### New reserved keywords
 
 The following keywords are now reserved for upcoming AQL language features:
