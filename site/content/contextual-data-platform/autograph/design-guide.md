@@ -29,14 +29,14 @@ such as legal contracts and engineering specifications. See
 | Named graph | A set of edge definitions, each saying which collections an edge collection connects. | `{project}_CorpusGraph` and `{project}_kg` |
 | SmartGraph | A named graph that is sharded by the value of one node attribute, so nodes with the same value are stored together. | `{project}_kg`, sharded by `partition_id` |
 
-The examples in this guide use the project `quickstart` and the category
-`physicists` from the
-[Contextual Data Platform Quickstart](../../get-started/contextual-data-platform/quickstart/_index.md),
-unless they say otherwise.
+The examples in this guide use the inventory records of a hospital: the
+project `med_inventory` with the categories `medications` and `devices`, see
+[Example: a medical inventory with two categories](#example-a-medical-inventory-with-two-categories).
+They use the category `medications` unless they say otherwise.
 
 Every collection and graph name starts with your project name. In the project
-`quickstart`, the `sources` collection is
-`quickstart_sources`. The collection names in this guide leave out that
+`med_inventory`, the `sources` collection is
+`med_inventory_sources`. The collection names in this guide leave out that
 prefix.
 
 ## The three layers
@@ -65,13 +65,13 @@ file's scope, `[project, category]`.
 The corpus build writes one document per category to the `modules` document
 collection. Its `_key` is `module_<stored label>`, where the stored label is the
 project and category joined with an underscore. For the category
-`physicists` in the project `quickstart`:
+`medications` in the project `med_inventory`:
 
 ```json
 {
-  "_key": "module_quickstart_physicists",
-  "name": "quickstart_physicists",
-  "clusters": ["quickstart_domains/cluster_quickstart_physicists_0", "..."]
+  "_key": "module_med_inventory_medications",
+  "name": "med_inventory_medications",
+  "clusters": ["med_inventory_domains/cluster_med_inventory_medications_0", "..."]
 }
 ```
 
@@ -96,7 +96,7 @@ A category is the unit of isolation:
 **`module` is the internal name for a category.** The collection is called
 `modules`, and documents in other collections store their category in a
 `module` field. That field always contains the stored label (for example
-`quickstart_physicists`), never the bare category name you send in
+`med_inventory_medications`), never the bare category name you send in
 requests.
 {{< /info >}}
 
@@ -118,9 +118,9 @@ directions of their embeddings. The corpus build then writes the following:
 
 Read the edges the same way as any ArangoDB edge. An edge in
 `corpus_relations` with
-`_from: "quickstart_modules/module_quickstart_physicists"`,
-`_to: "quickstart_domains/cluster_quickstart_physicists_0"`,
-and `label: "HAS_CLUSTER"` says that the category `physicists` has
+`_from: "med_inventory_modules/module_med_inventory_medications"`,
+`_to: "med_inventory_domains/cluster_med_inventory_medications_0"`,
+and `label: "HAS_CLUSTER"` says that the category `medications` has
 cluster 0.
 
 Some details follow from how the keys are built:
@@ -178,8 +178,8 @@ section explains.
 The partition ID connects the two graphs. The RAG Strategizer creates it from
 the cluster key: it drops the `cluster_` prefix and adds a suffix for the
 strategy, `_a` for FullGraphRAG and `_b` for VectorRAG. Cluster
-`cluster_quickstart_physicists_0` with the FullGraphRAG strategy becomes
-partition `quickstart_physicists_0_a`.
+`cluster_med_inventory_medications_0` with the FullGraphRAG strategy becomes
+partition `med_inventory_medications_0_a`.
 
 The partition ID is stored in two places:
 
@@ -191,9 +191,9 @@ There is no edge from `rags` to `Documents`. To go from one to the other, match
 the two fields in a query:
 
 ```aql
-FOR r IN quickstart_rags
-  FILTER r.rag_partition_id == "quickstart_physicists_0_a"
-  FOR c IN quickstart_Chunks
+FOR r IN med_inventory_rags
+  FILTER r.rag_partition_id == "med_inventory_medications_0_a"
+  FOR c IN med_inventory_Chunks
     FILTER c.partition_id == r.rag_partition_id
     RETURN { strategy: r.strategy_type, chunk: c._key, tokens: c.tokens }
 ```
@@ -211,8 +211,8 @@ inside one partition then does not need network hops between servers. See
 You can see this in the keys. In a SmartGraph, the `_key` of every node starts
 with its SmartGraph attribute value and a colon. The Importer builds the rest of
 the key from a hash and the import number. A chunk of partition
-`quickstart_physicists_0_a` that was written by import 1 has a key
-like `quickstart_physicists_0_a:11142339072494813907_1`.
+`med_inventory_medications_0_a` that was written by import 1 has a key
+like `med_inventory_medications_0_a:<hash>_1`.
 
 Current limits:
 
@@ -229,73 +229,88 @@ Current limits:
 ## How categories become a partitioned knowledge graph
 
 The same category label shows up, in its stored form, in the keys and fields of
-every layer. Following one file of the category `physicists` in the project
-`quickstart`:
+every layer. Following one file of the category `medications` in the project
+`med_inventory`:
 
 | Step | Collection | What is written |
 |------|------------|-----------------|
-| You upload the file | File Manager | Scope `["quickstart", "physicists"]` |
-| Corpus build | `modules` | `_key: "module_quickstart_physicists"` (once per category) |
-| Corpus build | `sources` | `_key: "doc_<hash>"`, `module: "quickstart_physicists"` |
-| Corpus build | `domains` | `_key: "cluster_quickstart_physicists_0"` |
+| You upload the file | File Manager | Scope `["med_inventory", "medications"]` |
+| Corpus build | `modules` | `_key: "module_med_inventory_medications"` (once per category) |
+| Corpus build | `sources` | `_key: "doc_<hash>"`, `module: "med_inventory_medications"` |
+| Corpus build | `domains` | `_key: "cluster_med_inventory_medications_0"` |
 | Corpus build | `corpus_relations` | `HAS_CLUSTER` edge from the module to the cluster, `IN_DOMAIN` edge from the file to the cluster |
-| RAG Strategizer | `rags` | `_key: "rag_quickstart_physicists_0_a"`, `rag_partition_id: "quickstart_physicists_0_a"`, and an `INGESTED_AS` edge from the cluster |
-| Knowledge Graph build | `Documents`, `Chunks`, `Relations` | `partition_id: "quickstart_physicists_0_a"` on every document, and keys that start with `quickstart_physicists_0_a:` |
+| RAG Strategizer | `rags` | `_key: "rag_med_inventory_medications_0_a"`, `rag_partition_id: "med_inventory_medications_0_a"`, and an `INGESTED_AS` edge from the cluster |
+| Knowledge Graph build | `Documents`, `Chunks`, `Relations` | `partition_id: "med_inventory_medications_0_a"` on every document, and keys that start with `med_inventory_medications_0_a:` |
 
 Because each cluster becomes its own partition, you can rebuild or reprocess one
 category without touching the data of the others.
 
-## Example: the quickstart project with two categories
+## Example: a medical inventory with two categories
 
-This example continues the
-[Contextual Data Platform Quickstart](../../get-started/contextual-data-platform/quickstart/_index.md).
-The quickstart builds the category `physicists` from three short biographies.
-A second category, `chemists`, adds three more files to the project
-`quickstart`:
+A hospital keeps one short inventory record per item: where it is stored, who
+supplies or makes it, and which wards use it. The records go into the project
+`med_inventory`, in two categories:
 
 | Category | Files |
 |----------|-------|
-| `physicists` | `einstein.txt`, `bohr.txt`, `heisenberg.txt` |
-| `chemists` | `curie.txt`, `pauling.txt`, `mendeleev.txt` |
+| `medications` | `amoxicillin.txt`, `insulin_glargine.txt`, `heparin.txt` |
+| `devices` | `infusion_pump.txt`, `defibrillator.txt`, `ventilator.txt` |
 
-Because `physicists` is already built, only `chemists` is sent to the corpus
-build, with `categories: ["chemists"]`. This is the
-[Add a category](#changing-data-later) case: the `physicists` documents are not
+The record `heparin.txt`, for example, reads:
+
+```
+Heparin sodium 5,000 units/mL vials are stored in the central pharmacy, shelf
+C2. The supplier is Northbridge Medical Supply. Lot HEP-7813 expires in August
+2027. Heparin infusions in the intensive care unit run through the Sentra 400
+infusion pumps. Stock is reordered when fewer than 120 vials remain.
+```
+
+Medications and devices are different kinds of records, so they are in separate
+categories and never compared with each other. The hospital builds
+`medications` first. Later it adds `devices` and sends only that category to
+the corpus build, with `categories: ["devices"]`. This is the
+[Add a category](#changing-data-later) case: the `medications` documents are not
 touched.
 
 After the corpus build, the database contains these collections:
 
 | Collection | Type | Documents |
 |------------|------|-----------|
-| `quickstart_modules` | Document | 2, one per category |
-| `quickstart_sources` | Document | 6, one per file |
-| `quickstart_similarities` | Edge | 6 |
-| `quickstart_domains` | Document | 2 |
-| `quickstart_corpus_relations` | Edge | 8 |
-| `quickstart_file_parser_corpus_builds` | Document | One per build |
+| `med_inventory_modules` | Document | 2, one per category |
+| `med_inventory_sources` | Document | 6, one per file |
+| `med_inventory_similarities` | Edge | One per pair of similar files, inside each category |
+| `med_inventory_domains` | Document | 2 |
+| `med_inventory_corpus_relations` | Edge | 8 |
+| `med_inventory_file_parser_corpus_builds` | Document | One per build |
 
 Each category is small, so the Leiden algorithm puts each into a single
-cluster: `cluster_quickstart_physicists_0` and `cluster_quickstart_chemists_0`.
-All six `SIMILAR_TO` edges connect files of the same category, because
-similarity edges never cross categories. The `file_parser_corpus_builds`
-collection records the progress of each build and is not part of the graph. The
-named graph `quickstart_CorpusGraph` connects the rest. The corpus build also
-creates the ArangoSearch View `quickstart_sources_search_view` for the full-text
+cluster: `cluster_med_inventory_medications_0` and
+`cluster_med_inventory_devices_0`. Every `SIMILAR_TO` edge connects two files
+of the same category, because similarity edges never cross categories. The
+heparin record mentions the infusion pumps, but it is never linked to
+`infusion_pump.txt`. The `file_parser_corpus_builds` collection records the
+progress of each build and is not part of the graph. The named graph
+`med_inventory_CorpusGraph` connects the rest. The corpus build also creates
+the ArangoSearch View `med_inventory_sources_search_view` for the full-text
 part of the similarity search.
 
-After the RAG Strategizer, `quickstart_rags` contains two strategy documents,
-one per cluster. Both clusters get FullGraphRAG, each with its own entity schema:
+After the RAG Strategizer, `med_inventory_rags` contains two strategy
+documents, one per cluster. In this example, both clusters get FullGraphRAG,
+each with its own entity schema:
 
-| Partition | Strategy | Entity types |
-|-----------|----------|--------------|
-| `quickstart_physicists_0_a` | FullGraphRAG | `PHYSICIST`, `SCIENTIFIC_THEORY`, `INSTITUTE`, `NOBEL_PRIZE`, `MENTORSHIP`, and 6 more |
-| `quickstart_chemists_0_a` | FullGraphRAG | `PERSON`, `CHEMICAL_ELEMENT`, `DISCOVERY`, `ACADEMIC_INSTITUTION`, `NOBEL_PRIZE`, and 7 more |
+| Partition | Strategy | Entity types, for example |
+|-----------|----------|---------------------------|
+| `med_inventory_medications_0_a` | FullGraphRAG | `MEDICATION`, `SUPPLIER`, `STORAGE_LOCATION`, `LOT_NUMBER`, `HOSPITAL_UNIT` |
+| `med_inventory_devices_0_a` | FullGraphRAG | `MEDICAL_DEVICE`, `MANUFACTURER`, `HOSPITAL_UNIT`, `MAINTENANCE_TASK`, `SUPPLIER` |
 
-`quickstart_corpus_relations` gains one `INGESTED_AS` edge per cluster. To
+The entity types are written by an LLM, so the exact names and their number
+differ from run to run.
+
+`med_inventory_corpus_relations` gains one `INGESTED_AS` edge per cluster. To
 count the edges of each kind in your own project, group them by label:
 
 ```aql
-FOR e IN quickstart_corpus_relations
+FOR e IN med_inventory_corpus_relations
   COLLECT label = e.label WITH COUNT INTO n
   RETURN { label, n }
 ```
@@ -309,51 +324,55 @@ FOR e IN quickstart_corpus_relations
 ```
 
 After the Knowledge Graph build, five more collections exist:
-`quickstart_Documents` (6), `quickstart_Chunks` (6), `quickstart_Entities`
-(60), `quickstart_Communities` (4), and the edge collection
-`quickstart_Relations` (125). They form the named graph `quickstart_kg`. The
-chunk of `pauling.txt` looks like this:
+`med_inventory_Documents` (6), `med_inventory_Chunks` (6, as every record fits
+into one chunk), `med_inventory_Entities`, `med_inventory_Communities`, and the
+edge collection `med_inventory_Relations`. They form the named graph
+`med_inventory_kg`. How many entities, communities, and relations there are
+depends on what the LLM extracts. The chunk of `infusion_pump.txt` looks like
+this:
 
 ```json
 {
-  "_id": "quickstart_Chunks/quickstart_chemists_0_a:7745226842599354226_2",
-  "_key": "quickstart_chemists_0_a:7745226842599354226_2",
-  "tokens": 51,
+  "_id": "med_inventory_Chunks/med_inventory_devices_0_a:<hash>_2",
+  "_key": "med_inventory_devices_0_a:<hash>_2",
   "chunk_order_index": 0,
-  "content": "Linus Pauling described the nature of the chemical bond and introduced the concept of electronegativity. ...",
+  "content": "St. Aldric General Hospital has 36 Sentra 400 infusion pumps, made by Corvane Medical. ...",
   "import_number": 2,
-  "partition_id": "quickstart_chemists_0_a",
+  "partition_id": "med_inventory_devices_0_a",
   "embedding": []
 }
 ```
 
-The content is shortened here. The `embedding` is the chunk's embedding, a list
-of 512 numbers. When you ask a question, retrieval creates an embedding for the
-question and returns the chunks whose embeddings are closest to it.
+The content is shortened here. The chunk also has a `tokens` field with its
+length. The `embedding` is the chunk's embedding, a list of 512 numbers. When
+you ask a question, retrieval creates an embedding for the question and returns
+the chunks whose embeddings are closest to it.
 
 From the key and the `partition_id`, you can tell that this chunk comes from
-cluster 0 of the category `chemists`, that the cluster uses the FullGraphRAG
+cluster 0 of the category `devices`, that the cluster uses the FullGraphRAG
 strategy (`_a`), and that it was written by the second import of the project.
-In `quickstart_Relations`, the chunk has a `PART_OF` edge to its document and a
-`MENTIONED_IN` edge from each of the 9 entities that it mentions, such as
-`LINUS PAULING` (`person`), `ELECTRONEGATIVITY` (`concept`), and
-`CALIFORNIA INSTITUTE OF TECHNOLOGY` (`academic_institution`). The entities connect to each other through `RELATED_TO`
-edges and to their communities through `IN_COMMUNITY` edges.
+In `med_inventory_Relations`, the chunk has a `PART_OF` edge to its document and
+a `MENTIONED_IN` edge from each entity that it mentions, such as
+`SENTRA 400`, `CORVANE MEDICAL`, and `INTENSIVE CARE UNIT`. The entities connect
+to each other through `RELATED_TO` edges and to their communities through
+`IN_COMMUNITY` edges.
 
 ## Per-cluster entity schema (entity_types)
 
 For each FullGraphRAG cluster, the RAG Strategizer samples documents and asks an
 LLM for the entity types that best describe them, typically 8 to 12. It stores
 the list in the `entity_types` field of the cluster's `rags` document. In the
-[example](#example-the-quickstart-project-with-two-categories):
+[example](#example-a-medical-inventory-with-two-categories), the two clusters
+get lists such as:
 
-- `physicists`: `PHYSICIST`, `SCIENTIFIC_THEORY`, `NOBEL_PRIZE`, `INSTITUTE`
-- `chemists`: `PERSON`, `CHEMICAL_ELEMENT`, `NOBEL_PRIZE`, `ACADEMIC_INSTITUTION`
+- `medications`: `MEDICATION`, `SUPPLIER`, `STORAGE_LOCATION`, `LOT_NUMBER`
+- `devices`: `MEDICAL_DEVICE`, `MANUFACTURER`, `HOSPITAL_UNIT`, `MAINTENANCE_TASK`
 
 The entity schema is a list of type names derived from your documents. It is not
 an ontology in the formal sense: the types have no definitions, hierarchy, or
-rules, and they differ between clusters, projects, and runs. In the example,
-people are `PHYSICIST` in one cluster and `PERSON` in the other.
+rules, and they differ between clusters, projects, and runs. Northbridge Medical
+Supply appears in both categories, but each cluster has its own list, so it can
+be typed `SUPPLIER` in one cluster and `ORGANIZATION` in the other.
 
 The Importer passes the list to the LLM that extracts entities, so the entity
 schema steers what the Knowledge Graph of the partition contains. It does not filter
@@ -409,7 +428,7 @@ keys use the project name alone, without `default`, for example
 | Single internal wiki | `default` |
 | Regulated industry with strict data separation | One category per business unit |
 | Documentation for several products or versions | One category per product or version |
-| Biographies from different fields | One category per field, as in the [example](#example-the-quickstart-project-with-two-categories) |
+| Inventory records of different kinds, such as medications and devices | One category per kind, as in the [example](#example-a-medical-inventory-with-two-categories) |
 
 Start with fewer categories and split later if answers mix unrelated domains.
 Category labels end up in `_key` values and `module` fields across the
