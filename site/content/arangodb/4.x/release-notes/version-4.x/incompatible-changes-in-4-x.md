@@ -260,6 +260,10 @@ It provides sophisticated search capabilities for full-text and other data.
 You need to manually create `inverted` indexes, Views, or both and rewrite
 AQL queries to use them.
 
+When you restore a dump of an older version that contains `fulltext` indexes
+with _arangorestore_, these indexes are skipped and the server logs a warning.
+The data of the collections is restored nonetheless.
+
 ## `hash` and `skiplist` index type aliases removed
 
 ArangoDB never supported true `hash` and `skiplist` indexes with the RocksDB
