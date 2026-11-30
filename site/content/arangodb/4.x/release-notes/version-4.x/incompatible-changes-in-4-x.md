@@ -863,6 +863,21 @@ The `--replication.active-failover-leader-grace-period` startup option is
 obsolete. You can still specify it without causing an error about an unknown
 option at startup but it doesn't have any effect.
 
+### Encryption hardware acceleration options obsolete
+
+ArangoDB no longer uses its own code for AES-NI hardware acceleration of the
+encryption at rest and the encryption of intermediate results. The encryption
+relies on OpenSSL instead, which uses the hardware acceleration of the CPU
+automatically if available.
+
+The following startup options are therefore obsolete:
+
+- `--rocksdb.encryption-hardware-acceleration`
+- `--temp.intermediate-results-encryption-hardware-acceleration`
+
+You can still specify the options without causing an error about an unknown
+option at startup but they don't have any effect.
+
 ### Vector index enabled by default
 
 The `vector` index type is now enabled by default and the `--vector-index`
