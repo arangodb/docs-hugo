@@ -1115,6 +1115,9 @@ The following shortcodes also exist but are rarely used:
   the Arango Contextual Data Platform bundles, see
   [Add a Contextual Data Platform release](#add-a-contextual-data-platform-release).
 
+- `{{< full-version "3.12" >}}` renders the full ArangoDB version (e.g. `3.12.14`)
+  of a docs version as set in `site/data/versions.yaml`. It is currently unused.
+
 ### Content Guidelines
 
 - Use American English spelling, e.g. _behavior_ instead of _behaviour_.
