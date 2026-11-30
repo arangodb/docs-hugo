@@ -296,6 +296,24 @@ for details.
 
 ## Indexing
 
+### Geo index support for containment of geometries
+
+[Geo-spatial indexes](../../indexes-and-search/indexing/working-with-indexes/geo-spatial-indexes.md#query-for-results-containing-a-geometry)
+can now be utilized for finding the documents whose stored geometry contains
+a given GeoJSON object, with the indexed attribute as the first argument of the
+`GEO_CONTAINS()` function:
+
+```aql
+FOR doc IN coll
+  FILTER GEO_CONTAINS(doc.geometry, @point)
+  RETURN doc
+```
+
+Previously, only the opposite direction was supported by geo indexes, i.e.
+finding the documents whose stored geometry is contained in a given polygon
+with `GEO_CONTAINS(@polygon, doc.geometry)`. Queries like the above were
+executed as full collection scans.
+
 ### Upgrading vector indexes
 
 <small>Introduced in: v3.12.10</small>
