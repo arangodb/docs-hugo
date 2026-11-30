@@ -812,7 +812,8 @@ already covered above.
 The default format used by the RocksDB storage engine for its SST files has been
 changed from version 5 to version 6 (`--rocksdb.format-version` startup option).
 New SST files are written in the newer format with this setting, while existing
-files remain unchanged.
+files remain unchanged. Data is not converted when upgrading, but existing data
+may end up in SST files of the new format over time due to compactions.
 
 ### `--server.jwt-secret` removed
 
