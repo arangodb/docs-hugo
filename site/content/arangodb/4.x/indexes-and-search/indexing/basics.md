@@ -28,6 +28,16 @@ user-defined indexes (except the inverted index type). This applies to the
 store in a persistent index using `storedValues`. Indexing and storing
 the `_key`, `_rev`, `_from`, and `_to` system attributes is possible.
 
+From v4.0.0 onward, persistent indexes treat `_id` and `_key` as
+interchangeable because the document identifier is composed of the collection
+name and the document key:
+
+- A persistent index with `_key` in its `fields` can be used for filter
+  conditions on `_id`, like `FILTER doc._id == @id` or `FILTER doc._id IN @ids`.
+- A persistent index with `_key` in its `fields` or `storedValues` can cover
+  projections of `_id`, like `RETURN doc._id`, and vice versa an index with
+  `_id` in its `storedValues` can cover projections of `_key`.
+
 You cannot index fields that contain `.` in their attribute names because dots
 are interpreted as paths of nested attributes. For example, `fields: ["foo.bar"]`
 indexes the value of the nested attribute `bar` under the top-level attribute

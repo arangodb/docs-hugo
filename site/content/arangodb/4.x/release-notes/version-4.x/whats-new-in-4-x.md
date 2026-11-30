@@ -314,6 +314,26 @@ finding the documents whose stored geometry is contained in a given polygon
 with `GEO_CONTAINS(@polygon, doc.geometry)`. Queries like the above were
 executed as full collection scans.
 
+### `_id` support for persistent indexes with `_key`
+
+Persistent indexes that include the `_key` attribute can now also be used for
+the `_id` attribute, because the document identifier is composed of the
+collection name and the document key:
+
+- Filter conditions on `_id` can utilize a persistent index with `_key` in its
+  `fields`. For example, `FOR doc IN coll FILTER doc._id IN @ids RETURN doc.value`
+  can use an index over `["_key"]` with `storedValues: ["value"]` to look up
+  the documents and return the value without reading the documents. Note that
+  the optimizer may prefer the primary index for such lookups. You can use the
+  `indexHint` option to select the persistent index.
+- Projections of `_id` can be covered by a persistent index with `_key` in its
+  `fields` or `storedValues`, and projections of `_key` by an index with `_id`
+  in its `storedValues`. This avoids document lookups for queries like
+  `FOR doc IN coll FILTER doc.value == 42 RETURN doc._id` with an index over
+  `["value", "_key"]`.
+
+See [Indexing basics](../../indexes-and-search/indexing/basics.md) for details.
+
 ### Upgrading vector indexes
 
 <small>Introduced in: v3.12.10</small>
