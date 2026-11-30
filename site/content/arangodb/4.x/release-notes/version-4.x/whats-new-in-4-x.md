@@ -413,3 +413,5 @@ rclone configuration files require changes, see
 The bundled version of the OpenSSL library is 3.5.9.
 
 The bundled version of the RocksDB library is 9.6.0.
+
+The bundled timezone data (tzdata) is version 2026a.
