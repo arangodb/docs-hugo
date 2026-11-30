@@ -35,6 +35,12 @@ index type. These aliases have now been removed. Affected endpoints:
 - `GET /_api/engine`: The aliases are no longer listed in the `supports.indexes`
   and `supports.aliases.indexes` arrays.
 
+#### `geo1` and `geo2` index types rejected
+
+Attempting to create an index of the legacy `geo1` or `geo2` type via the
+`POST /_api/index` endpoint now fails with an HTTP `400 Bad Request` error and
+the error number `10` (`ERROR_BAD_PARAMETER`). Use the `geo` index type instead.
+
 #### Unsupported HTTP methods disallowed
 
 The following endpoints could previously be called using any HTTP method of

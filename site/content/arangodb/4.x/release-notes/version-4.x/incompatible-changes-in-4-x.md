@@ -214,6 +214,9 @@ Old cluster deployments may still have legacy geo-spatial indexes, however.
 When upgrading to ArangoDB v4.0, any `geo1` and `geo2` are dropped automatically.
 Create matching `geo` indexes manually if necessary.
 
+You can also no longer create indexes of the `geo1` and `geo2` types, which
+previously created `geo` indexes. Use the `geo` type instead.
+
 ## Legacy `fulltext` index type removed
 
 The old index type for full-text has been removed in ArangoDB v4.0. It was
