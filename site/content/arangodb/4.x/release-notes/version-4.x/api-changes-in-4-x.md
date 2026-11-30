@@ -149,6 +149,17 @@ like `/_api/collection/357` or `/_api/view/468` is no longer supported.
 Reference the data source by its name instead, like `/_api/collection/coll`
 or `/_api/view/myView`.
 
+#### New error codes
+
+The following error codes have been added:
+
+- `1564` (`ERROR_QUERY_OBJECT_EXPECTED`): Raised as a warning if the operand of
+  the [object spread syntax](../../aql/operators.md#object-spread-syntax) in AQL
+  is not an object, like `{ ...42 }`.
+- `1596` (`ERROR_QUERY_MATCH_EXCLUDED_ATTRIBUTE`): Raised as a warning if a
+  query accesses an attribute that a projection of the experimental
+  [`MATCH` operation](../../aql/high-level-operations/match.md) excludes.
+
 #### Collection name required in document API paths
 
 The document API endpoints for creating, replacing, and updating documents
