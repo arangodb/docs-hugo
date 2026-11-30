@@ -54,7 +54,27 @@ use the server image:
   `--docker.image=arangodb/core:4.0.0`.
 
 The packages are provided as `tar.gz` archives for Linux on the x86-64 and
-ARM64 architectures. Debian and RPM packages are no longer provided.
+ARM64 architectures. Debian, RPM, and Snap packages as well as macOS bundles
+are no longer provided.
+
+The packages and the directories they use have been renamed from `arangodb3` to
+`arangodb4`, like `arangodb4e-linux-4.0.0_x86_64.tar.gz` for the server package
+and `arangodb4e-client-linux-4.0.0_x86_64.tar.gz` for the client tools package.
+The default directories are the following:
+
+| Directory | Up to v3.12 | From v4.0 onward |
+|:----------|:------------|:-----------------|
+| Configuration | `/etc/arangodb3` | `/etc/arangodb4` |
+| Data | `/var/lib/arangodb3` | `/var/lib/arangodb4` |
+| Logs | `/var/log/arangodb3` | `/var/log/arangodb4` |
+| Resources | `/usr/share/arangodb3` | `/usr/share/arangodb4` |
+
+If you reference these paths, for example, in configuration files, scripts,
+or volume mounts, adjust them accordingly.
+
+For debugging purposes, there is a separate `tar.gz` archive with debug symbols
+for the client tools, like `arangodb4e-dbg-linux-4.0.0_x86_64.tar.gz`. The
+server executable (_arangod_) includes basic debug information itself.
 
 The separation together with the removal of all server-side JavaScript
 functionality (see below) strictly keeps the JavaScript engine (V8) out of the
