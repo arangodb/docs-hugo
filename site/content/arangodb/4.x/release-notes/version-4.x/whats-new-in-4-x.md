@@ -144,6 +144,24 @@ question mark operator:
 ["foo", "bar"][? ANY FILTER ! REGEX_TEST(CURRENT, "^mo+$")]
 ```
 
+### Indexed access in computed values and AQL Analyzers
+
+The expressions of [computed values](../../concepts/data-structure/documents/computed-values.md)
+and the queries of [`aql` Analyzers](../../indexes-and-search/analyzers.md#aql)
+now support accessing array elements by position with the `[n]` syntax,
+including negative positions to count from the end of an array. Previously,
+such expressions were rejected and you needed to use functions like
+[`NTH()`](../../aql/functions/array.md#nth) or
+[`LAST()`](../../aql/functions/array.md#last) instead.
+
+For example, you can now define an `aql` Analyzer that extracts the last word
+of a text like this:
+
+```js
+var analyzers = require("@arangodb/analyzers");
+analyzers.save("lastWord", "aql", { queryString: 'RETURN SPLIT(@param, " ")[-1]' }, []);
+```
+
 ### Sub-attributes as edge weights in graph queries
 
 The `weightAttribute` option of graph queries is no longer limited to top-level
