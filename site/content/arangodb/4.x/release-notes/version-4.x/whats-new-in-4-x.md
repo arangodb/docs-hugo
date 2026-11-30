@@ -250,6 +250,22 @@ FOR n IN nodes
       RETURN [n, e, m]
 ```
 
+### Improved SmartJoins and SatelliteCollection joins
+
+[SmartJoins](../../develop/smartjoins.md) are now also used if the filter
+conditions contain `OR` conditions in addition to the join condition, like
+`FILTER doc1._key == doc2.parent AND (doc2.x == 1 OR doc2.y == 2)`. Moreover,
+optimizing queries with many `OR` conditions no longer keeps the Coordinator
+busy for a long time.
+
+Joins with [SatelliteCollections](../../develop/satellitecollections.md) in
+between two other collections are now performed on the shards of the preceding
+collection where possible, like `FOR e1 IN edges FOR v IN sat FILTER v._id == e1._from FOR e2 IN edges ...`.
+Previously, every shard of the subsequent collection repeated the lookups in
+the SatelliteCollection for each row. If the values from the SatelliteCollection
+determine the shard key of the subsequent collection, the rows are now
+distributed to the relevant shards only.
+
 ### Graph pattern matching with `MATCH` (experimental)
 
 AQL has a new, experimental `MATCH` operation that lets you query graphs by
