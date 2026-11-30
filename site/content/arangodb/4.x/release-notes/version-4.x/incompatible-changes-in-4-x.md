@@ -40,6 +40,9 @@ the server and the `arangodb/client-tools` image the client tools. Up to v3.12,
 the `arangodb/enterprise` image contains both. Note the following changes if you
 use the server image:
 
+- The container images are based on Ubuntu 26.04 instead of Alpine Linux.
+  If you build your own images on top of the ArangoDB images, use `apt-get`
+  instead of `apk` to install additional packages, for example.
 - The database directory in the container is `/var/lib/arangodb4` instead of
   `/var/lib/arangodb3`. Adjust your volume mounts accordingly.
 - Files in `/docker-entrypoint-initdb.d/` are only supported if they are shell
