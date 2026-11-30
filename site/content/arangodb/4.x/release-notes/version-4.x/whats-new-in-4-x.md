@@ -24,7 +24,16 @@ here.
 
 ## ArangoSearch
 
+### Abort wildcard searches
 
+Search queries with complex wildcard patterns can now be aborted while
+ArangoSearch prepares the pattern matching, which can take a long time for some
+patterns. This applies to the [`LIKE()` function](../../aql/functions/arangosearch.md#like)
+and the `LIKE` operator in `SEARCH` operations as well as to wildcards in
+[`PHRASE()`](../../aql/functions/arangosearch.md#phrase) queries.
+
+Such queries now respect the `maxRuntime` query option and can be killed like
+other queries, instead of running until the preparation is complete.
 
 ## Analyzers
 
