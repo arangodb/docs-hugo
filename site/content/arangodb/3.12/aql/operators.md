@@ -65,7 +65,7 @@ The supported wildcards are `_` to match a single arbitrary character, and `%` t
 match any number of arbitrary characters. Literal `%` and `_` need to be escaped
 with a backslash. Backslashes need to be escaped themselves, which effectively
 means that two reverse solidus characters need to precede a literal percent sign
-or underscore. In arangosh, additional escaping is required, making it four
+or underscore. In _arangosh_, additional escaping is required, making it four
 backslashes in total preceding the to-be-escaped character.
 
 ```aql
@@ -98,15 +98,21 @@ expressions as specified in the documentation for the AQL function
 
 Most comparison operators also exist as an *array variant*. In the array variant,
 a `==`, `!=`, `>`, `>=`, `<`, `<=`, `IN`, or `NOT IN` operator is prefixed with
-an `ALL`, `ANY`, or `NONE` keyword. This changes the operator's behavior to
-compare the individual array elements of the left-hand argument to the right-hand
-argument. Depending on the quantifying keyword, all, any, or none of these
-comparisons need to be satisfied to evaluate to `true` overall.
+an `ALL`, `ANY`, `NONE`, or `AT LEAST (<expression>)` keyword. This changes the
+operator's behavior to compare the individual array elements of the left-hand
+argument to the right-hand argument. Depending on the quantifying keyword, all,
+any, none, or at least the specified number of these comparisons need to be
+satisfied to evaluate to `true` overall.
 
 You can also combine one of the supported comparison operators with the special
 `AT LEAST (<expression>)` operator to require an arbitrary number of elements
 to satisfy the condition to evaluate to `true`. You can use a static number or
 calculate it dynamically using an expression.
+
+The number needs to be a non-negative integer. Negative and non-numeric values
+are treated as `0` and fractional numbers are truncated, and the query raises a
+warning in these cases. If the number is greater than the length of the array,
+the condition evaluates to `false`.
 
 ```aql
 [ 1, 2, 3 ]  ALL IN  [ 2, 3, 4 ]  // false
@@ -132,8 +138,9 @@ calculate it dynamically using an expression.
 ["foo", "bar"]  AT LEAST (1+1) ==  "foo"   // false
 ```
 
-Note that these operators do not utilize indexes in regular queries.
-The operators are also supported in [SEARCH expressions](high-level-operations/search.md),
+Array comparison operators do not utilize indexes in regular queries, except `ANY ==`
+from v3.12.10 onward because it gets transformed into an equivalent `IN` operator.
+The operators are also supported in [`SEARCH` expressions](high-level-operations/search.md),
 where ArangoSearch's indexes can be utilized. The semantics differ however, see
 [AQL `SEARCH` operation](high-level-operations/search.md#array-comparison-operators).
 
@@ -725,7 +732,6 @@ surrounding length check. The following table compares both variants:
 | `arr[? ALL FILTER <conditions>]`  | `LENGTH(arr[* FILTER <conditions>]) == LENGTH(arr)`
 | `arr[? AT LEAST (<number>) FILTER <conditions>]` | `LENGTH(arr[* FILTER <conditions>]) >= <number>`
 | `arr[?]` | `LENGTH(arr[*]) > 0`
-{.fixed}
 
 The question mark operator can be used for nested search:
 - [Nested search with ArangoSearch](../indexes-and-search/arangosearch/nested-search.md) using Views

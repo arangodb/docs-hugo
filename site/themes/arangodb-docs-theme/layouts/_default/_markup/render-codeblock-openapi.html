@@ -3,7 +3,7 @@
 {{- if and (not $pageVersion) (strings.HasPrefix .Page.RelPermalink "/arangodb/") }}
   {{- $pageVersion = (partialCached "version-short.html" .Page.RelPermalink .Page.RelPermalink) }}
 {{- end }}
-{{- $title := .Page.Scratch.Get "currentHeadline" }}
+{{- $title := .Page.Store.Get "currentHeadline" }}
 {{- $endpoint := printf "%s/openapi" site.Params.arangoproxyUrl }}
 {{- $service := "arangodb" }}
 {{- $apiVersions := slice }}
@@ -22,16 +22,15 @@
   {{- end }}
 {{- else }}
   {{- $body = .Inner }}
-  {{- /* $service defaults to "arangodb"; apiVersions depend on ArangoDB version (3.10/3.11→v0, 3.12→v0+v1, 4.0→v1) */}}
+  {{- /* $service defaults to "arangodb", apiVersions to the allowedAPIVersions
+    of the ArangoDB version in versions.yaml except for experimental */}}
   {{- if eq $service "arangodb" }}
-    {{- if or (eq $pageVersion "3.10") (eq $pageVersion "3.11") }}
-      {{- $apiVersions = slice "v0" }}
-    {{- else if eq $pageVersion "3.12" }}
-      {{- $apiVersions = slice "v0" }}{{/* TODO: Add "v1" again for 3.12.10 */}}
-    {{- else if eq $pageVersion "4.0" }}
-      {{- $apiVersions = slice "v1" }}
-    {{- else }}
-      {{- errorf "OpenAPI front matter: Unsupported ArangoDB page version %q — add an apiVersions mapping for this version" $pageVersion }}
+    {{- $versionData := where (index hugo.Data.versions "/arangodb/") "name" $pageVersion }}
+    {{- if $versionData }}
+      {{- $apiVersions = complement (slice "experimental") (index $versionData 0).allowedAPIVersions }}
+    {{- end }}
+    {{- if not $apiVersions }}
+      {{- errorf "OpenAPI front matter: No default apiVersions for ArangoDB page version %q, set allowedAPIVersions for this version in versions.yaml" $pageVersion }}
     {{- end }}
   {{- end }}
 {{- end }}
@@ -41,7 +40,13 @@
   {{- $url := index $match 2 }}
   {{- $isRemote := ne (urls.Parse $url).Scheme "" }}
   {{- if not $isRemote }}
-    {{- $absPath := urls.RelRef $page $url }}
+    {{- /* RelRef leaves fragment-only refs untouched, so resolve them against the current page */}}
+    {{- $absPath := "" }}
+    {{- if strings.HasPrefix $url "#" }}
+      {{- $absPath = printf "%s%s" $page.RelPermalink $url }}
+    {{- else }}
+      {{- $absPath = urls.RelRef $page $url }}
+    {{- end }}
     {{- $absPathUnaliased := replaceRE "^/arangodb/(?:stable|devel)/" (printf "/arangodb/%s/" $pageVersion) $absPath 1 }}
     {{- $absUrl := printf "https://docs.arango.ai%s" $absPathUnaliased }}
     {{- $newLink := printf "[%s](%s)" (index $match 1) $absUrl }}
@@ -53,38 +58,73 @@
   {{- $innerAbsLinks = replace $innerAbsLinks $old $new }}
 {{- end }}
 
-{{- $remote := resources.GetRemote $endpoint (dict
-    "method" "post"
-    "body" $innerAbsLinks
-    "headers" (dict 
-      "Content-Type" "application/json"
-      "Endpoint-Title" $title
-      "Service-Name" $service
-      "API-Versions" ($apiVersions | jsonify)
-      "Page-Version" (cond (eq $service "arangodb") $pageVersion "")
+{{- /* The aliased version trees (e.g. /arangodb/stable/ for 3.12) are the same files mounted
+       twice, so they would submit every spec a second time under the same Page-Version. Submit
+       only from the canonical tree, where the URL segment matches the resolved version. */}}
+{{- $isAliasPage := false }}
+{{- if and (eq $service "arangodb") $pageVersion (strings.HasPrefix .Page.RelPermalink "/arangodb/") }}
+  {{- $segment := index (split (strings.TrimPrefix "/arangodb/" .Page.RelPermalink) "/") 0 }}
+  {{- $isAliasPage = ne $segment $pageVersion }}
+{{- end }}
+{{- if not $isAliasPage }}
+  {{- $remote := resources.GetRemote $endpoint (dict
+      "method" "post"
+      "body" $innerAbsLinks
+      "headers" (dict
+        "Content-Type" "application/json"
+        "Endpoint-Title" $title
+        "Service-Name" $service
+        "API-Versions" ($apiVersions | jsonify)
+        "Page-Version" (cond (eq $service "arangodb") $pageVersion "")
+      )
     )
-  )
-}}
+  }}
+{{- end }}
 {{- $title = $title | urlize }}
+{{- /* Anchors are derived from the headline, so documenting several API versions of the same
+       endpoint would make them collide. The version's primary (lowest allowed) API version keeps
+       the unsuffixed anchors so that existing links stay valid; only the additional API versions
+       are suffixed, e.g. "-apiv1" on 3.12 where v0 is primary. */}}
+{{- if eq $service "arangodb" }}
+  {{- $primary := "" }}
+  {{- range $version := (index hugo.Data.versions "/arangodb/") }}
+    {{- if eq $version.name $pageVersion }}
+      {{- with $version.allowedAPIVersions }}{{ $primary = index . 0 }}{{ end }}
+    {{- end }}
+  {{- end }}
+  {{- $blockVersion := "" }}
+  {{- range $candidate := (slice "v0" "v1" "experimental") }}
+    {{- if and (not $blockVersion) (in $apiVersions $candidate) }}{{ $blockVersion = $candidate }}{{ end }}
+  {{- end }}
+  {{- /* Experimental endpoints have their own headlines and cannot collide, so they keep their
+         anchors. A hyphen keeps the headline one part, as underscores separate the parts of an
+         anchor. Suffix experimental too if it ever shares a headline. */}}
+  {{- if and $primary $blockVersion (ne $blockVersion $primary) (ne $blockVersion "experimental") }}
+    {{- $title = printf "%s-api%s" $title $blockVersion }}
+  {{- end }}
+{{- end }}
 {{- $yamlBlock := $body | transform.Unmarshal }}
 {{- with $yamlBlock }}
   <div class="openapi">
   {{- range $path, $methods := .paths }}
     {{- range $method, $items := $methods }}
+      {{- if hasPrefix $path "/_arango/" }}
+        {{- errorf "Omit the API version prefix for the endpoint path %q in %s" $path $page.File.Path }}
+      {{- end }}
       {{- $displayPath := $path }}
-      {{- if (eq $service "arangodb") }}
-        {{- if (in $apiVersions "v0") }}
-          {{- /* Omit prefix for 3.12 docs because older versions don't have a versioned API */}}
-        {{- else if (in $apiVersions "v1") }}
-          {{- $displayPath = printf "/_arango/v1%s" $path }}
-        {{- else if (in $apiVersions "experimental") }}
-          {{- $displayPath = printf "/_arango/experimental%s" $path }}
-        {{- end }}
+      {{- /* Show the path of the first non-experimental API version, with the
+        /_arango/<API-version> prefix unless it's v0 (unversioned API) */}}
+      {{- if and (eq $service "arangodb") (not ("v0" | in $apiVersions)) }}
+        {{- $displayAPIVersion := index (complement (slice "experimental") $apiVersions | default $apiVersions) 0 }}
+        {{- $displayPath = printf "/_arango/%s%s" $displayAPIVersion $path }}
       {{- end }}
       {{- partial "shortcodes/endpoint.html" (dict
         "Method" ($method | upper)
         "Url"    (printf "http%s://<EXTERNAL_ENDPOINT>:8529%s" (cond (eq $service "arangodb") "" "s") $displayPath | replaceRE "#.*" "")
       ) }}
+      {{- if or (isset $items "x-rbac-predefined-roles") (isset $items "x-rbac-access") (isset $items "x-rbac-permissions") }}
+        {{- template "renderRbac" dict "items" $items "page" $page }}
+      {{- end }}
       <div class="openapi-description regular-font">
         {{- $items.description | $page.RenderString }}
       </div>
@@ -100,6 +140,84 @@
     {{- end }}
   {{- end }}
   </div>
+{{- end }}
+
+{{- /* The "Role-based access control (RBAC)" box of an endpoint, rendered by the
+  rbac/box.html partial like the rbac-endpoint shortcode does for the data
+  platform services. How to read it is explained in
+  arangodb/<version>/develop/http-api/_index.md. From these extensions:
+
+  x-rbac-predefined-roles: the predefined roles that each grant access to the
+  endpoint on their own (assuming the scope of the role assignment covers the
+  resources). A list of role names, where an item can also be a single-key map
+  from the role name to a remark, e.g. `- coredb-reader: Only your own
+  queries`. An empty list means that no predefined role grants access.
+
+  x-rbac-access: `public` for endpoints that need no authentication, like
+  `/_open/auth`. Leave out x-rbac-predefined-roles and x-rbac-permissions then.
+
+  x-rbac-permissions: the permissions that the server checks, a list of maps
+  with `action`, `resource` (left out for administrative actions, which only
+  a scope of `*` covers), and optionally `if` (the condition, for checks of
+  some requests only), or with `anyOf`, a list of alternative checks of which
+  one suffices. Resources use the names of the path parameters as
+  placeholders, like `db:collection:{database-name}:{collection-name}`.
+  `db:UseApiVersion` on `db:apiversion:<version>` is checked for every request
+  and is left out. The Scope line is derived from the resources of the
+  unconditional checks, see site/data/rbac_scope.yaml. */}}
+{{- define "renderRbac" }}
+  {{- $items := .items }}
+  {{- $page := .page }}
+  {{- $box := dict "page" $page }}
+  {{- with index $items "x-rbac-access" }}
+    {{- if ne . "public" }}
+      {{- errorf "OpenAPI: x-rbac-access must be \"public\", got %q" . }}
+    {{- end }}
+    {{- $box = merge $box (dict "access" .) }}
+  {{- end }}
+  {{- if isset $items "x-rbac-predefined-roles" }}
+    {{- $roles := index $items "x-rbac-predefined-roles" }}
+    {{- if not (reflect.IsSlice $roles) }}
+      {{- errorf "OpenAPI: x-rbac-predefined-roles must be a list, got %T: %v" $roles $roles }}
+    {{- end }}
+    {{- $box = merge $box (dict "roles" $roles) }}
+  {{- end }}
+  {{- with index $items "x-rbac-permissions" }}
+    {{- $scope := slice }}
+    {{- $checks := slice }}
+    {{- range . }}
+      {{- $line := "" }}
+      {{- with .anyOf }}
+        {{- /* Alternatives, one of which suffices. Not part of the Scope line,
+               which can't express alternatives, but listed with "or" */}}
+        {{- $alts := slice }}
+        {{- range . }}
+          {{- $alts = $alts | append (printf "`%s`%s" .action (cond (isset . "resource") (printf " on `%s`" .resource) "")) }}
+        {{- end }}
+        {{- $line = printf "- %s" (partial "rbac/list.html" (dict "items" $alts "conj" "or")) }}
+      {{- else }}
+        {{- if not .action }}
+          {{- errorf "OpenAPI: every item of x-rbac-permissions needs an action or anyOf, got %v" . }}
+        {{- end }}
+        {{- /* Administrative actions have no resource; only a scope of * covers them */}}
+        {{- $res := .resource | default "*" }}
+        {{- $line = printf "- `%s`%s" .action (cond (isset . "resource") (printf " on `%s`" .resource) "") }}
+        {{- with .if }}
+          {{- $line = printf "%s, %s" $line . }}
+        {{- else }}
+          {{- $scope = $scope | append (dict "resource" $res) }}
+        {{- end }}
+      {{- end }}
+      {{- $checks = $checks | append $line }}
+    {{- end }}
+    {{- $box = merge $box (dict "scopes" (slice (dict "when" "" "items" $scope)) "checks" $checks) }}
+  {{- end }}
+  {{- $rbacPath := "contextual-data-platform/access-control/rbac.md" }}
+  {{- with site.GetPage (printf "/%s" $rbacPath) }}
+    {{- /* The link leads to the docs of another product, so say which */}}
+    {{- $box = merge $box (dict "link" (printf "See [%s](%s%s) in the Arango Contextual Data Platform." .Title (partial "rbac/up.html" $page) $rbacPath)) }}
+  {{- end }}
+  {{- partial "rbac/box.html" $box }}
 {{- end }}
 
 {{- define "renderParameters" }}
@@ -168,9 +286,15 @@
           {{- template "renderProperty" dict "title" $title "prop" "" "value" $v.schema "required" $required "page" $page "isResponse" false }}
         {{- else }}
           {{- with $v.schema.description }}{{ . | $page.RenderString }}{{ end }}
+          {{- if isset $v.schema "example" }}
+            <p class="regular-font">Example: <code>{{ $v.schema.example | jsonify }}</code></p>
+          {{- end }}
           {{- range $prop, $value := $v.schema.properties}}
             {{- $required := in $v.schema.required $prop }}
             {{- template "renderProperty" dict "title" $title "prop" $prop "value" $value "required" $required "page" $page "isResponse" false }}
+          {{- end }}
+          {{- if reflect.IsMap $v.schema.additionalProperties }}
+            {{- template "renderProperty" dict "title" $title "prop" "" "label" "Varying attribute names" "value" $v.schema.additionalProperties "required" false "page" $page "isResponse" false }}
           {{- end }}
         {{- end }}
       {{- end }}
@@ -217,7 +341,7 @@
             {{- $statusDescription := index $statusMap $status }}
             {{- if not $statusDescription }}{{ errorf "OpenAPI: %v missing in HTTP status code mapping" $status }}{{ end }}
             <span class="openapi-property-type bold-text">{{ $statusDescription }}</span>
-            <a class="openapi-property-link" href="{{ printf "#%s" $statusId }}"><i class="fa fa-link"></i></a>
+            <a class="openapi-property-link" href="{{ printf "#%s" $statusId }}"><i class="icon icon-link" aria-hidden="true"></i></a>
           </summary>
             {{- $description := $content.description | $page.RenderString }}
             <div class="openapi-prop-content">
@@ -242,6 +366,9 @@
                       {{- range $prop, $value := $v.schema.properties}}
                         {{- $required := in $v.schema.required $prop }}
                         {{- template "renderProperty" dict "title" $statusId "prop" $prop "value" $value "required" $required "page" $page "isResponse" true}}
+                      {{- end }}
+                      {{- if reflect.IsMap $v.schema.additionalProperties }}
+                        {{- template "renderProperty" dict "title" $statusId "prop" "" "label" "Varying attribute names" "value" $v.schema.additionalProperties "required" false "page" $page "isResponse" true }}
                       {{- end }}
                     {{- end }}
                   {{- end }}
@@ -269,29 +396,31 @@
     <li class="openapi-table-row regular-font">
       <details  id="{{ $anchor }}">
         <summary class="openapi-prop collapsed">
-          <span class="openapi-property-name bold-text">{{ $prop }}{{ if $value.required }}*{{ end }}</span>
+          <span class="openapi-property-name bold-text">{{ $prop }}</span>
           <span class="openapi-property-type">
-            <span class="bold-text">{{ $value.schema.type }}</span>
-            {{- if isset $value.schema "default" }} (default: <code>{{ $value.schema.default | jsonify }}</code>){{ end }}
+            {{- $preceding := false }}
+            {{- with $value.schema.type }}<span class="bold-text">{{ . }}</span>{{ $preceding = true }}{{ end }}
+            {{- if isset $value.schema "default" }} (default: <code>{{ $value.schema.default }}</code>){{ $preceding = true }}{{ end }}
+            {{- if and $value.required (ne $category "path") }}{{ if $preceding }}, {{ end }}<span style="color: var(--orange-700)">required</span>{{ end }}
           </span>
-          <a class="openapi-property-link" href="{{ printf "#%s" $anchor }}"><i class="fa fa-link"></i></a>
+          <a class="openapi-property-link" href="{{ printf "#%s" $anchor }}"><i class="icon icon-link" aria-hidden="true"></i></a>
         </summary>
         {{- $description := $value.description | $page.RenderString }}
         <div class="openapi-prop-content">
           {{- if isset $value.schema "const" }}
-            <p class="regular-font">Set this to the value: <code>{{ $value.schema.const | jsonify }}</code></p>
+            <p class="regular-font">Set this to the value: <code>{{ $value.schema.const }}</code></p>
           {{- else if isset $value.schema "enum" }}
             <p class="regular-font">Possible values:
               {{- range $i, $val := $value.schema.enum }}
-                {{- if gt $i 0 }},{{ end }} <code>{{ . | jsonify }}</code>
+                {{- if gt $i 0 }},{{ end }} <code>{{ . }}</code>
               {{- else }}
                 <em>(none)</em>
               {{- end }}
             </p>
           {{- end }}
           <p class="regular-font">{{ $description }}</p>
-          {{- if isset $value.schema "example" }}
-            <p class="regular-font">Example: <code>{{ $value.schema.example | jsonify }}</code></p>
+          {{- if isset $value "example" }}
+            <p class="regular-font">Example: <code>{{ $value.example }}</code></p>
           {{- end }}
         </div>
       </details>
@@ -306,9 +435,10 @@
   {{- $required := .required }}
   {{- $page := .page }}
   {{- $isResponse := .isResponse }}
+  {{- $label := .label | default "" }}{{/* Used for non-fixed property names (additionalProperties) */}}
 
   {{- $type := $value.type }}
-  {{- $anchor := printf "%s_%s" $title $prop }}
+  {{- $anchor := printf "%s_%s" $title (cond (ne $label "") "additionalProperties" $prop) }}
   <li class="openapi-table-row regular-font">
     {{- if and (eq $value.type "array") ($value.items.type) }}
       {{- $type = printf "array of %ss" $value.items.type }}
@@ -317,12 +447,22 @@
     {{- end }}
     <details id="{{ $anchor }}">
       <summary class="openapi-prop collapsed">
-        <span class="openapi-property-name bold-text {{ if eq $prop "" }} no-border {{ end }} ">{{ $prop }}{{ if $required }}*{{ end }}</span>
+        {{- if $label }}
+        <span class="openapi-property-label">{{ $label }}</span>
+        {{- else }}
+        <span class="openapi-property-name bold-text {{ if eq $prop "" }} no-border {{ end }} ">{{ $prop }}</span>
+        {{- end }}
         <span class="openapi-property-type">
-          <span class="bold-text">{{ $type }}</span>
-          {{- if isset $value "default" }} (default: <code>{{ $value.default | jsonify }}</code>){{ end }}
+          {{- $preceding := false }}
+          {{- with $type }}<span class="bold-text">{{ . }}</span>{{ $preceding = true }}{{ end }}
+          {{- if isset $value "default" }} (default: <code>{{ $value.default | jsonify }}</code>){{ $preceding = true }}{{ end }}
+
+          {{- if and $required (not $isResponse) }}{{ if $preceding }}, {{ end }}<span style="color: var(--orange-700)">required</span>
+          {{- /* $prop is empty for a top-level array, don't display "optional" */}}
+          {{- else if and (not $required) $isResponse (ne $prop "") }}{{ if $preceding }}, {{ end }}optional
+          {{- end }}
         </span>
-        <a class="openapi-property-link" href="#{{ $anchor }}"><i class="fa fa-link"></i></a>
+        <a class="openapi-property-link" href="#{{ $anchor }}"><i class="icon icon-link" aria-hidden="true"></i></a>
       </summary>
       {{- $description := $value.description | $page.RenderString }}
       <div class="openapi-prop-content">
@@ -340,7 +480,7 @@
         {{- if and ($value.items) (isset $value.items "const") }}
           <p class="regular-font">{{ if $isResponse }}Each element has the value:{{ else }}Set each element to the value:{{ end }} <code>{{ $value.items.const | jsonify }}</code></p>
         {{- else if and ($value.items) (isset $value.items "enum") }}
-          <p class="regular-font">Possible values in array:
+          <p class="regular-font">Possible values in the array:
             {{- range $i, $val := $value.items.enum }}
               {{- if gt $i 0 }},{{ end }} <code>{{ . | jsonify }}</code>
             {{- else }}
@@ -352,19 +492,30 @@
         {{- if isset $value "example" }}
           <p class="regular-font">Example: <code>{{ $value.example | jsonify }}</code></p>
         {{- end }}
-        {{- if $value.properties }}
+        {{- $hasAdditional := reflect.IsMap $value.additionalProperties }}
+        {{- if or $value.properties $hasAdditional }}
           <ul class="openapi-table">
           {{- range $k, $v := $value.properties }}
             {{- $required = in $value.required $k }}
             {{- template "renderProperty" dict "title" $anchor "prop" $k "value" $v "required" $required "page" $page "isResponse" $isResponse }}
           {{- end }}
+          {{- if $hasAdditional }}
+            {{- template "renderProperty" dict "title" $anchor "prop" "" "label" "Varying attribute names" "value" $value.additionalProperties "required" false "page" $page "isResponse" $isResponse }}
+          {{- end }}
           </ul>
         {{- end }}
-        {{- if $value.items.properties }}
+        {{- with $value.items.description }}
+          <p class="regular-font">{{ . | $page.RenderString }}</p>
+        {{- end }}
+        {{- $itemsHaveAdditional := reflect.IsMap $value.items.additionalProperties }}
+        {{- if or $value.items.properties $itemsHaveAdditional }}
           <ul class="openapi-table">
           {{- range $k, $v := $value.items.properties }}
             {{- $required = in $value.items.required $k }}
             {{- template "renderProperty" dict "title" $anchor "prop" $k "value" $v "required" $required "page" $page "isResponse" $isResponse }}
+          {{- end }}
+          {{- if $itemsHaveAdditional }}
+            {{- template "renderProperty" dict "title" $anchor "prop" "" "label" "Varying attribute names" "value" $value.items.additionalProperties "required" false "page" $page "isResponse" $isResponse }}
           {{- end }}
           </ul>
         {{- end }}

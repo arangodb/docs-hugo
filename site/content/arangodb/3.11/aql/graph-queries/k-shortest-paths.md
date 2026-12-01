@@ -23,11 +23,13 @@ If no `weightAttribute` is specified, the weight of the path is just its length.
 
 **Example**
 
-Here is an example graph to explain how the k Shortest Paths algorithm works:
+The following explanation of how the k Shortest Paths algorithm works uses the
+European part of the [`kShortestPathsGraph`](../../graphs/example-graphs.md#k-shortest-paths-graph)
+example graph, a network of train stations and connections:
 
-![Train Connection Map](../../../../images/train_map.png)
+{{< embed-svg "train-map-europe" >}}
 
-Each ellipse stands for a train station with the name of the city written inside
+Each box stands for a train station with the name of the city written inside
 of it. They are the vertices of the graph. Arrows represent train connections
 between cities and are the edges of the graph. The numbers near the arrows
 describe how long it takes to get from one station to another. They are used
@@ -144,7 +146,7 @@ graph path search. If you specify unknown options, query warnings are raised.
 
 #### `weightAttribute`
 
-A top-level edge attribute that should be used to read the edge weight (string).
+A top-level edge attribute to use as the weight (string).
 
 If the attribute does not exist or is not numeric, the `defaultWeight` is used
 instead.
@@ -177,12 +179,32 @@ All collections in the list that do not specify their own direction use the
 direction defined after `IN` (here: `OUTBOUND`). This allows to use a different
 direction for each collection in your path search.
 
+### Graph path searches in a cluster
+
+Due to the nature of graphs, edges may reference vertices from arbitrary
+collections. Following the paths can thus involve documents from various
+collections and it is not possible to predict which are visited in a path
+search - unless you use named graphs that define all node and edge collections
+that belong to them and the graph data is consistent.
+
+If you use anonymous graphs / collection sets for graph queries, which vertex
+collections need to be loaded by the graph engine can only be determined at
+run time. Edge collections are always declared explicitly in queries, directly
+or via referencing a named graph. Use the [`WITH` operation](../high-level-operations/with.md)
+to declare the vertex collections upfront. This is required for traversals and
+path searches using collection sets in cluster deployments. Declare the
+collection of the start vertex as well if it's not declared already
+(like by a `FOR` loop).
+
 ## Examples
 
-You can load the `kShortestPathsGraph` example graph to get a named graph that
+You can load the [`kShortestPathsGraph`](../../graphs/example-graphs.md#k-shortest-paths-graph)
+example graph to get a named graph that
 reflects some possible train connections in Europe and North America.
 
-![Train Connection Map](../../../../images/train_map.png)
+{{< embed-svg "train-map-europe" >}}
+
+{{< embed-svg "train-map-north-america" >}}
 
 ```js
 ---

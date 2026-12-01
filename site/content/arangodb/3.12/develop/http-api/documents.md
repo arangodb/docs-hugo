@@ -1,9 +1,9 @@
 ---
-title: HTTP interface for documents
+title: Document HTTP API
 menuTitle: Documents
 weight: 30
 description: >-
-  The HTTP API for documents lets you create, read, update, and delete documents
+  The HTTP interface for documents lets you create, read, update, and delete documents
   in collections, either one or multiple at a time
 ---
 The basic operations for documents are mapped to the standard HTTP methods:
@@ -17,35 +17,31 @@ The basic operations for documents are mapped to the standard HTTP methods:
 
 ## Addresses of documents
 
-Any document can be retrieved using its unique URI:
-
-```
-http://server:port/_api/document/<document-identifier>
-```
-
-For example, assuming that the document identifier is `demo/362549736`, then the URL
-of that document is:
-
-```
-http://localhost:8529/_api/document/demo/362549736
-```
-
-The above URL schema does not specify a [database name](../../concepts/data-structure/databases.md#database-names)
-explicitly, so the default `_system` database is used. To explicitly specify the
-database context, use the following URL schema:
+Any document can be retrieved using its unique URL:
 
 ```
 http://server:port/_db/<database-name>/_api/document/<document-identifier>
 ```
 
-For example, using a database called `mydb`:
+A document identifier is composed of the collection name, a forward slash (`/`),
+and the document key. The key is unique within a collection, and the identifier
+is unique within a database.
+
+For example, assume that ArangoDB runs locally, the document key is `362549736`,
+the document is in the `demo` collection, and the collection is in the `mydb`
+database. The document identifier is `demo/362549736` and the URL of the
+document is the following:
 
 ```
 http://localhost:8529/_db/mydb/_api/document/demo/362549736
 ```
 
+The above URL specifies a [database name](../../concepts/data-structure/databases.md#database-names)
+explicitly. If you omit `/_db/<database-name>`, then the default `_system`
+database is used. This is the same as explicitly specifying `/_db/_system`.
+
 {{< tip >}}
-Many examples in the documentation use the short URL format (and thus the
+Examples in the documentation may use the short URL format (and thus the
 `_system` database) for brevity.
 {{< /tip >}}
 
@@ -84,6 +80,15 @@ paths:
         - `_id`, containing the document identifier with the format `<collection-name>/<document-key>`.
         - `_key`, containing the document key that uniquely identifies a document within the collection.
         - `_rev`, containing the document revision.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
       parameters:
         - name: database-name
           in: path
@@ -247,6 +252,15 @@ paths:
         Like `GET`, but only returns the header fields and not the body. You
         can use this call to get the current revision of a document or check if
         the document was deleted.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
       parameters:
         - name: database-name
           in: path
@@ -404,6 +418,17 @@ paths:
         If the query parameter `returnNew` is `true`, then, for each
         generated document, the complete new document is returned under
         the `new` attribute in the result.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -442,7 +467,7 @@ paths:
           description: |
             Whether to additionally include the complete previous document under the
             `old` attribute in the result. Only available if the `overwriteMode`
-            parameter is to `"update"` or `"replace"`, or if `overwrite` is set to `true`.
+            parameter is set to `"update"` or `"replace"`, or if `overwrite` is set to `true`.
           schema:
             type: boolean
             default: false
@@ -492,6 +517,10 @@ paths:
               return a unique constraint violation error so that the insert operation
               fails. This is also the default behavior in case the overwrite mode is
               not set, and the `overwrite` flag is `false` or not set either.
+
+              Note that operations with `overwriteMode` other than `"conflict"` require
+              a `_key` attribute in the request payload, therefore they can only be
+              performed on collections sharded by `_key`.
           schema:
             type: string
             enum: [ignore, replace, update, conflict]
@@ -861,6 +890,17 @@ paths:
 
         If the document does not exist, then a *HTTP 404* is returned and the
         body of the response contains an error document.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -1201,6 +1241,17 @@ paths:
 
         If the document does not exist, then a *HTTP 404* is returned and the
         body of the response contains an error document.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -1519,6 +1570,17 @@ paths:
         If the query parameter `returnOld` is `true`, then
         the complete previous revision of the document
         is returned under the `old` attribute in the result.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -1801,6 +1863,18 @@ paths:
         - `_id`, containing the document identifier with the format `<collection-name>/<document-key>`.
         - `_key`, containing the document key that uniquely identifies a document within the collection.
         - `_rev`, containing the document revision.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -1971,6 +2045,17 @@ paths:
         error codes and how often each kind of error occurred. For example,
         `1200:17,1205:10` means that in 17 cases the error 1200 ("revision conflict")
         has happened, and in 10 cases the error 1205 ("illegal document handle").
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -2009,7 +2094,7 @@ paths:
           description: |
             Whether to additionally include the complete previous document under the
             `old` attribute in the result. Only available if the `overwriteMode`
-            parameter is to `"update"` or `"replace"`, or if `overwrite` is set to `true`.
+            parameter is set to `"update"` or `"replace"`, or if `overwrite` is set to `true`.
           schema:
             type: boolean
             default: false
@@ -2060,6 +2145,10 @@ paths:
               return a unique constraint violation error so that the insert operation
               fails. This is also the default behavior in case the overwrite mode is
               not set, and the `overwrite` flag is `false` or not set either.
+
+              Note that operations with `overwriteMode` other than `"conflict"` require
+              a `_key` attribute in the request payload, therefore they can only be
+              performed on collections sharded by `_key`.
           schema:
             type: string
             enum: [ignore, replace, update, conflict]
@@ -2325,6 +2414,17 @@ paths:
         error codes and how often each kind of error occurred. For example,
         `1200:17,1205:10` means that in 17 cases the error 1200 ("revision conflict")
         has happened, and in 10 cases the error 1205 ("illegal document handle").
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -2567,6 +2667,17 @@ paths:
         error codes and how often each kind of error occurred. For example,
         `1200:17,1205:10` means that in 17 cases the error 1200 ("revision conflict")
         has happened, and in 10 cases the error 1205 ("illegal document handle").
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -2807,6 +2918,17 @@ paths:
         error codes and how often each kind of error occurred. For example,
         `1200:17,1205:10` means that in 17 cases the error 1200 ("revision conflict")
         has happened, and in 10 cases the error 1205 ("illegal document handle").
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path

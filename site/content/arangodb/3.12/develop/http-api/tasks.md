@@ -1,9 +1,9 @@
 ---
-title: HTTP interface for tasks
+title: Task HTTP API
 menuTitle: Tasks
 weight: 85
 description: >-
-  The HTTP API for tasks lets you manage the periodic or timed execution of
+  The HTTP interface for tasks lets you manage the periodic or timed execution of
   server-side JavaScript code
 ---
 {{< warning >}}
@@ -23,6 +23,13 @@ paths:
       deprecated: true
       description: |
         Fetches all existing tasks on the server.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -30,7 +37,7 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database.
           schema:
             type: string
@@ -124,6 +131,13 @@ paths:
       deprecated: true
       description: |
         fetches one existing task on the server specified by `id`
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -131,7 +145,7 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database.
           schema:
             type: string
@@ -214,7 +228,7 @@ var response = logCurlRequest('GET', url + "/testTask");
 
 assert(response.code === 200);
 logJsonResponse(response);
-
+~internal.arango.DELETE("/_api/tasks/testTask");
 ```
 
 ```curl
@@ -244,6 +258,14 @@ paths:
       deprecated: true
       description: |
         Creates a new task with a generated identifier.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -385,6 +407,14 @@ paths:
         Registers a new task with the specified ID.
 
         Not compatible with load balancers.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -533,6 +563,14 @@ paths:
       deprecated: true
       description: |
         Deletes the task identified by `id` on the server.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -540,7 +578,7 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has administrate access
+            as the user account you authenticate with has `rw` access
             to this database.
           schema:
             type: string

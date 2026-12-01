@@ -1,9 +1,9 @@
 ---
-title: HTTP interface for indexes
+title: Index HTTP API
 menuTitle: Indexes
 weight: 55
 description: >-
-  The HTTP API for indexes lets you create, delete, and list indexes
+  The HTTP interface for indexes lets you create, delete, and list indexes
 # Undocumented on purpose:
 #   POST /_api/index/sync-caches  (internal)
 ---
@@ -15,14 +15,15 @@ is prefixed with a collection name and a forward slash (`/`) to identify an
 index within a database.
 
 ```
-http://server:port/_api/index/<collection-name>/<index-identifier>
+http://server:port/_db/<database-name>/_api/index/<collection-name>/<index-identifier>
 ```
 
-For example, assume that the full index identifier is `demo/63563528`, then the
-URL of that index is as follows:
+For example, assume ArangoDB runs locally, the full index identifier is
+`demo/63563528`, and it is in the `mydb` database. The URL of that index is the
+following:
 
 ```
-http://localhost:8529/_api/index/demo/63563528
+http://localhost:8529/_db/mydb/_api/index/demo/63563528
 ```
 
 ## List all indexes of a collection
@@ -37,6 +38,19 @@ paths:
         index descriptions for the given collection. The same information is also
         available in the `identifiers` attribute as an object with the index identifiers
         as object keys.
+
+        The user account you authenticate with needs at least `ro` access to
+        the collection. In cluster deployments, Coordinators didn't check
+        this access level for all requests up to v3.12.12.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -68,6 +82,11 @@ paths:
             Whether to include hidden indexes in the result. Internal indexes
             (such as `arangosearch`) and ones that are currently built in the
             background are hidden.
+
+            From v3.12.10 onward, this option additionally makes vector indexes
+            report a `shards` attribute with the per-shard `trainingState`,
+            `error`, and `resolvedNLists`. See
+            [Check the number of centroids of a trained index](../../../indexes-and-search/indexing/working-with-indexes/vector-indexes.md#check-the-number-of-centroids-of-a-trained-index).
           schema:
             type: boolean
             default: false
@@ -75,6 +94,10 @@ paths:
         '200':
           description: |
             returns a JSON object containing a list of indexes on that collection.
+        '403':
+          description: |
+            The user account you authenticate with has `none` access to the
+            collection.
       tags:
         - Indexes
 ```
@@ -121,6 +144,19 @@ paths:
         All other attributes are type-dependent. For example, some indexes provide
         `unique` or `sparse` flags, whereas others don't. Some indexes also provide
         a selectivity estimate in the `selectivityEstimate` attribute of the result.
+
+        The user account you authenticate with needs at least `ro` access to
+        the collection. In cluster deployments, Coordinators didn't check
+        this access level for all requests up to v3.12.12.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -141,6 +177,10 @@ paths:
         '200':
           description: |
             If the index exists, then a *HTTP 200* is returned.
+        '403':
+          description: |
+            The user account you authenticate with has `none` access to the
+            collection.
         '404':
           description: |
             If the index does not exist, then a *HTTP 404*
@@ -252,6 +292,18 @@ paths:
         The optional attribute **inBackground** can be set to `true` to keep the
         collection/shards available for write operations by not using an exclusive
         write lock for the duration of the index creation.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:<collection>"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -303,6 +355,20 @@ paths:
       operationId: deleteIndex
       description: |
         Deletes an index with `index-id`.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteMeta
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:<collection>"
+          if: on a single server
       parameters:
         - name: database-name
           in: path

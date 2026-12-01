@@ -1,9 +1,9 @@
 ---
-title: HTTP interface for jobs
+title: Job HTTP API
 menuTitle: Jobs
 weight: 80
 description: >-
-  The HTTP API for jobs lets you access the results of asynchronously executed
+  The HTTP interface for jobs lets you access the results of asynchronously executed
   requests and check the status of such jobs
 # All /_api/job* endpoints are also available via /_admin/job*
 ---
@@ -29,6 +29,13 @@ paths:
         If the result is not available yet or if the job is not known (anymore),
         the additional header is not present and you can tell the status from
         the HTTP status code.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -36,7 +43,7 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database.
           schema:
             type: string
@@ -228,6 +235,15 @@ paths:
       description: |
         Cancels the currently running job identified by `job-id`. Note that it still
         might take some time to actually cancel the running async job.
+
+        If you cancel an ongoing AQL query job, the query gets killed.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -235,7 +251,7 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database.
           schema:
             type: string
@@ -258,10 +274,9 @@ paths:
                   - result
                 properties:
                   result:
-                    description: |
-                      Always `true`.
+                    description: ''
                     type: boolean
-                    example: true
+                    const: true
         '400':
           description: |
             The `job-id` is missing in the request or has an invalid value.
@@ -376,6 +391,16 @@ paths:
         specific job.
         Clients can use this method to perform an eventual garbage collection of job
         results.
+
+        If you delete the result of an ongoing AQL query job, this does not kill
+        the query but leaves it running and discards the results when it finishes.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -383,7 +408,7 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database.
           schema:
             type: string
@@ -424,10 +449,9 @@ paths:
                   - result
                 properties:
                   result:
-                    description: |
-                      Always `true`.
+                    description: ''
                     type: boolean
-                    example: true
+                    const: true
         '400':
           description: |
             The `job-id` is missing in the request or has an invalid value.
@@ -592,6 +616,13 @@ paths:
 
         - The IDs of async jobs with a specific status
         - The processing status of a specific async job
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -599,7 +630,7 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database.
           schema:
             type: string
@@ -736,8 +767,7 @@ logRawResponse(response);
 ```curl
 ---
 description: |-
-  Querying the status of a pending job:
-  (therefore we create a long running job...)
+  Querying the status of a pending job while a long-running job is executing:
 name: job_getStatusById_02
 ---
 var url = "/_api/transaction";
@@ -824,8 +854,8 @@ var response = logCurlRequest('GET', url);
 assert(response.code === 200);
 logJsonResponse(response);
 
-url = '/_api/job/' + queryId
-var response = logCurlRequest('DELETE', url, "");
+url = '/_api/job/' + queryId + '/cancel'
+var response = logCurlRequest('PUT', url, "");
 assert(response.code === 200);
 logJsonResponse(response);
 ```

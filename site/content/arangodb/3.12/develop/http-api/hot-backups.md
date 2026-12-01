@@ -1,5 +1,5 @@
 ---
-title: HTTP interface for Hot Backups
+title: Hot Backups HTTP API
 menuTitle: Hot Backups
 weight: 120
 description: >-
@@ -45,6 +45,12 @@ paths:
         guarantee consistency. Note that the backup at first resides on the
         same machine and hard drive as the original data. Make sure to upload
         it to a remote site for an actual backup.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
+        - action: db:AdminBackup
       requestBody:
         content:
           application/json:
@@ -141,6 +147,12 @@ paths:
         Restores a consistent local backup from a
         snapshot in time, with a given id. The backup snapshot must reside on
         the ArangoDB service locally.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
+        - action: db:AdminBackup
       requestBody:
         content:
           application/json:
@@ -201,18 +213,20 @@ body = {
 // will work again:
 var startTime = require("internal").time();
 var failureSeen = false;
-while (require("internal").time() - startTime < 10) {
+while (require("internal").time() - startTime < 30) {
   try {
     // GET can throw exceptions
     var r = internal.arango.GET("/_api/version");
     if (r.error === true) {
       failureSeen = true;
-    } else {
-      if (failureSeen) {
-        break;
-      }
+    } else if (failureSeen) {
+      // Reconnected after the restart: stop as soon as a request succeeds.
+      break;
     }
   } catch(err) {
+    // An exception means the connection dropped, i.e. the restart is underway.
+    // Count it as the failure we must observe before accepting a later success.
+    failureSeen = true;
   }
   require("internal").wait(0.1);
 }
@@ -228,6 +242,12 @@ paths:
       operationId: deleteBackup
       description: |
         Delete a specific local backup identified by the given `id`.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
+        - action: db:AdminBackup
       requestBody:
         content:
           application/json:
@@ -287,6 +307,12 @@ paths:
       operationId: listBackups
       description: |
         Lists all locally found backups.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
+        - action: db:AdminBackup
       requestBody:
         content:
           application/json:
@@ -369,6 +395,12 @@ paths:
         Upload a specific local backup to a remote repository, or query
         progress on a previously scheduled upload operation, or abort
         a running upload operation.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
+        - action: db:AdminBackup
       requestBody:
         content:
           application/json:
@@ -522,6 +554,12 @@ paths:
         Download a specific local backup from a remote repository, or query
         progress on a previously scheduled download operation, or abort
         a running download operation.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
+        - action: db:AdminBackup
       requestBody:
         content:
           application/json:
@@ -607,16 +645,17 @@ var backup = hotbackup.create();
 var upload = hotbackup.upload(backup.id, "local://tmp/backups",
                               {local:{type:"local"}});
 // Wait until upload complete:
-for (var count = 0; count < 30; ++count) {
+for (var count = 0; count < 150; ++count) {
   var progress = hotbackup.uploadProgress(upload.uploadId);
   try {
-    if (progress.DBServers.SNGL.Status === "COMPLETED") {
+    if (progress.DBServers.SNGL.Status !== "STARTED") {
       break;
     }
   } catch(e) {
   }
-  internal.wait(0.5);
+  internal.wait(0.1);
 }
+assert(progress.DBServers.SNGL.Status === "COMPLETED");
 hotbackup.delete(backup.id);
 var url = "/_admin/backup/download";
 body = {"id" : backup.id,
@@ -663,16 +702,17 @@ var body = {"id" : backup.id,
 var upload = hotbackup.upload(backup.id, "local://tmp/backups",
                               {local:{type:"local"}});
 // Wait until upload complete:
-for (var count = 0; count < 30; ++count) {
+for (var count = 0; count < 150; ++count) {
   var progress = hotbackup.uploadProgress(upload.uploadId);
   try {
-    if (progress.DBServers.SNGL.Status === "COMPLETED") {
+    if (progress.DBServers.SNGL.Status !== "STARTED") {
       break;
     }
   } catch(e) {
   }
-  internal.wait(0.5);
+  internal.wait(0.1);
 }
+assert(progress.DBServers.SNGL.Status === "COMPLETED");
 hotbackup.delete(backup.id);
 var download = hotbackup.download(backup.id, "local://tmp/backups",
                                   {local:{type:"local"}});

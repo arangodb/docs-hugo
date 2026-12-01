@@ -1,0 +1,17 @@
+{{ $content := .Inner -}}
+{{ $title := or (.Get "title") (.Get 0) -}}
+{{ $icon := .Get "icon" -}}
+{{ $id := .Get "id" -}}
+{{ if and .Parent (eq .Parent.Name "steps") -}}
+  {{ if not (.Parent.Store.Get "steps") -}}
+    {{ .Parent.Store.Set "steps" slice -}}
+  {{ end -}}
+  {{ $.Parent.Store.Add "steps" (dict
+    "title"   (trim ($title | default "") " ")
+    "content" $content
+    "icon"    $icon
+    "id"      $id
+  ) -}}
+{{ else -}}
+  {{ errorf "[%s] %q: step shortcode must be nested directly inside a steps shortcode" site.Language.Lang .Page.Path -}}
+{{ end -}}

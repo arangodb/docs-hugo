@@ -1,8 +1,9 @@
 ---
-title: HTTP interface for TTL (time-to-live) indexes
+title: TTL (time-to-live) index HTTP API
 menuTitle: TTL
 weight: 15
-description: ''
+description: >-
+  HTTP interface reference for creating indexes of type `ttl`
 ---
 ## Create a TTL index
 
@@ -14,6 +15,18 @@ paths:
       description: |
         Creates a time-to-live (TTL) index for the collection `collection-name` if it
         does not already exist.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:<collection>"
+          if: on a single server
       parameters:
         - name: database-name
           in: path

@@ -92,7 +92,7 @@ Note that the database specified by `name` must already exist.
 Changing the database might be disallowed in some contexts, for example,
 in server-side actions (including Foxx).
 
-When performing this command from arangosh, the current credentials (username
+When performing this command from _arangosh_, the current credentials (username
 and password) will be re-used. These credentials might not be valid to
 connect to the database specified by `name`. Additionally, the database can
 be accessed from certain endpoints only. In this case, switching the
@@ -513,7 +513,7 @@ description: ''
 ---
 var coll = db._create("users", { keyOptions: { allowUserKeys: false } });
 db.users.save({ name: "user 1" });
-db.users.save({ name: "user 2", _key: "myuser" }); // xpError(ERROR_ARANGO_DOCUMENT_KEY_UNEXPECTED)
+db.users.save({ name: "user 2", _key: "myuser" }); // expectedError(ERROR_ARANGO_DOCUMENT_KEY_UNEXPECTED)
 db.users.save({ name: "user 3" });
 ~db._drop("users");
 ```
@@ -830,7 +830,7 @@ description: ''
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
 a2 = db._update(a1, { b : 2 });
-a3 = db._update(a1, { c : 3 }); // xpError(ERROR_ARANGO_CONFLICT);
+a3 = db._update(a1, { c : 3 }); // expectedError(ERROR_ARANGO_CONFLICT);
 ~db._drop("example");
 ```
 
@@ -916,7 +916,7 @@ description: ''
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
 a2 = db._replace(a1, { a : 2 });
-a3 = db._replace(a1, { a : 3 });  // xpError(ERROR_ARANGO_CONFLICT);
+a3 = db._replace(a1, { a : 3 });  // expectedError(ERROR_ARANGO_CONFLICT);
 ~db._drop("example");
 ```
 
@@ -998,8 +998,8 @@ description: ''
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
 db._remove(a1);
-db._remove(a1); // xpError(ERROR_ARANGO_DOCUMENT_NOT_FOUND);
-db._remove(a1, {overwrite: true}); // xpError(ERROR_ARANGO_DOCUMENT_NOT_FOUND);
+db._remove(a1); // expectedError(ERROR_ARANGO_DOCUMENT_NOT_FOUND);
+db._remove(a1, {overwrite: true}); // expectedError(ERROR_ARANGO_DOCUMENT_NOT_FOUND);
 ~db._drop("example");
 ```
 
@@ -1013,9 +1013,9 @@ description: ''
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
 a2 = db._replace(a1, { a : 2 });
-db._remove(a1); // xpError(ERROR_ARANGO_CONFLICT)
+db._remove(a1); // expectedError(ERROR_ARANGO_CONFLICT)
 db._remove(a1, {overwrite: true});
-db._document(a1); // xpError(ERROR_ARANGO_DOCUMENT_NOT_FOUND)
+db._document(a1); // expectedError(ERROR_ARANGO_DOCUMENT_NOT_FOUND)
 ~db._drop("example");
 ```
 
@@ -1042,11 +1042,10 @@ Creates a new View and returns a [_view_ object](view-object.md).
 same name may already exist in the current database. For information about the
 naming constraints for Views, see [View names](../../../concepts/data-structure/views.md#view-names).
 
-`type` must be the string `"arangosearch"`, as it is currently the only
-supported View type.
+`type` must be the string `"arangosearch"` or `"search-alias"`.
 
 `properties` is an optional object containing View configuration specific
-to each View-type.
+to each View type:
 - [`arangosearch` View definition](../../../indexes-and-search/arangosearch/arangosearch-views-reference.md#view-definitionmodification)
 - [`search-alias` View definition](../../../indexes-and-search/arangosearch/search-alias-views-reference.md#view-definition)
 

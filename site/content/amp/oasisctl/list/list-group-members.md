@@ -1,7 +1,8 @@
 ---
-title: List Group Members with `oasisctl`
+title: List Group Members with _oasisctl_
 menuTitle: List Group Members
-weight: 21
+weight: 22
+# This is a generated file, DO NOT MODIFY directly!
 ---
 
 List members of a group the authenticated user is a member of

@@ -1,10 +1,10 @@
 ---
-title: HTTP interface for user-defined AQL functions
+title: User-defined AQL functions HTTP API
 menuTitle: User-defined AQL functions
 weight: 15
 description: >-
-  The HTTP API for user-defined functions (UDFs) lets you add, delete, and list
-  registered AQL extensions
+  You can add, delete, and list user-defined functions (UDFs) with the
+  HTTP interface
 ---
 AQL user functions are a means to extend the functionality
 of ArangoDB's query language (AQL) with user-defined JavaScript code.
@@ -37,6 +37,17 @@ paths:
 
         In case of success, HTTP 200 is returned.
         If the function isn't valid etc. HTTP 400 including a detailed error message will be returned.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:_aqlfunctions"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_aqlfunctions"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -200,6 +211,17 @@ paths:
       description: |
         Deletes an existing user-defined function (UDF) or function group identified by
         `name` from the current database.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:_aqlfunctions"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_aqlfunctions"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -377,6 +399,15 @@ paths:
         current database.
 
         The call returns a JSON array with status codes and all user functions found under `result`.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_aqlfunctions"
       parameters:
         - name: database-name
           in: path

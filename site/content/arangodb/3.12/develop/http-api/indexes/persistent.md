@@ -1,8 +1,9 @@
 ---
-title: HTTP interface for persistent indexes
+title: Persistent index HTTP API
 menuTitle: Persistent
 weight: 5
-description: ''
+description: >-
+  HTTP interface reference for creating indexes of type `persistent`
 ---
 {{< info >}}
 The index types `hash` and `skiplist` are aliases for the `persistent` index
@@ -34,6 +35,18 @@ paths:
         {{</* info */>}}
         Unique indexes on non-shard keys are not supported in cluster deployments.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:<collection>"
+          if: on a single server
       parameters:
         - name: database-name
           in: path

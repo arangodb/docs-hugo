@@ -1,5 +1,5 @@
 ---
-title: Driver setup
+title: Java Driver Setup
 menuTitle: Driver Setup
 weight: 5
 description: >-
@@ -9,12 +9,12 @@ aliases:
   - ../../../../arangodb/3.11/develop/drivers/java/reference-version-6/driver-setup
   - ../../../../arangodb/3.12/develop/drivers/java/reference-version-6/driver-setup
   - ../../../../arangodb/stable/develop/drivers/java/reference-version-6/driver-setup
-  - ../../../../arangodb/4.0/develop/drivers/java/reference-version-6/driver-setup
+  - ../../../../arangodb/4.x/develop/drivers/java/reference-version-6/driver-setup
   - ../../../../arangodb/devel/develop/drivers/java/reference-version-6/driver-setup
   - ../../../../arangodb/3.11/develop/drivers/java/reference-version-7/driver-setup
   - ../../../../arangodb/3.12/develop/drivers/java/reference-version-7/driver-setup
   - ../../../../arangodb/stable/develop/drivers/java/reference-version-7/driver-setup
-  - ../../../../arangodb/4.0/develop/drivers/java/reference-version-7/driver-setup
+  - ../../../../arangodb/4.x/develop/drivers/java/reference-version-7/driver-setup
   - ../../../../arangodb/devel/develop/drivers/java/reference-version-7/driver-setup
 ---
 The driver can be configured and instantiated using `com.arangodb.ArangoDB.Builder`:
@@ -299,7 +299,8 @@ ArangoDB arangoDB = new ArangoDB.Builder()
 
 ## Active Failover
 
-In case of an _Active Failover_ deployment (up to ArangoDB v3.11), the driver
+In case of an _Active Failover_ deployment
+(up to ArangoDB v3.11, excluding 3.11 OEM LTS), the driver
 should be configured in the following way:
 - The load balancing strategy must be set to `LoadBalancingStrategy.NONE` (default)
 - `acquireHostList` should be set to `true`

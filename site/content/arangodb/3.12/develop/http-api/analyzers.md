@@ -1,17 +1,11 @@
 ---
-title: HTTP interface for Analyzers
+title: Analyzer HTTP API
 menuTitle: Analyzers
 weight: 65
 description: >-
-  The HTTP API for Analyzers lets you create and delete Analyzers, as well as
+  The HTTP interface for Analyzers lets you create and delete Analyzers, as well as
   list all or get specific Analyzers with all their settings
 ---
-The RESTful API for managing ArangoSearch Analyzers is accessible via the
-`/_api/analyzer` endpoint.
-
-See the description of [Analyzers](../../indexes-and-search/analyzers.md) for an
-introduction and the available types, properties and features.
-
 ## Create an Analyzer
 
 ```openapi
@@ -21,6 +15,22 @@ paths:
       operationId: createAnalyzer
       description: |
         Creates a new Analyzer based on the provided configuration.
+
+        See the description of [Analyzers](../../indexes-and-search/analyzers.md)
+        for an introduction and the available types, properties and features.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:analyzer:{database-name}:<analyzer>"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:_analyzers"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_analyzers"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -117,6 +127,15 @@ paths:
         - `type`: the Analyzer type
         - `properties`: the properties used to configure the specified type
         - `features`: the set of features to set on the Analyzer generated fields
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:analyzer:{database-name}:{analyzer-name}"
       parameters:
         - name: database-name
           in: path
@@ -181,6 +200,17 @@ paths:
         - `type`: the Analyzer type
         - `properties`: the properties used to configure the specified type
         - `features`: the set of features to set on the Analyzer generated fields
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:analyzer:{database-name}:<analyzer>"
+        - action: db:Read
+          resource: "db:database:_system"
       parameters:
         - name: database-name
           in: path
@@ -228,6 +258,19 @@ paths:
         the following attributes:
         - `error`: `false`
         - `name`: The name of the removed Analyzer
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:analyzer:{database-name}:{analyzer-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:_analyzers"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_analyzers"
+          if: on a single server
       parameters:
         - name: database-name
           in: path

@@ -1,9 +1,6 @@
 <head>
   <title>
-    {{- if and .Title (not (eq .Title .Site.Title)) -}}
-      {{ .Title | markdownify | plainify | safeHTML }} {{ default "::" .Site.Params.titleSeparator }} {{/* whitespace-control*/ -}}
-    {{ end -}}
-    {{ .Site.Title -}}
+    {{- partial "title.html" . -}}
   </title>
   {{ $isProduction := eq site.BaseURL "https://docs.arango.ai/" -}}
   {{ if $isProduction -}}
@@ -12,6 +9,7 @@
 
   {{ partialCached "stylesheet.html" . -}}
   {{ partial "meta.html" . -}}
+  {{ partial "structured-data.html" . -}}
 
   <link rel="alternate" type="text/markdown" href="/llms.txt" title="llms.txt documentation index" />
   {{ if .OutputFormats.Get "md" -}}

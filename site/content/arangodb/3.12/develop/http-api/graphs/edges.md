@@ -1,9 +1,9 @@
 ---
-title: HTTP interface for edges
+title: Edge HTTP API
 menuTitle: Edges
 weight: 10
 description: >-
-  The Edge API lets you retrieve the connected edges of a single node,
+  The edge HTTP interface lets you retrieve the connected edges of a single node,
   optionally restricted to incoming or outgoing edges
 # Undocumented on purpose:
 #   POST /_api/edges/{coll}  (internal)
@@ -35,6 +35,15 @@ paths:
       description: |
         Returns an array of edges starting or ending in the node identified by
         `vertex`.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection}"
       parameters:
         - name: database-name
           in: path

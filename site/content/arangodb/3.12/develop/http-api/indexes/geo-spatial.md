@@ -1,8 +1,9 @@
 ---
-title: HTTP interface for geo-spatial indexes
+title: Geo-spatial index HTTP API
 menuTitle: Geo-Spatial
 weight: 25
-description: ''
+description: >-
+  HTTP interface reference for creating indexes of type `geo`
 ---
 ## Create a geo-spatial index
 
@@ -18,6 +19,18 @@ paths:
         Geo indexes are always sparse, meaning that documents that do not contain
         the index attributes or have non-numeric values in the index attributes
         will not be indexed.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:<collection>"
+          if: on a single server
       parameters:
         - name: database-name
           in: path

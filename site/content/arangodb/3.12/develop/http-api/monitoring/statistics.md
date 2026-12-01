@@ -1,5 +1,5 @@
 ---
-title: HTTP interface for server statistics
+title: Statistics HTTP API
 menuTitle: Statistics
 weight: 10
 description: >-
@@ -47,6 +47,12 @@ paths:
         expect in a cluster setup using a single Coordinator querying this Coordinator.
         Just with the difference that cluster transactions have no notion of
         intermediate commits and will not increase the value.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminMonitoring
       parameters:
         - name: database-name
           in: path
@@ -54,9 +60,9 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database. If the `--server.harden` startup option is enabled,
-            administrate access to the `_system` database is required.
+            `rw` access to the `_system` database is required.
           schema:
             type: string
       responses:
@@ -578,6 +584,12 @@ paths:
         - `type`: Either `current`, `accumulated`, or `distribution`.
         - `cuts`: The distribution vector.
         - `units`: Units in which the figure is measured.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminMonitoring
       parameters:
         - name: database-name
           in: path
@@ -585,9 +597,9 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database. If the `--server.harden` startup option is enabled,
-            administrate access to the `_system` database is required.
+            `rw` access to the `_system` database is required.
           schema:
             type: string
       responses:

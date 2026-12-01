@@ -8,11 +8,14 @@ import (
 	"os"
 	"os/exec"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 
+	"github.com/arangodb/docs/migration-tools/arangoproxy/internal/arangosh"
 	"github.com/arangodb/docs/migration-tools/arangoproxy/internal/format"
 	"github.com/arangodb/docs/migration-tools/arangoproxy/internal/models"
+	"github.com/arangodb/docs/migration-tools/arangoproxy/internal/utils"
 	"gopkg.in/yaml.v3"
 )
 
@@ -20,18 +23,14 @@ type CommonService struct{}
 
 var commonService = CommonService{}
 
-func (service CommonService) arangosh(name, code, filepath string, repository models.Repository, exampleChannel chan map[string]interface{}) {
-	exampleData := map[string]interface{}{
-		"name":       name,
-		"code":       code,
-		"filepath":   filepath,
-		"repository": repository,
-	}
-	exampleChannel <- exampleData
+// arangosh runs the example in the arangosh process of the repository and returns
+// the output (the examples of a repository run one at a time)
+func (service CommonService) arangosh(name, code, filepath string, repository models.Repository) string {
+	return arangosh.Run(name, code, filepath, repository)
 }
 
 func (service CommonService) saveCache(request string, response models.ExampleResponse, cacheChannel chan map[string]interface{}) {
-	if response.Options.SaveCache == "false" || strings.Contains(response.Output, "ERRORD") {
+	if response.Options.SaveCache == "false" || strings.Contains(response.Output, utils.MarkerError) {
 		return
 	}
 
@@ -43,18 +42,17 @@ func (service CommonService) saveCache(request string, response models.ExampleRe
 
 type JSService struct{}
 
-func (service JSService) Execute(request models.Example, cacheChannel chan map[string]interface{}, exampleChannel chan map[string]interface{}, outputChannel chan string) (res models.ExampleResponse) {
+func (service JSService) Execute(request models.Example, cacheChannel chan map[string]interface{}) (res models.ExampleResponse) {
 	repository, err := models.GetRepository(request.Options.Type, request.Options.Version)
 	models.Logger.Debug("[%s] Chosen repository: %s", request.Options.Name, repository.Version)
 	if err != nil {
 		responseMsg := fmt.Sprintf("A server for version %s has not been used during generation", request.Options.Version)
 		res = *models.NewExampleResponse(request.Code, responseMsg, request.Options)
+		res.NoServer = true
 		return
 	}
 
-	commonService.arangosh(request.Options.Name, request.Code, request.Options.Position, repository, exampleChannel)
-
-	arangoshResult := <-outputChannel
+	arangoshResult := commonService.arangosh(request.Options.Name, request.Code, request.Options.Position, repository)
 	res = *models.NewExampleResponse(request.Code, arangoshResult, request.Options)
 
 	commonService.saveCache(request.Base64Request, res, cacheChannel)
@@ -66,7 +64,7 @@ type CurlService struct{}
 
 var curlFormatter = format.CurlFormatter{}
 
-func (service CurlService) Execute(request models.Example, cacheChannel chan map[string]interface{}, exampleChannel chan map[string]interface{}, outputChannel chan string) (res models.ExampleResponse, err error) {
+func (service CurlService) Execute(request models.Example, cacheChannel chan map[string]interface{}) (res models.ExampleResponse, err error) {
 	commands := curlFormatter.FormatCommand(request.Code)
 
 	repository, err := models.GetRepository(request.Options.Type, request.Options.Version)
@@ -74,12 +72,11 @@ func (service CurlService) Execute(request models.Example, cacheChannel chan map
 	if err != nil {
 		responseMsg := fmt.Sprintf("A server for version %s has not been used during generation", request.Options.Version)
 		res = *models.NewExampleResponse(request.Code, responseMsg, request.Options)
+		res.NoServer = true
 		return
 	}
 
-	commonService.arangosh(request.Options.Name, commands, request.Options.Position, repository, exampleChannel)
-
-	arangoshResult := <-outputChannel
+	arangoshResult := commonService.arangosh(request.Options.Name, commands, request.Options.Position, repository)
 
 	curlRequest, curlOutput, err := curlFormatter.FormatCurlOutput(arangoshResult, string(request.Options.Render))
 	if err != nil {
@@ -97,14 +94,15 @@ type AQLService struct{}
 
 var AQLFormatter = format.AQLFormatter{}
 
-func (service AQLService) Execute(request models.Example, cacheChannel chan map[string]interface{}, exampleChannel chan map[string]interface{}, outputChannel chan string) (res models.AQLResponse) {
-	commands := AQLFormatter.FormatRequestCode(request.Code, request.Options.BindVars)
+func (service AQLService) Execute(request models.Example, cacheChannel chan map[string]interface{}) (res models.AQLResponse) {
+	commands := AQLFormatter.FormatRequestCode(request.Code, request.Options.BindVars, request.Options.QueryOptions, request.Options.Explain)
 
 	repository, err := models.GetRepository(request.Options.Type, request.Options.Version)
 	models.Logger.Debug("[%s] Chosen repository: %s", request.Options.Name, repository.Version)
 	if err != nil {
 		responseMsg := fmt.Sprintf("A server for version %s has not been used during generation", request.Options.Version)
 		res.ExampleResponse.Input, res.ExampleResponse.Options, res.ExampleResponse.Output = request.Code, request.Options, responseMsg
+		res.NoServer = true
 		return
 	}
 
@@ -114,11 +112,11 @@ func (service AQLService) Execute(request models.Example, cacheChannel chan map[
 		commands = removeDSCmd + "\n" + createDSCmd + "\n" + commands + "\n" + removeDSCmd
 	}
 
-	commonService.arangosh(request.Options.Name, commands, request.Options.Position, repository, exampleChannel)
-
-	arangoshResult := <-outputChannel
+	arangoshResult := commonService.arangosh(request.Options.Name, commands, request.Options.Position, repository)
 
 	res.ExampleResponse.Input, res.ExampleResponse.Options = request.Code, request.Options
+
+	arangoshResult, res.ExampleResponse.Warnings = arangosh.ExtractWarnings(arangoshResult)
 
 	if strings.Contains(string(request.Options.Render), "output") {
 		res.ExampleResponse.Output = fmt.Sprintf("%s\n%s", res.Output, arangoshResult)
@@ -132,46 +130,49 @@ func (service AQLService) Execute(request models.Example, cacheChannel chan map[
 	return
 }
 
-// ArangoDB API version indices and path prefixes for versioned API (0-openapi.json, 1-openapi.json, 2-openapi.json).
-const (
-	ArangoDBAPIVersionV0           = "v0"
-	ArangoDBAPIVersionV1           = "v1"
-	ArangoDBAPIVersionExperimental = "experimental"
-)
+// The ArangoDB API versions (like v0, v1, experimental) are data-driven: each
+// docs version lists the ones it supports in the allowedAPIVersions field of
+// site/data/versions.yaml. Every API version name used there needs a tags file
+// site/data/openapi_tags/arangodb_<API-version>.yaml, and the assembled
+// specifications are written to site/data/<version>/openapi-<API-version>.json
 
-var arangoDBAPIVersionToIndex = map[string]int{
-	ArangoDBAPIVersionV0:           0,
-	ArangoDBAPIVersionV1:           1,
-	ArangoDBAPIVersionExperimental: 2,
-}
+// The unversioned API (no path prefix)
+const arangoDBAPIVersionUnprefixed = "v0"
 
-var arangoDBAPIVersionPrefix = map[int]string{
-	0: "",                          // v0: no prefix
-	1: "/_arango/v1",               // v1
-	2: "/_arango/experimental",     // experimental
-}
-
-// arangoDBVersionToAllowedIndices is populated from site/data/versions.yaml (allowedAPIVersions per version).
-var arangoDBVersionToAllowedIndices map[string][]int
-
-// arangoDBAllowedAPIVersionIndices returns which API version indices (0=v0, 1=v1, 2=experimental) are valid for a page version.
-// Uses arangoDBVersionToAllowedIndices from versions.yaml when set; otherwise falls back to default (all indices).
-func arangoDBAllowedAPIVersionIndices(pageVersion string) []int {
-	if indices, ok := arangoDBVersionToAllowedIndices[pageVersion]; ok && len(indices) > 0 {
-		return indices
+// arangoDBAPIVersionPrefix returns the path prefix of an ArangoDB API version,
+// e.g. /_arango/v1 for v1 and nothing for v0
+func arangoDBAPIVersionPrefix(apiVersion string) string {
+	if apiVersion == arangoDBAPIVersionUnprefixed {
+		return ""
 	}
-	return []int{0, 1, 2}
+	return "/_arango/" + apiVersion
 }
+
+// arangoDBOpenapiFileName returns the name of the OpenAPI file of an ArangoDB API version
+func arangoDBOpenapiFileName(apiVersion string) string {
+	return fmt.Sprintf("openapi-%s.json", apiVersion)
+}
+
+// arangoDBMapKey returns the key for OpenapiGlobalMap and OpenapiSpecCounter
+func arangoDBMapKey(pageVersion, apiVersion string) string {
+	return pageVersion + "_" + apiVersion
+}
+
+// The allowedAPIVersions per docs version name from site/data/versions.yaml
+var arangoDBAllowedAPIVersions map[string][]string
+
+// All API versions used in site/data/versions.yaml, in order of first occurrence
+var arangoDBKnownAPIVersions []string
 
 type OpenapiService struct{}
 
 var OpenapiFormatter = format.OpenapiFormatter{}
-var OpenapiGlobalMap map[string]interface{}      // key: "version_apiIndex" e.g. "3.12_0"
-var OpenapiServiceMap map[string]interface{}     // key: service name (e.g. "cypher2aql")
+var OpenapiGlobalMap map[string]interface{}  // key: "version_apiVersion" e.g. "3.12_v0"
+var OpenapiServiceMap map[string]interface{} // key: service name (e.g. "cypher2aql")
 var OpenapiGlobalMapMutex sync.RWMutex
 var OpenapiServiceMapMutex sync.RWMutex
 var OpenapiPendingSpecs sync.WaitGroup
-var OpenapiSpecCounter map[string]int // key: "version_apiIndex" or "service_name"
+var OpenapiSpecCounter map[string]int // key: "version_apiVersion" or "service_name"
 var OpenapiSpecCounterMutex sync.Mutex
 var OpenapiRejectedSpecs int
 var OpenapiRejectedSpecsMutex sync.Mutex
@@ -180,8 +181,8 @@ var OpenapiSpecErrorMutex sync.Mutex
 var OpenapiValidationError error
 var OpenapiValidationErrorMutex sync.Mutex
 var Versions map[string][]models.Version
-var openapiServicesConfig map[string]interface{} // service name -> baseInfo from openapi_services.yaml
-var arangoDBTagsByAPIIndex [3][]map[string]string            // tags for arangodb_0, arangodb_1, arangodb_2
+var openapiServicesConfig map[string]interface{}            // service name -> baseInfo from openapi_services.yaml
+var arangoDBTagsByAPIVersion map[string][]map[string]string // API version -> tags from arangodb_<API-version>.yaml
 
 func loadTagsFile(path string) ([]map[string]string, error) {
 	data, err := os.ReadFile(path)
@@ -201,21 +202,19 @@ func init() {
 	OpenapiSpecCounter = make(map[string]int)
 	Versions = models.LoadVersions()
 
-	// Build allowed API version indices per ArangoDB version from versions.yaml (allowedAPIVersions).
-	arangoDBVersionToAllowedIndices = make(map[string][]int)
-	if arangodbList, ok := Versions["/arangodb/"]; ok {
-		for _, v := range arangodbList {
-			if len(v.AllowedAPIVersions) == 0 {
-				continue
-			}
-			indices := make([]int, 0, len(v.AllowedAPIVersions))
-			for _, name := range v.AllowedAPIVersions {
-				if idx, ok := arangoDBAPIVersionToIndex[name]; ok {
-					indices = append(indices, idx)
-				}
-			}
-			if len(indices) > 0 {
-				arangoDBVersionToAllowedIndices[v.Name] = indices
+	// The API versions per ArangoDB docs version (allowedAPIVersions in versions.yaml)
+	arangoDBAllowedAPIVersions = make(map[string][]string)
+	knownAPIVersions := make(map[string]bool)
+	for _, v := range Versions["/arangodb/"] {
+		if len(v.AllowedAPIVersions) == 0 {
+			models.Logger.Printf("[ERROR] Version %s in versions.yaml has no allowedAPIVersions", v.Name)
+			os.Exit(1)
+		}
+		arangoDBAllowedAPIVersions[v.Name] = v.AllowedAPIVersions
+		for _, apiVersion := range v.AllowedAPIVersions {
+			if !knownAPIVersions[apiVersion] {
+				knownAPIVersions[apiVersion] = true
+				arangoDBKnownAPIVersions = append(arangoDBKnownAPIVersions, apiVersion)
 			}
 		}
 	}
@@ -233,14 +232,15 @@ func init() {
 	}
 
 	// Load ArangoDB OpenAPI tags per API version from site/data/openapi_tags/
-	for apiIdx := 0; apiIdx <= 2; apiIdx++ {
-		tagsPath := fmt.Sprintf("/home/site/data/openapi_tags/arangodb_%d.yaml", apiIdx)
+	arangoDBTagsByAPIVersion = make(map[string][]map[string]string)
+	for _, apiVersion := range arangoDBKnownAPIVersions {
+		tagsPath := fmt.Sprintf("/home/site/data/openapi_tags/arangodb_%s.yaml", apiVersion)
 		tags, err := loadTagsFile(tagsPath)
 		if err != nil {
 			models.Logger.Printf("[ERROR] Opening %s: %s", tagsPath, err.Error())
 			os.Exit(1)
 		}
-		arangoDBTagsByAPIIndex[apiIdx] = tags
+		arangoDBTagsByAPIVersion[apiVersion] = tags
 	}
 
 	arangodbBase, _ := openapiServicesConfig["arangodb"].(map[string]interface{})
@@ -250,29 +250,32 @@ func init() {
 
 	models.Logger.Debug("[OpenapiService.init] Initializing OpenAPI maps for ArangoDB versions and API versions...")
 
-	apiVersionSuffix := map[int]string{
-		0: " (API v0)",
-		1: " (API v1)",
-		2: " (API experimental)",
-	}
+	upstreamBranches := models.LoadUpstreamBranches()
 
 	for key, versionList := range Versions {
 		if key != "/arangodb/" {
 			continue
 		}
 		for _, version := range versionList {
+			// The LICENSE file of the arangodb/arangodb branch the version is based
+			// on (branch in .circleci/upstream.yaml, e.g. devel for the version in
+			// development), else of the branch with the version name
+			licenseBranch, ok := upstreamBranches[version.Name]
+			if !ok {
+				models.Logger.Printf("[WARNING] No branch for version %s in .circleci/upstream.yaml, linking the LICENSE file of branch %s", version.Name, version.Name)
+				licenseBranch = version.Name
+			}
 			license := map[string]interface{}{
 				"name": "Business Source License 1.1",
-				"url":  "https://github.com/arangodb/arangodb/blob/devel/LICENSE",
+				"url":  fmt.Sprintf("https://github.com/arangodb/arangodb/blob/%s/LICENSE", licenseBranch),
 			}
 			if version.Name == "3.10" || version.Name == "3.11" {
 				license["name"] = "Apache 2.0"
-				license["url"] = fmt.Sprintf("https://github.com/arangodb/arangodb/blob/%s/LICENSE", version.Name)
 			}
-			for _, apiIdx := range arangoDBAllowedAPIVersionIndices(version.Name) {
-				mapKey := fmt.Sprintf("%s_%d", version.Name, apiIdx)
-				models.Logger.Debug("[OpenapiService.init] Creating OpenAPI map for version: %s API index: %d", version.Name, apiIdx)
-				infoVersion := version.Version + apiVersionSuffix[apiIdx]
+			for _, apiVersion := range arangoDBAllowedAPIVersions[version.Name] {
+				mapKey := arangoDBMapKey(version.Name, apiVersion)
+				models.Logger.Debug("[OpenapiService.init] Creating OpenAPI map for version: %s API version: %s", version.Name, apiVersion)
+				infoVersion := fmt.Sprintf("%s (API %s)", version.Version, apiVersion)
 				info := map[string]interface{}{
 					"title":   arangodbBase["title"],
 					"summary": arangodbBase["summary"],
@@ -284,7 +287,7 @@ func init() {
 					info["title"] = "ArangoDB Core API"
 				}
 				if info["summary"] == nil {
-					info["summary"] = "The RESTful HTTP API of the ArangoDB Core Database System"
+					info["summary"] = "The HTTP API of the ArangoDB Core Database System"
 				}
 				if info["contact"] == nil {
 					info["contact"] = map[string]interface{}{"name": "ArangoDB Inc.", "url": "https://arango.ai"}
@@ -293,7 +296,7 @@ func init() {
 					"openapi":      "3.1.0",
 					"info":         info,
 					"paths":        make(map[string]interface{}),
-					"tags":         arangoDBTagsByAPIIndex[apiIdx],
+					"tags":         arangoDBTagsByAPIVersion[apiVersion],
 					"externalDocs": arangodbBase["externalDocs"],
 				}
 				if specCopy["externalDocs"] == nil {
@@ -322,6 +325,17 @@ func (service OpenapiService) ProcessOpenapiSpec(spec map[string]interface{}, he
 	pageVersion := headers.Get("Page-Version")
 	serviceName := headers.Get("Service-Name")
 	apiVersionsRaw := headers.Get("API-Versions")
+
+	OpenapiFormatter.EditDescriptions(spec)
+	if leftovers := OpenapiFormatter.LeftoverShortcodes(spec); len(leftovers) > 0 {
+		models.Logger.Printf("[ERROR] Unsupported Hugo shortcode(s) %s in openapi spec, endpoint: %s, summary: %s", strings.Join(leftovers, " "), firstSpecPath(spec), summary)
+		OpenapiSpecErrorMutex.Lock()
+		if OpenapiSpecError == nil {
+			OpenapiSpecError = fmt.Errorf("unsupported Hugo shortcode(s) %s in openapi spec, endpoint: %s, summary: %s", strings.Join(leftovers, " "), firstSpecPath(spec), summary)
+		}
+		OpenapiSpecErrorMutex.Unlock()
+		return
+	}
 
 	var apiVersions []string
 	if serviceName == "arangodb" || serviceName == "" {
@@ -356,9 +370,9 @@ func (service OpenapiService) ProcessOpenapiSpec(spec map[string]interface{}, he
 		// Non-ArangoDB service: single spec per service
 		OpenapiPendingSpecs.Add(1)
 		globalOpenapiChannel <- map[string]interface{}{
-			"_target":      "service",
-			"serviceName":  serviceName,
-			"spec":         spec,
+			"_target":     "service",
+			"serviceName": serviceName,
+			"spec":        spec,
 		}
 		models.Logger.Debug("[ProcessOpenapiSpec] Received spec for service '%s': %s %s", serviceName, strings.ToUpper(method), path)
 		return
@@ -366,28 +380,23 @@ func (service OpenapiService) ProcessOpenapiSpec(spec map[string]interface{}, he
 
 	// ArangoDB: one spec per (pageVersion, apiVersion) with path prefix for v1/experimental.
 	// Only add to API versions that exist for this page version (e.g. 3.10 has no v1).
-	allowedIndices := make(map[int]bool)
-	for _, idx := range arangoDBAllowedAPIVersionIndices(pageVersion) {
-		allowedIndices[idx] = true
-	}
 	acceptedVersions := 0
 	for _, av := range apiVersions {
-		apiIdx, ok := arangoDBAPIVersionToIndex[av]
-		if !ok {
-			models.Logger.Printf("[ERROR] Unknown ArangoDB API version %q (expected v0, v1, or experimental) in %s endpoint %s %s (%s)", av, pageVersion, strings.ToUpper(method), path, summary)
+		if !slices.Contains(arangoDBKnownAPIVersions, av) {
+			models.Logger.Printf("[ERROR] Unknown ArangoDB API version %q (expected one of %v from versions.yaml) in %s endpoint %s %s (%s)", av, arangoDBKnownAPIVersions, pageVersion, strings.ToUpper(method), path, summary)
 			OpenapiSpecErrorMutex.Lock()
 			if OpenapiSpecError == nil {
-				OpenapiSpecError = fmt.Errorf("unknown ArangoDB API version %q (expected v0, v1, or experimental) in %s endpoint %s %s (%s)", av, pageVersion, strings.ToUpper(method), path, summary)
+				OpenapiSpecError = fmt.Errorf("unknown ArangoDB API version %q (expected one of %v from versions.yaml) in %s endpoint %s %s (%s)", av, arangoDBKnownAPIVersions, pageVersion, strings.ToUpper(method), path, summary)
 			}
 			OpenapiSpecErrorMutex.Unlock()
 			return
 		}
-		if !allowedIndices[apiIdx] {
+		if !slices.Contains(arangoDBAllowedAPIVersions[pageVersion], av) {
 			models.Logger.Debug("[ProcessOpenapiSpec] Skipping API version %s for page version %s (not supported)", av, pageVersion)
 			continue
 		}
 		acceptedVersions++
-		prefix := arangoDBAPIVersionPrefix[apiIdx]
+		prefix := arangoDBAPIVersionPrefix(av)
 		prefixedPath := path
 		if prefix != "" {
 			prefixedPath = prefix + path
@@ -395,7 +404,7 @@ func (service OpenapiService) ProcessOpenapiSpec(spec map[string]interface{}, he
 		// Copy spec and set the single path (prefixed) for this API version
 		specCopy := copySpecWithSinglePath(spec, prefixedPath)
 		OpenapiSpecCounterMutex.Lock()
-		mapKey := fmt.Sprintf("%s_%d", pageVersion, apiIdx)
+		mapKey := arangoDBMapKey(pageVersion, av)
 		if _, exists := OpenapiSpecCounter[mapKey]; !exists {
 			OpenapiSpecCounter[mapKey] = 0
 		}
@@ -405,10 +414,10 @@ func (service OpenapiService) ProcessOpenapiSpec(spec map[string]interface{}, he
 		models.Logger.Debug("[ProcessOpenapiSpec #%s %d] Received spec for version '%s' API %s: %s %s", mapKey, specNum, pageVersion, av, strings.ToUpper(method), prefixedPath)
 		OpenapiPendingSpecs.Add(1)
 		globalOpenapiChannel <- map[string]interface{}{
-			"_target":         "arangodb",
-			"version":         pageVersion,
-			"apiVersionIndex": apiIdx,
-			"spec":            specCopy,
+			"_target":    "arangodb",
+			"version":    pageVersion,
+			"apiVersion": av,
+			"spec":       specCopy,
 		}
 	}
 	if acceptedVersions == 0 {
@@ -478,13 +487,13 @@ func (service OpenapiService) AddSpecToGlobalSpec(chnl chan map[string]interface
 		}
 
 		versionStr, _ := payload["version"].(string)
-		apiVersionIndex, _ := payload["apiVersionIndex"].(int)
+		apiVersion, _ := payload["apiVersion"].(string)
 		openapiSpec, _ := payload["spec"].(map[string]interface{})
 		if openapiSpec == nil {
 			OpenapiPendingSpecs.Done()
 			continue
 		}
-		mapKey := fmt.Sprintf("%s_%d", versionStr, apiVersionIndex)
+		mapKey := arangoDBMapKey(versionStr, apiVersion)
 		specPaths := openapiSpec["paths"].(map[string]interface{})
 		path := reflect.ValueOf(specPaths).MapKeys()[0].String()
 		method := reflect.ValueOf(specPaths[path].(map[string]interface{})).MapKeys()[0].String()
@@ -570,7 +579,7 @@ func (service OpenapiService) AddSpecToGlobalSpec(chnl chan map[string]interface
 		OpenapiPendingSpecs.Done()
 	}
 	if errorEncountered {
-		models.Logger.Summary("<error code=2>%s</error>", "Conflict(s) in OpenAPI specifications")
+		models.Logger.Error("OpenAPI", "", "Conflicting OpenAPI specifications", "", "See the arangoproxy log for the conflicting endpoints")
 		return fmt.Errorf("OpenAPI specification conflicts detected")
 	}
 	return nil
@@ -687,7 +696,7 @@ func (service OpenapiService) ValidateOpenapiGlobalSpec() error {
 	models.Logger.Debug("[ValidateOpenapiGlobalSpec] All specs processed. Starting validation...")
 
 	var wg sync.WaitGroup
-	models.Logger.Summary("<h2>OPENAPI</h2>")
+	models.Logger.Summary("\n## OpenAPI validation\n")
 
 	OpenapiGlobalMapMutex.RLock()
 	totalEndpoints := 0
@@ -708,16 +717,16 @@ func (service OpenapiService) ValidateOpenapiGlobalSpec() error {
 	models.Logger.Debug("[ValidateOpenapiGlobalSpec] Total ArangoDB endpoints: %d (total specs: %d, rejected: %d)", totalEndpoints, totalSpecs, OpenapiRejectedSpecs)
 	OpenapiGlobalMapMutex.RUnlock()
 
-	// Validate ArangoDB: one file per (version, apiVersionIndex) -> 0-openapi.json, 1-openapi.json, 2-openapi.json
+	// Validate ArangoDB: one file per (version, API version), e.g. 3.12/openapi-v0.json
 	for key, versionList := range Versions {
 		if key != "/arangodb/" {
 			continue
 		}
 		for _, version := range versionList {
-			for _, apiIdx := range arangoDBAllowedAPIVersionIndices(version.Name) {
-				mapKey := fmt.Sprintf("%s_%d", version.Name, apiIdx)
+			for _, apiVersion := range arangoDBAllowedAPIVersions[version.Name] {
+				mapKey := arangoDBMapKey(version.Name, apiVersion)
 				wg.Add(1)
-				go service.ValidateArangoDBFile(version.Name, apiIdx, mapKey, &wg)
+				go service.ValidateArangoDBFile(version.Name, apiVersion, mapKey, &wg)
 			}
 		}
 		wg.Wait()
@@ -750,10 +759,10 @@ func (service OpenapiService) ValidateOpenapiGlobalSpec() error {
 	return validationError
 }
 
-func (service OpenapiService) ValidateArangoDBFile(version string, apiVersionIndex int, mapKey string, wg *sync.WaitGroup) error {
+func (service OpenapiService) ValidateArangoDBFile(version string, apiVersion string, mapKey string, wg *sync.WaitGroup) error {
 	defer wg.Done()
 
-	fileName := fmt.Sprintf("%d-openapi.json", apiVersionIndex)
+	fileName := arangoDBOpenapiFileName(apiVersion)
 	dir := "/home/site/data/" + version
 	path := dir + "/" + fileName
 
@@ -793,8 +802,8 @@ func (service OpenapiService) ValidateArangoDBFile(version string, apiVersionInd
 
 	if err != nil {
 		if exitError, ok := err.(*exec.ExitError); ok {
-			models.Logger.Summary("<error code=2>%s %s - <strong>Error %d</strong>:", version, fileName, exitError.ExitCode())
-			models.Logger.Summary("%s</error>", er.String())
+			models.Logger.Error("OpenAPI", version, fileName, "", fmt.Sprintf("swagger-cli validation failed (exit code %d):\n%s", exitError.ExitCode(), er.String()))
+			models.Logger.Summary("- %s %s ❌", version, fileName)
 		} else {
 			models.Logger.Printf("[ERROR] swagger-cli failed for %s/%s: %v\nstdout: %s\nstderr: %s", version, fileName, err, out.String(), er.String())
 		}
@@ -804,7 +813,7 @@ func (service OpenapiService) ValidateArangoDBFile(version string, apiVersionInd
 		}
 		OpenapiValidationErrorMutex.Unlock()
 	} else {
-		models.Logger.Summary("%s %s &#x2713;", version, fileName)
+		models.Logger.Summary("- %s %s ✓", version, fileName)
 	}
 	return err
 }
@@ -850,8 +859,8 @@ func (service OpenapiService) ValidateServiceFile(serviceName string, wg *sync.W
 
 	if err != nil {
 		if exitError, ok := err.(*exec.ExitError); ok {
-			models.Logger.Summary("<error code=2>%s - <strong>Error %d</strong>:", serviceName, exitError.ExitCode())
-			models.Logger.Summary("%s</error>", er.String())
+			models.Logger.Error("OpenAPI", "", serviceName, "", fmt.Sprintf("swagger-cli validation failed (exit code %d):\n%s", exitError.ExitCode(), er.String()))
+			models.Logger.Summary("- %s ❌", serviceName)
 		} else {
 			models.Logger.Printf("[ERROR] swagger-cli failed for service %s: %v\nstdout: %s\nstderr: %s", serviceName, err, out.String(), er.String())
 		}
@@ -861,7 +870,7 @@ func (service OpenapiService) ValidateServiceFile(serviceName string, wg *sync.W
 		}
 		OpenapiValidationErrorMutex.Unlock()
 	} else {
-		models.Logger.Summary("%s &#x2713;", serviceName)
+		models.Logger.Summary("- %s ✓", serviceName)
 	}
 	return err
 }

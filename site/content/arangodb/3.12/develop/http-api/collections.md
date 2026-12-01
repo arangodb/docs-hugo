@@ -1,26 +1,26 @@
 ---
-title: HTTP interface for collections
+title: Collection HTTP API
 menuTitle: Collections
 weight: 25
 description: >-
-  The HTTP API for collections lets you create and delete collections, get
+  The HTTP interface for collections lets you create and delete collections, get
   information about collections, and modify certain properties of existing
   collections
 ---
 ## Addresses of collections
 
-All collections in ArangoDB have a unique identifier and a unique
-name. To access a collection, use the collection name to refer to it:
+All collections in ArangoDB have a name that is unique within a database.
+To access a collection, use the collection name to refer to it:
 
 ```
-http://server:port/_api/collection/<collection-name>
+http://server:port/_db/<database-name>/_api/collection/<collection-name>
 ```
 
-For example, assume that the collection identifier is `7254820` and
-the collection name is `demo`, then the URL of that collection is:
+For example, assume ArangoDB runs locally, the collection name is `demo` and it
+is in the `mydb` database. The URL of that collection is the following:
 
 ```
-http://localhost:8529/_api/collection/demo
+http://localhost:8529/_db/mydb/_api/collection/demo
 ```
 
 ## Get information about collections
@@ -35,6 +35,31 @@ paths:
       description: |
         Returns basic information for all collections in the current database,
         optionally excluding system collections.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_aqlfunctions"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_apps"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_graphs"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_queues"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_appbundles"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_jobs"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_frontend"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_analyzers"
       parameters:
         - name: database-name
           in: path
@@ -155,6 +180,15 @@ paths:
       operationId: getCollection
       description: |
         Returns the basic information about a specific collection.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -285,6 +319,15 @@ paths:
       operationId: getCollectionProperties
       description: |
         Returns all properties of the specified collection.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -417,13 +460,16 @@ paths:
                   computedValues:
                     description: |
                       A list of objects, each representing a computed value.
-                    type: array
+                    type: array # TODO: [array, null]
                     items:
                       type: object
                       required:
                         - name
                         - expression
                         - overwrite
+                        - computeOn
+                        - keepNull
+                        - failOnWarning
                       properties:
                         name:
                           description: |
@@ -619,7 +665,8 @@ paths:
                     type: string
         '400':
           description: |
-            The `name` attribute is missing or has an invalid value.
+            The request path contains superfluous segments after
+            `/_api/collection/{collection-name}/properties`.
           content:
             application/json:
               schema:
@@ -732,6 +779,15 @@ paths:
       operationId: getCollectionCount
       description: |
         Get the number of documents in a collection.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -877,13 +933,16 @@ paths:
                   computedValues:
                     description: |
                       A list of objects, each representing a computed value.
-                    type: array
+                    type: array # TODO: [array, null]
                     items:
                       type: object
                       required:
                         - name
                         - expression
                         - overwrite
+                        - computeOn
+                        - keepNull
+                        - failOnWarning
                       properties:
                         name:
                           description: |
@@ -1079,7 +1138,8 @@ paths:
                     type: string
         '400':
           description: |
-            The `collection-name` parameter is missing.
+            The request path contains superfluous segments after
+            `/_api/collection/{collection-name}/count`.
         '404':
           description: |
             The collection cannot be found.
@@ -1129,6 +1189,15 @@ paths:
       description: |
         Get the number of documents and additional statistical information
         about the collection.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -1368,13 +1437,16 @@ paths:
                   computedValues:
                     description: |
                       A list of objects, each representing a computed value.
-                    type: array
+                    type: array # TODO: [array, null]
                     items:
                       type: object
                       required:
                         - name
                         - expression
                         - overwrite
+                        - computeOn
+                        - keepNull
+                        - failOnWarning
                       properties:
                         name:
                           description: |
@@ -1570,7 +1642,8 @@ paths:
                     type: string
         '400':
           description: |
-            The `collection-name` parameter is missing.
+            The request path contains superfluous segments after
+            `/_api/collection/{collection-name}/figures`.
           content:
             application/json:
               schema:
@@ -1639,7 +1712,7 @@ paths:
 ```curl
 ---
 description: |-
-  Using an identifier and requesting the figures of the collection:
+  Requesting the figures of a collection:
 name: RestCollectionGetCollectionFigures
 ---
 var cn = "products";
@@ -1698,6 +1771,15 @@ paths:
         {{</* info */>}}
         This method is only available in cluster deployments on Coordinators.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -1887,6 +1969,15 @@ paths:
         {{</* info */>}}
         This method is only available in cluster deployments on Coordinators.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -2052,13 +2143,16 @@ paths:
                   computedValues:
                     description: |
                       A list of objects, each representing a computed value.
-                    type: array
+                    type: array # TODO: [array, null]
                     items:
                       type: object
                       required:
                         - name
                         - expression
                         - overwrite
+                        - computeOn
+                        - keepNull
+                        - failOnWarning
                       properties:
                         name:
                           description: |
@@ -2254,7 +2348,8 @@ paths:
                     type: string
         '400':
           description: |
-            The `collection-name` parameter is missing.
+            The request path contains superfluous segments after
+            `/_api/collection/{collection-name}/shards`.
           content:
             application/json:
               schema:
@@ -2400,6 +2495,15 @@ paths:
         The response contains the collection's latest used revision ID.
         The revision ID is a server-generated string that clients can use to
         check whether data in a collection has changed since the last revision check.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -2537,13 +2641,16 @@ paths:
                   computedValues:
                     description: |
                       A list of objects, each representing a computed value.
-                    type: array
+                    type: array # TODO: [array, null]
                     items:
                       type: object
                       required:
                         - name
                         - expression
                         - overwrite
+                        - computeOn
+                        - keepNull
+                        - failOnWarning
                       properties:
                         name:
                           description: |
@@ -2739,7 +2846,8 @@ paths:
                     type: string
         '400':
           description: |
-            The `collection-name` parameter is missing.
+            The request path contains superfluous segments after
+            `/_api/collection/{collection-name}/revision`.
           content:
             application/json:
               schema:
@@ -2854,6 +2962,15 @@ paths:
         {{</* info */>}}
         Including user-defined attributes will make the checksumming slower.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -2966,8 +3083,8 @@ paths:
                     type: string
         '400':
           description: |
-            If the `collection-name` placeholder is missing, then a *HTTP 400* is
-            returned.
+            The request path contains superfluous segments after
+            `/_api/collection/{collection-name}/checksum`.
         '404':
           description: |
             If the collection is unknown, then a *HTTP 404*
@@ -3028,6 +3145,13 @@ paths:
       operationId: getKeyGenerators
       description: |
         Returns the available key generators for collections.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -3035,7 +3159,7 @@ paths:
           example: _system
           description: |
             The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
+            as the user account you authenticate with has at least `ro` access
             to this database.
           schema:
             type: string
@@ -3089,6 +3213,15 @@ paths:
       description: |
         Creates a new collection with a given name. The request must contain an
         object with the following attributes.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Create
+          resource: "db:collection:{database-name}:<collection>"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -3183,7 +3316,7 @@ paths:
                 computedValues:
                   description: |
                     An optional list of objects, each representing a computed value.
-                  type: array
+                  type: array # TODO: [array, null]
                   items:
                     type: object
                     required:
@@ -3578,13 +3711,16 @@ paths:
                   computedValues:
                     description: |
                       A list of objects, each representing a computed value.
-                    type: array
+                    type: array # TODO: [array, null]
                     items:
                       type: object
                       required:
                         - name
                         - expression
                         - overwrite
+                        - computeOn
+                        - keepNull
+                        - failOnWarning
                       properties:
                         name:
                           description: |
@@ -3879,6 +4015,17 @@ paths:
       operationId: deleteCollection
       description: |
         Delete the collection identified by `collection-name` and all its documents.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Drop
+          resource: "db:collection:{database-name}:{collection-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:_graphs"
       parameters:
         - name: database-name
           in: path
@@ -4069,6 +4216,16 @@ paths:
       operationId: truncateCollection
       description: |
         Removes all documents from the collection, but leaves the indexes intact.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -4281,6 +4438,18 @@ paths:
         updated. Collection properties **cannot be changed** once a collection is
         created except for the listed properties, as well as the collection name via
         the rename endpoint (but not in clusters).
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:{collection-name}"
+        - action: db:WriteData
+          resource: "db:collection:{database-name}:{collection-name}"
+          if: on a single server
       parameters:
         - name: database-name
           in: path
@@ -4361,7 +4530,7 @@ paths:
                 computedValues:
                   description: |
                     An optional list of objects, each representing a computed value.
-                  type: array
+                  type: array # TODO: [array, null]
                   items:
                     type: object
                     required:
@@ -4558,13 +4727,16 @@ paths:
                   computedValues:
                     description: |
                       A list of objects, each representing a computed value.
-                    type: array
+                    type: array # TODO: [array, null]
                     items:
                       type: object
                       required:
                         - name
                         - expression
                         - overwrite
+                        - computeOn
+                        - keepNull
+                        - failOnWarning
                       properties:
                         name:
                           description: |
@@ -4873,6 +5045,15 @@ paths:
 
         It is guaranteed that the in-memory cache data is consistent with the stored
         index data at all times.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -5024,6 +5205,17 @@ paths:
 
         If renaming the collection succeeds, then the collection is also renamed in
         all graph definitions inside the `_graphs` collection in the current database.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
+        - action: db:WriteMeta
+          resource: "db:collection:{database-name}:{collection-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -5168,13 +5360,16 @@ paths:
                   computedValues:
                     description: |
                       A list of objects, each representing a computed value.
-                    type: array
+                    type: array # TODO: [array, null]
                     items:
                       type: object
                       required:
                         - name
                         - expression
                         - overwrite
+                        - computeOn
+                        - keepNull
+                        - failOnWarning
                       properties:
                         name:
                           description: |
@@ -5599,6 +5794,15 @@ paths:
         situations, e.g. after running lots of update/replace or remove operations,
         the disk data for a collection may contain a lot of outdated data for which the
         space shall be reclaimed. In this case the compaction operation can be used.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -5681,7 +5885,9 @@ paths:
                     type: string
         '401':
           description: |
-            If the request was not authenticated as a user with sufficient rights.
+            Authentication is enabled and the user account you authenticate with
+            has `none` access to the specified database, the credentials are
+            wrong, or the user account is inactive.
           content:
             application/json:
               schema:
@@ -5754,6 +5960,15 @@ paths:
 
         Since ArangoDB version 3.9.0 this API does nothing. Previously, it used to
         load a collection into memory.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path
@@ -5949,6 +6164,15 @@ paths:
 
         Since ArangoDB version 3.9.0 this API does nothing. Previously it used to
         unload a collection from memory, while preserving all documents.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
       parameters:
         - name: database-name
           in: path

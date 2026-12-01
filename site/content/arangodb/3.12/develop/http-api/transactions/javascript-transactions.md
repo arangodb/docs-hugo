@@ -1,5 +1,5 @@
 ---
-title: HTTP interface for JavaScript Transactions
+title: JavaScript Transaction HTTP API
 menuTitle: JavaScript Transactions
 weight: 10
 description: >-
@@ -79,6 +79,15 @@ paths:
         an error.
         Any other errors will be returned with any of the return codes
         *HTTP 400*, *HTTP 409*, or *HTTP 500*.
+      x-rbac-predefined-roles:
+        - coredb-reader: Only for transactions that don't write
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -138,7 +147,7 @@ paths:
                     side, with late binding. It is thus critical that the code specified in
                     `action` properly sets up all the variables it needs.
                     If the code specified in `action` ends with a return statement, the
-                    value returned is also returned by the REST API in the `result`
+                    value returned is also returned by the HTTP API in the `result`
                     attribute if the transaction committed successfully.
                   type: string
                 waitForSync:

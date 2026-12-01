@@ -4,7 +4,7 @@
 {{- if not $pageVersion }}
   {{- $pageVersion = (partialCached "version-short.html" .Page.RelPermalink .Page.RelPermalink) }}
 {{- end }}
-{{- $dataFolderByVersion := index site.Data $pageVersion }}
+{{- $dataFolderByVersion := index hugo.Data $pageVersion }}
 {{- $options := index $dataFolderByVersion $program }}
 {{- if not $options }}{{ errorf "Could not find %q in %q data folder" $program $pageVersion }}{{ end }}
 {{- $osMap := dict "linux" "Linux" "macos" "macOS" "windows" "Windows" }}
@@ -115,7 +115,7 @@ Effective on {{ delimit . ", " " and " }} only.
 {{ end }}
 
 {{ with $option.longDescription }}
-<details><summary>Show details</summary>{{ . | $context.Page.RenderString (dict "display" "block") }}</details>
+{{ partial "details-box.html" (dict "summary" "Show details" "content" (. | $context.Page.RenderString (dict "display" "block"))) }}
 {{ end }}
 
 ---

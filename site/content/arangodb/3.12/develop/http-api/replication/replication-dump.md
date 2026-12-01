@@ -1,8 +1,10 @@
 ---
-title: Replication dump commands
+title: Replication dump commands of the HTTP API
 menuTitle: Replication Dump
 weight: 5
-description: ''
+description: >-
+  The replication dump commands let clients query a database's collections and
+  indexes and fetch their data for initial synchronization
 ---
 ## Inventory
 
@@ -187,6 +189,13 @@ paths:
         The very same request is forwarded synchronously to that DB-Server.
         It is an error if this attribute is not bound in the Coordinator case.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -217,6 +226,7 @@ paths:
                 ttl:
                   description: |
                     The time-to-live for the new batch (in seconds).
+                    Values above `86400` (24 hours) are capped from v3.12.13 onward.
                   type: number
       responses:
         '200':
@@ -332,7 +342,8 @@ paths:
               properties:
                 ttl:
                   description: |
-                    The time-to-live for the new batch (in seconds)
+                    The new time-to-live for the batch (in seconds).
+                    Values above `86400` (24 hours) are capped from v3.12.13 onward.
                   type: number
       responses:
         '204':
@@ -412,6 +423,10 @@ paths:
         {{</* info */>}}
         There will be no distinction between inserts and updates when calling this method.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
       parameters:
         - name: database-name
           in: path
@@ -813,137 +828,6 @@ paths:
         - Replication
 ```
 
-### Start replication from a remote endpoint
-
-```openapi
-paths:
-  /_db/{database-name}/_api/replication/sync:
-    put:
-      operationId: startReplicationSync
-      description: |
-        Starts a full data synchronization from a remote endpoint into the local
-        ArangoDB database.
-
-        The *sync* method can be used by replication clients to connect an ArangoDB database
-        to a remote endpoint, fetch the remote list of collections and indexes, and collection
-        data. It will thus create a local backup of the state of data at the remote ArangoDB
-        database. *sync* works on a per-database level.
-
-        *sync* will first fetch the list of collections and indexes from the remote endpoint.
-        It does so by calling the *inventory* API of the remote database. It will then purge
-        data in the local ArangoDB database, and after start will transfer collection data
-        from the remote database to the local ArangoDB database. It will extract data from the
-        remote database by calling the remote database's *dump* API until all data are fetched.
-
-        In case of success, the body of the response is a JSON object with the following
-        attributes:
-
-        - *collections*: an array of collections that were transferred from the endpoint
-
-        - *lastLogTick*: the last log tick on the endpoint at the time the transfer
-          was started. Use this value as the *from* value when starting the continuous
-          synchronization later.
-
-        WARNING: calling this method will synchronize data from the collections found
-        on the remote endpoint to the local ArangoDB database. All data in the local
-        collections will be purged and replaced with data from the endpoint.
-
-        Use with caution!
-
-        {{</* info */>}}
-        This method is not supported on a Coordinator in a cluster deployment.
-        {{</* /info */>}}
-      parameters:
-        - name: database-name
-          in: path
-          required: true
-          example: _system
-          description: |
-            The name of the database.
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - endpoint
-                - password
-              properties:
-                endpoint:
-                  description: |
-                    the leader endpoint to connect to (e.g. "tcp://192.168.173.13:8529").
-                  type: string
-                database:
-                  description: |
-                    the database name on the leader (if not specified, defaults to the
-                    name of the local current database).
-                  type: string
-                username:
-                  description: |
-                    an optional ArangoDB username to use when connecting to the endpoint.
-                  type: string
-                password:
-                  description: |
-                    the password to use when connecting to the endpoint.
-                  type: string
-                includeSystem:
-                  description: |
-                    whether or not system collection operations will be applied
-                  type: boolean
-                incremental:
-                  description: |
-                    if set to *true*, then an incremental synchronization method will be used
-                    for synchronizing data in collections. This method is useful when
-                    collections already exist locally, and only the remaining differences need
-                    to be transferred from the remote endpoint. In this case, the incremental
-                    synchronization can be faster than a full synchronization.
-                    The default value is *false*, meaning that the complete data from the remote
-                    collection will be transferred.
-                  type: boolean
-                restrictType:
-                  description: |
-                    an optional string value for collection filtering. When
-                    specified, the allowed values are *include* or *exclude*.
-                  type: string
-                restrictCollections:
-                  description: |
-                    an optional array of collections for use with
-                    *restrictType*. If *restrictType* is *include*, only the specified collections
-                    will be synchronized. If *restrictType* is *exclude*, all but the specified
-                    collections will be synchronized.
-                  type: array
-                  items:
-                    type: string
-                initialSyncMaxWaitTime:
-                  description: |
-                    the maximum wait time (in seconds) that the initial synchronization will
-                    wait for a response from the leader when fetching initial collection data.
-                    This wait time can be used to control after what time the initial synchronization
-                    will give up waiting for a response and fail.
-                    This value will be ignored if set to *0*.
-                  type: integer
-      responses:
-        '200':
-          description: |
-            is returned if the request was executed successfully.
-        '400':
-          description: |
-            is returned if the configuration is incomplete or malformed.
-        '405':
-          description: |
-            is returned when an invalid HTTP method is used.
-        '500':
-          description: |
-            is returned if an error occurred during synchronization.
-        '501':
-          description: |
-            is returned when this operation is called on a Coordinator in a cluster deployment.
-      tags:
-        - Replication
-```
-
 ### Get the cluster collections and indexes
 
 ```openapi
@@ -952,13 +836,27 @@ paths:
     get:
       operationId: getReplicationClusterInventory
       description: |
-        Returns the array of collections and indexes available on the cluster.
+        Returns the collections and indexes available on the cluster.
 
-        The response will be an array of JSON objects, one for each collection.
-        Each collection contains exactly two keys, `parameters` and `indexes`.
-        This information comes from `Plan/Collections/{DB-Name}/*` in the Agency,
-        just that the `indexes` attribute there is relocated to adjust it to
-        the data format of arangodump.
+        The response is a JSON object with a `collections` array, one entry for
+        each collection. Each entry contains exactly two keys, `parameters` and
+        `indexes`. This information comes from `Plan/Collections/{DB-Name}/*` in
+        the Agency, just that the `indexes` attribute there is relocated to
+        adjust it to the data format of arangodump.
+
+        The `properties` attribute describes the database itself, including a `path` attribute
+        that reports `"none"` on Coordinators as they have no local database directory.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - anyOf:
+            - action: db:AdminDump
+            - action: db:Read
+              resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path

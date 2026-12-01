@@ -1,9 +1,9 @@
 ---
-title: HTTP interface for databases
+title: Database HTTP API
 menuTitle: Databases
 weight: 20
 description: >-
-  The HTTP API for databases lets you create and delete databases, list
+  The HTTP interface for databases lets you create and delete databases, list
   available databases, and get information about specific databases
 ---
 The HTTP interface for databases provides operations to create and drop
@@ -18,12 +18,12 @@ All database management operations can only be accessed via the default
 
 ## Addresses of databases
 
-Any operation triggered via ArangoDB's RESTful HTTP API is executed in the
+Any operation triggered via ArangoDB's HTTP API is executed in the
 context of exactly one database. The database name is read from the first part
-of the request URI path (e.g. `/_db/mydb/...`). If the request URI does not
+of the request URL path (e.g. `/_db/mydb/...`). If the request URL does not
 contain a database name, it defaults to `/_db/_system`.
 
-To explicitly specify the database in a request, the request URI must contain
+To explicitly specify the database in a request, the request URL must contain
 the database name at the beginning of the path:
 
 ```
@@ -35,9 +35,9 @@ the resource is accessed in the context of the `mydb` database. Actual URLs in
 the context of `mydb` could look like this:
 
 ```
-http://localhost:8529/_db/mydb/_api/version
-http://localhost:8529/_db/mydb/_api/document/test/12345
-http://localhost:8529/_db/mydb/myapp/get
+http://localhost:8529/_db/mydb/_api/document/coll/12345
+http://localhost:8529/_db/mydb/_api/index/coll/987
+http://localhost:8529/_db/mydb/_api/transaction/begin
 ```
 
 {{< info >}}
@@ -77,6 +77,13 @@ paths:
         - `sharding`: the default sharding method for collections created in this database
         - `replicationFactor`: the default replication factor for collections in this database
         - `writeConcern`: the default write concern for collections in this database
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -123,17 +130,39 @@ paths:
     get:
       operationId: listUserAccessibleDatabases
       description: |
-        Retrieves the list of all databases the current user can access without
-        specifying a different username or password.
+        Retrieves the list of all databases the user account you authenticate
+        with can access, i.e. the databases for which it has at least `ro`
+        access.
+
+        You don't need to know the name of a database you have access to in
+        order to call this endpoint. This lets you find out which databases
+        you can use, for example, directly after logging in.
+
+        This endpoint is also available if you use
+        [Role-Based Access Control (RBAC)](../../release-notes/version-3.12/whats-new-in-3-12.md#external-service-for-rbac).
+        The result then includes the databases you are allowed to read.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:database:<database>"
       parameters:
         - name: database-name
           in: path
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least read access
-            to this database.
+            The name of an existing database. Which database you use doesn't
+            matter. The user account you authenticate with doesn't need any
+            access to this database. You can always use `_system` because this
+            database always exists.
+
+            Up to v3.12.11, the user account needed at least `ro` access to the
+            specified database.
           schema:
             type: string
       responses:
@@ -143,6 +172,11 @@ paths:
         '400':
           description: |
             is returned if the request is invalid.
+        '401':
+          description: |
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
       tags:
         - Databases
 ```
@@ -175,6 +209,13 @@ paths:
         {{</* info */>}}
         Retrieving the list of databases is only possible from within the `_system` database.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
       responses:
         '200':
           description: |
@@ -219,6 +260,13 @@ paths:
         {{</* info */>}}
         Creating a new database is only possible from within the `_system` database.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
+        - action: db:Create
+          resource: "db:database:<database>"
       requestBody:
         content:
           application/json:
@@ -278,7 +326,7 @@ paths:
                       type: number
                 users:
                   description: |
-                    An array of user objects. The users are granted *Administrate* permissions
+                    An array of user objects. The users are granted `rw` access
                     for the new database. Users that do not exist yet are created.
                     If `users` is not specified or does not contain any users, the default user
                     `root` is used to ensure that the new database is accessible after it
@@ -396,6 +444,9 @@ var data = {
 var response = logCurlRequest('POST', url, data);
 
 db._dropDatabase(name);
+// Users are not removed together with the database
+require("@arangodb/users").remove("admin");
+require("@arangodb/users").remove("tester");
 assert(response.code === 201);
 
 logJsonResponse(response);
@@ -415,6 +466,13 @@ paths:
         Dropping a database is only possible from within the `_system` database.
         The `_system` database itself cannot be dropped.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:_system"
+        - action: db:Drop
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
