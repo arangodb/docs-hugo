@@ -142,8 +142,9 @@ Two cases return no rows without an error:
 | `200` | The request completed, with an answer or with `error` set. |
 | `401` | The `Authorization` header is missing or does not use the Bearer scheme, or the token is invalid or expired. |
 | `422` | The request body is invalid, for example `query` is empty. |
+| `403` | RBAC is enabled and your role doesn't grant the `ai:reasoner.query` action on the database. |
 | `500` | An unexpected failure occurred. In streaming mode, failures during processing are reported as an `error` event instead. |
-| `503` | The authentication service is unavailable. |
+| `503` | The authentication or authorization service of the platform cannot be reached. |
 
 ### Streaming response
 
@@ -309,8 +310,9 @@ If the query writes data, the AQLizer does not run it and ends the request with
 | `200` | The request completed. |
 | `401` | The `Authorization` header is missing or invalid, or the token is expired. |
 | `422` | The request body is invalid, for example `request` is empty. |
+| `403` | RBAC is enabled and your role doesn't grant the `ai:reasoner.query` action on the database. |
 | `500` | Processing failed. The error detail includes the phase in which it failed. |
-| `503` | The authentication service is unavailable. |
+| `503` | The authentication or authorization service of the platform cannot be reached. |
 
 ### Streaming response
 
@@ -446,8 +448,10 @@ data: {"permission_id": "per_01", "session_id": "ses_01", "tool_name": "arangodb
 |-------------|---------|
 | `200` | The answer has been forwarded. |
 | `401` | The `Authorization` header is missing or invalid, or the token is expired. |
+| `403` | RBAC is enabled and your role doesn't grant the `ai:reasoner.query` action on the database, or the session belongs to another user. |
 | `422` | `action` is not `approve` or `reject`, or a field is missing. |
 | `500` | The answer could not be forwarded. |
+| `503` | The authentication or authorization service of the platform cannot be reached. |
 
 ### HTTP example
 
@@ -477,8 +481,7 @@ connections. Use it as the Kubernetes liveness probe.
 ```json
 {
   "status": "healthy",
-  "version": "1.0.0",
-  "environment": "production"
+  "version": "0.0.21"
 }
 ```
 
@@ -486,7 +489,6 @@ connections. Use it as the Kubernetes liveness probe.
 |-------|------|---------|
 | `status` | string | Always `healthy`. |
 | `version` | string | The version of the service. |
-| `environment` | string | The environment the service runs in. |
 
 | Status Code | Meaning |
 |-------------|---------|
@@ -506,8 +508,8 @@ curl -X GET \
 
 {{< rbac-endpoint "reasoner" "GET /health/ready" >}}
 
-Checks the connection to the AI agent and the MCP server. The service is ready
-when the AI agent is reachable. The MCP server status is reported for
+Checks the connection to the AI agent and the internal MCP server. The service
+is ready when the AI agent is reachable. The MCP server status is reported for
 information. Use it as the Kubernetes readiness probe.
 
 ### Response
@@ -517,14 +519,10 @@ information. Use it as the Kubernetes readiness probe.
   "ready": true,
   "checks": {
     "opencode": {
-      "status": "healthy",
-      "url": "http://localhost:4099"
+      "status": "healthy"
     },
     "mcp_servers": {
-      "status": "available",
-      "details": {
-        "arangodb": { "status": "connected" }
-      }
+      "status": "available"
     }
   }
 }
@@ -534,8 +532,7 @@ information. Use it as the Kubernetes readiness probe.
 |-------|------|---------|
 | `ready` | boolean | Whether the service is ready. |
 | `checks.opencode.status` | string | `healthy` or `unhealthy`, the status of the AI agent (OpenCode). |
-| `checks.mcp_servers.status` | string | Whether MCP servers are available. |
-| `checks.mcp_servers.details` | object | The connection status of each MCP server. |
+| `checks.mcp_servers.status` | string | The status of the internal MCP server: `available` if it answers, `starting` if it hasn't been checked yet, `unavailable` if it doesn't answer, `none` if no MCP server is configured, or `unreachable` if the AI agent can't be asked. |
 
 | Status Code | Meaning |
 |-------------|---------|
