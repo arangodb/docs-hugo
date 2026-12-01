@@ -71,7 +71,7 @@ The hot backup is stored on the server, not on the machine where you run
 _arangobackup_. Its files are located in a directory named like the identifier
 in the `backups` folder of the server's database directory
 (`--database.directory`), for example,
-`/var/lib/arangodb3/backups/2019-05-15T14.20.15Z_my-label/`. In a cluster, each
+`/var/lib/arangodb4/backups/2019-05-15T14.20.15Z_my-label/`. In a cluster, each
 DB-Server stores its part of the hot backup in its own database directory under
 the same identifier.
 

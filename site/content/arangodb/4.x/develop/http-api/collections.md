@@ -534,7 +534,8 @@ paths:
                     description: |
                       Contains how many copies of each shard are kept on different DB-Servers.
                       It is an integer number in the range of 1-10 or the string `"satellite"`
-                      for SatelliteCollections. _(cluster only)_
+                      for SatelliteCollections.
+                      It has no effect on single servers.
 
                       If `distributeShardsLike` is set, the actual replication factor
                       is that of the indicated prototype collection. Query the
@@ -962,7 +963,8 @@ paths:
                     description: |
                       Contains how many copies of each shard are kept on different DB-Servers.
                       It is an integer number in the range of 1-10 or the string `"satellite"`
-                      for SatelliteCollections. _(cluster only)_
+                      for SatelliteCollections.
+                      It has no effect on single servers.
 
                       If `distributeShardsLike` is set, the actual replication factor
                       is that of the indicated prototype collection. Query the
@@ -1468,7 +1470,8 @@ paths:
                     description: |
                       Contains how many copies of each shard are kept on different DB-Servers.
                       It is an integer number in the range of 1-10 or the string `"satellite"`
-                      for SatelliteCollections. _(cluster only)_
+                      for SatelliteCollections.
+                      It has no effect on single servers.
 
                       If `distributeShardsLike` is set, the actual replication factor
                       is that of the indicated prototype collection. Query the
@@ -2154,7 +2157,8 @@ paths:
                     description: |
                       Contains how many copies of each shard are kept on different DB-Servers.
                       It is an integer number in the range of 1-10 or the string `"satellite"`
-                      for SatelliteCollections. _(cluster only)_
+                      for SatelliteCollections.
+                      It has no effect on single servers.
 
                       If `distributeShardsLike` is set, the actual replication factor
                       is that of the indicated prototype collection. Query the
@@ -2626,7 +2630,8 @@ paths:
                     description: |
                       Contains how many copies of each shard are kept on different DB-Servers.
                       It is an integer number in the range of 1-10 or the string `"satellite"`
-                      for SatelliteCollections. _(cluster only)_
+                      for SatelliteCollections.
+                      It has no effect on single servers.
 
                       If `distributeShardsLike` is set, the actual replication factor
                       is that of the indicated prototype collection. Query the
@@ -3688,7 +3693,8 @@ paths:
                     description: |
                       Contains how many copies of each shard are kept on different DB-Servers.
                       It is an integer number in the range of 1-10 or the string `"satellite"`
-                      for SatelliteCollections. _(cluster only)_
+                      for SatelliteCollections.
+                      It has no effect on single servers.
 
                       If `distributeShardsLike` is set, the actual replication factor
                       is that of the indicated prototype collection. Query the
@@ -4652,7 +4658,8 @@ paths:
                     description: |
                       Contains how many copies of each shard are kept on different DB-Servers.
                       It is an integer number in the range of 1-10 or the string `"satellite"`
-                      for SatelliteCollections. _(cluster only)_
+                      for SatelliteCollections.
+                      It has no effect on single servers.
 
                       If `distributeShardsLike` is set, the actual replication factor
                       is that of the indicated prototype collection. Query the
@@ -5256,7 +5263,8 @@ paths:
                     description: |
                       Contains how many copies of each shard are kept on different DB-Servers.
                       It is an integer number in the range of 1-10 or the string `"satellite"`
-                      for SatelliteCollections. _(cluster only)_
+                      for SatelliteCollections.
+                      It has no effect on single servers.
 
                       If `distributeShardsLike` is set, the actual replication factor
                       is that of the indicated prototype collection. Query the

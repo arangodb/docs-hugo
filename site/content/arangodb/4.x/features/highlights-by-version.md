@@ -7,17 +7,20 @@ description: >-
 ---
 ## Version 4.x
 
+- [**HTTP API versioning**](../release-notes/version-4.x/whats-new-in-4-x.md#http-api-versioning):
+  The HTTP API has a version of its own, independent of the server version,
+  so that server upgrades don't break your client code as long as the server
+  serves the API version you use.
+
 - [**Improved joins in clusters**](../release-notes/version-4.x/whats-new-in-4-x.md#improved-joins-in-sharded-clusters):
   Join queries in sharded clusters and SmartGraphs only involve the DB-Servers
   that hold the relevant documents instead of all of them.
 
-- [**AQL spread syntax**](../release-notes/version-4.x/whats-new-in-4-x.md#spread-operator-for-arrays-and-objects):
-  Insert the elements of an array into an array literal and copy the attributes
-  of an object into an object literal with `...`, as a more concise alternative
-  to `PUSH()`, `APPEND()`, and `MERGE()`.
-
-- [**String concatenation in AQL**](../release-notes/version-4.x/whats-new-in-4-x.md#string-concatenation-with-the--operator):
-  Concatenate strings with the `+` operator instead of calling `CONCAT()`.
+{{< comment >}}
+- [**Graph pattern matching**](../release-notes/version-4.x/whats-new-in-4-x.md#graph-pattern-matching-with-match-experimental):
+  Query graphs by describing the pattern of nodes and edges that you want to
+  find with the new `MATCH` operation in AQL.
+{{< /comment >}}
 
 Also see [What's New in 4.x](../release-notes/version-4.x/whats-new-in-4-x.md).
 
