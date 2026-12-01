@@ -3,23 +3,60 @@ title: Arango Contextual Data Platform Quickstart
 menuTitle: 'Tutorial 1: Install and try it out'
 weight: 5
 description: >-
-  Install the Arango Contextual Data Platform and ask your first questions
-  against a Context Graph with the Arango AI SDK
+  Get the Arango Contextual Data Platform in the cloud or on your own machine,
+  and ask your first questions against a Context Graph with the Arango AI SDK
 ---
-Welcome to tutorial 1! This page takes you from an empty machine to a working
-Context Graph that you can ask questions in natural language:
+Welcome to tutorial 1! This page takes you from nothing to a working Context
+Graph that you can ask questions in natural language:
 
-- [Install the data platform](#install-arango-contextual-data-platform): set up a
-  local evaluation deployment.
+- [Install the data platform](#install-arango-contextual-data-platform): get a
+  deployment in the cloud, or install one on your own machine.
 - [Install the Arango AI SDK](#install-the-arango-ai-sdk): the official Python
-  to drive an AutoGraph workflow.
+  client to drive an AutoGraph workflow.
 - [Connect](#connect): sign in, create a project, and start AutoGraph.
 - [Build](#build): upload a few short texts and turn them into a Context Graph.
 - [Query](#query): deploy a retriever and ask questions that span all the
   texts.
 
+## Choose where to run it
+
+The [Arango Developer Edition](https://arango.ai/arango-developer-edition/)
+gives you the data platform for free, for non-production use. You can run it
+in two ways:
+
+- **Cloud (AMP)**: Arango creates and runs a deployment for you in the Arango
+  Managed Platform (AMP), the managed cloud service of Arango. You sign up in
+  the browser and get a deployment within a few minutes. You do not need
+  Docker, Kubernetes, or a license key.
+- **On-premises**: You install the data platform on your own machine or
+  Kubernetes cluster with an installation script. You need Docker, more
+  resources, and a free license key, and you control the deployment yourself.
+
+Both ways give you AutoGraph and AutoRAG, so the rest of the tutorial works
+the same. The sections below have a tab for each way. The tab you select
+applies to the whole page.
+
 ## Prerequisites
 
+For both ways, you need:
+
+- **LLM access**: A valid OpenAI API key. Any other OpenAI-compatible endpoint
+  works as well - OpenRouter, Google Gemini, Anthropic, Azure, or a private
+  corporate LLM - see
+  [LLM Configuration](../../../contextual-data-platform/autograph/llm-configuration.md) for the
+  supported providers and models.
+- **Arango AI SDK**: `git`, `make`,
+  [uv](https://docs.astral.sh/uv/getting-started/installation/), and
+  Python 3.12 or later.
+
+{{< tabs "cdp-deployment" >}}
+
+{{< tab "Cloud (AMP)" >}}
+- **Account**: A work email address, or a GitHub, Google, or Microsoft account
+  to sign up with.
+{{< /tab >}}
+
+{{< tab "On-premises" >}}
 - **Docker**: Docker must be installed and running.
   - macOS: [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/)
   - Linux: [Docker Engine](https://docs.docker.com/engine/install/)
@@ -53,37 +90,98 @@ Context Graph that you can ask questions in natural language:
   [Arango Developer Edition page](https://arango.ai/arango-developer-edition/) -
   fill in your name, work email, company, and country, accept the license
   terms, and select **Get started**. No credit card is required.
-- **LLM access**: A valid OpenAI API key. Any other OpenAI-compatible endpoint
-  works as well - OpenRouter, Google Gemini, Anthropic, Azure, or a private
-  corporate LLM - see
-  [LLM Configuration](../../../contextual-data-platform/autograph/llm-configuration.md) for the
-  supported providers and models.
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ## Install Arango Contextual Data Platform
 
-There are two ways to install the data platform and they do not give you the same
-deployment. Pick the one that matches what you need:
+{{< tabs "cdp-deployment" >}}
 
-- **Installation script**: a local evaluation setup for trying out AutoGraph
-  and AutoRAG on a single server. It does not include the full data platform
-  and is not meant for production.
-- **Manual installation**: the full data platform, for deployments you intend
-  to keep, including production.
+{{< tab "Cloud (AMP)" >}}
+{{< comment >}}
+TODO(DOC-952): Confirm the production sign-up URL. Tested on stage at
+/arango-trial/ on 2026-11-27. Sherry may change the sign-up flow and the UI,
+see the PLG channel.
+{{< /comment >}}
 
-| | Installation script | Manual installation |
-|:---|:---|:---|
-| **Purpose** | Local evaluation of AutoGraph and AutoRAG | Full data platform deployment |
-| **Kubernetes** | Your current cluster, or a local Kind cluster it creates for you | Any cluster you control |
-| **ArangoDB** | Single server | Single server or cluster |
-| **Services** | Only what AutoGraph and AutoRAG need. GraphML, MLflow, Grafana, and Prometheus are removed | Everything in your package configuration |
-| **You run** | One command | Individual `kubectl` and `helm` commands you can review |
-| **Use it for** | Trying the data platform out on your own machine | Deployments you intend to keep, including production |
+{{< steps >}}
 
-### Option 1: Installation script (evaluation)
+{{< step "Sign up" >}}
+Go to [arango.ai/arango-trial](https://arango.ai/arango-trial/), select the
+**Cloud** tab, and sign up with your email address, or with your GitHub,
+Google, or Microsoft account.
 
-The installation script sets up a complete local evaluation environment. It
-takes about 10 minutes, most of it spent downloading container images.
-Replace `YOUR_LICENSE_KEY` with the key you received from the
+If you signed up with an email address, open the email from Arango and click
+**Verify my email address**. Then go back to the sign-up page and click
+**Continue**. If the email does not arrive within a few minutes, check your
+spam folder.
+{{< /step >}}
+
+{{< step "Create your deployment" >}}
+Enter your name, company, and country, accept the terms, and click
+**Create my deployment**.
+
+The page shows **Your deployment is starting** and checks off each step as it
+completes: **Organization**, **Project**, **Deployment**, and
+**Services starting**. The deployment usually finishes setting up within a few
+minutes. The sign-up also creates an AMP organization for you, named after the
+company you entered, with you as its owner.
+{{< /step >}}
+
+{{< step "Open your deployment" >}}
+Click **Open the dashboard**. The AMP dashboard opens. Sign in with the same
+account you signed up with if it asks you to.
+
+The dashboard shows your new deployment, **My first deployment**, in the
+project **My first project**. If you left the page before the deployment was
+ready, sign in to the [AMP dashboard](https://dashboard.arangodb.cloud/home)
+and open it from **Deployments**. Wait until the **Status summary** on the
+**Overview** shows **OK**.
+{{< /step >}}
+
+{{< step "Note the connection details" >}}
+The **Deployment details** on the **Overview** show what you need for the
+quick start:
+
+- **Application endpoint**: the URL that the SDK connects to, ending in
+  `:8529`.
+- **Root password**: the password of the `root` user. Click the eye icon to
+  show it, or the copy icon to copy it.
+- **Platform UI**: the web interface of the data platform, a URL that ends in
+  `/ui/`. Click **Open Platform UI** to sign in. If
+  **Use auto login for Platform UI** is on, you are signed in as `root` without
+  entering the password.
+{{< /step >}}
+
+{{< /steps >}}
+
+{{< comment >}}
+TODO(DOC-952): Confirm what happens if you sign up again with the same account.
+{{< /comment >}}
+
+{{< info >}}
+Your AMP organization starts with 100 free credits. They have no time limit.
+To see how many are left, click your organization in the dashboard and then
+**Usage**. The balance is updated once a day, after the day has ended (UTC).
+
+With the free credits, you have one deployment. To create more or larger
+deployments, or to keep your deployment running after the credits are used,
+add a payment method: in your organization, click **Unlock All Features**,
+enter your billing address, and add a payment method.
+{{< /info >}}
+
+{{< comment >}}
+TODO(DOC-952): Confirm how fast a deployment uses credits and what happens to
+it when the credits run out (paused, then deleted?).
+{{< /comment >}}
+{{< /tab >}}
+
+{{< tab "On-premises" >}}
+The installation script sets up a local evaluation environment for trying out
+AutoGraph and AutoRAG on a single server. It takes about 10 minutes, most of
+it spent downloading container images. Replace `YOUR_LICENSE_KEY` with the key
+you received from the
 [Arango Developer Edition page](https://arango.ai/arango-developer-edition/):
 
 ```bash
@@ -110,8 +208,7 @@ saved to your shell history. To avoid that, either set it in the
 let the script prompt you for it.
 {{< /security >}}
 
-#### What the script does
-
+{{< details summary="What the script does" >}}
 Reading the script is the surest way to know what it does, but here is what to
 expect. Before it starts, it checks for `kubectl`, `helm`, and `kind`, and
 installs any that are missing, using Homebrew on macOS and verified binary
@@ -125,8 +222,8 @@ downloads elsewhere. It then runs the following steps:
 4. Deploys ArangoDB in single server mode.
 5. Sets up SeaweedFS object storage.
 6. Configures platform storage.
-7. Installs the data platform, then removes the services that evaluation does not
-   need: GraphML (`arangodb-ml-api`), MLflow, Grafana, and Prometheus.
+7. Installs the data platform, then removes the services that evaluation does
+   not need: GraphML (`arangodb-ml-api`), MLflow, Grafana, and Prometheus.
 8. Waits for all pods to be ready.
 9. Starts a port-forward on port 8529 and sets the root password.
 
@@ -136,22 +233,7 @@ The script also registers a cleanup trap that runs when it exits or is
 interrupted. The trap stops the port-forward it started and deletes the
 temporary files it created under `$TMPDIR`. It does not touch anything else,
 and it does not roll back the installation.
-
-### Option 2: Manual installation (full data platform)
-
-If you would prefer not to run an installation script at all, or you need the
-full data platform rather than the evaluation subset, follow
-[Online setup](../../../contextual-data-platform/install-and-upgrade/online-setup.md)
-instead. It covers the same deployment as a sequence of `kubectl` and `helm`
-commands that you can read and run one at a time, against a cluster you already
-control.
-
-For an environment without internet access, see
-[Offline setup](../../../contextual-data-platform/install-and-upgrade/offline-setup.md).
-
-The rest of this page assumes you used the installation script.
-
-### After the installation
+{{< /details >}}
 
 When the installation completes, it prints one or two **Next Steps**. Make sure
 you run those steps before accessing the web interface or running the quick
@@ -199,6 +281,27 @@ Sample output:
 For common setup issues, see
 [Troubleshooting the installation](troubleshooting.md).
 
+{{< info >}}
+The installation script does not give you the full data platform. To keep
+evaluation light, it removes GraphML, MLflow, Grafana, and Prometheus. If you
+need the full data platform, or you would rather not run an installation
+script at all, follow
+[Online setup](../../../contextual-data-platform/install-and-upgrade/online-setup.md)
+instead. It covers the same deployment as a sequence of `kubectl` and `helm`
+commands that you can read and run one at a time, against a cluster you
+already control. For an environment without internet access, see
+[Offline setup](../../../contextual-data-platform/install-and-upgrade/offline-setup.md).
+The rest of this page assumes you used the installation script.
+{{< /info >}}
+
+{{< comment >}}
+TODO(DOC-952): Find out whether a Developer Edition license key works with the
+full data platform from the manual installation. Test it.
+{{< /comment >}}
+{{< /tab >}}
+
+{{< /tabs >}}
+
 ## Install the Arango AI SDK
 
 AutoGraph and AutoRAG are exposed as HTTP APIs, and you can call them directly -
@@ -234,6 +337,9 @@ shells have their own variant in the same folder, for example
 csh and tcsh. On Windows, run `.venv\Scripts\activate` instead.
 
 If `make install` fails with `uv: command not found`, install uv first.
+
+On AMP, the **Connect with the Arango AI SDK** section of your deployment's
+**Overview** has the same commands, with your endpoint already filled in.
 
 ### Run the Python code
 
@@ -286,12 +392,6 @@ creates a **Context Graph** made of two parts:
 natural-language questions from it. For a closer look at each stage, see
 [AutoGraph](../../../contextual-data-platform/autograph/_index.md).
 
-{{< info >}}
-The Arango AI SDK client connects through the port-forward that the installer
-started. If it has dropped, re-run
-`kubectl port-forward -n arango service/deployment-ea 8529:8529`.
-{{< /info >}}
-
 The quick start walks you through connect, build, and query, with a cleanup
 step at the end.
 
@@ -309,7 +409,35 @@ A *project* is the workspace everything else belongs to: the documents you
 upload, the Context Graph built from them, and the questions you later ask
 against it. Your LLM API key is stored once as a *secret profile* and referred
 to by ID afterwards, so the key never travels through your code again. One key
-can serve both the chat and the embedding model:
+can serve both the chat and the embedding model.
+
+First, create the client:
+
+{{< tabs "cdp-deployment" >}}
+
+{{< tab "Cloud (AMP)" >}}
+Replace the URL with the **Application endpoint** and the password with the
+**Root password** of your deployment:
+
+```python
+from arango_ai_sdk import ArangoAIClient
+
+client = ArangoAIClient(
+    base_url="https://<host>:8529",
+    username="root",
+    password="<root password>",
+)
+```
+
+The deployment has a
+[well-known certificate](../../../amp/security-and-access-control/x-509-certificates.md#well-known-x509-certificates),
+so keep certificate verification on. You do not need a port-forward.
+{{< /tab >}}
+
+{{< tab "On-premises" >}}
+The client connects through the port-forward that the installer started. If it
+has dropped, re-run
+`kubectl port-forward -n arango service/deployment-ea 8529:8529`.
 
 ```python
 import urllib3
@@ -325,7 +453,15 @@ client = ArangoAIClient(
     password="test",
     verify=False,  # the local deployment uses a self-signed certificate
 )
+```
+{{< /tab >}}
 
+{{< /tabs >}}
+
+Then create a project, store your LLM API key, and start AutoGraph. Replace
+`YOUR_LLM_API_KEY` with your key:
+
+```python
 project = client.project.create(
     project_name="quickstart",
     project_type="autograph",
@@ -353,14 +489,15 @@ if not project.autograph.wait_until_ready():
 
 A project name can only be created once, and a project cannot be deleted yet.
 To pick up a project from an earlier run, use
-`client.project.get(project_name="quickstart")` instead of `create`.
+`client.project.get(project_name="quickstart")` instead of `create`. On AMP,
+this also applies if you already ran the `quickstart.py` from the dashboard.
 
 `deploy()` starts the AutoGraph service for the project. The call returns as
 soon as the data platform accepts the install, while the pod may still be starting,
 so `wait_until_ready()` waits for the service before you continue.
 `fps_recovery_username` names an existing ArangoDB user with read and write
 access to the project's database; AutoGraph uses it to resume file parsing
-after a pod restart. For this local evaluation setup, `root` is fine.
+after a pod restart. For this tutorial, `root` is fine.
 
 ### Build
 
@@ -484,6 +621,11 @@ The last question is the one from the start of this quick start. No single
 biography lists all three prizes, so answering it requires connecting facts
 from all three documents.
 
+Now that there is data in the database, you can also look at the graph in the
+web interface: open the Platform UI and use the
+[Graph Visualizer](../../../contextual-data-platform/graph-visualizer.md) or the
+[Query Editor](../../../contextual-data-platform/query-editor.md).
+
 ### Cleanup
 
 Remove the retriever and the AutoGraph service when you are done, and close
@@ -500,14 +642,30 @@ client.close()
 ## Complete Python Script
 
 The following script combines all the steps above into a single file. It reads
-the database password and the LLM API key from the `ARANGODB_PASSWORD` and
-`LLM_API_KEY` environment variables. Save it as `quickstart.py` and run it
-from the shell in which you activated the virtual environment, setting both
-variables for the run:
+the endpoint, the database password, and the LLM API key from the
+`ARANGO_URL`, `ARANGODB_PASSWORD`, and `LLM_API_KEY` environment variables.
+Save it as `quickstart.py` and run it from the shell in which you activated the
+virtual environment, setting the variables for the run:
+
+{{< tabs "cdp-deployment" >}}
+
+{{< tab "Cloud (AMP)" >}}
+Use the **Application endpoint** and **Root password** of your deployment:
+
+```bash
+ARANGO_URL="https://<host>:8529" ARANGODB_PASSWORD="<root password>" LLM_API_KEY="YOUR_LLM_API_KEY" python quickstart.py
+```
+{{< /tab >}}
+
+{{< tab "On-premises" >}}
+`ARANGO_URL` defaults to `https://localhost:8529`, so you can leave it out:
 
 ```bash
 ARANGODB_PASSWORD="test" LLM_API_KEY="YOUR_LLM_API_KEY" python quickstart.py
 ```
+{{< /tab >}}
+
+{{< /tabs >}}
 
 If you already went through the steps above, the `quickstart` project exists
 already, and `client.project.create()` fails. Change the project name in the
@@ -523,14 +681,19 @@ import urllib3
 from arango_ai_sdk import ArangoAIClient
 from arango_ai_sdk.models import QueryType
 
-# Silence the warning that verify=False otherwise triggers on every request
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+url = os.environ.get("ARANGO_URL", "https://localhost:8529")
+
+# A local deployment uses a self-signed certificate, AMP a well-known one
+local = url.startswith(("https://localhost", "https://127.0.0.1"))
+if local:
+    # Silence the warning that verify=False otherwise triggers on every request
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 client = ArangoAIClient(
-    base_url="https://localhost:8529",
+    base_url=url,
     username="root",
     password=os.environ["ARANGODB_PASSWORD"],
-    verify=False,
+    verify=not local,
 )
 print("Connected to Arango AI...")
 
