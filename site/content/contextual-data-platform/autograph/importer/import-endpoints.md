@@ -362,39 +362,6 @@ while True:
 
 Returns up to `limit` recent job summaries (default `50`), most recent first.
 
-### Retire a failed job
-
-{{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/graphrag/importer/{serviceIdPostfix}/v1/jobs/{job_id}/retire" >}}
-
-Marks a dead import job as superseded and deletes the data it wrote. The data
-is identified by the `import_number` and the partition of the job, so data of
-other imports into the same partition is kept. Use it to clean up after a job
-that failed or stopped before it finished, before you import the files again.
-
-The deletion runs in the background, and the call returns at once. Call the
-endpoint again to poll for the result. Calling it repeatedly is safe.
-
-The request body is optional:
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `cancel` | boolean | Also stop the job if it still runs on this replica. Default: `false`. |
-
-```bash
-curl -sS -X POST "https://<EXTERNAL_ENDPOINT>:8529/graphrag/importer/<SERVICE_ID_POSTFIX>/v1/jobs/<JOB_ID>/retire" \
-  -H "Authorization: Bearer <your-jwt-token>" \
-  -H "Content-Type: application/json" \
-  -d '{"cancel": false}'
-```
-
-The response says how far the retirement is:
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `success` | boolean | Whether the request was accepted. |
-| `state` | string | `deleting` while the data is being removed, `deleted` when it is gone, or `failed` if the last deletion attempt raised an error. Call the endpoint again to restart a failed deletion. |
-| `message` | string | Optional details. |
-
 ## Health check
 
 {{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/graphrag/importer/{serviceIdPostfix}/v1/health" >}}

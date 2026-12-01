@@ -262,7 +262,6 @@ gateway, you reach them on port `8529` under
 | `POST` | `/v1/recluster` | Rebuild the community layer of one partition | [Incremental Updates](incremental-updates.md#reclustering) |
 | `GET` | `/v1/jobs/{job_id}` | Get the status of a multi-file import or recluster job | [Import endpoints](import-endpoints.md#monitoring-jobs) |
 | `GET` | `/v1/jobs` | List recent jobs | [Import endpoints](import-endpoints.md#monitoring-jobs) |
-| `POST` | `/v1/jobs/{job_id}/retire` | Delete the data of a failed job | [Import endpoints](import-endpoints.md#retire-a-failed-job) |
 
 {{< info >}}
 An Importer service can only run one import or recluster job at a time, under

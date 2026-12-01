@@ -15,8 +15,8 @@ chunks, entities, communities, and relationships that the Importer owns.
 
 Apart from the import calls, the Importer offers one endpoint for this.
 **Recluster** rebuilds the community layer of a single partition without
-importing anything again. The Importer has **no** endpoint for deleting or
-updating a document. Removing and replacing documents is handled by AutoGraph, see
+importing anything again. The Importer has **no** delete and **no** update
+endpoint. Removing and replacing documents is handled by AutoGraph, see
 [Deleting a document](#deleting-a-document) and
 [Updating a document](#updating-a-document).
 
