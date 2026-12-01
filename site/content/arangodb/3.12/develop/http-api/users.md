@@ -35,8 +35,15 @@ paths:
     post:
       operationId: createUser
       description: |
-        Create a new user. You need `rw` access to the `_system` database in order to
-        execute this action.
+        Create a new user. The user account you authenticate with needs `rw`
+        access to the `_system` database.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Create
+          resource: "db:user:<user>"
       parameters:
         - name: database-name
           in: path
@@ -87,11 +94,13 @@ paths:
             from the request.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The user account you authenticate with has `none` access to the
+            specified database, the credentials are wrong, or the user account
+            is inactive.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            The user account you authenticate with lacks `rw` access to the
+            `_system` database.
         '409':
           description: |
             Returned if a user with the same name already exists.
@@ -126,18 +135,22 @@ paths:
       operationId: replaceUserData
       description: |
         Replaces the data of an existing user. This resets the user's
-        access levels for databases and collections. You need `rw` access to the `_system`
-        database in order to execute this action. Additionally, users can
-        change their own data.
+        access levels for databases and collections. You can replace your own
+        user data, or you need `rw` access to the `_system` database to replace
+        the data of other users.
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:WriteMeta
+          resource: "db:user:{user}"
       parameters:
         - name: database-name
           in: path
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -179,11 +192,13 @@ paths:
             The JSON representation is malformed or mandatory data is missing from the request
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            You specified a different user than the one you authenticated with,
+            and your user account lacks `rw` access to the `_system` database.
         '404':
           description: |
             The specified user does not exist
@@ -220,18 +235,22 @@ paths:
     patch:
       operationId: updateUserData
       description: |
-        Partially modifies the data of an existing user. You need `rw` access to the `_system`
-        database in order to execute this action. Additionally, users can
-        change their own data.
+        Partially modifies the data of an existing user. You can update your own
+        user data, or you need `rw` access to the `_system` database to update
+        the data of other users.
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:WriteMeta
+          resource: "db:user:{user}"
       parameters:
         - name: database-name
           in: path
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -270,11 +289,13 @@ paths:
             The JSON representation is malformed or mandatory data is missing from the request.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            You specified a different user than the one you authenticated with,
+            and your user account lacks `rw` access to the `_system` database.
         '404':
           description: |
             The specified user does not exist
@@ -313,17 +334,21 @@ paths:
       description: |
         Removes an existing user, identified by `user`.
 
-        You need `rw` access to the `_system` database in order to
-        execute this action.
+        The user account you authenticate with needs `rw` access to the
+        `_system` database.
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:Drop
+          resource: "db:user:{user}"
       parameters:
         - name: database-name
           in: path
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -339,11 +364,13 @@ paths:
             Is returned if the user was removed by the server
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            The user account you authenticate with lacks `rw` access to the
+            `_system` database.
         '404':
           description: |
             The specified user does not exist
@@ -378,18 +405,25 @@ paths:
     get:
       operationId: getUser
       description: |
-        Fetches data about the specified user. You can fetch information about
-        yourself or you need `rw` access to the `_system` database in order to
-        execute this action.
+        Fetches data about the specified user. You can fetch your own user data,
+        or you need `rw` access to the `_system` database to fetch the data of
+        other users.
+      x-rbac-predefined-roles:
+        - coredb-reader: Only your own user account
+        - coredb-developer: Only your own user account
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:user:{user}"
+          if: unless it is your own user
       parameters:
         - name: database-name
           in: path
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -405,11 +439,13 @@ paths:
             The user was found.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            You specified a different user than the one you authenticated with,
+            and your user account lacks `rw` access to the `_system` database.
         '404':
           description: |
             The user with the specified name does not exist.
@@ -445,9 +481,8 @@ paths:
     get:
       operationId: listUsers
       description: |
-        Fetches data about all users. You need `rw` access to the `_system` database
-        in order to execute this action.  Otherwise, you will only get information
-        about yourself.
+        Fetches data about all users. The user account you authenticate with
+        needs `rw` access to the `_system` database.
 
         The call will return a JSON object with at least the following
         attributes on success:
@@ -456,6 +491,14 @@ paths:
         - `active`: Whether the user account is able to log in to the database system.
         - `extra`: A JSON object with extra user information. It is used by the web
           interface to store graph viewer settings and saved queries.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminReadUsers
+        - action: db:Read
+          resource: "db:user:<user>"
       parameters:
         - name: database-name
           in: path
@@ -473,11 +516,13 @@ paths:
             The users that were found.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The user account you authenticate with has `none` access to the
+            specified database, the credentials are wrong, or the user account
+            is inactive.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            The user account you authenticate with lacks `rw` access to the
+            `_system` database.
       tags:
         - Users
 ```
@@ -499,6 +544,11 @@ logJsonResponse(response);
 
 ## Manage permissions
 
+If [role-based access control (RBAC)](../../../../contextual-data-platform/access-control/rbac.md)
+is enabled, you cannot manage permissions using access levels with the following
+endpoints. With RBAC, user permissions are managed by assigning roles to grant
+actions and scoping them to resources, such as databases and collections.
+
 ### Set a user's database access level
 
 ```openapi
@@ -507,8 +557,15 @@ paths:
     put:
       operationId: setUserDatabasePermissions
       description: |
-        Sets the database access levels for the database `dbname` of user `user`. You
-        need `rw` access to the `_system` database in order to execute this action.
+        Sets the database access levels for the database `dbname` of user `user`.
+        The user account you authenticate with needs `rw` access to the `_system`
+        database.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       requestBody:
         content:
           application/json:
@@ -531,9 +588,7 @@ paths:
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -560,11 +615,15 @@ paths:
             from the request.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            The user account you authenticate with lacks `rw` access to the
+            `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
       tags:
         - Users
 ```
@@ -599,8 +658,14 @@ paths:
       operationId: setUserCollectionPermissions
       description: |
         Sets the collection access level for the `collection` in the database `dbname`
-        for user `user`. You need `rw` access to the `_system` database in order to
-        execute this action.
+        for user `user`. The user account you authenticate with needs `rw` access
+        to the `_system` database.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       requestBody:
         content:
           application/json:
@@ -622,9 +687,7 @@ paths:
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -658,11 +721,15 @@ paths:
             from the request.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            The user account you authenticate with lacks `rw` access to the
+            `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
       tags:
         - Users
 ```
@@ -706,6 +773,12 @@ paths:
 
         You need `rw` access to the `_system`
         database in order to execute this action.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
@@ -739,6 +812,9 @@ paths:
           description: |
             If the JSON representation is malformed or mandatory data is missing
             from the request.
+        '403':
+          description: |
+            Returned if RBAC is enabled and access levels are therefore not used.
       tags:
         - Users
 ```
@@ -779,6 +855,12 @@ paths:
 
         You need `rw` access to the `_system`
         database in order to execute this action.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
@@ -818,6 +900,9 @@ paths:
         '400':
           description: |
             If there was an error
+        '403':
+          description: |
+            Returned if RBAC is enabled and access levels are therefore not used.
       tags:
         - Users
 ```
@@ -857,29 +942,41 @@ paths:
       description: |
         Fetch the list of databases available to the specified `user`.
 
-        You need `rw` access to the `_system` database in order to
-        execute this action.
+        You can fetch your own access levels, or you need `rw` access to the
+        `_system` database to fetch the access levels of other users.
 
         The call will return a JSON object with the per-database access
         privileges for the specified user. The `result` object will contain
         the databases names as object keys, and the associated privileges
         for the database as values.
 
-        In case you specified `full`, the result will contain the permissions
-        for the databases as well as the permissions for the collections.
+        By default, the result only includes the databases the user has at
+        least `ro` access to. The reported access levels are the effective ones,
+        taking wildcard access levels (`*`) into account.
 
-        The access levels are `rw`, `ro`, and `none`. Collections without an
-        explicitly set access level are reported as `undefined`, in which case
-        the wildcard access level (`*`) applies.
+        If you set `full` to `true`, the result includes all databases, also
+        the ones the user has no access to. For each database, `permission` is
+        the explicitly configured database access level and `collections` holds
+        the explicitly configured access levels of all collections in this
+        database, including a `*` key for the collection wildcard. An additional
+        `*` key holds the access level of the database wildcard.
+
+        The access levels are `rw`, `ro`, and `none`. Databases and collections
+        without an explicitly set access level are reported as `undefined` in
+        the full result, in which case the wildcard access level (`*`) applies.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -893,7 +990,8 @@ paths:
           in: query
           required: false
           description: |
-            Return the full set of access levels for all databases and all collections.
+            Return the configured access levels for all databases and all collections,
+            including the databases the user has no access to.
           schema:
             type: boolean
             default: false
@@ -901,16 +999,20 @@ paths:
         '200':
           description: |
             Returned if the list of available databases can be returned.
-        '400':
-          description: |
-            If the access privileges are not right etc.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            You specified a different user than the one you authenticated with,
+            and your user account lacks `rw` access to the `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
+        '404':
+          description: |
+            The specified user does not exist.
       tags:
         - Users
 ```
@@ -964,16 +1066,23 @@ paths:
     get:
       operationId: getUserDatabasePermissions
       description: |
-        Fetch the database access level for a specific database
+        Fetch the database access level for a specific database.
+
+        You can fetch your own access level, or you need `rw` access to the
+        `_system` database to fetch the access levels of other users.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -994,16 +1103,17 @@ paths:
         '200':
           description: |
             Returned if the access level can be returned
-        '400':
-          description: |
-            If the access privileges are not right etc.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            You specified a different user than the one you authenticated with,
+            and your user account lacks `rw` access to the `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
       tags:
         - Users
 ```
@@ -1037,16 +1147,23 @@ paths:
     get:
       operationId: getUserCollectionPermissions
       description: |
-        Returns the collection access level for a specific collection
+        Returns the collection access level for a specific collection.
+
+        You can fetch your own access level, or you need `rw` access to the
+        `_system` database to fetch the access levels of other users.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
           required: true
           example: _system
           description: |
-            The name of a database. Which database you use doesn't matter as long
-            as the user account you authenticate with has at least `ro` access
-            to this database and `rw` access to the `_system` database.
+            The name of a database. Which database you use doesn't matter.
           schema:
             type: string
         - name: user
@@ -1074,16 +1191,17 @@ paths:
         '200':
           description: |
             Returned if the access level can be returned
-        '400':
-          description: |
-            If the access privileges are not right etc.
         '401':
           description: |
-            Returned if you have `none` access to the `_system`
-            database.
+            The credentials are wrong, the user account is inactive, or the
+            specified database doesn't exist and the user account has no default
+            access to it.
         '403':
           description: |
-            Returned if you have `none` access to the `_system` database.
+            You specified a different user than the one you authenticated with,
+            and your user account lacks `rw` access to the `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
       tags:
         - Users
 ```

@@ -116,6 +116,21 @@ as the join is a satellite join all shards can do the join locally
 as the data is replicated to all servers reducing the network overhead
 dramatically.
 
+If a SatelliteCollection is joined in between two other collections, like
+`sat` in `FOR e1 IN edges FOR v IN sat FILTER v._id == e1._from FOR e2 IN edges`,
+the join with the SatelliteCollection is performed on the shards of the
+collection that comes before it (`e1`). This way, the lookups in the
+SatelliteCollection run once per row of `e1`, on the same DB-Server. If the
+join was performed on the shards of the collection that comes after it (`e2`)
+instead, the rows of `e1` would be sent to every shard of `e2` and each of these
+shards would repeat the same lookups, multiplying the work by the number of
+shards. The optimizer only uses the subsequent
+collection if joining with the preceding one is not possible.
+
+Moreover, if the values of the SatelliteCollection determine the shard key of
+the subsequent collection, the rows are only sent to the relevant shards
+instead of all shards (see the `upgrade-scatter-to-distribute` optimizer rule).
+
 ## Caveats
 
 The cluster automatically keeps all SatelliteCollections on all servers in sync

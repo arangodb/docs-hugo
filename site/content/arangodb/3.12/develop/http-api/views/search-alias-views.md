@@ -16,6 +16,15 @@ paths:
       description: |
         Creates a new View with a given name and properties if it does not
         already exist.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Create
+          resource: "db:view:{database-name}:<view>"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -216,6 +225,17 @@ paths:
       operationId: getViewSearchAlias
       description: |
         Returns the basic information about a specific View.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:view:{database-name}:{view-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -316,24 +336,7 @@ paths:
 
 ```curl
 ---
-description: |-
-  Using an identifier:
-name: RestViewGetViewIdentifierArangoSearch
----
-var view = db._createView("productsView", "arangosearch");
-
-var url = "/_api/view/"+ view._id;
-var response = logCurlRequest('GET', url);
-assert(response.code === 200);
-logJsonResponse(response);
-
-db._dropView("productsView");
-```
-
-```curl
----
-description: |-
-  Using a name:
+description: ''
 name: RestViewGetViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -355,6 +358,17 @@ paths:
       operationId: getViewPropertiesSearchAlias
       description: |
         Returns an object containing the definition of the View identified by `view-name`.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:view:{database-name}:{view-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -492,27 +506,7 @@ paths:
 
 ```curl
 ---
-description: |-
-  Using an identifier:
-name: RestViewGetViewPropertiesIdentifierSearchAlias
----
-var coll = db._create("books");
-var idx = coll.ensureIndex({ type: "inverted", name: "inv-idx", fields: [ { name: "title", analyzer: "text_en" } ] });
-var view = db._createView("productsView", "search-alias", { indexes: [ { collection: "books", index: "inv-idx" } ] });
-
-var url = "/_api/view/"+ view._id + "/properties";
-var response = logCurlRequest('GET', url);
-assert(response.code === 200);
-logJsonResponse(response);
-
-db._dropView("productsView");
-db._drop("books");
-```
-
-```curl
----
-description: |-
-  Using a name:
+description: ''
 name: RestViewGetViewPropertiesNameSearchAlias
 ---
 var coll = db._create("books");
@@ -538,6 +532,17 @@ paths:
       description: |
         Returns an object containing a listing of all Views in the current database,
         regardless of their type.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:view:{database-name}:<view>"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -633,6 +638,16 @@ paths:
       operationId: replaceViewPropertiesSearchAlias
       description: |
         Replaces the list of indexes of a `search-alias` View.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:view:{database-name}:{view-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -822,6 +837,16 @@ paths:
       operationId: updateViewPropertiesSearchAlias
       description: |
         Updates the list of indexes of a `search-alias` View.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:WriteMeta
+          resource: "db:view:{database-name}:{view-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -1014,6 +1039,15 @@ db._drop(coll.name());
 paths:
   /_db/{database-name}/_api/view/{view-name}/rename#searchalias:
     put:
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Drop
+          resource: "db:view:{database-name}:{view-name}"
+        - action: db:Create
+          resource: "db:view:{database-name}:<view>"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
     # The PATCH method can be used as an alias
       operationId: renameViewSearchAlias
       description: |
@@ -1022,6 +1056,8 @@ paths:
         {{</* info */>}}
         Renaming Views is not supported in cluster deployments.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-admin
       parameters:
         - name: database-name
           in: path
@@ -1191,6 +1227,15 @@ paths:
       operationId: deleteView
       description: |
         Deletes the View identified by `view-name`.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Drop
+          resource: "db:view:{database-name}:{view-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -1305,22 +1350,7 @@ paths:
 
 ```curl
 ---
-description: |-
-  Using an identifier:
-name: RestViewDeleteViewIdentifierArangoSearch
----
-var view = db._createView("productsView", "arangosearch");
-
-var url = "/_api/view/"+ view._id;
-var response = logCurlRequest('DELETE', url);
-assert(response.code === 200);
-logJsonResponse(response);
-```
-
-```curl
----
-description: |-
-  Using a name:
+description: ''
 name: RestViewDeleteViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");

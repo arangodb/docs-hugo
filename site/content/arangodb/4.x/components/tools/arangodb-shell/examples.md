@@ -70,7 +70,6 @@ Protocol     | Socket           | Schema
 -------------|------------------|-----------
 HTTP         | TCP              | `http`, `http+tcp`, `http+srv`, `tcp`
 HTTP         | TCP with SSL/TLS | `https`, `http+ssl`, `ssl`
-HTTP         | Unix             | `unix`, `http+unix`
 
 ## Using *arangosh*
 
