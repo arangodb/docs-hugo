@@ -21,10 +21,12 @@ such as `mxsli` for `arangodb-reasoner-mxsli`. The **Manage services** dialog
 of the [Query Editor](web-interface.md#manage-services) shows it as the
 **Service ID**. The endpoints have no version prefix such as `/v1`.
 
-Every endpoint except the health checks requires a JWT in the
-`Authorization: Bearer <token>` header. The AQLizer uses this token for all
-database access during the request, so queries are subject to your permissions
-in the database.
+Every endpoint requires a JWT in the `Authorization: Bearer <token>` header.
+The AQLizer uses this token for all database access during the request, so
+queries are subject to your permissions in the database. The health checks are
+the exception inside the cluster: the service itself doesn't check a token for
+them, so Kubernetes probes work without one. Through the platform endpoint on
+port `8529`, they need a valid token, too.
 
 If role-based access control (RBAC) is enabled, the endpoints require a
 permission. Expand the **Role-based access control (RBAC)** box below the URL
@@ -468,7 +470,7 @@ curl -X POST \
 {{< rbac-endpoint "reasoner" "GET /health" >}}
 
 Returns `healthy` whenever the service process is running, regardless of its
-connections. Use it as the Kubernetes liveness probe. No token is needed.
+connections. Use it as the Kubernetes liveness probe.
 
 ### Response
 
@@ -494,6 +496,7 @@ connections. Use it as the Kubernetes liveness probe. No token is needed.
 
 ```bash
 curl -X GET \
+  -H "Authorization: Bearer <token>" \
   https://<EXTERNAL_ENDPOINT>:8529/reasoner/{service_id_postfix}/health
 ```
 
@@ -505,7 +508,7 @@ curl -X GET \
 
 Checks the connection to the AI agent and the MCP server. The service is ready
 when the AI agent is reachable. The MCP server status is reported for
-information. Use it as the Kubernetes readiness probe. No token is needed.
+information. Use it as the Kubernetes readiness probe.
 
 ### Response
 
@@ -542,5 +545,6 @@ information. Use it as the Kubernetes readiness probe. No token is needed.
 
 ```bash
 curl -X GET \
+  -H "Authorization: Bearer <token>" \
   https://<EXTERNAL_ENDPOINT>:8529/reasoner/{service_id_postfix}/health/ready
 ```

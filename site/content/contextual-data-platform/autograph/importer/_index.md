@@ -236,10 +236,13 @@ These status codes apply to the immediate HTTP response of an API call:
 |-----------|------|
 | Missing or malformed `Authorization` header | `401` |
 | Token rejected | `401` |
+| Token close to expiry and cannot be renewed (ArangoDB RBAC disabled) | `401` |
 | Database access denied after auth | `403` |
+| RBAC enabled and your role doesn't grant the action on the database | `403` |
 | Invalid `rag_mode`, `partition_id`, vector params, or missing `file_name` | `400` |
 | Unexpected server fault | `500` |
 | `POST /v1/recluster` while the import lock is held | `503` |
+| RBAC enabled and the authentication or authorization service of the platform cannot be reached | `503` |
 
 Many **business** failures (busy importer, multi-file validation) return
 `HTTP 200` with `"success": false` in the JSON body. See
@@ -259,6 +262,7 @@ gateway, you reach them on port `8529` under
 | `POST` | `/v1/recluster` | Rebuild the community layer of one partition | [Incremental Updates](incremental-updates.md#reclustering) |
 | `GET` | `/v1/jobs/{job_id}` | Get the status of a multi-file import or recluster job | [Import endpoints](import-endpoints.md#monitoring-jobs) |
 | `GET` | `/v1/jobs` | List recent jobs | [Import endpoints](import-endpoints.md#monitoring-jobs) |
+| `POST` | `/v1/jobs/{job_id}/retire` | Delete the data of a failed job | [Import endpoints](import-endpoints.md#retire-a-failed-job) |
 
 {{< info >}}
 An Importer service can only run one import or recluster job at a time, under
