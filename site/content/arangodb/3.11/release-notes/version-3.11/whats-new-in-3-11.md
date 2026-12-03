@@ -1434,6 +1434,17 @@ for that particular transaction. The default value as well as the maximum value
 are defined by the `--transaction.streaming-max-transaction-size` startup option.
 See [HTTP interface for Stream Transactions](../../develop/http-api/transactions/stream-transactions.md#begin-a-stream-transaction).
 
+### Sorted `COLLECT` reuses a preceding `SORT`
+
+<small>Introduced in: v3.11.14-7</small>
+
+If a [`COLLECT` operation](../../aql/high-level-operations/collect.md) uses the
+`sorted` method, the AQL optimizer no longer adds a `SORT` operation on the
+group variables if a preceding `SORT` already groups the rows. This is the
+case if the group variables are the leading sort keys of the `SORT`, in any
+order and direction. For example, `SORT d.value DESC COLLECT v = d.value` only
+sorts once, which an index on `value` can serve.
+
 ## Client tools
 
 ### arangodump
@@ -1526,7 +1537,7 @@ Upgraded OpenSSL to version 3.5.5.
 
 <small>Introduced in: v3.11.14-4</small>
 
-Upgraded ArangoDB Starter to version 0.18.24.
+Upgraded ArangoDB Starter to version 0.18.25.
 
 Upgraded Rclone to version 1.73.5, compiled with Go version 1.25.10 and
 updated dependencies.
@@ -1557,13 +1568,15 @@ Upgraded OpenSSL to version 3.5.8.
 
 ---
 
-<small>Introduced in: v3.11.14-6</small>
+<small>Introduced in: v3.11.14-7</small>
 
-Upgraded ArangoDB Starter to version 0.18.34.
+Upgraded ArangoDB Starter to version 0.18.36.
 
-Upgraded Rclone to version 1.75.1, compiled with Go version 1.26.10 and
+Upgraded Rclone to version 1.75.1, compiled with Go version 1.26.11 and
 updated dependencies.
 
 Upgraded OpenSSL to version 3.5.9.
 
 Updated the timezone data (tzdata) to the version as of 2026-10-05.
+
+Upgraded the base of the container images to Alpine 3.24.
