@@ -50,7 +50,7 @@ for the ArangoDB core database system
 ([ArangoDB RBAC](../../access-control/rbac.md#access-to-the-data-in-arangodb)):
 
 - **ArangoDB RBAC disabled**: The Importer works in ArangoDB with your token.
-  For importing, reclustering, and retiring imports, you need a
+  For importing and reclustering, you need a
   [classic permission](../../access-control/authorization.md) of read/write
   access to the project database in addition to the Importer actions. The
   Importer opens the database before it starts the work and returns `403` if

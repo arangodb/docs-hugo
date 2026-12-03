@@ -21,10 +21,12 @@ such as `mxsli` for `arangodb-reasoner-mxsli`. The **Manage services** dialog
 of the [Query Editor](web-interface.md#manage-services) shows it as the
 **Service ID**. The endpoints have no version prefix such as `/v1`.
 
-Every endpoint except the health checks requires a JWT in the
-`Authorization: Bearer <token>` header. The AQLizer uses this token for all
-database access during the request, so queries are subject to your permissions
-in the database.
+Every endpoint requires a JWT in the `Authorization: Bearer <token>` header.
+The AQLizer uses this token for all database access during the request, so
+queries are subject to your permissions in the database. The health checks are
+the exception inside the cluster: the service itself doesn't check a token for
+them, so Kubernetes probes work without one. Through the platform endpoint on
+port `8529`, they need a valid token, too.
 
 If role-based access control (RBAC) is enabled, the endpoints require a
 permission. Expand the **Role-based access control (RBAC)** box below the URL
@@ -140,8 +142,9 @@ Two cases return no rows without an error:
 | `200` | The request completed, with an answer or with `error` set. |
 | `401` | The `Authorization` header is missing or does not use the Bearer scheme, or the token is invalid or expired. |
 | `422` | The request body is invalid, for example `query` is empty. |
+| `403` | RBAC is enabled and your role doesn't grant the `ai:reasoner.query` action on the database. |
 | `500` | An unexpected failure occurred. In streaming mode, failures during processing are reported as an `error` event instead. |
-| `503` | The authentication service is unavailable. |
+| `503` | The authentication or authorization service of the platform cannot be reached. |
 
 ### Streaming response
 
@@ -307,8 +310,9 @@ If the query writes data, the AQLizer does not run it and ends the request with
 | `200` | The request completed. |
 | `401` | The `Authorization` header is missing or invalid, or the token is expired. |
 | `422` | The request body is invalid, for example `request` is empty. |
+| `403` | RBAC is enabled and your role doesn't grant the `ai:reasoner.query` action on the database. |
 | `500` | Processing failed. The error detail includes the phase in which it failed. |
-| `503` | The authentication service is unavailable. |
+| `503` | The authentication or authorization service of the platform cannot be reached. |
 
 ### Streaming response
 
@@ -444,8 +448,10 @@ data: {"permission_id": "per_01", "session_id": "ses_01", "tool_name": "arangodb
 |-------------|---------|
 | `200` | The answer has been forwarded. |
 | `401` | The `Authorization` header is missing or invalid, or the token is expired. |
+| `403` | RBAC is enabled and your role doesn't grant the `ai:reasoner.query` action on the database, or the session belongs to another user. |
 | `422` | `action` is not `approve` or `reject`, or a field is missing. |
 | `500` | The answer could not be forwarded. |
+| `503` | The authentication or authorization service of the platform cannot be reached. |
 
 ### HTTP example
 
@@ -468,15 +474,14 @@ curl -X POST \
 {{< rbac-endpoint "reasoner" "GET /health" >}}
 
 Returns `healthy` whenever the service process is running, regardless of its
-connections. Use it as the Kubernetes liveness probe. No token is needed.
+connections. Use it as the Kubernetes liveness probe.
 
 ### Response
 
 ```json
 {
   "status": "healthy",
-  "version": "1.0.0",
-  "environment": "production"
+  "version": "0.0.21"
 }
 ```
 
@@ -484,7 +489,6 @@ connections. Use it as the Kubernetes liveness probe. No token is needed.
 |-------|------|---------|
 | `status` | string | Always `healthy`. |
 | `version` | string | The version of the service. |
-| `environment` | string | The environment the service runs in. |
 
 | Status Code | Meaning |
 |-------------|---------|
@@ -494,6 +498,7 @@ connections. Use it as the Kubernetes liveness probe. No token is needed.
 
 ```bash
 curl -X GET \
+  -H "Authorization: Bearer <token>" \
   https://<EXTERNAL_ENDPOINT>:8529/reasoner/{service_id_postfix}/health
 ```
 
@@ -503,9 +508,9 @@ curl -X GET \
 
 {{< rbac-endpoint "reasoner" "GET /health/ready" >}}
 
-Checks the connection to the AI agent and the MCP server. The service is ready
-when the AI agent is reachable. The MCP server status is reported for
-information. Use it as the Kubernetes readiness probe. No token is needed.
+Checks the connection to the AI agent and the internal MCP server. The service
+is ready when the AI agent is reachable. The MCP server status is reported for
+information. Use it as the Kubernetes readiness probe.
 
 ### Response
 
@@ -514,14 +519,10 @@ information. Use it as the Kubernetes readiness probe. No token is needed.
   "ready": true,
   "checks": {
     "opencode": {
-      "status": "healthy",
-      "url": "http://localhost:4099"
+      "status": "healthy"
     },
     "mcp_servers": {
-      "status": "available",
-      "details": {
-        "arangodb": { "status": "connected" }
-      }
+      "status": "available"
     }
   }
 }
@@ -531,8 +532,7 @@ information. Use it as the Kubernetes readiness probe. No token is needed.
 |-------|------|---------|
 | `ready` | boolean | Whether the service is ready. |
 | `checks.opencode.status` | string | `healthy` or `unhealthy`, the status of the AI agent (OpenCode). |
-| `checks.mcp_servers.status` | string | Whether MCP servers are available. |
-| `checks.mcp_servers.details` | object | The connection status of each MCP server. |
+| `checks.mcp_servers.status` | string | The status of the internal MCP server: `available` if it answers, `starting` if it hasn't been checked yet, `unavailable` if it doesn't answer, `none` if no MCP server is configured, or `unreachable` if the AI agent can't be asked. |
 
 | Status Code | Meaning |
 |-------------|---------|
@@ -542,5 +542,6 @@ information. Use it as the Kubernetes readiness probe. No token is needed.
 
 ```bash
 curl -X GET \
+  -H "Authorization: Bearer <token>" \
   https://<EXTERNAL_ENDPOINT>:8529/reasoner/{service_id_postfix}/health/ready
 ```
