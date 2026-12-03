@@ -370,6 +370,12 @@ differently depending on whether ArangoDB RBAC is enabled:
   identity, which can only access the collections of the project. You only need
   an AI role to use them.
 
+[GraphML](../graphml/rbac.md#permissions-in-arangodb) also works in ArangoDB
+with its own service identity if ArangoDB RBAC is enabled, but it checks that
+you hold the permissions for the data that a request names. You need
+permissions for the `arangopipe` database and for the data that your jobs read
+and write.
+
 AI services that query your data always do so with your token, in both cases:
 [AutoRAG](../autorag/rbac.md),
 [Natural Language to AQL](../natural-language-to-aql/rbac.md), and the
