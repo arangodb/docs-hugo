@@ -56,6 +56,13 @@ All functions that require dates as arguments accept the following input values:
   meaning May 7th 2014, 14:19:09 and 522 milliseconds, UTC / Zulu time.
   Another example value without time component is `2014-05-07Z`.
 
+  A time offset only identifies a point in time and is converted to UTC when
+  the string is parsed. It does not denote a timezone and has no daylight saving
+  time rules. For example, `2026-01-01T00:00:00.000+01:00` and
+  `2025-12-31T23:00:00.000Z` are the same point in time, and all date functions
+  return the same results for both. To evaluate a date in the local time of a
+  timezone, use the `timezone` parameter of the respective function.
+
   Valid range: `"0000-01-01T00:00:00.000Z"` .. `"9999-12-31T23:59:59.999Z"` (inclusive)
 
 Any date/time values outside the valid range that are passed into an AQL date
@@ -218,8 +225,9 @@ Check if an arbitrary string is suitable for interpretation as date time string.
 Return the weekday number of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -268,8 +276,9 @@ RETURN DATE_DAYOFWEEK("2023-03-25T23:00:00.000Z", "Europe/Berlin")
 Return the year of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -312,8 +321,9 @@ RETURN DATE_YEAR("2023-12-31T23:00:00.000Z", "Europe/Berlin")
 Return the month of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -356,8 +366,9 @@ description: |
 Return the day of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -400,8 +411,9 @@ Return the hour of `date`.
 `DATE_HOUR(date, timezone) → hour`
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -444,8 +456,9 @@ RETURN DATE_HOUR("2023-12-31T23:00:00.000Z", "Europe/Berlin")
 Return the minute of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -543,8 +556,9 @@ RETURN DATE_MILLISECOND(1234567890)
 Return the day of year of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -656,8 +670,9 @@ RETURN DATE_ISOWEEKYEAR("2019-12-30")
 Return whether `date` is in a leap year.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -700,8 +715,9 @@ RETURN DATE_LEAPYEAR("2016-12-31T23:00:00.000Z", "Europe/Berlin")
 Return which quarter `date` belongs to.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -739,8 +755,9 @@ Return the number of days in the month of `date`.
 `DATE_DAYS_IN_MONTH(date, timezone) → daysInMonth`
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -819,12 +836,19 @@ Truncates the given date after `unit` and returns the modified date.
   - `"i"`, `"minute"`, `"minutes"`
   - `"s"`, `"second"`, `"seconds"`
   - `"f"`, `"millisecond"`, `"milliseconds"`
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
-  Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
+- **timezone** (string, *optional*): if set, the `date` is truncated with
+  respect to the local time in the specified timezone, e.g.
+  `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`. For example, truncating
+  to `"day"` gives midnight in that timezone. If not set, the `date` is
+  truncated in UTC. Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
-- returns **isoDate** (string): the truncated ISO 8601 date time string
+  If the truncated local time does not exist because of a daylight saving time
+  transition, the UTC offset before the transition is used. If it exists twice,
+  the offset after the transition is used. For units smaller than a day, the
+  UTC offset that applies to `date` in the specified timezone is kept.
+- returns **isoDate** (string): the truncated date as an ISO 8601 date time
+  string in UTC, even if a `timezone` is specified
 
 **Examples**
 
@@ -874,12 +898,14 @@ grouping.
   - `"i"`, `"minute"`, `"minutes"`
   - `"s"`, `"second"`, `"seconds"`
   - `"f"`, `"millisecond"`, `"milliseconds"`
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
-- returns **isoDate** (string): the rounded ISO 8601 date time string
+- returns **isoDate** (string): the rounded date as an ISO 8601 date time
+  string in UTC, even if a `timezone` is specified
 
 **Examples**
 
@@ -928,8 +954,9 @@ Format a date according to the given format string.
 
 - **date** (string\|number): a date string or timestamp
 - **format** (string): a format string, see below
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -1087,12 +1114,14 @@ Add `amount` given in `unit` to `date` and return the calculated date.
   - `"i"`, `"minute"`, `"minutes"`
   - `"s"`, `"second"`, `"seconds"`
   - `"f"`, `"millisecond"`, `"milliseconds"`
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
-- returns **isoDate** (string): the calculated ISO 8601 date time string
+- returns **isoDate** (string): the calculated date as an ISO 8601 date time
+  string in UTC, even if a `timezone` is specified
 
 ```aql
 DATE_ADD(DATE_NOW(), -1, "day") // yesterday; also see DATE_SUBTRACT()
@@ -1124,12 +1153,14 @@ You may also pass an ISO duration string as `amount` and leave out `unit`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - **isoDuration** (string): an ISO 8601 duration string to add to `date`, see below
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
-- returns **isoDate** (string):  the calculated ISO 8601 date time string
+- returns **isoDate** (string): the calculated date as an ISO 8601 date time
+  string in UTC, even if a `timezone` is specified
 
 The format is `P_Y_M_W_DT_H_M_._S`, where underscores stand for digits and
 letters for time intervals - except for the separators `P` (period) and `T` (time).
@@ -1180,12 +1211,14 @@ durations are not supported (i.e. starting with `-P`, like `-P1Y`).
   - `"i"`, `"minute"`, `"minutes"`
   - `"s"`, `"second"`, `"seconds"`
   - `"f"`, `"millisecond"`, `"milliseconds"`
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
-- returns **isoDate** (string): the calculated ISO 8601 date time string
+- returns **isoDate** (string): the calculated date as an ISO 8601 date time
+  string in UTC, even if a `timezone` is specified
 
 ---
 
@@ -1196,12 +1229,14 @@ You may also pass an ISO duration string as `amount` and leave out `unit`.
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - **isoDuration** (string): an ISO 8601 duration string to subtract from `date`,
   see below
-- **timezone** (string, *optional*): if set, the `date` is assumed to be in the
-  specified timezone, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone** (string, *optional*): if set, the `date` is evaluated in the
+  local time of the specified timezone, e.g. `"America/New_York"`,
+  `"Europe/Berlin"`, or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
-- returns **isoDate** (string): the calculated ISO 8601 date time string
+- returns **isoDate** (string): the calculated date as an ISO 8601 date time
+  string in UTC, even if a `timezone` is specified
 
 The format is `P_Y_M_W_DT_H_M_._S`, where underscores stand for digits and
 letters for time intervals - except for the separators `P` (period) and `T` (time).
@@ -1247,16 +1282,16 @@ with decimal places.
   - `"f"`, `"millisecond"`, `"milliseconds"`
 - **asFloat** (boolean, *optional*): if set to `true`, decimal places are
   preserved in the result. The default is `false` and an integer is returned.
-- **timezone1** (string, *optional*): if set, `date1` is assumed to be in the
-  specified timezone. If `timezone2` is not set, then both `date1` and `date2`
-  are assumed to be in the timezone specified by `timezone1`,
-  e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone1** (string, *optional*): if set, `date1` is evaluated in the local
+  time of the specified timezone. If `timezone2` is not set, `date2` is
+  evaluated in this timezone, too, e.g. `"America/New_York"`, `"Europe/Berlin"`,
+  or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
-- **timezone2** (string, *optional*): if set, `date2` is assumed to be in the
-  timezone specified by `timezone2`, and `date1` is assumed to be in the timezone
-  specified by `timezone1`, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone2** (string, *optional*): if set, `date2` is evaluated in the local
+  time of the specified timezone instead of the one specified by `timezone1`,
+  e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -1308,16 +1343,16 @@ Check if two partial dates match.
 - **unitRangeEnd** (string, *optional*):  unit to end with, leave out to only
   compare the component as specified by `unitRangeStart`. An error is raised if
   `unitRangeEnd` is a unit before `unitRangeStart`.
-- **timezone1** (string, *optional*): if set, `date1` is assumed to be in the
-  specified timezone. If `timezone2` is not set, then both `date1` and `date2`
-  are assumed to be in the timezone specified by `timezone1`,
-  e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone1** (string, *optional*): if set, `date1` is evaluated in the local
+  time of the specified timezone. If `timezone2` is not set, `date2` is
+  evaluated in this timezone, too, e.g. `"America/New_York"`, `"Europe/Berlin"`,
+  or `"UTC"`. If not set, UTC is used.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
-- **timezone2** (string, *optional*): if set, `date2` is assumed to be in the
-  timezone specified by `timezone2`, and `date1` is assumed to be in the timezone
-  specified by `timezone1`, e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
+- **timezone2** (string, *optional*): if set, `date2` is evaluated in the local
+  time of the specified timezone instead of the one specified by `timezone1`,
+  e.g. `"America/New_York"`, `"Europe/Berlin"`, or `"UTC"`.
   Use `"America/Los_Angeles"` for Pacific time (PST/PDT). See
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
@@ -1434,7 +1469,9 @@ It takes historic daylight saving times into account.
   - **local** (string): ISO 8601 date time string in unqualified local time
   - **tzdb** (string): version of the timezone database used (e.g. `"2020f"`)
   - **zoneInfo**: (object): timezone information
-    - **name** (string): timezone abbreviation (GMT, PST, CET, ...)
+    - **name** (string): abbreviation of the timezone database for the period
+      in effect, e.g. `"CET"` or `"CEST"` for `"Europe/Berlin"`. It is
+      informational only and not a valid `timezone` value in general
     - **begin** (string\|null): begin of the timezone effect as UTC date time string
     - **end** (string\|null): end of the timezone effect as UTC date time string
     - **dst** (boolean): `true` when daylight saving time (DST) is active,
@@ -1499,7 +1536,9 @@ It takes historic daylight saving times into account.
   - **utc** (string): ISO 8601 date time string in Zulu time (UTC)
   - **tzdb** (string): version of the timezone database used (e.g. `"2020f"`)
   - **zoneInfo**: (object): timezone information
-    - **name** (string): timezone abbreviation (GMT, PST, CET, ...)
+    - **name** (string): abbreviation of the timezone database for the period
+      in effect, e.g. `"CET"` or `"CEST"` for `"Europe/Berlin"`. It is
+      informational only and not a valid `timezone` value in general
     - **begin** (string\|null): begin of the timezone effect as UTC date time string
     - **end** (string\|null): end of the timezone effect as UTC date time string
     - **dst** (boolean): `true` when daylight saving time (DST) is active,
