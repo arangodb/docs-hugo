@@ -56,6 +56,13 @@ All functions that require dates as arguments accept the following input values:
   meaning May 7th 2014, 14:19:09 and 522 milliseconds, UTC / Zulu time.
   Another example value without time component is `2014-05-07Z`.
 
+  A time offset only identifies a point in time and is converted to UTC when
+  the string is parsed. It does not denote a timezone and has no daylight saving
+  time rules. For example, `2026-01-01T00:00:00.000+01:00` and
+  `2025-12-31T23:00:00.000Z` are the same point in time, and all date functions
+  return the same results for both. To evaluate a date in the local time of a
+  timezone, use the `timezone` parameter of the respective function.
+
   Valid range: `"0000-01-01T00:00:00.000Z"` .. `"9999-12-31T23:59:59.999Z"` (inclusive)
 
 Any date/time values outside the valid range that are passed into an AQL date
@@ -839,7 +846,7 @@ Truncates the given date after `unit` and returns the modified date.
   If the truncated local time does not exist because of a daylight saving time
   transition, the UTC offset before the transition is used. If it exists twice,
   the offset after the transition is used. For units smaller than a day, the
-  UTC offset of the input `date` is kept.
+  UTC offset that applies to `date` in the specified timezone is kept.
 - returns **isoDate** (string): the truncated date as an ISO 8601 date time
   string in UTC, even if a `timezone` is specified
 
@@ -1462,7 +1469,9 @@ It takes historic daylight saving times into account.
   - **local** (string): ISO 8601 date time string in unqualified local time
   - **tzdb** (string): version of the timezone database used (e.g. `"2020f"`)
   - **zoneInfo**: (object): timezone information
-    - **name** (string): timezone abbreviation (GMT, PST, CET, ...)
+    - **name** (string): abbreviation of the timezone database for the period
+      in effect, e.g. `"CET"` or `"CEST"` for `"Europe/Berlin"`. It is
+      informational only and not a valid `timezone` value in general
     - **begin** (string\|null): begin of the timezone effect as UTC date time string
     - **end** (string\|null): end of the timezone effect as UTC date time string
     - **dst** (boolean): `true` when daylight saving time (DST) is active,
@@ -1527,7 +1536,9 @@ It takes historic daylight saving times into account.
   - **utc** (string): ISO 8601 date time string in Zulu time (UTC)
   - **tzdb** (string): version of the timezone database used (e.g. `"2020f"`)
   - **zoneInfo**: (object): timezone information
-    - **name** (string): timezone abbreviation (GMT, PST, CET, ...)
+    - **name** (string): abbreviation of the timezone database for the period
+      in effect, e.g. `"CET"` or `"CEST"` for `"Europe/Berlin"`. It is
+      informational only and not a valid `timezone` value in general
     - **begin** (string\|null): begin of the timezone effect as UTC date time string
     - **end** (string\|null): end of the timezone effect as UTC date time string
     - **dst** (boolean): `true` when daylight saving time (DST) is active,
