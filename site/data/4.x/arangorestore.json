@@ -606,6 +606,28 @@
     "section" : "",
     "type" : "string..."
   },
+  "log.always-log-security-events" : {
+    "category" : "option",
+    "default" : false,
+    "deprecatedIn" : null,
+    "description" : "Always log security events, regardless of the configured log levels.",
+    "dynamic" : false,
+    "enterpriseOnly" : false,
+    "experimental" : false,
+    "hidden" : true,
+    "introducedIn" : [
+      "v4.0.0"
+    ],
+    "longDescription" : "Log messages can be marked as security events of\none or more categories (e.g. authentication, access control, account\nmanagement). Such messages carry the corresponding classifiers, e.g.\n`arango-security-event-authentication`, in their output.\n\nIf you set this option to `true`, security events are logged regardless of the\nlog level configured for their log topic and regardless of the log levels of\nthe log outputs.\n\nIn FedRAMP High mode (enabled by setting the environment variable\n`FEDRAMP_HIGH` to `on`), this option defaults to `true` and cannot be turned off:\nthe server refuses to start if it is explicitly set to `false`.",
+    "obsolete" : false,
+    "os" : [
+      "linux"
+    ],
+    "required" : false,
+    "requiresValue" : false,
+    "section" : "log",
+    "type" : "boolean"
+  },
   "log.color" : {
     "category" : "option",
     "default" : true,
