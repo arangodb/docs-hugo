@@ -17,6 +17,8 @@
 {{- $md = partial "llms/absolute-links.txt" $md -}}
 
 {{- $parts := slice (printf "# %s" (partial "llms/plain.txt" .Title)) -}}
+{{- /* Directive for LLMs and agents (https://agentdocsspec.com/) */ -}}
+{{- $parts = $parts | append (printf "> For the complete documentation index, see [llms.txt](%s)." ("llms.txt" | absURL)) -}}
 {{- with .Description }}{{ $parts = $parts | append (printf "> %s" (partial "llms/plain.txt" .)) }}{{ end -}}
 {{- $parts = $parts | append (printf "Source: %s" .Permalink) -}}
 {{- with strings.TrimSpace $md }}{{ $parts = $parts | append . }}{{ end -}}
