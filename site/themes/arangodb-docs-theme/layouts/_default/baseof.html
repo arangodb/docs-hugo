@@ -6,8 +6,6 @@
   {{ partial "head.html" . -}}
   <body>
     {{ if $isProduction }}{{ partialCached "tracking/body-start.html" . }}{{ end -}}
-    {{- /* Directive for LLMs and agents (https://agentdocsspec.com/), hidden visually */}}
-    <div class="visually-hidden">For the complete documentation index, see <a href="{{ "llms.txt" | absURL }}">llms.txt</a>. {{ with .OutputFormats.Get "markdown" }}A Markdown version of this page is available at <a href="{{ .Permalink }}">{{ .Permalink }}</a>. {{ end }}Append .md to any page URL in place of the trailing slash to get its Markdown version.</div>
     <noscript>You need to enable JavaScript to use the Arango documentation.</noscript>
     <script>try { if (localStorage.getItem("docs-sidebar-collapsed") === "1") document.body.classList.add("sidebar-collapsed"); } catch (e) {}</script>
     <a class="skip-link" href="#main-content">Skip to content</a>

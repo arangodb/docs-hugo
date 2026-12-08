@@ -492,6 +492,7 @@ jobs:
           paths:
             - docs-hugo/site/public
             - docs-hugo/netlify
+            - docs-hugo/netlify.toml
             - docs-hugo/toolchain/frontend-tests
             - build-commit
 
@@ -562,6 +563,7 @@ jobs:
           paths:
             - docs-hugo/site/public
             - docs-hugo/netlify
+            - docs-hugo/netlify.toml
             - docs-hugo/toolchain/frontend-tests
 
   commit-generated:

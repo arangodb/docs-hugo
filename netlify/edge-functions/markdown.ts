@@ -1,8 +1,9 @@
 // Content negotiation for agents (https://agentdocsspec.com/): a request for a
 // page (/path/to/page/) with "Accept: text/markdown" gets the Markdown copy of
 // the page (/path/to/page.md) instead of the HTML. Sections are available as
-// /path/to/section.md too, through a rewrite in _redirects.
-import type { Config, Context } from "https://edge.netlify.com";
+// /path/to/section.md too, through a rewrite in _redirects. The paths it runs
+// for are declared in netlify.toml.
+import type { Context } from "https://edge.netlify.com";
 
 // Whether the Accept header lists text/markdown with a quality above zero
 function acceptsMarkdown(accept: string): boolean {
@@ -33,7 +34,3 @@ export default async (request: Request, _context: Context) => {
   return new Response(res.body, { status: 200, headers });
 };
 
-export const config: Config = {
-  path: "/*",
-  excludedPath: ["/css/*", "/js/*", "/fonts/*", "/images/*", "/img/*", "/*.md", "/*.txt"],
-};
