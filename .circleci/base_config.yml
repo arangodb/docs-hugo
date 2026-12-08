@@ -491,6 +491,7 @@ jobs:
           root: .
           paths:
             - docs-hugo/site/public
+            - docs-hugo/netlify
             - docs-hugo/toolchain/frontend-tests
             - build-commit
 
@@ -560,6 +561,7 @@ jobs:
           root: .
           paths:
             - docs-hugo/site/public
+            - docs-hugo/netlify
             - docs-hugo/toolchain/frontend-tests
 
   commit-generated:
@@ -612,7 +614,7 @@ jobs:
           at: .
       - run:
           name: Deploy to netlify
-          command:  /home/node/docker-netlify-cli/node_modules/.bin/netlify deploy --dir=docs-hugo/site/public --site $NETLIFY_SITE_ID --auth $NETLIFY_ACCESS_TOKEN << parameters.deploy-args >>
+          command:  cd docs-hugo && /home/node/docker-netlify-cli/node_modules/.bin/netlify deploy --dir=site/public --site $NETLIFY_SITE_ID --auth $NETLIFY_ACCESS_TOKEN << parameters.deploy-args >>
           no_output_timeout: 1h
       - run:
           name: Comment the deploy preview link on the PR
