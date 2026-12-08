@@ -13,6 +13,7 @@ oasisctl list nodesizes [flags]
 
 ## Options
 ```
+      --flavor string            Only list node sizes that support this flavor (coredb, aisuite = Contextual Data Platform)
   -h, --help                     help for nodesizes
       --model string             Identifier of the model (default "oneshard")
   -o, --organization-id string   Identifier of the organization
