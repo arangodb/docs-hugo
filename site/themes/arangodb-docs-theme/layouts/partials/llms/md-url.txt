@@ -1,0 +1,4 @@
+{{- /* URL of the Markdown copy of a page, or of the page if it has none */ -}}
+{{- $url := .Permalink -}}
+{{- with .OutputFormats.Get "markdown" }}{{ $url = .Permalink }}{{ end -}}
+{{- return $url -}}
