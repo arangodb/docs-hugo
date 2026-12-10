@@ -1,15 +1,13 @@
+{{- /* Stores the version info of versioned content in the page Store
+  (see version-info.html) */ -}}
 {{- $page := .page }}
-{{- if hasPrefix $page.Path "/arangodb/" }}
-  {{- $versions := index hugo.Data.versions "/arangodb/" }}
-  {{- $coreVersion := index (split $page.Path "/") 2 }}
-  {{- range $i, $version := $versions }}
-    {{- if or (eq $coreVersion $version.name) (eq $coreVersion $version.alias) }}
-      {{- $page.Store.Set "version" $version.version }}
-      {{- $page.Store.Set "versionShort" $version.name }}
-      {{- $page.Store.Set "alias" $version.alias }}
-      {{- $page.Store.Set "deprecated" $version.deprecated }}
-      {{- $page.Store.Set "inDevelopment" $version.inDevelopment }}
-      {{- break }}
-    {{- end }}
-  {{- end }}
+{{- $info := partialCached "version-info.html" $page.Path $page.Path }}
+{{- with $info.name }}
+  {{- $page.Store.Set "product" $info.product }}
+  {{- $page.Store.Set "version" $info.version }}
+  {{- $page.Store.Set "versionShort" $info.name }}
+  {{- $page.Store.Set "alias" $info.alias }}
+  {{- $page.Store.Set "deprecated" $info.deprecated }}
+  {{- $page.Store.Set "inDevelopment" $info.inDevelopment }}
+  {{- $page.Store.Set "isAliasMount" $info.isAliasMount }}
 {{- end }}

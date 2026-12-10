@@ -6,8 +6,7 @@
        responses of identical requests in memory). */}}
 {{- if and site.Params.useArangoproxy (.Store.Get "examplesRan") .File }}
   {{- $pageVersion := .Store.Get "versionShort" }}
-  {{- $segment := index (split (strings.TrimPrefix "/arangodb/" .RelPermalink) "/") 0 }}
-  {{- if eq $segment $pageVersion }}
+  {{- if not (.Store.Get "isAliasMount") }}
     {{- $remote := resources.GetRemote (printf "%s/page-done" site.Params.arangoproxyUrl) (dict
         "method" "post"
         "body" (md5 .RawContent)

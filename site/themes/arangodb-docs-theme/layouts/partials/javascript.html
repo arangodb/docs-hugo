@@ -1,19 +1,13 @@
-{{ $versions := index hugo.Data.versions "/arangodb/" -}}
-<script>
-  var versions = {{ $versions }}
-</script>
-{{ range $i, $version := $versions -}}
-  {{ if eq "stable" $version.alias -}}
-  <script>
-    var stableVersion = {{ $version }};
-  </script>
-  {{ end -}}
-  {{ if eq "devel" $version.alias -}}
-  <script>
-    var develVersion = {{ $version }};
-  </script>
-  {{ end -}}
+{{- /* The versions of every versioned product, by versions.yaml key (the content
+  path of the product), and the default version of each product (see theme.js) */ -}}
+{{ $defaultVersions := dict -}}
+{{ range $product, $_ := hugo.Data.versions -}}
+  {{ $defaultVersions = merge $defaultVersions (dict $product (partialCached "version-default.html" $product $product).alias) -}}
 {{ end -}}
+<script>
+  var versions = {{ hugo.Data.versions }};
+  var defaultVersions = {{ $defaultVersions }};
+</script>
 
 {{ range $file := slice "js/theme.js" -}}
   {{ with resources.Get $file -}}

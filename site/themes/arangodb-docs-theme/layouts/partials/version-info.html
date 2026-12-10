@@ -1,0 +1,51 @@
+{{- /* The product and version of a page, looked up by its path or permalink.
+
+  The keys of versions.yaml are the content paths of the versioned products
+  (e.g. "/arangodb/"), each with a list of versions. The first path segment
+  below a product is the version name or alias (alias trees are Hugo mounts).
+
+  Returns an empty dict for unversioned content. For versioned content:
+  - product:       the versions.yaml key, e.g. "/arangodb/"
+  - slug:          the product without slashes, e.g. "arangodb"
+  - default:       the product's default version (see version-default.html)
+  - segment:       the version path segment ("" for the product's root page)
+  - name, alias, version, label, deprecated, inDevelopment:
+                   the matched versions.yaml entry (empty if none matched)
+  - isAliasMount:  whether the page is a copy under a version alias
+                   (segment is the alias, which differs from the name)
+
+  Use with partialCached and the path as the variant key. */ -}}
+{{- $path := . }}
+{{- $info := dict }}
+{{- range $product, $versions := hugo.Data.versions }}
+  {{- if hasPrefix $path $product }}
+    {{- $segment := index (split (strings.TrimPrefix $product $path) "/") 0 }}
+    {{- $info = dict
+      "product" $product
+      "slug" (trim $product "/")
+      "default" (partialCached "version-default.html" $product $product)
+      "segment" $segment
+      "name" ""
+      "alias" ""
+      "isAliasMount" false
+    }}
+    {{- with $segment }}
+      {{- range $versions }}
+        {{- if or (eq $segment .name) (eq $segment .alias) }}
+          {{- $info = merge $info (dict
+            "name" .name
+            "alias" .alias
+            "version" .version
+            "label" (.label | default "")
+            "deprecated" (.deprecated | default false)
+            "inDevelopment" (.inDevelopment | default false)
+            "isAliasMount" (and (eq $segment .alias) (ne .alias .name))
+          ) }}
+          {{- break }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+    {{- break }}
+  {{- end }}
+{{- end }}
+{{- return $info -}}

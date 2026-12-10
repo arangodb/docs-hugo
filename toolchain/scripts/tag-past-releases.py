@@ -66,7 +66,11 @@ def release_prs():
 
 def has_version(commit, version):
     try:
-        return re.search(rf'^\s*version:\s*"{re.escape(version)}"', git("show", f"{commit}:site/data/versions.yaml"), re.M) is not None
+        content = git("show", f"{commit}:site/data/versions.yaml")
+        # Only the list of ArangoDB versions (other products can use the same versions),
+        # which ends at the next top-level key
+        block = re.search(r'^/arangodb/:\n(?:(?:[ #].*)?\n)*', content + "\n", re.M)
+        return block is not None and re.search(rf'^\s*version:\s*"{re.escape(version)}"', block.group(0), re.M) is not None
     except subprocess.CalledProcessError:
         return False
 

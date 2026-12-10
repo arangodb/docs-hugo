@@ -1877,6 +1877,41 @@ pageToc:
 A setting of `3` means that `<h1>`, `<h2>`, and `<h3>` headlines will be listed
 in the ToC, whereas `<h4>`, `<h5>`, and `<h6>` will be ignored.
 
+### Versioned products
+
+The keys of `site/data/versions.yaml` are the content paths of the versioned
+products, e.g. `/arangodb/` for `site/content/arangodb/`, each with a list of
+versions. The first folder below a product is a version (its `name`), e.g.
+`site/content/arangodb/3.12/`. The root page of a product (e.g.
+`site/content/arangodb/_index.md`) is unversioned and gets a version selector
+in the navigation. Different products can use the same version names, so the
+selected versions, search filters, and so on are always per product.
+
+If the `alias` of a version differs from its `name`, e.g. `stable` for 3.12,
+the version folder needs to be mounted a second time under the alias in
+`site/config/_default/config.yaml` (the build fails with the snippet to add
+if it's missing). The pages under the alias are the canonical ones:
+
+```yaml
+module:
+  mounts:
+    - source: content/arangodb/3.12
+      target: content/arangodb/stable
+```
+
+The default version of a product is the one with the `stable` alias (or else
+the first one that is neither deprecated nor in development). It is used if
+the user hasn't selected or visited a version of the product yet.
+
+Links to versioned content:
+- From unversioned content, link to a specific version. The links are changed
+  to the version the user last selected or visited for that product (or the
+  default version).
+- From versioned content to another versioned product, link to the relevant
+  version. These links are not changed.
+- From versioned content to another version of the same product: don't, the
+  build warns about such links.
+
 ### Deprecate a version
 
 When an ArangoDB version reaches [End-of-Life](https://arango.ai/arangodb-product-support-end-of-life-announcements/),
@@ -2701,7 +2736,10 @@ Endpoint paths are automatically prefixed for ArangoDB with
 
 To write OpenAPI descriptions for something other than ArangoDB, use the
 `service` front matter option. This writes the OpenAPI specification to
-`site/data/<service>/openapi.json`:
+`site/data/<service>/openapi.json`, or `site/data/<service>/openapi-<version>.json`
+in versioned content (e.g. `openapi-4.x.json` for the 4.x version of the
+Contextual Data Platform). The `arangodb` service (the default) can only be used
+in versioned ArangoDB content:
 
 ````yaml
 ### Deploy an `arango-cypher2aql` service

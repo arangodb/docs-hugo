@@ -58,37 +58,42 @@ async function isExpanded(section) {
   return section.evaluate(new Function("return " + IS_EXPANDED)());
 }
 
-/** The header of the ArangoDB section with the version selector. */
-function versionedHeader(page) {
-  return page.locator(".main-nav :is(.nav-section-header-versioned, .nav-section-sticky > .nav-section-header)");
+/** A versioned product of the navigation by its content path (versions.yaml key). */
+const ARANGODB = "/arangodb/";
+
+/** The header of a versioned product's section with the version selector. */
+function versionedHeader(page, product = ARANGODB) {
+  return page.locator(`.main-nav .nav-section-sticky[data-product="${product}"] > .nav-section-header`);
 }
 
-/** The control that shows the selected version (select or menu button). */
-function versionControl(page) {
-  return page.locator(".main-nav :is(select.version-selector, .version-selector-button)");
+/** The version selector of a versioned product. */
+function versionSelector(page, product = ARANGODB) {
+  return page.locator(`.main-nav .version-selector[data-product="${product}"]`);
 }
 
-/** The selected version (alias). */
-async function selectedVersion(page) {
-  return page.evaluate(() => {
-    const select = document.querySelector(".main-nav select.version-selector");
-    if (select) return select.value;
-    return document.querySelector(".main-nav .version-menu-item[aria-current]")?.dataset.version;
-  });
+/** The control that shows the selected version of a product (menu button). */
+function versionControl(page, product = ARANGODB) {
+  return versionSelector(page, product).locator(".version-selector-button");
 }
 
-/** Choose a version (alias) with the version selector. */
-async function chooseVersion(page, version) {
-  const select = page.locator(".main-nav select.version-selector");
-  if (await select.count()) {
-    await select.selectOption(version);
-  } else {
-    await page.locator(".main-nav .version-selector-button").click();
-    await page.locator(`.main-nav .version-menu-item[data-version="${version}"]`).click();
-  }
+/** The selected version (alias) of a product. */
+async function selectedVersion(page, product = ARANGODB) {
+  return versionSelector(page, product).locator(".version-menu-item[aria-current]").getAttribute("data-version");
+}
+
+/** Choose a version (alias) of a product with its version selector. */
+async function chooseVersion(page, version, product = ARANGODB) {
+  await versionControl(page, product).click();
+  await versionSelector(page, product).locator(`.version-menu-item[data-version="${version}"]`).click();
+}
+
+/** The remembered version of every product (localStorage, see theme.js). */
+async function storedVersions(page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem("docs-versions") || "{}"));
 }
 
 module.exports = {
   test, expect: base.expect, waitForApp, open, copied, matchesMedia,
-  isExpanded, IS_EXPANDED, versionedHeader, versionControl, selectedVersion, chooseVersion,
+  isExpanded, IS_EXPANDED, ARANGODB, versionedHeader, versionSelector, versionControl,
+  selectedVersion, chooseVersion, storedVersions,
 };
