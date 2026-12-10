@@ -544,7 +544,7 @@ logJsonResponse(response);
 
 ## Manage permissions
 
-If [role-based access control (RBAC)](../../../../contextual-data-platform/access-control/rbac.md)
+If [role-based access control (RBAC)](../../../../contextual-data-platform/4.x/access-control/rbac.md)
 is enabled, you cannot manage permissions using access levels with the following
 endpoints. With RBAC, user permissions are managed by assigning roles to grant
 actions and scoping them to resources, such as databases and collections.
@@ -563,7 +563,7 @@ paths:
 
         In the Arango Contextual Data Platform with role-based access control
         (RBAC) enabled, this endpoint is not available and returns an error, as
-        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/4.x/access-control/rbac.md)
         instead of access levels.
       x-rbac-predefined-roles: []
       requestBody:
@@ -663,7 +663,7 @@ paths:
 
         In the Arango Contextual Data Platform with role-based access control
         (RBAC) enabled, this endpoint is not available and returns an error, as
-        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/4.x/access-control/rbac.md)
         instead of access levels.
       x-rbac-predefined-roles: []
       requestBody:
@@ -776,7 +776,7 @@ paths:
 
         In the Arango Contextual Data Platform with role-based access control
         (RBAC) enabled, this endpoint is not available and returns an error, as
-        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/4.x/access-control/rbac.md)
         instead of access levels.
       x-rbac-predefined-roles: []
       parameters:
@@ -858,7 +858,7 @@ paths:
 
         In the Arango Contextual Data Platform with role-based access control
         (RBAC) enabled, this endpoint is not available and returns an error, as
-        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/4.x/access-control/rbac.md)
         instead of access levels.
       x-rbac-predefined-roles: []
       parameters:
@@ -967,7 +967,7 @@ paths:
 
         In the Arango Contextual Data Platform with role-based access control
         (RBAC) enabled, this endpoint is not available and returns an error, as
-        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/4.x/access-control/rbac.md)
         instead of access levels.
       x-rbac-predefined-roles: []
       parameters:
@@ -1073,7 +1073,7 @@ paths:
 
         In the Arango Contextual Data Platform with role-based access control
         (RBAC) enabled, this endpoint is not available and returns an error, as
-        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/4.x/access-control/rbac.md)
         instead of access levels.
       x-rbac-predefined-roles: []
       parameters:
@@ -1154,7 +1154,7 @@ paths:
 
         In the Arango Contextual Data Platform with role-based access control
         (RBAC) enabled, this endpoint is not available and returns an error, as
-        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/4.x/access-control/rbac.md)
         instead of access levels.
       x-rbac-predefined-roles: []
       parameters:

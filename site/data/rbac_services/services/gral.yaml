@@ -4,8 +4,8 @@
 # acp.yaml.
 order: 110
 name: Graph Analytics
-page: contextual-data-platform/graph-analytics/_index.md
-rbacPage: contextual-data-platform/graph-analytics/rbac.md
+page: contextual-data-platform/4.x/graph-analytics/_index.md
+rbacPage: contextual-data-platform/4.x/graph-analytics/rbac.md
 prefix: /gral/{serviceIdPostfix}
 actions:
   - name: ai:gral.execute

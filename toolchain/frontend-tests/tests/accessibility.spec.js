@@ -133,7 +133,7 @@ test.describe("links in diagrams", () => {
   });
 
   test("are panned into view in the image viewer", async ({ page }) => {
-    await open(page, "/contextual-data-platform/architecture/");
+    await open(page, "/contextual-data-platform/stable/architecture/");
     const diagram = page.locator(".svg-figure svg[data-zoomable]");
     await diagram.focus();
     await page.keyboard.press("Enter");

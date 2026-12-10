@@ -5,7 +5,7 @@ order: 90
 # overview table. Its API is not documented.
 internal: true
 name: File Parser
-page: contextual-data-platform/autograph/document-conversion.md
+page: contextual-data-platform/4.x/autograph/document-conversion.md
 actions:
   - name: ai:fileparser.parse
     summary: Submit files for parsing

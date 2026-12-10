@@ -1,8 +1,8 @@
 # RBAC of the retriever service, see ../roles.yaml for the structure.
 order: 40
 name: AutoRAG
-page: contextual-data-platform/autorag/_index.md
-rbacPage: contextual-data-platform/autorag/rbac.md
+page: contextual-data-platform/4.x/autorag/_index.md
+rbacPage: contextual-data-platform/4.x/autorag/rbac.md
 prefix: /graphrag/retriever/{serviceIdPostfix}
 note: the database that the AutoRAG service is installed for
 actions:

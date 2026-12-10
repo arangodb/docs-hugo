@@ -88,10 +88,10 @@ test.describe("narrow screens", () => {
     "/ecosystem/integrations/arangodb-tinkerpop-provider/",
     // Long identifiers in a nested list and in bold text
     "/arangodb/stable/release-notes/version-3.0/incompatible-changes-in-3-0/",
-    "/contextual-data-platform/graphml/notebooks-api/",
+    "/contextual-data-platform/stable/graphml/notebooks-api/",
     // Headings that fill the line, with the link icon after them
     "/arangodb/stable/release-notes/version-3.11/incompatible-changes-in-3-11/",
-    "/contextual-data-platform/install-and-upgrade/",
+    "/contextual-data-platform/stable/install-and-upgrade/",
     "/ecosystem/integrations/spring-data-arangodb/mapping/",
   ]) {
     test(`don't scroll horizontally: ${path}`, async ({ page }) => {
@@ -196,7 +196,7 @@ test.describe("space below code blocks", () => {
   }
 
   test("at the end of a list, the list's spacing applies", async ({ page }) => {
-    await open(page, "/contextual-data-platform/license-management/");
+    await open(page, "/contextual-data-platform/stable/license-management/");
     const blocks = page.locator("article :is(ol, ul):has(+ *) > li:last-child > .highlight:last-child > pre");
     await expect(blocks.first()).toBeAttached();
     const results = await blocks.evaluateAll(pres => pres.map(pre => {
@@ -266,7 +266,7 @@ test.describe("deep links", () => {
 });
 
 test("renders mermaid diagrams", async ({ page }) => {
-  await open(page, "/contextual-data-platform/autograph/architecture/");
+  await open(page, "/contextual-data-platform/stable/autograph/architecture/");
   // Mermaid is loaded from a CDN and rendered after the app is ready. Running
   // it takes about a second in WebKit, but 3.5s and more when the browsers of
   // a full test run compete for the CPU, close to the default timeout of 5s.
@@ -298,8 +298,8 @@ test.describe("image viewer", () => {
 
   test.describe("zoom hint", () => {
     // The last screenshot is further down than the linked page is long
-    const LONG_PAGE = "/contextual-data-platform/autograph/web-interface/";
-    const SHORT_PAGE = "/contextual-data-platform/autorag/";
+    const LONG_PAGE = "/contextual-data-platform/stable/autograph/web-interface/";
+    const SHORT_PAGE = "/contextual-data-platform/stable/autorag/";
 
     test.beforeEach(async ({ page }) => {
       await page.goto("about:blank");

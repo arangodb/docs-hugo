@@ -1,8 +1,8 @@
 # RBAC of the filemanager service, see ../roles.yaml for the structure.
 order: 80
 name: File Manager
-page: contextual-data-platform/file-manager/_index.md
-rbacPage: contextual-data-platform/file-manager/rbac.md
+page: contextual-data-platform/4.x/file-manager/_index.md
+rbacPage: contextual-data-platform/4.x/file-manager/rbac.md
 prefix: /_platform/filemanager
 actions:
   - name: ai:filemanager.file.read

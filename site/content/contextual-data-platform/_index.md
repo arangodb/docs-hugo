@@ -33,7 +33,7 @@ into context for agents and copilots.
 
 {{< embed-svg "Arango-Contextual-Data-Platform-Overview" >}}
 
-The Contextual Data Platform is a [**Kubernetes-native**](architecture.md)
+The Contextual Data Platform is a [**Kubernetes-native**](4.x/architecture.md)
 technical infrastructure that acts as the umbrella for hosting the entire Arango
 offering of products. Built from the ground up for cloud-native orchestration,
 the platform leverages the power of Kubernetes to make it easy to deploy, scale,
@@ -45,16 +45,16 @@ with enterprise-grade automation and reliability. The official ArangoDB
 Kubernetes Operator (`kube-arangodb`) is leveraged to deliver enterprise-grade
 database management, automation, scalability, high availability, and
 operational excellence. Read more about the platform's
-[Kubernetes-native architecture](architecture.md).
+[Kubernetes-native architecture](4.x/architecture.md).
 
 ## What you can do
 
 | Goal | Start here |
 |:-----|:-----------|
-| **Install** the data platform | [Install & Upgrade](install-and-upgrade/_index.md), [License Management](license-management.md) |
-| **Build** a Context Graph from your documents and ask questions | [AutoGraph](autograph/_index.md), [AutoRAG](autorag/_index.md) |
-| **Query & explore** your data in the [web interface](web-interface/_index.md) | [Query Editor](query-editor.md), [Graph Visualizer](graph-visualizer.md) |
-| **Integrate** the services into your applications | [API references](reference.md) |
+| **Install** the data platform | [Install & Upgrade](4.x/install-and-upgrade/_index.md), [License Management](4.x/license-management.md) |
+| **Build** a Context Graph from your documents and ask questions | [AutoGraph](4.x/autograph/_index.md), [AutoRAG](4.x/autorag/_index.md) |
+| **Query & explore** your data in the [web interface](4.x/web-interface/_index.md) | [Query Editor](4.x/query-editor.md), [Graph Visualizer](4.x/graph-visualizer.md) |
+| **Integrate** the services into your applications | [API references](4.x/reference.md) |
 
 ## Where your data lives
 
@@ -69,10 +69,10 @@ binaries) that you upload for AI processing, such as the documents you
 feed into AutoGraph.
 These are stored in object storage (S3, MinIO, or another object store) and
 managed through the
-[File Manager](file-manager/_index.md) service. The same
+[File Manager](4.x/file-manager/_index.md) service. The same
 File Manager also holds the code packages uploaded through the Container
 Manager's
-[Bring Your Own Code](container-manager/_index.md#bring-your-own-code)
+[Bring Your Own Code](4.x/container-manager/_index.md#bring-your-own-code)
 flow, so its contents are not exclusive to the AI services.
 Any structured data extracted from uploaded files
 (entities, relationships, embeddings) is written back into ArangoDB.
@@ -92,7 +92,7 @@ You can set up and run the Arango Contextual Data Platform on-premises or in
 the cloud and manage this deployment yourself.
 
 For a guide on how to set up the Contextual Data Platform yourself, see
-[Install and upgrade the Arango Contextual Data Platform](install-and-upgrade/_index.md).
+[Install and upgrade the Arango Contextual Data Platform](4.x/install-and-upgrade/_index.md).
 
 {{< info >}}
 **Kubernetes-Native**: The Arango Contextual Data Platform is built specifically
@@ -111,10 +111,10 @@ The Arango Contextual Data Platform is licensed as two suites:
 - {{< tag "Agentic AI Suite" >}}
   Licensed on top of the Platform Suite.
 
-See [Features and licensing](features-and-licensing.md) for what each
+See [Features and licensing](4.x/features-and-licensing.md) for what each
 includes. Every page carries a badge with the suite it belongs to.
 Licenses are activated and renewed automatically by the ArangoDB Kubernetes
-Operator, see [License Management](license-management.md).
+Operator, see [License Management](4.x/license-management.md).
 
 ## Tutorials
 

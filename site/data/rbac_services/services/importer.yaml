@@ -1,8 +1,8 @@
 # RBAC of the importer service, see ../roles.yaml for the structure.
 order: 30
 name: Importer
-page: contextual-data-platform/autograph/importer/_index.md
-rbacPage: contextual-data-platform/autograph/importer/rbac.md
+page: contextual-data-platform/4.x/autograph/importer/_index.md
+rbacPage: contextual-data-platform/4.x/autograph/importer/rbac.md
 prefix: /graphrag/importer/{serviceIdPostfix}
 note: the database that the Importer service is installed for
 actions:
