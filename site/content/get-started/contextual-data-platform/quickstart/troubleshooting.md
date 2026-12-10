@@ -174,8 +174,8 @@ kubectl get events --namespace arango --sort-by=.lastTimestamp | tail -20
 ```
 
 Allow outbound access to `*.license.arango.ai`, or follow the
-[offline setup](../../../contextual-data-platform/install-and-upgrade/offline-setup.md) for air-gapped
-environments. See [License Management](../../../contextual-data-platform/license-management.md) for the full
+[offline setup](../../../contextual-data-platform/4.x/install-and-upgrade/offline-setup.md) for air-gapped
+environments. See [License Management](../../../contextual-data-platform/4.x/license-management.md) for the full
 renewal lifecycle.
 
 ### Port 8529 is already in use
@@ -270,7 +270,7 @@ echo $LLM_API_KEY
 
 Any OpenAI-compatible endpoint works - OpenRouter, Google Gemini, Anthropic,
 Azure, or a private corporate LLM. See
-[LLM Configuration](../../../contextual-data-platform/autograph/llm-configuration.md) for the
+[LLM Configuration](../../../contextual-data-platform/4.x/autograph/llm-configuration.md) for the
 supported providers and models.
 
 ### Answers are empty or unhelpful
@@ -294,9 +294,9 @@ Then run the installation command again.
 
 ## More help
 
-- [Online setup](../../../contextual-data-platform/install-and-upgrade/online-setup.md) - the manual installation
+- [Online setup](../../../contextual-data-platform/4.x/install-and-upgrade/online-setup.md) - the manual installation
   steps, useful for isolating which one fails.
-- [License Management](../../../contextual-data-platform/license-management.md) - activation, renewal, and the
+- [License Management](../../../contextual-data-platform/4.x/license-management.md) - activation, renewal, and the
   required network access.
-- [Architecture](../../../contextual-data-platform/architecture.md) - what each component does and how they
+- [Architecture](../../../contextual-data-platform/4.x/architecture.md) - what each component does and how they
   connect.

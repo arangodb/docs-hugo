@@ -23,7 +23,7 @@ cypher2aql:
     url: https://arango.ai
   externalDocs:
     description: Cypher to AQL Documentation
-    url: https://docs.arango.ai/contextual-data-platform/cypher-to-aql/
+    url: https://docs.arango.ai/contextual-data-platform/stable/cypher-to-aql/
 
 rbac:
   title: Data Platform RBAC API
@@ -34,4 +34,4 @@ rbac:
     url: https://arango.ai
   externalDocs:
     description: Role-Based Access Control Documentation
-    url: https://docs.arango.ai/contextual-data-platform/access-control/rbac/
+    url: https://docs.arango.ai/contextual-data-platform/stable/access-control/rbac/

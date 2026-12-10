@@ -1,8 +1,8 @@
 # RBAC of the acp service, see ../roles.yaml for the structure.
 order: 10
 name: Arango Control Plane (ACP)
-page: contextual-data-platform/control-plane-acp/_index.md
-rbacPage: contextual-data-platform/control-plane-acp/rbac.md
+page: contextual-data-platform/4.x/control-plane-acp/_index.md
+rbacPage: contextual-data-platform/4.x/control-plane-acp/rbac.md
 prefix: /_platform/acp
 actions:
   - name: ai:acp.workspace.read

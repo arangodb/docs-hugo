@@ -118,7 +118,7 @@ as follows:\
 
 - **Role-based access control (RBAC)** is a collapsed box that is only
   relevant for the Arango Contextual Data Platform with
-  [role-based access control (RBAC)](../../../../contextual-data-platform/access-control/rbac.md)
+  [role-based access control (RBAC)](../../../../contextual-data-platform/4.x/access-control/rbac.md)
   enabled. It tells you what to assign to a user for using the endpoint:
 
   - **Roles**: The predefined roles that each grant access to the endpoint on

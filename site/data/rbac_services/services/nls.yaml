@@ -1,8 +1,8 @@
 # RBAC of the nls service, see ../roles.yaml for the structure.
 order: 50
 name: Natural Language to AQL
-page: contextual-data-platform/natural-language-to-aql/_index.md
-rbacPage: contextual-data-platform/natural-language-to-aql/rbac.md
+page: contextual-data-platform/4.x/natural-language-to-aql/_index.md
+rbacPage: contextual-data-platform/4.x/natural-language-to-aql/rbac.md
 prefix: /graph-rag/{serviceIdPostfix}
 note: the database that the service is installed for
 actions:

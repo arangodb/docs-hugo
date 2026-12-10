@@ -19,7 +19,7 @@ home:
     - title: Graph traversals
       link: /arangodb/stable/aql/graph-queries/traversals/
     - title: Graph Visualizer
-      link: /contextual-data-platform/graph-visualizer/
+      link: /contextual-data-platform/stable/graph-visualizer/
     - title: Python driver
       link: /ecosystem/drivers/python/
     - title: Java driver
@@ -50,48 +50,48 @@ home:
     items:
       - title: AutoGraph
         icon: /img/home/graph.svg
-        link: /contextual-data-platform/autograph/
+        link: /contextual-data-platform/stable/autograph/
         description: Turn documents into a knowledge graph and keep it current as your content changes.
         tags:
           - title: Quick start
-            link: /contextual-data-platform/autograph/quick-start/
+            link: /contextual-data-platform/stable/autograph/quick-start/
           - title: Web interface
-            link: /contextual-data-platform/autograph/web-interface/
+            link: /contextual-data-platform/stable/autograph/web-interface/
           - title: Incremental updates
-            link: /contextual-data-platform/autograph/incremental-graph-updates/
+            link: /contextual-data-platform/stable/autograph/incremental-graph-updates/
       - title: AutoRAG
         icon: /img/home/sparkles.svg
-        link: /contextual-data-platform/autorag/
+        link: /contextual-data-platform/stable/autorag/
         description: Retrieve graph-grounded context and answer questions over your knowledge graph.
         tags:
           - title: Quick start
-            link: /contextual-data-platform/autorag/quick-start/
+            link: /contextual-data-platform/stable/autorag/quick-start/
           - title: Search methods
-            link: /contextual-data-platform/autorag/search-methods/
+            link: /contextual-data-platform/stable/autorag/search-methods/
           - title: Execute queries
-            link: /contextual-data-platform/autorag/executing-queries/
+            link: /contextual-data-platform/stable/autorag/executing-queries/
       - title: AQLizer
         icon: /img/home/assistant.svg
-        link: /contextual-data-platform/aqlizer/
+        link: /contextual-data-platform/stable/aqlizer/
         description: Turn plain-language questions into AQL queries and make existing queries faster.
         tags:
           - title: Quick start
-            link: /contextual-data-platform/aqlizer/quick-start/
+            link: /contextual-data-platform/stable/aqlizer/quick-start/
           - title: Web interface
-            link: /contextual-data-platform/aqlizer/web-interface/
+            link: /contextual-data-platform/stable/aqlizer/web-interface/
       - title: GraphML & Graph Analytics
         icon: /img/home/analytics.svg
-        link: /contextual-data-platform/graphml/
+        link: /contextual-data-platform/stable/graphml/
         description: Train models and run analytics on graph structure.
         tags:
           - title: GraphML quick start
-            link: /contextual-data-platform/graphml/quick-start/
+            link: /contextual-data-platform/stable/graphml/quick-start/
           - title: GraphML web interface
-            link: /contextual-data-platform/graphml/ui/
+            link: /contextual-data-platform/stable/graphml/ui/
           - title: Graph Analytics quick start
-            link: /contextual-data-platform/graph-analytics/quick-start/
+            link: /contextual-data-platform/stable/graph-analytics/quick-start/
           - title: Graph Analytics web interface
-            link: /contextual-data-platform/graph-analytics/web-interface/
+            link: /contextual-data-platform/stable/graph-analytics/web-interface/
       - title: ArangoDB core
         icon: /img/home/database.svg
         link: /arangodb/stable/
@@ -126,7 +126,7 @@ home:
         link: /arangodb/stable/release-notes/
         unversioned: true
       - title: Contextual Data Platform release notes
-        link: /contextual-data-platform/release-notes/
+        link: /contextual-data-platform/stable/release-notes/
       - title: Arango AI SDK
         badge: New
         link: /ecosystem/arango-ai-sdk/

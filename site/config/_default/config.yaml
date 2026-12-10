@@ -40,6 +40,9 @@ module:
     - source: content/arangodb/4.x
       target: content/arangodb/devel
 
+    - source: content/contextual-data-platform/4.x
+      target: content/contextual-data-platform/stable
+
 markup:
   highlight:
     noClasses: false

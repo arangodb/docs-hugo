@@ -37,7 +37,7 @@ generation steps and go directly to [Apply a license key](#apply-a-license-key).
 If you run ArangoDB on Kubernetes — whether it's a Kubernetes-managed
 standalone ArangoDB deployment or the Contextual Data Platform — the
 Contextual Data Platform
-[License Management](../../../../contextual-data-platform/license-management.md)
+[License Management](../../../../contextual-data-platform/4.x/license-management.md)
 page covers both Kubernetes methods end-to-end (operator lifecycle, secret
 format, network access). The same operator and `spec.license` field are
 used in both cases; see the
@@ -267,7 +267,7 @@ credentials available as a Kubernetes secret and reference it in the
        secretName: arango-license-key
    ```
 
-See [Contextual Data Platform — License Management](../../../../contextual-data-platform/license-management.md)
+See [Contextual Data Platform — License Management](../../../../contextual-data-platform/4.x/license-management.md)
 for the operator's renewal cycle, the required network access, and the
 configuration options that let you tune TTL and grace periods.
 
@@ -400,7 +400,7 @@ Use this walkthrough if you need to run
 If you run Kubernetes **with internet access**, you do not need this
 walkthrough — the operator generates and renews the license automatically
 from credentials. See
-[Online setup](../../../../contextual-data-platform/install-and-upgrade/online-setup.md)
+[Online setup](../../../../contextual-data-platform/4.x/install-and-upgrade/online-setup.md)
 instead.
 {{< /info >}}
 
@@ -716,7 +716,7 @@ read-only mode — reads keep working, but no data or data-definition
 changes are possible. See [Check the license](#check-the-license) for the
 full set of status values.
 
-See [Contextual Data Platform — License Management](../../../../contextual-data-platform/license-management.md)
+See [Contextual Data Platform — License Management](../../../../contextual-data-platform/4.x/license-management.md)
 for the full lifecycle, including how to choose between license credentials
 (online) and a generated license key (offline / air-gapped).
 

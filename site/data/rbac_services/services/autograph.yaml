@@ -1,8 +1,8 @@
 # RBAC of the autograph service, see ../roles.yaml for the structure.
 order: 20
 name: AutoGraph
-page: contextual-data-platform/autograph/_index.md
-rbacPage: contextual-data-platform/autograph/reference/rbac.md
+page: contextual-data-platform/4.x/autograph/_index.md
+rbacPage: contextual-data-platform/4.x/autograph/reference/rbac.md
 prefix: /autograph
 note: the database that the AutoGraph service is installed for
 actions:

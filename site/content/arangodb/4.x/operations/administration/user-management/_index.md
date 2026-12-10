@@ -15,7 +15,7 @@ are valid throughout a server instance, across all databases.
 {{< info >}}
 If you run ArangoDB as part of the
 Arango Contextual Data Platform, you can use
-[role-based access control (RBAC)](../../../../../contextual-data-platform/access-control/rbac.md)
+[role-based access control (RBAC)](../../../../../contextual-data-platform/4.x/access-control/rbac.md)
 instead of the access levels described on this page. With RBAC, you assign
 roles to users and scope them to databases, collections, and other resources.
 RBAC is not available for standalone ArangoDB deployments.

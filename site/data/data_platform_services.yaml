@@ -26,15 +26,15 @@
 arangodb-platform-ui:
   features:
     - name: Web interface (frontend)
-      link: contextual-data-platform/web-interface/_index.md
+      link: contextual-data-platform/4.x/web-interface/_index.md
     - name: Graph Visualizer
-      link: contextual-data-platform/graph-visualizer.md
+      link: contextual-data-platform/4.x/graph-visualizer.md
     - name: Query Editor
-      link: contextual-data-platform/query-editor.md
+      link: contextual-data-platform/4.x/query-editor.md
 arangodb-platform-ui-server:
   features:
     - name: Web interface (backend)
-      link: contextual-data-platform/web-interface/_index.md
+      link: contextual-data-platform/4.x/web-interface/_index.md
 arangodb-core-ui:
   features:
     # The legacy ArangoDB web interface, embedded in an iframe. It has no
@@ -50,86 +50,86 @@ arangodb-core-rbac-permissions:
 arango-control-plane:
   features:
     - name: Arango Control Plane (ACP)
-      link: contextual-data-platform/control-plane-acp/_index.md
+      link: contextual-data-platform/4.x/control-plane-acp/_index.md
     - name: Secrets Manager
-      link: contextual-data-platform/secrets-manager.md
+      link: contextual-data-platform/4.x/secrets-manager.md
 arango-user-defined:
   features:
     - name: Container Manager (BYOC)
-      link: contextual-data-platform/container-manager/_index.md
+      link: contextual-data-platform/4.x/container-manager/_index.md
 file-manager:
   features:
     - name: File Manager
-      link: contextual-data-platform/file-manager/_index.md
+      link: contextual-data-platform/4.x/file-manager/_index.md
 arango-cypher2aql:
   features:
     - name: Cypher to AQL
-      link: contextual-data-platform/cypher-to-aql.md
+      link: contextual-data-platform/4.x/cypher-to-aql.md
 platform-monitoring-grafana:
   features:
     - name: Monitoring (Grafana)
-      link: contextual-data-platform/monitoring.md
+      link: contextual-data-platform/4.x/monitoring.md
 platform-monitoring-prometheus:
   features:
     - name: Monitoring (Prometheus)
-      link: contextual-data-platform/monitoring.md
+      link: contextual-data-platform/4.x/monitoring.md
 
 arangodb-autograph:
   features:
     - name: AutoGraph
-      link: contextual-data-platform/autograph/_index.md
+      link: contextual-data-platform/4.x/autograph/_index.md
 arangodb-graphrag-importer:
   features:
     - name: Importer
-      link: contextual-data-platform/autograph/importer/_index.md
+      link: contextual-data-platform/4.x/autograph/importer/_index.md
 arangodb-graphrag-retriever:
   features:
     - name: AutoRAG
-      link: contextual-data-platform/autorag/_index.md
+      link: contextual-data-platform/4.x/autorag/_index.md
 arangodb-file-parser:
   features:
     - name: File Parser
-      link: contextual-data-platform/autograph/document-conversion.md
+      link: contextual-data-platform/4.x/autograph/document-conversion.md
 arangodb-graph-rag:
   features:
     - name: Natural Language to AQL (deprecated)
-      link: contextual-data-platform/natural-language-to-aql/_index.md
+      link: contextual-data-platform/4.x/natural-language-to-aql/_index.md
 arangodb-reasoner:
   features:
     - name: AQLizer (formerly Reasoner)
-      link: contextual-data-platform/aqlizer/_index.md
+      link: contextual-data-platform/4.x/aqlizer/_index.md
 arangodb-gral:
   features:
     - name: Graph Analytics
-      link: contextual-data-platform/graph-analytics/_index.md
+      link: contextual-data-platform/4.x/graph-analytics/_index.md
 arangodb-ml-api:
   features:
     - name: GraphML (API)
-      link: contextual-data-platform/graphml/_index.md
+      link: contextual-data-platform/4.x/graphml/_index.md
 arangodb-featurization-cpu:
   features:
     - name: GraphML (featurization, CPU)
-      link: contextual-data-platform/graphml/_index.md
+      link: contextual-data-platform/4.x/graphml/_index.md
 arangodb-training-cpu:
   features:
     - name: GraphML (training, CPU)
-      link: contextual-data-platform/graphml/_index.md
+      link: contextual-data-platform/4.x/graphml/_index.md
 arangodb-training-gpu:
   features:
     - name: GraphML (training, GPU)
-      link: contextual-data-platform/graphml/_index.md
+      link: contextual-data-platform/4.x/graphml/_index.md
 arangodb-prediction-cpu:
   features:
     - name: GraphML (prediction, CPU)
-      link: contextual-data-platform/graphml/_index.md
+      link: contextual-data-platform/4.x/graphml/_index.md
 arangodb-prediction-gpu:
   features:
     - name: GraphML (prediction, GPU)
-      link: contextual-data-platform/graphml/_index.md
+      link: contextual-data-platform/4.x/graphml/_index.md
 arangodb-notebook-images:
   features:
     - name: Notebook Servers
-      link: contextual-data-platform/notebook-servers.md
+      link: contextual-data-platform/4.x/notebook-servers.md
 arangodb-mlflow:
   features:
     - name: MLflow

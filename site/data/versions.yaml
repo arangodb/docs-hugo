@@ -28,3 +28,11 @@
     deprecated: true
     inDevelopment: false
     allowedAPIVersions: [v0]
+
+/contextual-data-platform/:
+
+  - name: "4.x"
+    version: "4.3.0"
+    alias: "stable"
+    deprecated: false
+    inDevelopment: false

@@ -2,8 +2,8 @@
 # The endpoints are not listed because the GraphML API is not documented.
 order: 100
 name: GraphML
-page: contextual-data-platform/graphml/_index.md
-rbacPage: contextual-data-platform/graphml/rbac.md
+page: contextual-data-platform/4.x/graphml/_index.md
+rbacPage: contextual-data-platform/4.x/graphml/rbac.md
 actions:
   - name: ai:graphml.use
     summary: Manage projects, run featurization, training, and prediction jobs, and read jobs, models, and their results

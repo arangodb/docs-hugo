@@ -32,18 +32,18 @@ graph, keeps it current, and answers questions from it.
 The Agentic AI Suite requires a separate license.
 {{< /info >}}
 
-[**AutoGraph Studio**](../contextual-data-platform/autograph/_index.md) turns enterprise
+[**AutoGraph Studio**](../contextual-data-platform/4.x/autograph/_index.md) turns enterprise
 data into a context graph and retrieves from it:
 
 - **Build**: Ingests documents as-is (PDF, Office, text, and Markdown), clusters
   them into knowledge domains, and uses a large language model (LLM) to derive
   the entity types for each domain. It then extracts entities and relationships
   into the context graph. Each domain gets the processing depth it needs: full
-  [GraphRAG](../contextual-data-platform/autograph/concepts.md) (graph-based
+  [GraphRAG](../contextual-data-platform/4.x/autograph/concepts.md) (graph-based
   retrieval-augmented generation) for relationship-rich content, or a lighter
   VectorRAG path where similarity search is enough.
 - **Maintain**: Updates are
-  [incremental](../contextual-data-platform/autograph/incremental-graph-updates/_index.md).
+  [incremental](../contextual-data-platform/4.x/autograph/incremental-graph-updates/_index.md).
   Inserting, deleting, or replacing a document reprocesses only what changed,
   and new documents join the nearest existing domain. Domains that have drifted
   since they were clustered are flagged; reclustering runs when you start it.
@@ -54,30 +54,30 @@ data into a context graph and retrieves from it:
 
 The suite also includes:
 
-- [**AQLizer**](../contextual-data-platform/aqlizer/_index.md)
+- [**AQLizer**](../contextual-data-platform/4.x/aqlizer/_index.md)
   translates natural-language questions into AQL, so users can query across
   domains in the context graph without writing AQL first, and optimizes AQL
   queries with AI-assisted reasoning.
-- [**Ada**](../contextual-data-platform/ada/_index.md) is an AI assistant for
+- [**Ada**](../contextual-data-platform/4.x/ada/_index.md) is an AI assistant for
   natural-language interaction and development.
-- [**GraphML**](../contextual-data-platform/graphml/_index.md) applies machine learning
+- [**GraphML**](../contextual-data-platform/4.x/graphml/_index.md) applies machine learning
   to graphs for link prediction, classification, and embeddings.
-- [**Graph Analytics**](../contextual-data-platform/graph-analytics/_index.md) runs
+- [**Graph Analytics**](../contextual-data-platform/4.x/graph-analytics/_index.md) runs
   graph algorithms such as PageRank on dedicated compute.
 
 ### Platform Suite
 
-The [**Platform Suite**](../contextual-data-platform/features-and-licensing.md#whats-included-in-the-platform-suite) runs, secures, and manages
+The [**Platform Suite**](../contextual-data-platform/4.x/features-and-licensing.md#whats-included-in-the-platform-suite) runs, secures, and manages
 the data platform on Kubernetes.
 
-- [**Kubernetes Operator**](../contextual-data-platform/architecture.md):
+- [**Kubernetes Operator**](../contextual-data-platform/4.x/architecture.md):
   deployment, scaling, upgrades, backups, and license management.
-- [**Role-based access control (RBAC)**](../contextual-data-platform/access-control/authorization.md):
+- [**Role-based access control (RBAC)**](../contextual-data-platform/4.x/access-control/authorization.md):
   controls which users and agents can read or act on which data.
-- **Web interface**: [Graph Visualizer](../contextual-data-platform/graph-visualizer.md)
-  and [Query Editor](../contextual-data-platform/query-editor.md) for exploring and
+- **Web interface**: [Graph Visualizer](../contextual-data-platform/4.x/graph-visualizer.md)
+  and [Query Editor](../contextual-data-platform/4.x/query-editor.md) for exploring and
   querying the context graph.
-- [**Bring Your Own Code**](../contextual-data-platform/container-manager/_index.md): run
+- [**Bring Your Own Code**](../contextual-data-platform/4.x/container-manager/_index.md): run
   custom services alongside the data platform.
 
 ### ArangoDB
@@ -148,7 +148,7 @@ on-premises, or in air-gapped environments. Available in two editions:
 
 Both editions require ArangoDB Enterprise Edition 3.12.12 or later. Licenses
 activate and renew automatically through the Kubernetes Operator. See
-[License Management](../contextual-data-platform/license-management.md).
+[License Management](../contextual-data-platform/4.x/license-management.md).
 
 **Managed**: The [Arango Managed Platform (AMP)](../amp/_index.md) runs the
 Contextual Data Platform for you on Google Cloud or AWS, with monitoring,
