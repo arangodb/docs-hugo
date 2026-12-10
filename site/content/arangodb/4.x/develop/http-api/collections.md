@@ -35,6 +35,9 @@ paths:
       description: |
         Returns basic information for all collections in the current database,
         optionally excluding system collections.
+
+        Collections for which the user account you authenticate with has the
+        `none` access level are not included in the result.
       x-rbac-predefined-roles:
         - coredb-reader
         - coredb-developer
@@ -44,10 +47,7 @@ paths:
           resource: "db:database:{database-name}"
         - action: db:Read
           resource: "db:collection:{database-name}:<collection>"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_analyzers"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_graphs"
+          if: for each collection to include in the result
       parameters:
         - name: database-name
           in: path

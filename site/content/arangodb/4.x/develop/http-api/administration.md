@@ -592,8 +592,8 @@ paths:
                                 const: mdi
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
           content:
             application/json:
               schema:
@@ -712,9 +712,10 @@ paths:
                     type: string
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database, or the `--server.harden` startup option is enabled
-            and the account lacks `rw` access to the `_system` database.
+            The user account you authenticate with has the `none` access level
+            for the specified database, or the `--server.harden` startup option
+            is enabled and the account lacks `rw` access to the `_system`
+            database.
           content:
             application/json:
               schema:
@@ -1239,10 +1240,11 @@ paths:
           description: |
             You tried to authenticate with user credentials but a superuser JWT
             is required (`--server.options-api` set to `jwt`), the user account
-            you authenticate with has `none` access to the `_system` database
-            (`--server.options-api` set to `public`) or lacks `rw` access to the
-            `_system` database (`--server.options-api` set to `admin`), or you
-            tried to access the endpoint using a database other than `_system`.
+            you authenticate with has the `none` access level for the `_system`
+            database (`--server.options-api` set to `public`) or lacks `rw`
+            access to the `_system` database (`--server.options-api` set to
+            `admin`), or you tried to access the endpoint using a database other
+            than `_system`.
           content:
             application/json:
               schema:
@@ -1602,7 +1604,7 @@ paths:
         '403':
           description: |
             Authentication is enabled and the user account you authenticated
-            with has `none` access to the specified database.
+            with has the `none` access level for the specified database.
           content:
             application/json:
               schema:
@@ -2157,8 +2159,8 @@ paths:
                     format: uuid
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
           content:
             application/json:
               schema:
@@ -2321,8 +2323,8 @@ paths:
         '403':
           description: |
             Returned if authentication is enabled and the user account you
-            authenticate with has `none` access to the specified database, or
-            lacks `rw` access to the `_system` database.
+            authenticate with has the `none` access level for the specified
+            database, or lacks `rw` access to the `_system` database.
           content:
             application/json:
               schema:
@@ -2502,8 +2504,8 @@ paths:
         '403':
           description: |
             Returned if authentication is enabled and the user account you
-            authenticate with has `none` access to the specified database, or
-            lacks `rw` access to the `_system` database.
+            authenticate with has the `none` access level for the specified
+            database, or lacks `rw` access to the `_system` database.
           content:
             application/json:
               schema:
@@ -2706,8 +2708,8 @@ paths:
         '403':
           description: |
             Returned if authentication is enabled and the user account you
-            authenticate with has `none` access to the specified database, or
-            lacks `rw` access to the `_system` database.
+            authenticate with has the `none` access level for the specified
+            database, or lacks `rw` access to the `_system` database.
           content:
             application/json:
               schema:

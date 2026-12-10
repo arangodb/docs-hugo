@@ -124,7 +124,9 @@ as follows:\
 - **Role-based access control (RBAC)** is a collapsed box that is only
   relevant for the Arango Contextual Data Platform with
   [role-based access control (RBAC)](../../../../contextual-data-platform/access-control/rbac.md)
-  enabled. It tells you what to assign to a user for using the endpoint:
+  enabled. It tells you what to assign to a user for using the endpoint.
+  **Roles** and **Scope** have a dotted underline: hover over them or tab to
+  them for a short explanation.
 
   - **Roles**: The predefined roles that each grant access to the endpoint on
     their own. A remark next to a role indicates a limitation, for example,
@@ -133,10 +135,12 @@ as follows:\
     all endpoints except for those that require a superuser token. If no
     predefined role grants access, not even `super-admin`, the box says so.
   - **Scope**: What the scope of the role assignment needs to cover, named
-    like the resource types in the web interface, for example, **Databases**
-    and **Collections** for the database and collection in the URL. A role
-    only grants access to an endpoint if the scope covers the resources of the
-    request.
+    like the resource types that you select in the **Access Control** web
+    interface, for example, **Databases** and **Collections** for the database
+    and collection in the URL. A role only
+    grants access to an endpoint if the scope covers the resources of the
+    request. **Everything** only means that no narrower selection works,
+    which is a scope of `*` if you assign roles via the HTTP API.
   - **Checked permissions**: The actions that the server checks and the
     resources it checks them on, for example, `db:WriteData` on
     `db:collection:{database-name}:{collection-name}`, with the names of the

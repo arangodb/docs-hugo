@@ -152,10 +152,10 @@ paths:
             is returned if the request is invalid.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database, the credentials are wrong, the user account is
-            inactive, or the specified database doesn't exist and the user
-            account has no default access to it.
+            The user account you authenticate with has the `none` access level
+            for the specified database, the credentials are wrong, the user
+            account is inactive, or the specified database doesn't exist and the
+            user account has no default access to it.
       tags:
         - Databases
 ```

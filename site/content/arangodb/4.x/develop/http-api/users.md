@@ -94,8 +94,9 @@ paths:
             from the request.
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database or lacks `rw` access to the `_system` database.
+            The user account you authenticate with has the `none` access level
+            for the specified database or lacks `rw` access to the `_system`
+            database.
         '409':
           description: |
             Returned if a user with the same name already exists.
@@ -491,8 +492,9 @@ paths:
             The users that were found.
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database or lacks `rw` access to the `_system` database.
+            The user account you authenticate with has the `none` access level
+            for the specified database or lacks `rw` access to the `_system`
+            database.
       tags:
         - Users
 ```
