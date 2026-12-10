@@ -1,7 +1,4 @@
-{{ $pageVersion := .Page.Store.Get "versionShort" -}}
-{{ if not $pageVersion -}}
-  {{ $pageVersion = (partialCached "version-short.html" .Page.RelPermalink .Page.RelPermalink) -}}
-{{ end -}}
+{{ $pageVersion := partial "arangodb-data-version.html" .Page -}}
 
 {{ $dataFolderByVersion := index hugo.Data $pageVersion -}}
 {{ $rules := index $dataFolderByVersion "optimizer-rules" }}

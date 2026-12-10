@@ -1,14 +1,15 @@
-{{ $inDevelopment := $.Page.Store.Get "inDevelopment" -}}
-{{ $shortVersion := $.Page.Store.Get "versionShort" -}}
+{{ $info := partialCached "version-info.html" .Page.Path .Page.Path -}}
 
-{{ if $inDevelopment -}}
+{{ if $info.inDevelopment -}}
 {{ partial "shortcodes/admonition.html" (dict
   "type" "warning"
-  "content" (partial "inline/in-development-message.html" $shortVersion)
+  "content" (partial "inline/in-development-message.html" (dict
+    "product" (partialCached "version-product-title.html" $info.product $info.product)
+    "version" $info.name))
 ) }}
 {{ end -}}
 
 {{- define "partials/inline/in-development-message.html" -}}
-<p>ArangoDB v{{ . }} is under development and not released yet.</p>
+<p>{{ .product }} v{{ .version }} is under development and not released yet.</p>
 <p>This documentation is not final and potentially incomplete.</p>
 {{- end -}}

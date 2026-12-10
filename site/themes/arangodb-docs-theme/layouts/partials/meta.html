@@ -15,38 +15,26 @@
 {{- with .Site.Params.author }}
 <meta name="author" content="{{ . }}">
 {{- end }}
-{{- $splitPath := split .Path "/" }}
-{{- if and (hasPrefix .Path "/arangodb/") (ge ($splitPath | len) 3) }}
-  {{- $coreVersion := index $splitPath 2 }}
-  <meta name="docsearch:version" content="{{ $coreVersion }}">
-{{- else }}
-  {{- $shortVersions := slice }}
-  {{- $versions := index hugo.Data.versions "/arangodb/" }}
-  {{- range $version := $versions }}
-    {{- $shortVersions = $shortVersions | append $version.name }}
-    {{- if ne $version.name $version.alias }}
-      {{- $shortVersions = $shortVersions | append $version.alias }}
-    {{- end }}
-  {{- end -}}
-  <meta name="docsearch:version" content="{{ delimit $shortVersions "," }}">
+{{- $info := partialCached "version-info.html" .Path .Path }}
+{{- /* Search is filtered by the selected version of every versioned product
+  (see search.html). Versioned content only matches its own version, everything
+  else matches every version. */}}
+{{- $facetValues := slice }}
+{{- range $product, $values := partialCached "version-facets.html" "version-facets" }}
+  {{- if and $info.name (eq $product $info.product) }}
+    {{- $facetValues = $facetValues | append (printf "%s@%s" $info.slug $info.segment) }}
+  {{- else }}
+    {{- $facetValues = $facetValues | append $values }}
+  {{- end }}
 {{- end }}
-{{- if (hasPrefix .Path "/arangodb/") }}
-  {{- $noindex := or (.Page.Store.Get "deprecated") (.Page.Store.Get "inDevelopment") }}
+<meta name="docsearch:version" content="{{ delimit $facetValues "," }}">
+{{- if $info.name }}
+  {{- $noindex := or $info.deprecated $info.inDevelopment }}
   {{- if $noindex }}<meta name="robots" content="noindex">{{ end }}
-  {{- if and (eq (.Page.Store.Get "alias") "stable") (not (hasPrefix .RelPermalink "/arangodb/stable/")) }}
-    {{- $splitLink := split .RelPermalink "/" }}
-    {{- $s := slice "/arangodb" "stable" }}
-    {{- range $i, $e := $splitLink }}
-      {{- if gt $i 2 }}{{ $s = $s | append $e }}{{ end }}
-    {{- end }}
-    <link rel="canonical" href="{{ delimit $s "/" }}">
-  {{- else if and (eq (.Page.Store.Get "alias") "devel") (not (hasPrefix .RelPermalink "/arangodb/devel/")) }}
-    {{- $splitLink := split .RelPermalink "/" }}
-    {{- $s := slice "/arangodb" "devel" }}
-    {{- range $i, $e := $splitLink }}
-      {{- if gt $i 2 }}{{ $s = $s | append $e }}{{ end }}
-    {{- end }}
-    <link rel="canonical" href="{{ delimit $s "/" }}">
+  {{- if and (ne $info.alias $info.name) (not $info.isAliasMount) }}
+    {{- /* The copy under the version alias is canonical */}}
+    {{- $rest := strings.TrimPrefix (printf "%s%s/" $info.product $info.segment) .RelPermalink }}
+    <link rel="canonical" href="{{ printf "%s%s/%s" $info.product $info.alias $rest }}">
   {{- else if not $noindex }}
     <link rel="canonical" href="{{ .RelPermalink }}">
   {{- end }}
