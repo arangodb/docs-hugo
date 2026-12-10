@@ -26,9 +26,10 @@ paths:
         query plan cache of the selected database. The execution plans
         themselves aren't included.
 
-        This requires read privileges for the selected database. In addition, only those
-        query plans are returned for which the current user has at least read permissions
-        on all collections and Views included in the query.
+        The user account you authenticate with needs at least `ro` access to
+        the selected database. In addition, only those query plans are returned
+        for which the account has at least `ro` access to all collections and
+        Views used in the query.
       x-rbac-predefined-roles:
         - coredb-reader
         - coredb-developer
@@ -36,6 +37,12 @@ paths:
       x-rbac-permissions:
         - action: db:Read
           resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
+          if: for each collection of a query to include its plan in the result
+        - action: db:Read
+          resource: "db:view:{database-name}:<view>"
+          if: for each View of a query to include its plan in the result
       parameters:
         - name: database-name
           in: path

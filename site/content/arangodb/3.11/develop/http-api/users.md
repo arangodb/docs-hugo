@@ -87,9 +87,9 @@ paths:
             from the request.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database, the credentials are wrong, or the user account
-            is inactive.
+            The user account you authenticate with has the `none` access level
+            for the specified database, the credentials are wrong, or the user
+            account is inactive.
         '403':
           description: |
             The user account you authenticate with lacks `rw` access to the
@@ -474,9 +474,9 @@ paths:
             The users that were found.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database, the credentials are wrong, or the user account
-            is inactive.
+            The user account you authenticate with has the `none` access level
+            for the specified database, the credentials are wrong, or the user
+            account is inactive.
         '403':
           description: |
             The user account you authenticate with lacks `rw` access to the

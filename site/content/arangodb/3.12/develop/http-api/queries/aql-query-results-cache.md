@@ -112,8 +112,8 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
       tags:
         - Queries
 ```
@@ -199,13 +199,13 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            `_system` database (introduced in v3.12.11). Up to v3.12.10, this
-            endpoint didn't perform this permission check.
+            The user account you authenticate with has the `none` access level
+            for the `_system` database (introduced in v3.12.11). Up to v3.12.10,
+            this endpoint didn't perform this permission check.
       tags:
         - Queries
 ```
@@ -297,8 +297,8 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
       tags:
         - Queries
 ```
@@ -440,13 +440,13 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            `_system` database (introduced in v3.12.11). Up to v3.12.10, this
-            endpoint didn't perform this permission check.
+            The user account you authenticate with has the `none` access level
+            for the `_system` database (introduced in v3.12.11). Up to v3.12.10,
+            this endpoint didn't perform this permission check.
       tags:
         - Queries
 ```

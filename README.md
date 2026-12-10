@@ -1363,6 +1363,10 @@ the release notes:
   ~~read access~~, ~~write access~~, ~~read/write access~~, or
   ~~administrate access~~.
 
+- Write _`rw` access_ and _`ro` access_, but _the `none` access level_, because
+  ~~`none` access~~ doesn't read as English. For example: _… has the `none`
+  access level for the specified database_.
+
 - Write _at least `ro` access_ if `rw` access is sufficient as well.
 
 - Name the database or collection the access level applies to, e.g.
@@ -1370,7 +1374,7 @@ the release notes:
   Admin permissions are expressed as `rw` access to the `_system` database.
 
 - Make the user account the subject: _The user account you authenticate with
-  needs …_ in descriptions, and _… has `none` access to …_ or
+  needs …_ in descriptions, and _… has the `none` access level for …_ or
   _… lacks `rw` access to …_ in error responses.
 
 - Write _superuser JWT_, not ~~superuser token~~, ~~superuser rights~~,
@@ -1387,7 +1391,7 @@ Examples:
 |:-----------|:------|
 | The user needs **Administrate** access to the `_system` database. | The user account you authenticate with needs `rw` access to the `_system` database. |
 | …needs at least read access to this database as well as **write** access to the `_system` database. | …needs at least `ro` access to this database and `rw` access to the `_system` database. |
-| Returned if you have *No access* database access level to the `_system` database. | Returned if you have `none` access to the `_system` database. |
+| Returned if you have *No access* database access level to the `_system` database. | Returned if the user account you authenticate with has the `none` access level for the `_system` database. |
 | …lacks write access to the `_system` database. | …lacks `rw` access to the `_system` database. |
 | This is a protected API and can only be executed with superuser rights. | This endpoint requires a [superuser JWT](…#jwt-superuser-tokens). |
 | …with the exception of the superuser. | …unless you authenticate with a [superuser JWT](…#jwt-superuser-tokens). |

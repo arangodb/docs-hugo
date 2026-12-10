@@ -5874,8 +5874,8 @@ paths:
         '401':
           description: |
             Authentication is enabled and the user account you authenticate with
-            has `none` access to the specified database, the credentials are
-            wrong, or the user account is inactive.
+            has the `none` access level for the specified database, the
+            credentials are wrong, or the user account is inactive.
           content:
             application/json:
               schema:
