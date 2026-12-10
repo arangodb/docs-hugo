@@ -203,6 +203,8 @@ jobs, allowing you to track the entire ML pipeline without having to leave Arang
 Each deployment that uses GraphML has an `arangopipe` database created,
 which houses all ML Metadata information. You need write access to this
 database to run GraphML, since metadata and metrics are recorded there
-throughout the ML pipeline. Because this data lives within your deployment, it benefits from the
+throughout the ML pipeline. For the permissions with role-based access
+control, see [Permissions in ArangoDB](rbac.md#permissions-in-arangodb).
+Because this data lives within your deployment, it benefits from the
 platform's security features and SOC 2 compliance. All GraphML services
 live alongside your deployment and are only accessible within your organization.
