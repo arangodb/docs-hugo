@@ -1575,7 +1575,7 @@ Upgraded ArangoDB Starter to version 0.18.36.
 Upgraded Rclone to version 1.75.1, compiled with Go version 1.26.11 and
 updated dependencies.
 
-Upgraded OpenSSL to version 3.5.9.
+Upgraded OpenSSL to version 3.5.10.
 
 Updated the timezone data (tzdata) to the version as of 2026-10-05.
 
