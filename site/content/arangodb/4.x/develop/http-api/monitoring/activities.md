@@ -727,7 +727,7 @@ The `data` object has the following attributes:
   - `clientPort` (number): The port of the client that sent the request.
   - `endpoint` (string): The endpoint the request was received on.
   - `endpointType` (string): The domain type of the endpoint. Can be `IPV4`,
-    `IPV6`, `UNIX`, `SRV`, or `UNKNOWN`.
+    `IPV6`, `SRV`, or `UNKNOWN`.
   - `encryptionType` (string): Whether the connection is encrypted.
     Can be `SSL` or `NONE`.
 

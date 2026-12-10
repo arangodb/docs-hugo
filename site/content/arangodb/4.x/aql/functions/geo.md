@@ -456,7 +456,7 @@ boundary edges!
 {{< /info >}}
 
 You can optimize queries that contain a `FILTER` expression of the following
-form with an S2-based [geospatial index](../../indexes-and-search/indexing/working-with-indexes/geo-spatial-indexes.md):
+forms with an S2-based [geospatial index](../../indexes-and-search/indexing/working-with-indexes/geo-spatial-indexes.md):
 
 ```aql
 FOR doc IN coll
@@ -464,13 +464,17 @@ FOR doc IN coll
   ...
 ```
 
-In this example, you would create the index for the collection `coll`, on the
+```aql
+FOR doc IN coll
+  FILTER GEO_CONTAINS(doc.geo, geoJson)
+  ...
+```
+
+In these examples, you would create the index for the collection `coll`, on the
 attribute `geo`. You need to set the `geoJson` index option to `true`.
-The `geoJson` variable needs to evaluate to a valid GeoJSON object. Also note
-the argument order: the stored document attribute `doc.geo` is passed as the
-second argument. Passing it as the first argument, like
-`FILTER GEO_CONTAINS(doc.geo, geoJson)` to test whether `doc.geo` contains
-`geoJson`, cannot utilize the index.
+The `geoJson` variable needs to evaluate to a valid GeoJSON object.
+The first form tests whether `geoJson` contains `doc.geo`, the second form
+whether `doc.geo` contains `geoJson`.
 
 ### GEO_DISTANCE()
 

@@ -401,15 +401,22 @@ that the index was created.
 
 This `FILTER` clause can be combined with a `SORT` clause using `GEO_DISTANCE()`.
 
-Note that containment in the opposite direction is currently not supported by
-geo indexes:
+### Query for Results containing a Geometry
+
+A query which returns documents whose stored geometry contains a given GeoJSON
+object, for example, the polygons that contain a point:
 
 ```aql
-LET polygon = GEO_POLYGON([[[60,35],[50,5],[75,10],[70,35],[60,35]]])
+LET point = GEO_POINT(65, 20)
 FOR x IN geo_collection
-  FILTER GEO_CONTAINS(x.geometry, polygon)
+  FILTER GEO_CONTAINS(x.geometry, point)
   RETURN x
 ```
+
+This is the opposite direction of containment compared to the previous example.
+The first parameter of `GEO_CONTAINS()` must contain the document field on that
+the index was created, and the second parameter the GeoJSON object to test for,
+like a point or a polygon.
 
 ### Query for Results Intersecting a Polygon
 

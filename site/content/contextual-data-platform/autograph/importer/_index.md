@@ -236,10 +236,13 @@ These status codes apply to the immediate HTTP response of an API call:
 |-----------|------|
 | Missing or malformed `Authorization` header | `401` |
 | Token rejected | `401` |
+| Token close to expiry and cannot be renewed (ArangoDB RBAC disabled) | `401` |
 | Database access denied after auth | `403` |
+| RBAC enabled and your role doesn't grant the action on the database | `403` |
 | Invalid `rag_mode`, `partition_id`, vector params, or missing `file_name` | `400` |
 | Unexpected server fault | `500` |
 | `POST /v1/recluster` while the import lock is held | `503` |
+| The authentication or authorization service of the platform cannot be reached | `503` |
 
 Many **business** failures (busy importer, multi-file validation) return
 `HTTP 200` with `"success": false` in the JSON body. See
