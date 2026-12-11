@@ -148,7 +148,7 @@ them, it returns `409`, see
 | `403` | Access denied. |
 | `409` | Another operation is currently changing the corpus. |
 | `500` | Server error. |
-| `503` | A required dependency is temporarily unavailable. |
+| `503` | AutoGraph cannot reach a service it depends on, or is not yet connected to its job records, for example right after it started. Nothing was changed, so you can send the request again later. |
 
 ### HTTP example
 
@@ -326,7 +326,7 @@ response. See
 | `403` | Access denied. |
 | `409` | Another operation is currently changing the corpus. The `delete_id` of the deletion that holds the lock lets you correlate the two calls. |
 | `500` | Server error. |
-| `503` | A required dependency is temporarily unavailable. |
+| `503` | AutoGraph cannot reach a service it depends on, or is not yet connected to its job records, for example right after it started. Nothing was changed, so you can send the request again later. |
 
 ### HTTP example
 
@@ -496,7 +496,7 @@ import the new version into the knowledge graph.
 | `403` | Access denied. |
 | `409` | Another operation is currently changing the corpus. |
 | `500` | Server error. |
-| `503` | A required dependency is temporarily unavailable. |
+| `503` | AutoGraph cannot reach a service it depends on, or is not yet connected to its job records, for example right after it started. Nothing was changed, so you can send the request again later. |
 
 ### HTTP example
 
@@ -693,8 +693,8 @@ Removing does not need this call. It removes the knowledge graph data itself.
 | `replicas` | integer | No | Number of Importer workers. `1` is enough for a handful of documents. |
 | `categories` | string[] | No | Narrows the IDs to these categories. Sending `categories` without `file_ids` does not work for an incremental update, see [Identifying documents for the knowledge graph](#identifying-documents-for-the-knowledge-graph). |
 
-For the complete list of parameters, the response, the credential handling, and
-the three kinds of `409`, see
+For the complete list of parameters, the response, the three kinds of `409`,
+and the `503` right after AutoGraph started, see
 [Trigger Orchestration](../reference/orchestration.md#trigger-orchestration).
 
 ### Identifying documents for the knowledge graph
@@ -727,17 +727,21 @@ reported on this response.
   "orchestration_id": "orch_1711812345_a1b2c3d4",
   "success": true,
   "message": "Orchestration started",
-  "unmatched_file_ids": []
+  "unmatched_file_ids": [],
+  "operationId": "orch_1711812345_a1b2c3d4"
 }
 ```
 
-Poll
+Call
 [`GET /v1/orchestrate/{orchestration_id}`](../reference/orchestration.md#monitor-an-orchestration)
-until `status` leaves `running`. Each entry of `jobs` has the
-`divergence_score` and `needs_reclustering` of its partition. `jobs` only lists
-the partitions that the build processed. The partitions of removed documents,
-and the partitions that replaced documents moved away from, are not in it. To
-see all of them, read the `rags` profiles, for example with
+repeatedly until `status` leaves `running`, or track the build in the
+[operations list](../reference/job-progress.md) with `operationId`.
+
+Each entry of `jobs` has the `divergence_score` and `needs_reclustering` of its
+partition. `jobs` only lists the partitions that the build processed. The
+partitions of removed documents, and the partitions that replaced documents
+moved away from, are not in it. To see all of them, read the `rags` profiles,
+for example with
 [`GET /v1/rag-strategizer/strategy`](../reference/rag-strategizer.md#retrieve-rag-strategies).
 
 ### HTTP example

@@ -121,8 +121,9 @@ links are missing.
 
 ```json
 {
-  "corpus_build_id": "cb_01ARZ3NDEKTSV4RRFFQ69G5FAV",
-  "graph_name": "myproject_CorpusGraph"
+  "corpus_build_id": "cb_1796292000_05a5a3d3",
+  "graph_name": "myproject_CorpusGraph",
+  "operationId": "cb_1796292000_05a5a3d3"
 }
 ```
 
@@ -130,6 +131,7 @@ links are missing.
 |-------|------|-------------|
 | `corpus_build_id` | string | Poll [`GET /v1/corpus/builds/{corpus_build_id}`](#monitoring-build-status) with this ID. |
 | `graph_name` | string | The named graph this build writes to. You do not have to poll for it. |
+| `operationId` | string | The same value as `corpus_build_id`. Use it to read the build in the [operations list](job-progress.md). |
 
 | Status Code | Meaning |
 |-------------|---------|
@@ -138,6 +140,11 @@ links are missing.
 | `401` | Authentication failed |
 | `409` | Another build is in progress, a document delete is running, a project deletion has started, or `REBUILD_NOT_ALLOWED` on a `categories` request with `incremental: false` |
 | `500` | Server error |
+
+When the `409` is caused by a running corpus build, the response has
+`errorCode: PROJECT_WRITE_LOCKED`, and `errorDetails.holder` identifies the
+running build. See
+[Refused starts](error-handling.md#refused-starts).
 
 {{< info >}}
 **This endpoint returns `202`, not `200`.** Accept any `2xx` as "accepted". The
@@ -184,7 +191,7 @@ the deferred failure path.
 ### Document parsing
 
 For File Manager builds (`categories`, `modules`, or `file_ids`), the service
-extracts the text through the **File Parsing Service** instead of parsing
+extracts the text through the **File Parser** instead of parsing
 in-process: preview scope, the **first 4,800 characters**, images excluded.
 Files uploaded through the deprecated
 [`POST /v1/import-multiple`](importing-files.md) are still parsed in-process.
@@ -196,44 +203,44 @@ documents, read using OCR) and the **Office** formats `.doc`, `.docx`, `.ppt`,
 and `.pptx` are officially supported. See
 [Supported file formats](_index.md#supported-file-formats) for details.
 
-Parsing is durable. If the pod restarts in the middle of a build, it picks up
-the batches it already submitted instead of submitting them again.
+If the AutoGraph service restarts during a build, see
+[After a service restart](#after-a-service-restart).
 
-Three outcomes are worth planning for:
+A file that cannot be read is skipped, and the build goes on with the other
+files. This includes files that yield **no extractable text**, such as a scanned
+image without OCR-readable content. Files can also be skipped after they were
+read: files whose text no longer fits into the working space of the build
+(256 MiB by default) while the space stays full, a download that fails after
+3 tries, a file with no text to embed, or a document that cannot be saved.
 
-- A file that yields **no extractable text**, such as a scanned image without
-  OCR-readable content, is reported as a **failed file**. It is no longer
-  embedded as an empty document.
-- If some files parse and others fail, the build **completes** instead of
-  failing, and [`GET /v1/corpus/builds/{id}`](#monitoring-build-status) reports
+- If some files are skipped, the build **completes**, and
+  [`GET /v1/corpus/builds/{id}`](#monitoring-build-status) reports
   `error_code: FILE_PARSER_PARTIAL_FAILURE`.
-- If **no** file parses, the build **fails** with
-  `error_code: FILE_PARSER_NO_SUCCESS`.
+- If **no** file can be read, the build **fails** with
+  `error_code: FILE_PARSER_NO_SUCCESS`, and `message` names the files and the
+  reasons.
 
-In every case the failing files are named individually in `message`, as
-`filename (ID: file_id): error`, so you can tell which document caused the
-failure rather than only which batch did:
+`message` names at most five skipped files, then counts the rest:
 
-```
-Build partially completed: 2 file(s) failed in File Parser. Failed files:
-report.pdf (ID: rag-input-abc): FILE_TOO_LARGE: source exceeds size limit;
-scan.pdf (ID: rag-input-def): no extractable content
+```text
+Build completed. 2 of 120 file(s) could not be read and were skipped: scan-01.pdf, scan-07.pdf
 ```
 
-A completed build with partial failures lists the **first five** entries and
-then `; ... and N more`. A build that failed because nothing parsed lists the
-**first ten** and then `... and N more file(s)`. On a large failure set,
-`message` alone therefore does not enumerate every affected file.
+With more than five files, the list ends with `, ... (N more)`. If any file was
+skipped after it was read, the message says `could not be processed` instead of
+`could not be read`, for all the files it names. The
+[operations list](job-progress.md#files) reports every skipped file with its
+category and an error code.
 
 Scanned and image-heavy documents are much slower to parse than digital text,
 and the quality of the extraction depends on how legible the scan is. The
-mechanics belong to the File Parsing Service, which ships on its own release
+mechanics belong to the File Parser, which ships on its own release
 cadence, so consult its documentation for the current per-format behavior.
 
 **Chunk limit:** by default the first **1200 tokens (~4800 characters)** per
 document drive the embedding. Your operator can tune the embedding budget with
 `CHUNK_SIZE` and `CHARACTERS_PER_TOKENS`, but the 4,800-character extraction cap
-of the File Parsing Service is fixed and does not move with it.
+of the File Parser is fixed and does not move with it.
 
 ### HTTP Example
 
@@ -259,7 +266,13 @@ curl -X POST \
 
 Check the progress of a corpus build.
 
-**Recommended path:** Immediately after **`POST /v1/corpus/builds`** returns `corpus_build_id`, poll this endpoint until **`status`** is **`completed`** or **`failed`**. Typical interval: **5–30 seconds** for short builds; **30–60 seconds** for very large corpora to avoid load.
+**Recommended path:** Immediately after **`POST /v1/corpus/builds`** returns
+`corpus_build_id`, call this endpoint repeatedly until **`status`** is
+**`completed`** or **`failed`**. Typical interval: **5 to 30 seconds** for short
+builds, **30 to 60 seconds** for very large corpora to avoid load. For the
+steps, counts, and skipped files of a build, read it in the
+[operations list](job-progress.md) instead, which you can read every 5 seconds,
+see [Corpus build progress](#corpus-build-progress).
 
 ### Parameters
 
@@ -271,7 +284,7 @@ Check the progress of a corpus build.
 
 ```json
 {
-  "corpus_build_id": "cb_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "corpus_build_id": "cb_1796292000_05a5a3d3",
   "status": "running",
   "message": "Creating similarity edges...",
   "progress": 55,
@@ -342,10 +355,12 @@ in these counters.
 | Code | Status | Meaning | What to do |
 |------|--------|---------|------------|
 | `UNKNOWN_ERROR` | `failed` | The service could not classify the failure. This is the fallback for any unrecognized error. | Read `error` and `message` and quote them in a support ticket. |
-| `FILE_PARSER_PARTIAL_FAILURE` | `completed` | Some files could not be parsed, or yielded no extractable text, but others did. | `message` names each failing file as `filename (ID: file_id): error`, the first five only, followed by `; ... and N more`. Re-upload or fix those files, then build that category again. |
-| `FILE_PARSER_NO_SUCCESS` | `failed` | **No** file produced any usable text, so there was nothing to embed. | `message` names the first ten failing files in the same form. Check that the documents contain extractable text and are not corrupt or password-protected, see [Document parsing](#document-parsing). |
-| `FILE_PARSER_TIMEOUT` | `failed` | The File Parsing Service did not finish the batch within the deadline. The batch was not cancelled and may still complete on the parser side. | `message` names the batch and up to five of the submitted files. Retry the build; if it recurs, the corpus is probably too slow to parse, for example because it is mostly scanned material. |
-| `STORAGE_FILE_TOO_LARGE` | `completed` | A file was larger than the entire local staging space and could therefore never be downloaded, so it was skipped. The remaining files were still processed. Ordinary exhaustion of the staging space is expected on a large build and drops nothing: files are downloaded in waves, and each wave is processed and deleted before the next one starts, so a build of several gigabytes fills and frees the space many times over. | `message` names the skipped File Manager IDs, the first five, then `, ... (N more)`. Split or shrink those files, or ask your operator to raise `LOCAL_STORAGE_MAX_BYTES` past the size of the largest single file. |
+| `FILE_PARSER_PARTIAL_FAILURE` | `completed` | Some files were skipped, or a category could not be analyzed. See [Document parsing](#document-parsing). | `message` names up to five skipped files. The [operations list](job-progress.md#files) reports every skipped file with its error code, and the categories that could not be analyzed. Fix or re-upload those files, then build their category again with `incremental: true`. |
+| `FILE_PARSER_NO_SUCCESS` | `failed` | **No** file could be read, so there was nothing to embed. | `message` names the files and the reasons. Check that the documents contain extractable text and are not corrupt or password-protected. |
+| `FILE_PARSER_TIMEOUT` | `failed` | The File Parser did not finish within 8 hours by default, counted from when the files were sent to it or from the last resume after a restart. The batch was not cancelled and may still complete on the parser side. | Retry the build. The build can also continue on its own after the next restart of the AutoGraph service. If it recurs, the corpus is probably too slow to parse, for example because it is mostly scanned material. |
+| `SERVICE_RESTARTED` | `failed` | The AutoGraph service restarted and the build could not be resumed. See [After a service restart](#after-a-service-restart). | Start the build again. |
+| `FPS_RECOVERY_FAILED` | `failed` | After a restart, the work that the File Parser had already done could not be used. | Start the build again. |
+| `FPS_RECOVERY_INTERRUPTED` | `failed` | After a restart, picking the build up again was interrupted. | Start the build again. The build can also resume on its own after the next restart. |
 | `REBUILD_NOT_ALLOWED` | `failed` | `incremental: false` over a category that is already built, on a path where the categories are only resolved after the request was accepted. | Use `incremental: true`, send only new categories, or delete the category and build it again. On the `categories` path this is a `409` on the create request instead. |
 | `LLM_RATE_LIMITED` | `failed` | The embedding or chat provider throttled the service. | Retry later, or lower the embedding concurrency. |
 | `LLM_QUOTA_EXCEEDED` | `failed` | The provider quota for the key is used up. | Top up or rotate the key on the secret profile. |
@@ -353,44 +368,77 @@ in these counters.
 | `LLM_API_KEY_MISSING` | `failed` | No chat or embedding key is configured on the service. | Fix it with [`PUT …/model-config/credentials`](project-operations.md#update-model-config-credentials). |
 | `LLM_PERMISSION_DENIED` | `failed` | The API key is valid but has no access to the model. | Fix it with [`PUT …/model-config/credentials`](project-operations.md#update-model-config-credentials). |
 
-Two different situations report `STORAGE_FILE_TOO_LARGE`:
-
-- A file larger than the whole staging space is skipped on its own, and the wave
-  carries on with the files behind it.
-
-- Separately, if a wave can download nothing at all and no staging space can be
-  reclaimed, every file still queued is abandoned and reported as
-  `Local storage budget exhausted; could not download remaining files`.
-  Those files are not too large and succeed on a retry once the staging space is
-  free.
-
-Check the per-file text before you split or shrink anything.
+When the working space of the build stays full, the files whose text no longer
+fits are skipped like any other file, and the build completes with
+`FILE_PARSER_PARTIAL_FAILURE`. The
+[operations list](job-progress.md#skipped-files) reports these files with
+`STORAGE_FILE_TOO_LARGE`.
 
 {{< info >}}
 **This list is not closed.** Any failure the service cannot classify is reported
 as `UNKNOWN_ERROR`, so if you switch on `error_code`, you need a fall-through
 branch that surfaces `message` verbatim.
-
-**The two partial-success codes are not alternatives.** A build can hit parse
-failures *and* the staging budget in the same run. `error_code` is then
-`FILE_PARSER_PARTIAL_FAILURE`, which takes precedence, and `message` carries
-both texts. If you branch on `STORAGE_FILE_TOO_LARGE` alone, you never learn
-that files were skipped, so read `message`, not only `error_code`.
 {{< /info >}}
+
+When the build is not in the memory of the service, for example after a
+restart, this endpoint reads the saved record of the build. The fields stay the
+same, but `document_count`, `cluster_count`, and the other counters are `0`,
+and `dedup_groups` is empty.
 
 | Status Code | Meaning |
 |-------------|---------|
 | `200` | Status returned |
 | `401` | Authentication failed |
-| `404` | Unknown or expired `corpus_build_id`. The status is held in memory, evicted after 24 hours, and lost on a pod restart. |
+| `404` | Unknown `corpus_build_id`, a build that has no saved record and is no longer in memory, such as a build from an earlier version, or a saved record that cannot be read, for example while AutoGraph is not yet connected to its job records |
 | `500` | Server error |
 
 ### HTTP Example
 
 ```bash
 curl -H "Authorization: Bearer <token>" \
-  https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/corpus/builds/cb_01ARZ3NDEKTSV4RRFFQ69G5FAV
+  https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/corpus/builds/cb_1796292000_05a5a3d3
 ```
+
+---
+
+## Corpus build progress
+
+The [operations list](job-progress.md) reports a corpus build step by step,
+with `type: "corpus_build"` and the `corpus_build_id` as `operationId`.
+
+| Step | What happens | `progress` |
+|------|--------------|------------|
+| `READ_FILES` | Sends the files to the File Parser and waits for it. `skipped` for a build without a File Parser stage, such as an incremental build of an emptied category. | `files`: `total` is the files sent. When the step ends, files that were read but have no text are counted as `failed` instead of `completed`. |
+| `PREPARE_DATABASE` | Creates the collections that are missing. | None |
+| `EMBED_DOCUMENTS` | Category by category, in alphabetical order: embeds each document and saves it. | `documents` of the current category, only while the step runs. The step also has `category`, `categoryIndex` (from `1`), and `categoryTotal`. |
+| `BUILD_SEARCH_INDEX` | Builds the vector index and the search view. | None |
+| `ANALYSE_CATEGORIES` | Groups the documents of each category into topics. | `categories` that have at least one document. A category that cannot be analyzed counts as `failed` and is listed in `failedCategories` of this step, with `category`, `errorCode`, and `message`. |
+| `FINALIZE` | Links the categories to their topics and creates the graph. | None |
+
+A build with skipped files, or with a category that could not be analyzed, ends
+`partially_succeeded` on the operations list.
+
+`progress.percent` is the share of the expected time of the build that has
+passed. It is at most `99` while the build runs.
+
+The operations list marks a build as waiting for the File Parser when at least
+one file has been read, files remain, and no file has finished for 60 seconds.
+The status stays `running`, the percent does not change, and the operation adds
+`waitingFor: "file_parser"`, `waitingSince`, and `filesQueued`. The three fields
+are removed when the next file finishes.
+
+A corpus build cannot be cancelled.
+
+### After a service restart
+
+A build that had sent its files to the File Parser is resumed about 2 to
+2.5 minutes after the restart. On the operations list, it is `recovering`, then
+`running` again with a `resumed_after_restart` note. Nothing is sent to the File
+Parser twice: the file reading step is not repeated, and the skipped files are
+kept. The later steps start again, and the percent does not go down.
+
+A build that had not sent its files to the File Parser yet ends `failed` with
+`SERVICE_RESTARTED`. Start it again.
 
 ---
 

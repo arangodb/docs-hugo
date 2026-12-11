@@ -21,10 +21,11 @@ The service returns these HTTP status codes:
 | `404` | Unknown build, job, orchestration, or cluster ID, a collection in an embed request that does not exist, a category that was never built, a project that is not the one the service runs against, or an AutoGraph service node that is missing from the project metadata. |
 | `409` | Another build, orchestration run, strategizer run, or graph mutation is already in progress, a project deletion has started, there is nothing to orchestrate, or none of the given `file_ids` matched. |
 | `500` | Server or configuration error. |
-| `503` | The service, the graph, or the File Manager is not ready. |
+| `503` | The service, the graph, or the File Manager is not ready, or AutoGraph is not yet connected to its job records, for `POST /v1/orchestrate` and incremental graph updates. [`GET /v1/projects/{project}/operations`](job-progress.md) also returns it when it cannot read the job records in time. |
 
 Error responses are usually JSON with a `message` field (and sometimes a
-`code`) that you can log or show to operators.
+`code`) that you can log or show to operators. Some responses also have an
+`errorCode` and an `errorDetails` object, see [Refused starts](#refused-starts).
 
 {{< info >}}
 **`429 Too Many Requests` and `507 Insufficient Storage` are defined but never
@@ -34,19 +35,58 @@ write a client branch for these two statuses.
 
 - **Provider throttling** always happens while a job runs in the background, so
   it is reported on the job as `error_code: LLM_RATE_LIMITED` or
-  `LLM_QUOTA_EXCEEDED`, which you read from a `200` poll of the failed job. A
+  `LLM_QUOTA_EXCEEDED`, which you read from the status of the failed job. A
   rate limit that the live inference probe of
   [`PUT /v1/projects/{project}/model-config/credentials`](project-operations.md#update-model-config-credentials)
   runs into is a `400` with `error_code: RATE_LIMITED` instead, and a
   rate-limited File Manager is reported as `503`.
-- **A single file larger than the whole staging budget** is skipped and
-  reported on the build itself, as a **completed** build with
-  `error_code: STORAGE_FILE_TOO_LARGE`. On the deprecated
-  [`POST /v1/import-multiple`](importing-files.md) the same file is rejected up
-  front with a `400` instead. Ordinary exhaustion of the staging space is not an
-  error and is never reported, see
-  [Build error codes](corpus-build.md#build-error-codes).
+- **A file with too much text for the working space of a corpus build** does
+  not cause a `507`. The file is skipped, and the build completes with
+  `error_code: FILE_PARSER_PARTIAL_FAILURE`. The
+  [operations list](job-progress.md#skipped-files) names the file, with the
+  code `STORAGE_FILE_TOO_LARGE`. On the deprecated
+  [`POST /v1/import-multiple`](importing-files.md), an uploaded file larger than
+  the working space is rejected up front with a `400` instead.
 {{< /info >}}
+
+### Refused starts
+
+Some `409` responses have an `errorCode` and an `errorDetails` object in
+addition to `message`. When a start is refused because another operation of the
+project is running, `errorCode` is `PROJECT_WRITE_LOCKED`, and
+`errorDetails.holder` identifies that operation:
+
+```json
+{
+  "errorCode": "PROJECT_WRITE_LOCKED",
+  "errorDetails": {
+    "holder": {
+      "operationId": "cb_1796292000_05a5a3d3",
+      "type": "corpus_build",
+      "createdAt": "2026-12-09T10:15:00Z",
+      "startedBy": "root"
+    }
+  }
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `holder.operationId` | The ID of the running operation. Read it in the [operations list](job-progress.md). |
+| `holder.type` | `corpus_build`, `strategize`, or `orchestrate`. |
+| `holder.createdAt` | When the running operation started. |
+| `holder.startedBy` | The user who started the running operation. Missing when the user is not known. |
+
+| Start | Running operation that sets `holder` |
+|-------|--------------------------------------|
+| [`POST /v1/corpus/builds`](corpus-build.md#create-corpus-build) | A corpus build |
+| [`POST /v1/rag-strategizer/analyze`](rag-strategizer.md#trigger-rag-strategizer) | A corpus build or a strategy generation run |
+| [`POST /v1/orchestrate`](orchestration.md#trigger-orchestration) | A knowledge graph build |
+
+Other `409` causes, such as a running graph mutation, a document delete, or a
+project deletion, have no `errorCode` and no `holder`. `errorDetails` can also
+be missing in the short moment after the running operation started and before
+it saved its record. Send the request again later in both cases.
 
 ### Two outcomes that are not failures
 
@@ -77,9 +117,10 @@ write a client branch for these two statuses.
 **Async jobs**: Corpus build, RAG Strategizer, and orchestration jobs run in the
 background. The request that starts one returns `202` even if the job later
 fails because of an LLM or embedding provider problem; the `202` only means that
-the job was accepted, not that it finished. To learn the real outcome, poll
-`GET /v1/corpus/builds/{id}`, `GET /v1/rag-strategizer/jobs/{id}`, or
-`GET /v1/orchestrate/{id}`, or watch the status in the web interface.
+the job was accepted, not that it finished. To learn the real outcome, read the
+job in the [operations list](job-progress.md), call its status endpoint
+(`GET /v1/corpus/builds/{id}`, `GET /v1/rag-strategizer/jobs/{id}`, or
+`GET /v1/orchestrate/{id}`), or watch the status in the web interface.
 {{< /info >}}
 
 ### Provider-failure error codes
@@ -102,8 +143,9 @@ as an HTTP status, because they all occur while the job runs in the background.
 | `LLM_API_KEY_MISSING` | No chat/embedding key configured on the service | `401` |
 
 A build can also carry `FILE_PARSER_PARTIAL_FAILURE`, `FILE_PARSER_NO_SUCCESS`,
-`FILE_PARSER_TIMEOUT`, `STORAGE_FILE_TOO_LARGE`, `REBUILD_NOT_ALLOWED`, or the
-catch-all `UNKNOWN_ERROR`. For the full list and what to do about each of them,
+`FILE_PARSER_TIMEOUT`, `SERVICE_RESTARTED`, `FPS_RECOVERY_FAILED`,
+`FPS_RECOVERY_INTERRUPTED`, `REBUILD_NOT_ALLOWED`, or the catch-all
+`UNKNOWN_ERROR`. For the full list and what to do about each of them,
 see [Build error codes](corpus-build.md#build-error-codes).
 
 ### The model configuration gate
@@ -239,18 +281,21 @@ For the full comparison, see
   the ArangoDB URL your deployment is using.
 - **401 Unauthorized.** Send the token as `Authorization: Bearer <token>`,
   with a space between `Bearer` and the token value.
-- **Build appears stuck or fails.** Poll `GET /v1/corpus/builds/{id}` and
-  inspect the `status`, `message`, and `error` fields for details.
+- **A build appears stuck or fails.** Read the build in the
+  [operations list](job-progress.md). Its times tell you whether it is slow or
+  no longer responding, see
+  [Slow jobs versus unresponsive jobs](job-progress.md#slow-jobs-versus-unresponsive-jobs),
+  and `error` gives the reason for a failure.
 - **A build failed with `FILE_PARSER_NO_SUCCESS`.** No file in the build
   produced any usable text, so there was nothing to embed. `message` names the
-  first ten failing files as `filename (ID: file_id): error`. Scanned images
-  without OCR-readable text, and corrupt or password-protected documents, are
-  the usual causes.
-- **A build failed with `FILE_PARSER_TIMEOUT`.** The File Parsing Service did
-  not finish within the batch deadline. The batch was not cancelled and may
+  files and the reasons. Scanned images without OCR-readable text, and corrupt
+  or password-protected documents, are the usual causes.
+- **A build failed with `FILE_PARSER_TIMEOUT`.** The File Parser did not
+  finish within 8 hours by default, counted from when the files were sent to it
+  or from the last resume after a restart. The batch was not cancelled and may
   still complete on the parser side. Retry the build; if it keeps happening, the
-  corpus is probably too slow to parse, for example because it is mostly scanned
-  material.
+  corpus is probably too slow to parse, for example because it is mostly
+  scanned material.
 - **Only one module's files appear in the build**, or **files and a category
   from an earlier import are gone.** Each `POST /v1/import-multiple` call
   deletes the files of the previous direct-upload call and the category its
@@ -270,10 +315,14 @@ For the full comparison, see
   any of the listed categories has no matching cluster, the whole job fails,
   even when the others matched. The labels are case-sensitive, check them
   against `GET /v1/projects/{project}/overview`.
-- **A job status returns `404`.** The statuses are held in memory with bounded
-  retention: 24 hours for a corpus build, 1 hour for a strategizer job, and an
-  orchestration status is evicted by the next orchestration trigger. All of them
-  are lost on a pod restart, so persist any ID you need for an audit.
+- **A job status returns `404`.** A corpus build or strategy generation run
+  that is no longer in memory is read from its saved record, so a `404` means
+  that the ID is unknown or the record cannot be read, for example while
+  AutoGraph is not yet connected to its job records. An orchestration status
+  is held in memory: the next orchestration trigger removes it, and a restart of
+  the AutoGraph service removes it if the run had already ended. A run that was
+  still running is restored after the restart. To read any of the three jobs
+  after that, use the [operations list](job-progress.md).
 - **Orchestration fails.** Confirm that the `rags` collection contains
   strategies, and that platform authentication and the Importer
   integration are configured for your environment.
@@ -311,6 +360,17 @@ For the full comparison, see
 - **`MODEL_NOT_FOUND` for a model you know exists.** Send `chat_api_url` and
   `embedding_api_url` in the request, so that the live inference probe hits your
   endpoint instead of the default OpenAI URL.
+- **`POST /v1/orchestrate` or an incremental graph update returns `503`.**
+  AutoGraph is not yet connected to its job records, for example right after it
+  started, and keeps trying to connect in the background. Nothing was started,
+  so you can send the request again later.
+- **`POST /v1/corpus/builds` or `POST /v1/rag-strategizer/analyze` returns
+  `500` right after AutoGraph started.** AutoGraph is not yet connected to its
+  job records. Unlike the other starts, these two do not answer `503` in this
+  case. Send the request again later.
+- **The operations list returns `503`.** AutoGraph is not yet connected to its
+  job records, or could not read them within 3 seconds. Send the request
+  again.
 - **Project Overview returns `503`.** The File Manager is unreachable, timed
   out, or not ready. A `401` or `403` from the overview indicates a File Manager
   authentication or permission problem rather than an outage.

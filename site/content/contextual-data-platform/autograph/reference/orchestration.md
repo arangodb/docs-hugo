@@ -135,14 +135,16 @@ both credentials forwarded by reference.
   "completed_jobs": 0,
   "failed_jobs": 0,
   "job_results": [],
-  "unmatched_file_ids": []
+  "unmatched_file_ids": [],
+  "operationId": "orch_1711812345_a1b2c3d4"
 }
 ```
 
 Orchestration runs in the background. The counters start at zero in this immediate
-response. Poll
+response. Call
 [`GET /v1/orchestrate/{orchestration_id}`](#monitor-an-orchestration) for the
-per-partition results, or watch your platform's job tracking and service logs.
+per-partition results, or track the run in the
+[operations list](job-progress.md) with `operationId`.
 
 | Field | Meaning | Typical use |
 |-------|---------|-------------|
@@ -151,6 +153,7 @@ per-partition results, or watch your platform's job tracking and service logs.
 | `message` | e.g. **`Orchestration started`**. | Display to operators. |
 | `total_jobs` / `completed_jobs` / `failed_jobs` / `job_results` | Counters and per-partition results. | Often remain at initial values on this first response. Read the populated values from [`GET /v1/orchestrate/{orchestration_id}`](#monitor-an-orchestration), where the per-job array is called `jobs`. |
 | `unmatched_file_ids` | The requested `file_ids` that matched no document in any strategized cluster within the requested categories. Empty when every ID matched, or when `file_ids` was omitted. | Read it on a partial match to see which documents were silently left out. |
+| `operationId` | The same value as `orchestration_id`. | Read the run in the operations list, see [Knowledge graph build progress](#knowledge-graph-build-progress). |
 
 {{< warning >}}
 **`unmatched_file_ids` is only on this immediate response.** It is not repeated
@@ -167,6 +170,7 @@ read it from the response body before you start polling. A request in which
 | `403` | Access denied |
 | `409` | One of three distinct conditions, see below |
 | `500` | Server error |
+| `503` | AutoGraph is not yet connected to its job records, for example right after it started. No run was started, so you can send the request again later. |
 
 {{< info >}}
 **This endpoint returns `202`, not `200`.** Accept any `2xx` as "accepted". The
@@ -180,7 +184,7 @@ distinguish them, and each calls for a different reaction:
 
 | Condition | How to recognize it | What it means | What to do |
 |-----------|---------------------|---------------|------------|
-| **Already in progress** | The message names the running operation and its `orchestration_id` (`OrchestrationInProgressError`), or a running document delete or project deletion | Another operation holds the single-flight slot | Wait and send the request again. The message carries liveness diagnostics, see below. |
+| **Already in progress** | The message names the running operation and its `orchestration_id` (`OrchestrationInProgressError`), or a running document delete or project deletion. When another orchestration is running, the response has `errorCode: PROJECT_WRITE_LOCKED` and identifies the run in `errorDetails.holder`, see [Refused starts](error-handling.md#refused-starts). | Another operation is running | Wait and send the request again. The message tells you whether the running operation is still making progress, see below. |
 | **Nothing to orchestrate** | The message reads `Nothing to orchestrate: …` and lists the categories that are already built | Every eligible category is already in the knowledge graph, and `file_ids` was omitted or empty | **Do not retry.** This is a successful steady state. Check [Project Overview](project-operations.md#project-overview) if you expected work. |
 | **No matching `file_ids`** | `NoMatchingFilesError`, with `unmatched_file_ids` and a `reasons` map in the error details | You sent `file_ids` and **none** of them is in any strategized cluster within the requested categories, so the run would import nothing | Fix the IDs using `reasons`, see the table below. |
 
@@ -233,6 +237,8 @@ Returns the status of the orchestration run that
 [`POST /v1/orchestrate`](#trigger-orchestration) started, using the
 `orchestration_id` from its response. This is where the per-partition results
 of the run become visible, including the **authoritative partition divergence**.
+To track the steps and parts of the run, or to read it after the next run
+started, use the [operations list](job-progress.md) instead.
 
 Each entry of `jobs` reports one Importer job, that is, one strategized
 partition. For a **FullGraphRAG** partition, the entry carries the
@@ -288,7 +294,7 @@ for each other.
 `status` turns terminal only once every import job is terminal, and `completed`
 additionally requires that the partitions the Importer reported writing were
 found in the knowledge graph. A terminal run always reports `phase: "finished"`,
-whatever the outcome — including a cancelled or reaped one, which is the fourth
+whatever the outcome, including a cancelled one. `cancelled` is the fourth
 `status` value that a client mapping only `running`, `completed`, and `failed`
 meets unhandled. See [Cancel an orchestration](#cancel-an-orchestration).
 
@@ -304,8 +310,8 @@ run that lost jobs:
 |-----------------------|---------|
 | `Orchestration completed:` | Every job succeeded. |
 | `Orchestration finished with failures:` | At least one job failed after its retries. |
-| `Aborted:` | The run stopped early, for example through the circuit breaker. |
-| `Cancelled:` | The run was cancelled or reaped. |
+| `Aborted:` | The run stopped early, for example through the circuit breaker, or because it was [stopped automatically](#automatic-reaping-of-a-wedged-run). |
+| `Cancelled:` | The run was cancelled. |
 
 ### Response fields
 
@@ -367,11 +373,16 @@ done
 ```
 
 {{< warning >}}
-**The status is held in memory only, and one run at a time.** Starting a new
+**This endpoint holds one run at a time, in memory.** Starting a new
 `POST /v1/orchestrate` **evicts the previous run immediately**, so read the
-results of a run before you start the next one. There is no history to go back
-to. An `orchestration_id` that was never issued, or that has been evicted this
-way, returns `404`.
+results of a run before you start the next one. A restart of the AutoGraph
+service also removes a run that had already ended. A run that was still running
+is restored from its saved record after the restart: until it continues, this
+endpoint answers `running` with a `message` that starts with
+`Recovering after a restart`. This endpoint keeps no history. An
+`orchestration_id` that was never issued, or that has been evicted, returns
+`404`. To read an earlier run, use the [operations list](job-progress.md), which
+keeps ended runs for at least 7 days.
 
 The durable copy of the divergence lives on the partition's `rags` strategy
 profile, see [Where the values are
@@ -385,7 +396,7 @@ from there if you need the state after the run has been evicted.
 | `400` | `orchestration_id` is missing or empty. |
 | `401` | Authentication failed. |
 | `403` | Access denied. |
-| `404` | Unknown `orchestration_id`, or the run has been evicted by a later orchestration or a pod restart. |
+| `404` | Unknown `orchestration_id`, or the run has been evicted by a later orchestration, or it had ended before a restart of the AutoGraph service. |
 | `500` | Server error. |
 
 ### HTTP Example
@@ -428,26 +439,31 @@ finished cancellation.
 | Field | Description |
 |-------|-------------|
 | `orchestration_id` | The run that was asked to stop. |
-| `cancellation_requested` | `true` when the running orchestration accepted the request. |
-| `status` | The status of the run at the time of the acknowledgement, which is **still `running`** until the run reaches a terminal status. Poll [`GET /v1/orchestrate/{orchestration_id}`](#monitor-an-orchestration) until it reads `cancelled`. |
+| `cancellation_requested` | `true` when the request was accepted. |
+| `status` | The status of the run at the time of the acknowledgement, which is **still `running`** until the run reaches a terminal status. Call [`GET /v1/orchestrate/{orchestration_id}`](#monitor-an-orchestration) again until it reads `cancelled`. `cancelling` when the run is waiting to be picked up after a restart of the AutoGraph service. |
 | `message` | Human-readable summary, including how the slot is released. |
 
 | Status Code | Meaning |
 |-------------|---------|
 | `200` | Cancellation requested |
 | `401` | Authentication failed |
-| `404` | The `orchestration_id` is not the run that currently holds the slot: it is already terminal, unknown, or evicted |
+| `404` | The `orchestration_id` is not an unfinished run: it is already terminal, unknown, or evicted |
 
 **Notes:**
 
-- You can only cancel the run that currently holds the slot.
+- You can cancel a run while it runs, and a run that is waiting to be picked up
+  after a restart of the AutoGraph service. In the second case, the request is
+  saved, and the run ends `cancelled` when it is picked up. A cancelled run is
+  never resumed on its own.
 - If the run does not release the slot within a grace period of **3 minutes**,
   the admission reaper force-releases it, so a cancellation that the run never
   observed cannot hold the slot indefinitely.
 - While the cancellation is in flight, a `409` from `POST /v1/orchestrate`
   reports `cancellation_requested` in its diagnostics.
 - Partitions that finished before the stop are in the knowledge graph and count
-  as built. The rest are not. Orchestrate again to pick up what is left.
+  as built. The rest are not. Send `POST /v1/orchestrate` again with the same
+  request body to build only the remaining partitions. If every partition is
+  built, the request returns `409` with `Nothing to orchestrate`.
 
 ### HTTP Example
 
@@ -470,10 +486,120 @@ wall-clock cap:
 
 Both budgets are measured against **worker contact**, not against job counters,
 because a single large partition sits at unchanged counters for hours while it
-imports normally. A reaped run ends with `status: cancelled` and
-releases the slot. The orchestration wall-clock cap of **3 days** remains as a
-final backstop. These two budgets and the 3-minute cancellation grace period are
-fixed constants, not operator-configurable settings.
+imports normally. A run that is stopped this way ends with `status: failed`, a
+`message` that starts with `Aborted:`, and the `errorCode` `NO_WORKER_READY` or
+`WORKERS_UNREACHABLE` on the operations list, and a new run can start. The
+orchestration wall-clock cap
+of **4 days**, counted from the start of the run or from its last resume after a
+restart, remains as a final backstop. These two budgets and the 3-minute
+cancellation grace period are fixed constants, not operator-configurable
+settings.
+
+## Knowledge graph build progress
+
+The [operations list](job-progress.md) reports an orchestration run step by
+step, with `type: "orchestrate"` and the `orchestration_id` as `operationId`.
+The operations list calls each partition a part.
+
+| Step | What happens | `progress` |
+|------|--------------|------------|
+| `STARTING_WORKERS` | Starts the Importer workers and waits until they answer. | None |
+| `IMPORTING` | Builds the parts. Pieces of split parts are built last. | `parts`: `completed` equals `counts.succeeded`, and `failed` equals `counts.failed`. |
+| `VERIFYING` | Checks that every part is complete in the database. Runs only when every part was built, and is `not_run` otherwise. | None |
+
+`progress.percent` is the average of how far each part is. `counts` gives the
+number of parts that are `pending`, `running`, `restarting`, `split`,
+`succeeded`, and `failed`, plus `total`. `passagesPerMinute` is the sum of the
+rates of the running parts.
+
+A run that ends with some parts built and some not built is
+`partially_succeeded` on the operations list, and `failed` on
+[`GET /v1/orchestrate/{orchestration_id}`](#monitor-an-orchestration).
+
+### Parts
+
+Reading one run with `operationId` lists the parts that are `running`,
+`restarting`, or `split`, then the `failed` parts, each group with the earliest
+start first, at most 50. `partsTruncated` is `true` when more than 50 parts
+match. Parts that are `pending` or `succeeded` are only in `counts`.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `partId` | string | The `rag_partition_id`, the same across restarts and runs. |
+| `category` | string | The bare category label, for example `legal`. |
+| `clusterId` | string | The cluster the part covers, the `cluster_id` of the [strategies](rag-strategizer.md#retrieve-rag-strategies). |
+| `status` | string | `running`, `restarting`, `split`, or `failed`. |
+| `phase` | string | Only when `running`: `queued`, `parsing`, `chunking`, `extracting`, `merging`, `clustering`, `community_reports`, `importing`, `indexing`, or `verifying`. A VectorRAG part skips the phases from `extracting` to `community_reports`. |
+| `startedAt` | string | When the part was first started. |
+| `finishedAt` | string | Only when `failed`: when the part was given up. |
+| `itemsDone` | integer | Only when `running` in `extracting`, `community_reports`, or `importing`: how far the phase is. |
+| `itemsTotal` | integer | With `itemsDone`: the total of the phase. |
+| `unit` | string | With `itemsDone`: `passages`, `communities`, or `rows`. |
+| `passagesPerMinute` | integer | With `itemsDone` in `extracting`: passages finished in the last 120 seconds, per minute. |
+| `attempt` | integer | How many times the part has been started, from `1`. For a `restarting` part, the number of the next start. |
+| `maxAttempts` | integer | The most attempts a part gets, `4` by default. |
+| `piecesDone` | integer | With `piecesTotal`: the pieces finished. |
+| `piecesTotal` | integer | Only when `split`, once the pieces are planned. |
+| `error` | object | Only when `failed`: `errorCode` and `message`. |
+
+A part is `restarting` when it waits to be started again after a failed attempt
+or a stopped worker, or when its worker has stopped reporting. A part that gets
+another attempt is started next, ahead of the parts that still wait. A start
+that the Importer refuses counts as an attempt.
+
+A part that is too large is `split` into pieces, and still counts as one part.
+The pieces are planned and built after all other parts have finished. Until
+then, the part has no `piecesDone` and `piecesTotal`.
+
+When a cancellation or an automatic stop ends the run, the parts that were
+waiting, running, or split count as `pending` on the operations list. They are
+not listed and get no `part_failed` note.
+
+Reading one run with `operationId` also lists the files that the File Parser
+could not read inside a part, see [Files](job-progress.md#files).
+
+### Error codes
+
+A failed part has one of these codes in `error.errorCode`:
+
+| `errorCode` | Meaning |
+|-------------|---------|
+| `LLM_AUTHENTICATION_FAILED` | The model provider rejected the API key. |
+| `LLM_API_KEY_MISSING` | No API key is set for the model provider. |
+| `LLM_PERMISSION_DENIED` | The API key has no access to the model. |
+| `LLM_QUOTA_EXCEEDED` | The quota of the model provider is used up. |
+| `LLM_RATE_LIMITED` | The model provider is rate-limiting requests. |
+| `UNKNOWN_ERROR` | Any other failure. `message` gives the reason, at most 300 characters. |
+
+To fix the first four, update the key with
+[`PUT /v1/projects/{project}/model-config/credentials`](project-operations.md#update-model-config-credentials),
+then orchestrate again. For `LLM_RATE_LIMITED`, wait, then orchestrate again.
+
+A run that ends `failed` has one of these codes in `error.errorCode`:
+
+| `errorCode` | Meaning |
+|-------------|---------|
+| `NO_WORKER_READY` | No Importer worker became ready to build the parts within 15 minutes, see [Automatic reaping](#automatic-reaping-of-a-wedged-run). |
+| `WORKERS_UNREACHABLE` | No Importer worker answered for 30 minutes, see [Automatic reaping](#automatic-reaping-of-a-wedged-run). |
+| `TOO_MANY_PART_FAILURES` | At least 16 of the last 20 parts failed, so the run stopped. |
+| `MAX_DURATION_EXCEEDED` | The run reached the cap of 4 days. |
+| `OUTPUT_NOT_VERIFIED` | Every part was built, but the final check found parts missing from the database. |
+| One of the five `LLM_*` codes | Every part failed with this same code. |
+| `SERVICE_RESTARTED` | The AutoGraph service restarted and did not pick the run up within 3 hours. |
+| `UNKNOWN_ERROR` | Any other failure, including every part failing for different reasons, a project without strategies, and data of earlier builds that could not be read. |
+
+A run stopped with `NO_WORKER_READY`, `WORKERS_UNREACHABLE`,
+`TOO_MANY_PART_FAILURES`, or `MAX_DURATION_EXCEEDED` is `failed` even when some
+parts were built. Orchestrate again to build the rest.
+
+### After a service restart
+
+A running orchestration is picked up again about 2 to 2.5 minutes after the
+restart of the AutoGraph service. The Importer workers keep building in the
+meantime. On the operations list, the run is `recovering`, then `running` again
+with a `resumed_after_restart` note, and its counts, steps, and percent are
+kept. A run that is not picked up within 3 hours ends `failed` with
+`SERVICE_RESTARTED`.
 
 ## Troubleshooting
 
@@ -497,10 +623,11 @@ fixed constants, not operator-configurable settings.
   minutes, is reaped automatically. To clear it sooner, call
   [`DELETE /v1/orchestrate/{orchestration_id}`](#cancel-an-orchestration) and
   allow about two minutes.
-- **The orchestration status reads `cancelled`.** The run was cancelled
-  explicitly, or reaped for worker inactivity. The partitions that finished
-  before the stop are in the knowledge graph and count as built, the rest are
-  not. Orchestrate again to pick up what is left.
+- **The orchestration status reads `cancelled`, or `failed` with a message that
+  starts with `Aborted:`.** The run was cancelled, or stopped automatically, for
+  example because no worker answered for too long. The partitions that
+  finished before the stop are in the knowledge graph and count as built, the
+  rest are not. Orchestrate again to pick up what is left.
 - **The orchestration reports `failed` with `unverified_partitions`.** Every
   import job reported success, but those partitions were not found in the
   `{project}_kg` graph afterwards, so the run does not claim your knowledge
