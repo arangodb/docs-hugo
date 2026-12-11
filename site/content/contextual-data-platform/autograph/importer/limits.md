@@ -63,7 +63,7 @@ the bytes passing through the request at all.
 | `is_disjoint` on a new Enterprise Graph | must be `false` | Hard |
 | `partition_id` length | 1-254 UTF-8 bytes | Hard |
 | `partition_id` characters | No whitespace, no `:`. Allowed: `A-Z a-z 0-9 _ - . @ ( ) + , = ; $ ! * ' %` | Hard |
-| Replication factor | `3`, or the cluster's `minReplicationFactor` if that is higher | Fixed |
+| Replication factor | Same as the database's `_graphs` collection, raised to the cluster's minimum if needed; not set on a single server. See [Replication factor](../architecture.md#replication-factor) | Fixed |
 
 Multi-shard SmartGraphs are not supported in this version, because ArangoDB
 trains the vector index per shard. For a graph that already exists,
