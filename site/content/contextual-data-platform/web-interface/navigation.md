@@ -51,6 +51,7 @@ These entries have sub-entries. Click an entry to expand it in the sidebar.
 | {{< icon "platform-ui/key-round" >}} | **Secrets** | Store API keys and credentials, for example, for LLM providers, so that services can use them without exposing them. | [Secrets Manager](../secrets-manager.md) |
 | {{< icon "platform-ui/file-up" >}} | **File Manager** | Review uploaded service packages and RAG input files, and delete the ones no service uses anymore. | [File Manager](../file-manager/_index.md) |
 | {{< icon "platform-ui/container" >}} | **Container Manager** | Deploy your own services from code packages or container images and manage running instances. | [Container Manager web interface](../container-manager/web-interface.md) |
+| {{< icon "platform-ui/shield-user" >}} | **Access Control** (beta) | Assign roles to users and limit them to specific databases, collections, or services. | [Role-Based Access Control](../access-control/rbac.md) |
 
 ## Management menu
 
