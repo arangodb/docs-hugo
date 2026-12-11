@@ -622,6 +622,9 @@ The Datacenter-to-Datacenter Replication for cluster deployments including the
 _arangosync_ tool is not supported in 3.11 OEM LTS (v3.11.14-1 or later)
 and from v3.12 onward.
 
+From v3.11.14-5 onward, the _arangosync_ executable is no longer included in
+the packages and container images.
+
 ## Pregel unsupported
 
 <small>Deprecated in: v3.11.14-1</small>
@@ -690,14 +693,16 @@ specify the provider, region, and so on. The configuration is typically
 backwards compatible, but behavioral changes on the provider side or of
 technical nature may require that you modify the configuration.
 
-The version of the bundled rclone has been updated in the ArangoDB hotfix release
-3.11.14-4. This and later versions may therefore require action
-regarding the rclone configuration:
+The version of the bundled rclone has been updated in the ArangoDB hotfix releases
+3.11.14-4, 3.11.14-5, and 3.11.14-6. These and later versions may therefore
+require action regarding the rclone configuration:
 
 | ArangoDB version | Rclone version    |
 |:-----------------|:------------------|
 | v3.11.14-3       | v1.62.2           |
 | v3.11.14-4       | v1.73.5 (updated) |
+| v3.11.14-5       | v1.75.0 (updated) |
+| v3.11.14-6       | v1.75.1 (updated) |
 
 You should check for the following things in particular:
 
