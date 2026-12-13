@@ -2,14 +2,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@docsearch/js@3"></script>
 
 <script type="text/javascript">
-  window.setupDocSearch = function (facetVersion) {
+  // facetFilters: one array per versioned product, all of which need to match,
+  // e.g. [["version:arangodb@3.12"]] (see getVersionFacetFilters() in theme.js)
+  window.setupDocSearch = function (facetFilters) {
     if (!window.docsearch) {
       return;
     }
-    if (window.setupDocSearch.previousVersion && window.setupDocSearch.previousVersion == facetVersion) {
+    const filtersKey = JSON.stringify(facetFilters);
+    if (window.setupDocSearch.previousFilters && window.setupDocSearch.previousFilters == filtersKey) {
       return;
     }
-    window.setupDocSearch.previousVersion = facetVersion;
+    window.setupDocSearch.previousFilters = filtersKey;
     docsearch({
       appId: "OK3ZBQ5982",
       apiKey: "500c85ccecb335d507fe4449aed12e1d",
@@ -19,7 +22,7 @@
       debug: false, // Set debug to true if you want to inspect the modal,
       maxResultsPerGroup: 10,
       searchParameters: {
-        facetFilters: [`version:${facetVersion}`],
+        facetFilters: facetFilters,
       },
     });
   };

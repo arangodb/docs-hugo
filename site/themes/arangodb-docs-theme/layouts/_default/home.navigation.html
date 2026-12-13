@@ -28,15 +28,18 @@
     {{- if $page.Pages }}
       {{- /* section (with child pages) */}}
       <li class="nav-section">
-        {{- $isVersioned := eq $page.RelPermalink "/arangodb/" }}
+        {{- /* The root page of a versioned product (versions.yaml key) */}}
+        {{- $isVersioned := isset hugo.Data.versions $page.RelPermalink }}
         {{- if $isVersioned }}
+          {{- template "check-version-mounts" $page.RelPermalink }}
           {{- /* The section and the version selector stick to the top together */}}
-          <div class="nav-section-sticky">
+          <div class="nav-section-sticky" data-product="{{ $page.RelPermalink }}">
             {{- template "nav-section-header" $page }}
-            {{- partial "version-selector.html" . }}
+            {{- partial "version-selector.html" $page.RelPermalink }}
           </div>
           {{- range $versionSection := $page.Pages }}
-            <ol class="nav-ol" data-version="{{ index (split $versionSection.Path "/") 2 }}">
+            {{- $info := partialCached "version-info.html" $versionSection.Path $versionSection.Path }}
+            <ol class="nav-ol" data-version="{{ $info.segment }}">
               {{- template "main-nav-tree" $versionSection -}}
             </ol>
           {{- end }}
@@ -65,4 +68,17 @@
     {{- /* aria-expanded is set by theme.js */}}
     <button type="button" class="expand-nav" aria-expanded="false" aria-label="Subpages"></button>
   </div>
+{{- end }}
+
+{{- /* Every version alias that differs from the version name needs a Hugo mount
+  of the version folder (config/_default/config.yaml), which can't be derived
+  from versions.yaml. Versions whose folder is excluded in the config (for faster
+  local builds) are skipped. */}}
+{{- define "check-version-mounts" }}
+  {{- $product := . }}
+  {{- range index hugo.Data.versions $product }}
+    {{- if and (ne .alias .name) (site.GetPage (printf "%s%s" $product .name)) (not (site.GetPage (printf "%s%s" $product .alias))) }}
+      {{- errorf "Version alias %q of %s in versions.yaml is not mounted, add the following to module.mounts in config/_default/config.yaml:\n    - source: content%s%s\n      target: content%s%s" .alias $product $product .name $product .alias }}
+    {{- end }}
+  {{- end }}
 {{- end }}

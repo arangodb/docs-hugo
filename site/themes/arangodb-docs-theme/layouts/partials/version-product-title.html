@@ -1,0 +1,9 @@
+{{- /* The display name of a versioned product (a versions.yaml key):
+  the menuTitle of its root page, e.g. "ArangoDB" */ -}}
+{{- $title := "" }}
+{{- with site.GetPage (strings.TrimSuffix "/" .) }}
+  {{- $title = .Params.menuTitle | default .Title }}
+{{- else }}
+  {{- errorf "No root page found for the versioned product %q (see versions.yaml)" . }}
+{{- end }}
+{{- return $title -}}

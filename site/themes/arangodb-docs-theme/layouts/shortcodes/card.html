@@ -7,8 +7,6 @@
     {{- errorf "Card icon '%v' not found in site/content/images/ for %v" . $.Page.File.Path }}
   {{- end }}
 {{- end }}
-{{- $versions := index hugo.Data.versions "/arangodb/" }}
-{{- $stableVersion := (index (where $versions "alias" "stable") 0).name }}
 {{- /* TODO: Check if relative links are resolved in the context of the linking page */}}
 {{- partial "shortcodes/card.html" (dict
   "Inner" .Inner

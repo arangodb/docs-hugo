@@ -1,0 +1,9 @@
+{{- /* The ArangoDB version name of a page, for looking up the generated data in
+  site/data/<version>/ (examples, startup options, metrics, error codes, etc.).
+  Fails for content of other products, whose version names may be the same. */ -}}
+{{- $page := . }}
+{{- $info := partialCached "version-info.html" $page.Path $page.Path }}
+{{- if ne $info.product "/arangodb/" }}
+  {{- errorf "%q: The generated data of ArangoDB versions can only be used in versioned ArangoDB content (/arangodb/<version>/)" $page.Path }}
+{{- end }}
+{{- return (partialCached "version-short.html" $page.Path $page.Path) -}}

@@ -158,6 +158,32 @@ func arangoDBMapKey(pageVersion, apiVersion string) string {
 	return pageVersion + "_" + apiVersion
 }
 
+// Specs of other services (Service-Name header) are assembled per product
+// version if they are documented in versioned content (Page-Version header),
+// e.g. the cypher2aql service of the Contextual Data Platform 4.x. The key for
+// OpenapiServiceMap and OpenapiSpecCounter is then <service>@<version> and the
+// file site/data/<service>/openapi-<version>.json, otherwise <service> and
+// site/data/<service>/openapi.json
+
+// serviceMapKey returns the key for OpenapiServiceMap and OpenapiSpecCounter
+func serviceMapKey(serviceName, pageVersion string) string {
+	if pageVersion == "" {
+		return serviceName
+	}
+	return serviceName + "@" + pageVersion
+}
+
+// serviceOpenapiFile returns the directory and file path of the OpenAPI file
+// of a service map key (see serviceMapKey)
+func serviceOpenapiFile(serviceKey string) (string, string) {
+	serviceName, pageVersion, versioned := strings.Cut(serviceKey, "@")
+	dir := "/home/site/data/" + serviceName
+	if !versioned {
+		return dir, dir + "/openapi.json"
+	}
+	return dir, fmt.Sprintf("%s/openapi-%s.json", dir, pageVersion)
+}
+
 // The allowedAPIVersions per docs version name from site/data/versions.yaml
 var arangoDBAllowedAPIVersions map[string][]string
 
@@ -323,6 +349,8 @@ func firstSpecPath(spec map[string]interface{}) string {
 func (service OpenapiService) ProcessOpenapiSpec(spec map[string]interface{}, headers http.Header, globalOpenapiChannel chan map[string]interface{}) {
 	summary := strings.TrimLeft(headers.Get("Endpoint-Title"), "# ")
 	pageVersion := headers.Get("Page-Version")
+	// The versioned product of the page (e.g. arangodb), empty for unversioned content
+	pageProduct := headers.Get("Page-Product")
 	serviceName := headers.Get("Service-Name")
 	apiVersionsRaw := headers.Get("API-Versions")
 
@@ -349,6 +377,15 @@ func (service OpenapiService) ProcessOpenapiSpec(spec map[string]interface{}, he
 			OpenapiSpecErrorMutex.Unlock()
 			return
 		}
+		if pageProduct != "" && pageProduct != "arangodb" {
+			models.Logger.Printf("[ERROR] ArangoDB openapi spec in content of another product (%s %s), endpoint: %s, summary: %s", pageProduct, pageVersion, firstSpecPath(spec), summary)
+			OpenapiSpecErrorMutex.Lock()
+			if OpenapiSpecError == nil {
+				OpenapiSpecError = fmt.Errorf("ArangoDB openapi spec in content of another product (%s %s), endpoint: %s, summary: %s", pageProduct, pageVersion, firstSpecPath(spec), summary)
+			}
+			OpenapiSpecErrorMutex.Unlock()
+			return
+		}
 		if pageVersion == "" {
 			models.Logger.Printf("[ERROR] ArangoDB openapi spec missing Page-Version header, endpoint: %s, summary: %s", firstSpecPath(spec), summary)
 			OpenapiSpecErrorMutex.Lock()
@@ -367,14 +404,15 @@ func (service OpenapiService) ProcessOpenapiSpec(spec map[string]interface{}, he
 	methodEntry["summary"] = summary
 
 	if serviceName != "arangodb" {
-		// Non-ArangoDB service: single spec per service
+		// Non-ArangoDB service: one spec per service and product version
 		OpenapiPendingSpecs.Add(1)
 		globalOpenapiChannel <- map[string]interface{}{
 			"_target":     "service",
 			"serviceName": serviceName,
+			"serviceKey":  serviceMapKey(serviceName, pageVersion),
 			"spec":        spec,
 		}
-		models.Logger.Debug("[ProcessOpenapiSpec] Received spec for service '%s': %s %s", serviceName, strings.ToUpper(method), path)
+		models.Logger.Debug("[ProcessOpenapiSpec] Received spec for service '%s' (version '%s'): %s %s", serviceName, pageVersion, strings.ToUpper(method), path)
 		return
 	}
 
@@ -465,12 +503,13 @@ func (service OpenapiService) AddSpecToGlobalSpec(chnl chan map[string]interface
 		switch target {
 		case "service":
 			serviceName, _ := payload["serviceName"].(string)
+			serviceKey, _ := payload["serviceKey"].(string)
 			spec, _ := payload["spec"].(map[string]interface{})
-			if serviceName == "" || spec == nil {
+			if serviceName == "" || serviceKey == "" || spec == nil {
 				OpenapiPendingSpecs.Done()
 				continue
 			}
-			if err := service.addServiceSpec(serviceName, spec, &operationIdMap, &errorEncountered); err != nil {
+			if err := service.addServiceSpec(serviceName, serviceKey, spec, &operationIdMap, &errorEncountered); err != nil {
 				OpenapiSpecErrorMutex.Lock()
 				if OpenapiSpecError == nil {
 					OpenapiSpecError = err
@@ -585,7 +624,7 @@ func (service OpenapiService) AddSpecToGlobalSpec(chnl chan map[string]interface
 	return nil
 }
 
-func (service OpenapiService) addServiceSpec(serviceName string, spec map[string]interface{}, operationIdMap *map[string]bool, errorEncountered *bool) error {
+func (service OpenapiService) addServiceSpec(serviceName, serviceKey string, spec map[string]interface{}, operationIdMap *map[string]bool, errorEncountered *bool) error {
 	specPaths := spec["paths"].(map[string]interface{})
 	path := reflect.ValueOf(specPaths).MapKeys()[0].String()
 	method := reflect.ValueOf(specPaths[path].(map[string]interface{})).MapKeys()[0].String()
@@ -594,7 +633,7 @@ func (service OpenapiService) addServiceSpec(serviceName string, spec map[string
 	OpenapiServiceMapMutex.Lock()
 	defer OpenapiServiceMapMutex.Unlock()
 
-	existing, ok := OpenapiServiceMap[serviceName]
+	existing, ok := OpenapiServiceMap[serviceKey]
 	if !ok {
 		baseInfo, _ := openapiServicesConfig[serviceName].(map[string]interface{})
 		info := map[string]interface{}{
@@ -632,7 +671,7 @@ func (service OpenapiService) addServiceSpec(serviceName string, spec map[string
 				}
 			}
 		}
-		OpenapiServiceMap[serviceName] = map[string]interface{}{
+		OpenapiServiceMap[serviceKey] = map[string]interface{}{
 			"openapi":      "3.1.0",
 			"info":         info,
 			"paths":        make(map[string]interface{}),
@@ -640,18 +679,18 @@ func (service OpenapiService) addServiceSpec(serviceName string, spec map[string
 			"externalDocs": externalDocs,
 		}
 		OpenapiSpecCounterMutex.Lock()
-		OpenapiSpecCounter[serviceName] = 0
+		OpenapiSpecCounter[serviceKey] = 0
 		OpenapiSpecCounterMutex.Unlock()
-		existing = OpenapiServiceMap[serviceName]
+		existing = OpenapiServiceMap[serviceKey]
 	}
 	OpenapiSpecCounterMutex.Lock()
-	OpenapiSpecCounter[serviceName]++
+	OpenapiSpecCounter[serviceKey]++
 	OpenapiSpecCounterMutex.Unlock()
 	serviceSpec := existing.(map[string]interface{})
 	pathsMap := serviceSpec["paths"].(map[string]interface{})
 
 	operationId, _ := newMethodEntry.(map[string]interface{})["operationId"].(string)
-	opKey := fmt.Sprintf("%s (%s)", operationId, serviceName)
+	opKey := fmt.Sprintf("%s (%s)", operationId, serviceKey)
 	if _, exists := (*operationIdMap)[opKey]; exists {
 		*errorEncountered = true
 		OpenapiSpecErrorMutex.Lock()
@@ -667,7 +706,7 @@ func (service OpenapiService) addServiceSpec(serviceName string, spec map[string
 		existingPathMap := existingPath.(map[string]interface{})
 		if _, methodExists := existingPathMap[method]; methodExists {
 			*errorEncountered = true
-			return fmt.Errorf("method %s already exists for path %s in service %s", strings.ToUpper(method), path, serviceName)
+			return fmt.Errorf("method %s already exists for path %s in service %s", strings.ToUpper(method), path, serviceKey)
 		}
 		existingPathMap[method] = newMethodEntry
 	} else {
@@ -732,16 +771,17 @@ func (service OpenapiService) ValidateOpenapiGlobalSpec() error {
 		wg.Wait()
 	}
 
-	// Validate other services: one openapi.json per service in site/data/<Service-Name>/
+	// Validate other services: one file per service (and product version) in
+	// site/data/<Service-Name>/, see serviceOpenapiFile
 	OpenapiServiceMapMutex.RLock()
-	serviceNames := make([]string, 0, len(OpenapiServiceMap))
-	for name := range OpenapiServiceMap {
-		serviceNames = append(serviceNames, name)
+	serviceKeys := make([]string, 0, len(OpenapiServiceMap))
+	for key := range OpenapiServiceMap {
+		serviceKeys = append(serviceKeys, key)
 	}
 	OpenapiServiceMapMutex.RUnlock()
-	for _, serviceName := range serviceNames {
+	for _, serviceKey := range serviceKeys {
 		wg.Add(1)
-		go service.ValidateServiceFile(serviceName, &wg)
+		go service.ValidateServiceFile(serviceKey, &wg)
 	}
 	wg.Wait()
 
@@ -821,8 +861,8 @@ func (service OpenapiService) ValidateArangoDBFile(version string, apiVersion st
 func (service OpenapiService) ValidateServiceFile(serviceName string, wg *sync.WaitGroup) error {
 	defer wg.Done()
 
-	dir := "/home/site/data/" + serviceName
-	path := dir + "/openapi.json"
+	// serviceName is a map key: <service> or <service>@<version>
+	dir, path := serviceOpenapiFile(serviceName)
 
 	OpenapiServiceMapMutex.RLock()
 	spec, exists := OpenapiServiceMap[serviceName]

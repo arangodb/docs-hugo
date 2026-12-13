@@ -1,0 +1,16 @@
+{{- /* The default version of a versioned product (a versions.yaml key):
+  the one with the alias "stable", or else the first version that is
+  neither deprecated nor in development, or else the first version. */ -}}
+{{- $versions := index hugo.Data.versions . }}
+{{- $default := index $versions 0 }}
+{{- with where $versions "alias" "stable" }}
+  {{- $default = index . 0 }}
+{{- else }}
+  {{- range $versions }}
+    {{- if not (or .deprecated .inDevelopment) }}
+      {{- $default = . }}
+      {{- break }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return $default -}}

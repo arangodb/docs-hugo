@@ -1,8 +1,9 @@
-{{- /* The links to pages by version as JSON for theme.js to pick from */ -}}
+{{- /* The links to pages by version of a versioned product as JSON for theme.js
+  to pick from: {"product": "/arangodb/", "versions": {"<segment>": {href, title}}} */ -}}
 {{- $links := dict }}
-{{- range $version, $page := . }}
+{{- range $version, $page := .pages }}
   {{- $links = merge $links (dict $version (dict
     "href" $page.RelPermalink
     "title" ($page.Params.menuTitle | markdownify))) }}
 {{- end }}
-{{- return jsonify $links -}}
+{{- return jsonify (dict "product" .product "versions" $links) -}}

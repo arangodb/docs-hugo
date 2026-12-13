@@ -4,9 +4,14 @@
   given in front matter (e.g. the homepage).
 
   Broken links are build errors if failOnBrokenLinks is set, warnings otherwise.
-  Pages under /arangodb/stable/ and /arangodb/devel/ are mounts of versioned
+  Pages under version aliases (e.g. /arangodb/stable/) are mounts of versioned
   content that is already checked under its real path, so most of their links
   are not checked again.
+
+  Links from versioned content to a different version of the same product are
+  reported as warnings (versioned content shouldn't depend on other versions).
+  Links to other products keep the version as written (theme.js doesn't
+  substitute them), unlike links from unversioned content.
 
   Context: dict "link" (string), "page" (the page that contains the link)
   Returns: dict "href" (URL to use, empty if broken), "remote" (bool)
@@ -27,7 +32,8 @@
 {{- if $remote }}
   {{- $href = $link }}
 {{- else }}
-  {{- $isMount := or (strings.HasPrefix $page.RelPermalink "/arangodb/stable/") (strings.HasPrefix $page.RelPermalink "/arangodb/devel/") }}
+  {{- $info := partialCached "version-info.html" $page.Path $page.Path }}
+  {{- $isMount := $info.isAliasMount }}
   {{- if strings.HasPrefix $link "#" }}
     {{- $href = $fragment }}
     {{- if not ($page.Fragments.Identifiers.Contains $url.Fragment) }}
@@ -37,6 +43,12 @@
   {{- else }}
     {{- with $page.GetPage $url.Path }}
       {{- $href = printf "%s%s" .RelPermalink $fragment }}
+      {{- if and $info.name (not $isMount) }}
+        {{- $targetInfo := partialCached "version-info.html" .Path .Path }}
+        {{- if and $targetInfo.name (eq $targetInfo.product $info.product) (ne $targetInfo.name $info.name) }}
+          {{- warnf "Link from version %s to version %s of %s found in %s: '%s'" $info.name $targetInfo.name $info.product $page.File.Path $link }}
+        {{- end }}
+      {{- end }}
       {{- if and $fragment (not $isMount) (not (.Fragments.Identifiers.Contains $url.Fragment)) }}
         {{- $broken = printf "anchor link '%s%s'" $url.Path $fragment }}
         {{- $anchors = .Fragments.Identifiers }}

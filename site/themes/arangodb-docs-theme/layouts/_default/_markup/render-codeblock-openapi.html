@@ -1,8 +1,8 @@
 {{- $page := .Page }}
-{{- $pageVersion := .Page.Store.Get "versionShort" }}
-{{- if and (not $pageVersion) (strings.HasPrefix .Page.RelPermalink "/arangodb/") }}
-  {{- $pageVersion = (partialCached "version-short.html" .Page.RelPermalink .Page.RelPermalink) }}
-{{- end }}
+{{- /* The product and version of the page (empty for unversioned content).
+  Specs of services on versioned pages are output per version. */}}
+{{- $info := partialCached "version-info.html" .Page.Path .Page.Path }}
+{{- $pageVersion := $info.name }}
 {{- $title := .Page.Store.Get "currentHeadline" }}
 {{- $endpoint := printf "%s/openapi" site.Params.arangoproxyUrl }}
 {{- $service := "arangodb" }}
@@ -35,6 +35,10 @@
   {{- end }}
 {{- end }}
 
+{{- if and (eq $service "arangodb") (ne $info.product "/arangodb/") }}
+  {{- errorf "OpenAPI block in %s: The arangodb service (the default) can only be used in versioned ArangoDB content (/arangodb/<version>/), set the service in the front matter of the block" $page.File.Path }}
+{{- end }}
+
 {{- $linkMap := dict }}
 {{- range $match := findRESubmatch `\[([^\]]+)\]\((.*?)\)` $body }}
   {{- $url := index $match 2 }}
@@ -47,7 +51,13 @@
     {{- else }}
       {{- $absPath = urls.RelRef $page $url }}
     {{- end }}
-    {{- $absPathUnaliased := replaceRE "^/arangodb/(?:stable|devel)/" (printf "/arangodb/%s/" $pageVersion) $absPath 1 }}
+    {{- $absPathUnaliased := $absPath }}
+    {{- if $info.isAliasMount }}
+      {{- $aliasPrefix := printf "%s%s/" $info.product $info.alias }}
+      {{- if strings.HasPrefix $absPath $aliasPrefix }}
+        {{- $absPathUnaliased = printf "%s%s/%s" $info.product $info.name (strings.TrimPrefix $aliasPrefix $absPath) }}
+      {{- end }}
+    {{- end }}
     {{- $absUrl := printf "https://docs.arango.ai%s" $absPathUnaliased }}
     {{- $newLink := printf "[%s](%s)" (index $match 1) $absUrl }}
     {{- $linkMap = merge $linkMap (dict (index $match 0) $newLink) }}
@@ -60,13 +70,8 @@
 
 {{- /* The aliased version trees (e.g. /arangodb/stable/ for 3.12) are the same files mounted
        twice, so they would submit every spec a second time under the same Page-Version. Submit
-       only from the canonical tree, where the URL segment matches the resolved version. */}}
-{{- $isAliasPage := false }}
-{{- if and (eq $service "arangodb") $pageVersion (strings.HasPrefix .Page.RelPermalink "/arangodb/") }}
-  {{- $segment := index (split (strings.TrimPrefix "/arangodb/" .Page.RelPermalink) "/") 0 }}
-  {{- $isAliasPage = ne $segment $pageVersion }}
-{{- end }}
-{{- if not $isAliasPage }}
+       only from the version folder, for every service. */}}
+{{- if not $info.isAliasMount }}
   {{- $remote := resources.GetRemote $endpoint (dict
       "method" "post"
       "body" $innerAbsLinks
@@ -75,7 +80,8 @@
         "Endpoint-Title" $title
         "Service-Name" $service
         "API-Versions" ($apiVersions | jsonify)
-        "Page-Version" (cond (eq $service "arangodb") $pageVersion "")
+        "Page-Version" $pageVersion
+        "Page-Product" ($info.slug | default "")
       )
     )
   }}

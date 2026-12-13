@@ -248,8 +248,10 @@ commands:
       - run:
           name: Update ArangoDB Release Version
           command: |
-            # The version line follows the name line, e.g. name: "4.x" / version: "4.0.0"
-            sed -i '/^ *- name: "'<< parameters.docs-version >>'"/{n;s/version: .*/version: "'<< parameters.arangodb-version >>'"/}' docs-hugo/site/data/versions.yaml
+            # The version line follows the name line, e.g. name: "4.x" / version: "4.0.0",
+            # in the list of ArangoDB versions only (other products can use the same names),
+            # which ends at the next top-level key
+            sed -i '/^\/arangodb\/:/,/^[^ #]/{/^ *- name: "'<< parameters.docs-version >>'"/{n;s/version: .*/version: "'<< parameters.arangodb-version >>'"/}}' docs-hugo/site/data/versions.yaml
 
 
   clone-docs-and-merge:
@@ -664,7 +666,8 @@ jobs:
             git fetch -q --filter=blob:none origin main "$commit"
 
             # Only commits with the version, as the release workflow sets it
-            if ! git show "$commit:site/data/versions.yaml" | grep -q "^ *version: \"$ARANGODB_VERSION\""; then
+            # (in the list of ArangoDB versions, which ends at the next top-level key)
+            if ! git show "$commit:site/data/versions.yaml" | sed -n '/^\/arangodb\/:/,/^[^ #]/p' | grep -q "^ *version: \"$ARANGODB_VERSION\""; then
               echo "[ERROR] versions.yaml of $commit doesn't have version $ARANGODB_VERSION, is the release pull request merged?"
               exit 1
             fi

@@ -519,7 +519,7 @@ function loadPage(target) {
         }
       });
       if (window.setupDocSearch) {
-        runPageStep("setupDocSearch", function() { window.setupDocSearch(getSelectedVersion()); });
+        runPageStep("setupDocSearch", function() { window.setupDocSearch(getVersionFacetFilters()); });
       }
       return true;
     })
@@ -531,21 +531,15 @@ function loadPage(target) {
     });
 }
 
-function getSelectedVersion() {
-  const version = getVersionFromURL();
-  if (version) return version;
-  return localStorage.getItem("docs-version") ?? "stable";
-
-  /*
-  const storedVersion = localStorage.getItem("docs-version");
-  let alias = "stable";
-  if (version) {
-    alias = getVersionInfo(version).alias;
-  } else if (storedVersion) {
-    alias = getVersionInfo(storedVersion).alias;
-  }
-  return alias;
-  */
+// The selected version of a versioned product (versions.yaml key, e.g.
+// "/arangodb/"): the version of the current page if it belongs to the product,
+// else the version last selected or visited, else the default version
+function getSelectedVersion(product) {
+  const current = getVersionFromURL();
+  if (current && current.product == product) return current.version;
+  const stored = getStoredVersions()[product];
+  if (stored && getVersionInfo(product, stored)) return stored;
+  return defaultVersions[product];
 }
 
 function updateActiveNavItem(pathname, scrollIntoView) {
@@ -564,7 +558,7 @@ function updateActiveNavItem(pathname, scrollIntoView) {
     const ownSection = activeItem.parentElement.classList.contains("nav-section-header") && activeItem.closest(".nav-section");
     if (ownSection) setSectionExpanded(ownSection, true);
   } else {
-    // Pages without an entry, like the home pages of the ArangoDB versions:
+    // Pages without an entry, like the home pages of the versions:
     // the section with the longest matching path contains the current page
     const parts = pathname.split("/").filter(Boolean);
     for (let i = parts.length - 1; i > 0; i--) {
@@ -589,25 +583,24 @@ function updateActiveNavItem(pathname, scrollIntoView) {
 }
 
 /*
- * Version selector: a disclosure menu of links to the same page in the other
- * versions (or their home pages on unversioned pages).
+ * Version selectors: a disclosure menu per versioned product with links to the
+ * same page in the other versions (or their home pages on other pages).
  */
 
-// Shows the version in the selector and its navigation, in the document or the fetched navigation
-function showVersion(root, version) {
-  const versionInfo = getVersionInfo(version);
-  const selector = root.querySelector(".version-selector");
-  if (!versionInfo || !selector) return;
+// Shows the version in a selector (.version-selector[data-product]) and its navigation
+function showVersion(selector, version) {
+  const product = selector.dataset.product;
+  const versionInfo = getVersionInfo(product, version);
+  if (!versionInfo) return;
 
   const label = versionInfo.name + (versionInfo.label ? " " + versionInfo.label : "")
     + (versionInfo.name != versionInfo.alias ? " (" + versionInfo.alias + ")" : "");
   selector.querySelector(".version-selector-label").textContent = label;
 
-  const pathname = window.location.pathname;
-  const corePath = "/arangodb/";
-  const rest = pathname.startsWith(corePath) && getVersionFromURL() ? pathname.slice(pathname.indexOf("/", corePath.length)) : "/";
+  const current = getVersionFromURL();
+  const rest = current && current.product == product ? current.rest : "/";
   selector.querySelectorAll(".version-menu-item").forEach(item => {
-    item.setAttribute("href", corePath + item.dataset.version + rest);
+    item.setAttribute("href", product + item.dataset.version + rest);
     if (item.dataset.version == versionInfo.alias) item.setAttribute("aria-current", "true");
     else item.removeAttribute("aria-current");
   });
@@ -617,38 +610,48 @@ function showVersion(root, version) {
   });
 }
 
+// Shows the selected versions in all selectors, in the document or the fetched navigation
+function showVersions(root) {
+  root.querySelectorAll(".version-selector").forEach(selector => {
+    showVersion(selector, getSelectedVersion(selector.dataset.product));
+  });
+}
+
 function updateVersionSelector() {
-  const currentVersion = getVersionFromURL();
-  // Unversioned pages link to the home pages of the versions, for the stored version
-  showVersion(document, currentVersion || getSelectedVersion());
-  if (!currentVersion || !getVersionInfo(currentVersion)) return;
-  localStorage.setItem('docs-version', currentVersion);
+  // Unversioned pages link to the home pages of the versions, for the stored versions
+  showVersions(document);
+  const current = getVersionFromURL();
+  if (current) storeVersion(current.product, current.version);
 }
 
-function setVersionMenuOpen(open) {
-  const button = document.querySelector(".version-selector-button");
-  const menu = document.querySelector(".version-menu");
-  if (!button || !menu) return;
-  button.setAttribute("aria-expanded", open);
-  menu.hidden = !open;
+// Opens the menu of a selector and closes all others (or all if no selector is given)
+function setVersionMenuOpen(selector, open) {
+  document.querySelectorAll(".version-selector").forEach(el => {
+    const button = el.querySelector(".version-selector-button");
+    const menu = el.querySelector(".version-menu");
+    if (!button || !menu) return;
+    const isOpen = !!open && el === selector;
+    button.setAttribute("aria-expanded", isOpen);
+    menu.hidden = !isOpen;
+  });
 }
 
-function switchVersion(version) {
-  localStorage.setItem('docs-version', version); // TODO: handle multiple
+function switchVersion(product, version) {
+  storeVersion(product, version);
   if (window.setupDocSearch) {
-    window.setupDocSearch(version);
+    window.setupDocSearch(getVersionFacetFilters());
   }
-  showVersion(document, version);
+  document.querySelectorAll(".version-selector").forEach(selector => {
+    if (selector.dataset.product == product) showVersion(selector, version);
+  });
 
-  const currentPath = window.location.pathname;
-  const corePath = "/arangodb/";
-  if (currentPath.startsWith(corePath) && currentPath !== corePath) {
-    const idx = currentPath.indexOf("/", corePath.length);
-    const newPath = window.location.origin + corePath + version + currentPath.slice(idx) + window.location.hash;
+  const current = getVersionFromURL();
+  if (current && current.product == product) {
+    const newPath = window.location.origin + product + version + current.rest + window.location.hash;
     updateHistory(newPath);
     loadPage(newPath);
   } else {
-    // Potentially update links to versioned content on unversioned page
+    // Potentially update links to versioned content on other pages
     linkToVersionedContent();
   }
 }
@@ -657,7 +660,7 @@ document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
   const button = document.querySelector(".version-selector-button[aria-expanded=true]");
   if (button) {
-    setVersionMenuOpen(false);
+    setVersionMenuOpen(null, false);
     button.focus();
   }
 });
@@ -684,8 +687,7 @@ async function loadNav() {
       return;
     }
 
-    // TODO: Support multiple versions
-    showVersion(mainNavContent, getSelectedVersion());
+    showVersions(mainNavContent);
 
     mainNavPlaceholder.replaceChildren(mainNavContent);
     observeScrollFade(mainNavPlaceholder);
@@ -1031,25 +1033,81 @@ function restoreTabSelections() {
 }
 
 /*
-    Version
+    Versions
 
+    The versions of every versioned product by its content path (the keys of
+    versions.yaml, e.g. "/arangodb/"), and the default version (alias) of every
+    product, set by javascript.html. Different products can use the same
+    version names, so versions are always looked up per product.
 */
 
-var versions
-var stableVersion
+var versions;
+var defaultVersions;
 
-function getVersionInfo(version) {
-  for (let v of versions) {
+function getVersionInfo(product, version) {
+  for (const v of (versions && versions[product]) || []) {
     if (v.name == version || v.alias == version) return v;
   }
+  return undefined;
+}
 
+// The versioned product, version (name or alias) and the rest of a path, e.g.
+// {product: "/arangodb/", version: "stable", rest: "/aql/"} for /arangodb/stable/aql/,
+// or undefined if the path isn't (known) versioned content
+function parseVersionedPath(pathname) {
+  if (!versions || !pathname) return undefined;
+  for (const product of Object.keys(versions)) {
+    if (!pathname.startsWith(product)) continue;
+    const idx = pathname.indexOf("/", product.length);
+    if (idx < 0) return undefined;
+    const version = pathname.slice(product.length, idx);
+    if (!getVersionInfo(product, version)) return undefined;
+    return { product, version, rest: pathname.slice(idx) };
+  }
   return undefined;
 }
 
 function getVersionFromURL() {
-  // TODO: Make this data-driven
-  var splitUrl = window.location.pathname.split("/");
-  if (splitUrl[1] == "arangodb") return splitUrl[2];
+  return parseVersionedPath(window.location.pathname);
+}
+
+// Whether a parsed path is a copy of a version under its alias, e.g. /arangodb/stable/
+function isAliasMount(parsed) {
+  const info = parsed && getVersionInfo(parsed.product, parsed.version);
+  return !!info && parsed.version == info.alias && info.alias != info.name;
+}
+
+// The selected or visited version by product, remembered across pages
+const versionStorageKey = "docs-versions";
+
+function getStoredVersions() {
+  let stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(versionStorageKey)) || {};
+  } catch (e) {
+    stored = {};
+  }
+  // Take over the single version of ArangoDB, stored before there were more versioned products
+  const legacy = localStorage.getItem("docs-version");
+  if (legacy !== null) {
+    if (!stored["/arangodb/"]) stored["/arangodb/"] = legacy;
+    localStorage.setItem(versionStorageKey, JSON.stringify(stored));
+    localStorage.removeItem("docs-version");
+  }
+  return stored;
+}
+
+function storeVersion(product, version) {
+  const stored = getStoredVersions();
+  stored[product] = version;
+  localStorage.setItem(versionStorageKey, JSON.stringify(stored));
+}
+
+// Search finds unversioned content and the selected version of every product
+// (see the docsearch:version meta tag in meta.html)
+function getVersionFacetFilters() {
+  return Object.keys(versions || {}).map(product =>
+    ["version:" + product.replace(/^\/+|\/+$/g, "") + "@" + getSelectedVersion(product)]);
 }
 
 /*
@@ -1232,33 +1290,37 @@ function setLinkHref(el, url) {
   }
 }
 
+// Rewrites links to versioned content (written with a specific version):
+// - Pages under a version alias (e.g. /arangodb/stable/) are copies of the
+//   version, their links to the same product stay on the alias.
+// - Other versioned pages keep the versions as written, also for links to other
+//   versioned products.
+// - Unversioned pages link to the selected version of each product, also the
+//   previous/next links at the boundaries of versioned products.
 function linkToVersionedContent() {
-  const currentVersion = getVersionFromURL();
-  if (currentVersion) {
-    if (currentVersion !== "stable" && currentVersion !== "devel") return;
+  const current = getVersionFromURL();
+  if (current) {
+    if (!isAliasMount(current)) return;
     document.querySelectorAll(".link:not([target], [data-unversioned]), .card-link:not([target], [data-unversioned]), .header-link").forEach(el => {
-      const originalUrl = getLinkHref(el);
-      const matches = originalUrl && originalUrl.match(/^\/arangodb\/(.+?)(\/.*)/);
-      if (matches && matches.length > 2) {
-        const newUrl = "/arangodb/" + currentVersion + matches[2];
-        //console.log("linkToVersionedContent: " + originalUrl + " -> " + newUrl);
-        setLinkHref(el, newUrl);
+      const target = parseVersionedPath(getLinkHref(el));
+      if (target && target.product == current.product) {
+        setLinkHref(el, current.product + current.version + target.rest);
       }
     });
   } else {
     document.querySelectorAll(".link:not([target], .nav-prev, .nav-next, [data-unversioned]), .card-link:not([target], [data-unversioned])").forEach(el => {
-      const originalUrl = getLinkHref(el);
-      const matches = originalUrl && originalUrl.match(/^\/arangodb\/(.+?)(\/.*)/);
-      const previousVersion = localStorage.getItem('docs-version') ?? "stable";
-      if (matches && matches.length > 2 && previousVersion) {
-        const newUrl = "/arangodb/" + previousVersion + matches[2];
-        //console.log("linkToVersionedContent: " + originalUrl + " -> " + newUrl);
-        setLinkHref(el, newUrl);
+      const target = parseVersionedPath(getLinkHref(el));
+      if (target) {
+        setLinkHref(el, target.product + getSelectedVersion(target.product) + target.rest);
       }
     });
     // Previous/next page links to the first or last page of the selected version
+    // (JSON: {product, versions: {<name or alias>: {href, title}}}, see prev-next-versions.html)
     document.querySelectorAll(".nav-prev[data-versions], .nav-next[data-versions]").forEach(el => {
-      const link = JSON.parse(el.dataset.versions)[getSelectedVersion()];
+      const data = JSON.parse(el.dataset.versions);
+      const version = getSelectedVersion(data.product);
+      const info = getVersionInfo(data.product, version);
+      const link = data.versions[version] || (info && (data.versions[info.alias] || data.versions[info.name]));
       if (!link) return;
       setLinkHref(el, link.href);
       el.querySelector("p").innerHTML = link.title;
@@ -1295,11 +1357,11 @@ function handleDocumentClick(event) {
 
     // Version selector
     if (closest(".version-selector-button")) {
-        setVersionMenuOpen(closest(".version-selector-button").getAttribute("aria-expanded") != "true");
+        setVersionMenuOpen(closest(".version-selector"), closest(".version-selector-button").getAttribute("aria-expanded") != "true");
         return;
     }
     const versionItem = closest(".version-menu-item");
-    if (!versionItem) setVersionMenuOpen(false);
+    if (!versionItem) setVersionMenuOpen(null, false);
 
     // Choosing an entry or clicking elsewhere closes the dropdown on narrow screens
     if (!closest(".toc-details") || closest(".toc-body a")) {
@@ -1321,8 +1383,8 @@ function handleDocumentClick(event) {
     if (versionItem) {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        setVersionMenuOpen(false);
-        switchVersion(versionItem.dataset.version);
+        setVersionMenuOpen(null, false);
+        switchVersion(versionItem.closest(".version-selector").dataset.product, versionItem.dataset.version);
         return;
     }
 
@@ -1461,7 +1523,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const currentVersion = getVersionFromURL();
     if (currentVersion) {
-      localStorage.setItem('docs-version', currentVersion);
+      storeVersion(currentVersion.product, currentVersion.version);
     }
 
     // Initialize the server-rendered article in place (also the not found page).
@@ -1477,7 +1539,7 @@ document.addEventListener("DOMContentLoaded", () => {
       flashTarget();
     }
     if (window.setupDocSearch) {
-      window.setupDocSearch(getSelectedVersion());
+      window.setupDocSearch(getVersionFacetFilters());
     }
 
     // Add central click handler to document

@@ -1,17 +1,12 @@
+{{- /* The version name of versioned content by path or permalink,
+  with the alias resolved to the name (see version-info.html) */ -}}
 {{- $path := . }}
-{{- $pageVersion := "" }}
-{{- if strings.HasPrefix $path "/arangodb/" }}
-  {{- $coreVersion := index (split $path "/") 2 }}
-  {{- if not $coreVersion }}
-    {{- errorf "Failed to determine version, unversioned content? %v" $path }}
-  {{- else }}
-    {{- $pageVersion = partialCached "version-short-map.html" $coreVersion $coreVersion }}
-  {{- end }}
-{{- else }}
+{{- $info := partialCached "version-info.html" $path $path }}
+{{- if not $info.product }}
   {{- errorf "Specified path is not versioned content: %v" $path }}
+{{- else if not $info.segment }}
+  {{- errorf "Failed to determine version, unversioned content? %v" $path }}
+{{- else if not $info.name }}
+  {{- errorf "Failed to look up version name from name or alias '%v' (%v)" $info.segment $path }}
 {{- end }}
-{{- if not $pageVersion }}
-  {{- errorf "Failed to determine page version for: %v" $path }}
-{{- end }}
-{{- /* warnf "Path: %v | Version: %v" $path $pageVersion */}}
-{{- return $pageVersion -}}
+{{- return $info.name -}}

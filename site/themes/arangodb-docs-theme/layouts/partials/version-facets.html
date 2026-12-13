@@ -1,0 +1,16 @@
+{{- /* The values for the docsearch:version facet of every versioned product,
+  by versions.yaml key: "<slug>@<name>" and "<slug>@<alias>" (if different),
+  qualified by product because different products may use the same names */ -}}
+{{- $facets := dict }}
+{{- range $product, $versions := hugo.Data.versions }}
+  {{- $slug := trim $product "/" }}
+  {{- $values := slice }}
+  {{- range $versions }}
+    {{- $values = $values | append (printf "%s@%s" $slug .name) }}
+    {{- if ne .name .alias }}
+      {{- $values = $values | append (printf "%s@%s" $slug .alias) }}
+    {{- end }}
+  {{- end }}
+  {{- $facets = merge $facets (dict $product $values) }}
+{{- end }}
+{{- return $facets -}}
