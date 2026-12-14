@@ -54,7 +54,7 @@ fallback:
     There is no resource type for `%s`. Enter it as a
     **Name pattern (advanced)**, or choose **Everything**.
   ai: >-
-    In the web interface, only **Everything** covers `%s`. With the HTTP API,
-    you can add this resource to the scope instead.
+    Only **Everything** covers `%s`. With the HTTP API, you can add this
+    resource to the scope instead.
   everything: >-
-    Only **Everything** covers this endpoint.
+    **Everything** only

@@ -1,0 +1,13 @@
+{{- /* A label of the RBAC box with a dotted underline that reveals an
+       explanation on hover and keyboard focus. The label is a button so that
+       you can tab to it, and the explanation is its description, so screen
+       readers announce it on focus. Escape hides it (theme.js).
+
+       Takes a dict with:
+       - page:  the page, for an ID that is unique on the page
+       - label: the label, as plain text
+       - text:  the explanation, as inline Markdown
+       Returns inline Markdown with raw HTML. */ -}}
+{{- .page.Store.Add "rbacTip" 1 -}}
+{{- $id := printf "rbac-tip-%d" (.page.Store.Get "rbacTip") -}}
+{{- return printf `<span class="info-tip"><button type="button" class="info-tip-term" aria-describedby="%s"><strong>%s</strong></button><span class="info-tip-text" role="tooltip" id="%s">%s</span></span>` $id .label $id .text -}}
