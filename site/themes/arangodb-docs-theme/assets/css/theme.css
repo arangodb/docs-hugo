@@ -2211,6 +2211,73 @@ details[open] > summary::before {
     margin-bottom: 0;
 }
 
+/* A term with a dotted underline that reveals an explanation on hover and
+   keyboard focus, styled like a hover card (rbac/tip.html). Escape hides it
+   (theme.js) */
+.info-tip {
+    position: relative;
+    display: inline-block;
+}
+
+.info-tip-term {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline dotted var(--color-muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: help;
+}
+
+.info-tip-term:hover {
+    text-decoration-color: currentColor;
+}
+
+.info-tip-text {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: -12px;
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 4rem));
+    padding: 8px 12px;
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    background: var(--neutral-white);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+/* Bridges the gap, so that the pointer can move onto the text */
+.info-tip-text::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 0;
+    right: 0;
+    height: 8px;
+}
+
+.info-tip:hover > .info-tip-text,
+.info-tip:has(> .info-tip-term:focus-visible) > .info-tip-text {
+    display: block;
+}
+
+:root .info-tip.dismissed > .info-tip-text {
+    display: none;
+}
+
+.info-tip-text code {
+    font-size: 13px;
+}
+
 /* Accordion shortcode: stacked boxes that share one rounded outline */
 .details-accordion {
     margin: 1rem 0;

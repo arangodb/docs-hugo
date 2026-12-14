@@ -2159,3 +2159,20 @@ function handleImageViewerKeydown(e) {
   e.preventDefault();
   e.stopPropagation();
 }
+
+// Info tooltips (rbac/tip.html): Escape hides an open one until the pointer
+// leaves it or the focus moves away
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  for (const tip of document.querySelectorAll(".info-tip:hover, .info-tip:focus-within")) {
+    tip.classList.add("dismissed");
+  }
+});
+
+for (const type of ["mouseleave", "focusout"]) {
+  document.addEventListener(type, event => {
+    if (event.target instanceof Element && event.target.matches(".info-tip, .info-tip-term")) {
+      event.target.closest(".info-tip").classList.remove("dismissed");
+    }
+  }, true);
+}
