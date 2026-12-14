@@ -925,6 +925,27 @@ instead to specify the path to a file that contains the JWT secret. You can also
 use [`--server.jwt-secret-folder`](../../components/arangodb-server/options.md#--serverjwt-secret-folder)
 to specify a folder path and read secrets from multiple files.
 
+### Minimum length for JWT secrets
+
+Shared JWT secrets for the HMAC-based `HS256` signing are now required to be at
+least 32 bytes (256 bits) long. Previously, any non-empty secret was accepted.
+The maximum length remains 64 bytes. Leading and trailing whitespace is ignored
+and doesn't count towards the length.
+
+The server refuses to start if a secret file that you specify with
+[`--server.jwt-secret-keyfile`](../../components/arangodb-server/options.md#--serverjwt-secret-keyfile)
+or any file in the folder that you specify with
+[`--server.jwt-secret-folder`](../../components/arangodb-server/options.md#--serverjwt-secret-folder)
+contains a shorter secret. Private and public keys for `ES256` in PEM format are
+not affected.
+
+Make sure to replace shorter secrets before upgrading. For example, you can
+create a secret file of the maximum length with the following command:
+
+```sh
+openssl rand -hex 32 > jwt-secret
+```
+
 ### SSL encryption options removed and renamed
 
 The following outdated SSL protocol settings for the in-flight encryption
