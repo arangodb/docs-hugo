@@ -86,7 +86,9 @@ certificate depending on the name the client asks for. This is called
 With **mutual TLS**, the server also requires a certificate from every client,
 see [`--ssl.require-peer-certificate`](../../components/arangodb-server/options.md#--sslrequire-peer-certificate).
 Client certificates are an additional check. They don't replace the
-authentication with user accounts.
+authentication with user accounts. The server doesn't check whether client
+certificates are revoked. A client certificate stays valid until it expires or
+until you stop trusting its CA.
 
 ## Create certificates
 
@@ -235,10 +237,10 @@ its own machine.
 
 By default, the servers don't verify each other's certificates. To enable this,
 use [`--network.verify-hosts`](../../components/arangodb-server/options.md#--networkverify-hosts)
-and make the CA trusted on every machine, for example, by setting the
-`SSL_CERT_FILE` environment variable to the path of `ca.crt`. The certificates
-then need to list the addresses that the servers advertise with
-`--cluster.my-address`.
+and set the `SSL_CERT_FILE` environment variable to the path of `ca.crt` when
+starting the servers. The servers don't use the CA certificates of the operating
+system for this. The certificates then need to list the addresses that the
+servers advertise with `--cluster.my-address`.
 
 ### With the Starter
 
@@ -443,6 +445,10 @@ configuration file instead:
    With Docker, pass the variable with `-e OPENSSL_CONF=...` and mount the file
    into the container.
 
+   OpenSSL doesn't report errors in this file. If the path is wrong or a
+   setting contains a typo, the server silently uses the defaults instead.
+   Therefore, always check the result as described in the next step.
+
 4. Check that the server accepts ML-KEM-1024 and rejects X25519MLKEM768:
 
    ```bash
@@ -452,6 +458,15 @@ configuration file instead:
 
    openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief \
      -groups X25519MLKEM768 </dev/null
+   # ... tls alert handshake failure ...
+   ```
+
+   Check the cipher suite in the same way. The server should reject
+   `TLS_AES_128_GCM_SHA256`:
+
+   ```bash
+   openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief \
+     -groups MLKEM1024 -ciphersuites TLS_AES_128_GCM_SHA256 </dev/null
    # ... tls alert handshake failure ...
    ```
 
