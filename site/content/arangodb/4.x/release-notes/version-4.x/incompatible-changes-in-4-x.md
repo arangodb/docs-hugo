@@ -954,13 +954,12 @@ old startup options names.
 ### Active Failover options removed
 
 Active Failover for single server deployments is unsupported since v3.12.0 and
-the related leftover startup options `--replication.active-failover` and
-`--replication.automatic-failover` have been removed. They are no longer
-recognized and throw errors if set.
+the related leftover startup options have been removed. They are no longer
+recognized and throw errors if set:
 
-The `--replication.active-failover-leader-grace-period` startup option is
-obsolete. You can still specify it without causing an error about an unknown
-option at startup but it doesn't have any effect.
+- `--replication.active-failover`
+- `--replication.active-failover-leader-grace-period`
+- `--replication.automatic-failover`
 
 ### Encryption hardware acceleration options obsolete
 
@@ -1081,6 +1080,8 @@ specify them:
 - `--server.rest-server`: Can no longer be disabled, respectively Coordinators
   with `--database.auto-upgrade` enabled now disable the HTTP listener stack
   automatically.
+- `--server.threads`: Kept for compatibility with the ArangoDB Starter.
+  Use `--server.maximal-threads` to limit the number of scheduler threads.
 
 ### Deprecated startup options removed
 
@@ -1088,14 +1089,18 @@ The following startup options have been removed. They are no longer recognized
 and throw errors if set:
 
 - `--agency.pool-size`
+- `--arangosearch.commit-threads-idle`
+- `--arangosearch.consolidation-threads-idle`
 - `--arangosearch.threads`
 - `--arangosearch.threads-limit`
-- `--log.performance`
-- `--log.use-local-time`
-- `--log.use-microtime`
+- `--log` (use `--log.level` instead)
+- `--log.performance` (use `--log.level` instead)
+- `--log.use-local-time` (use `--log.time-format` instead)
+- `--log.use-microtime` (use `--log.time-format` instead)
 - `--network.protocol`
 - `--query.allow-collections-in-expressions`
 - `--rocksdb.exclusive-writes`
+- `--rocksdb.wal-archive-size-limit`
 
 ### Obsolete and renamed startup options removed
 
@@ -1109,6 +1114,7 @@ renamed, use the new name instead.
 |:---------------|:------------|
 | `--check-version` | `--database.check-version` |
 | `--database.disable-query-tracking` | `--query.tracking` (inverted meaning) |
+| `--database.extended-names-databases` | `--database.extended-names` |
 | `--database.query-cache-max-results` | `--query.cache-entries` |
 | `--database.query-cache-mode` | `--query.cache-mode` |
 | `--log.escape` | `--log.escape-control-chars` |
@@ -1168,21 +1174,24 @@ The following removed options have no replacement:
 - `--log.source-filter`
 - `--no-server`
 - `--nonce.size`
+- `--query.enable-debug-apis`
 - `--query.parallelize-gather-writes`
 - `--rocksdb.edge-cache`
 - `--rocksdb.enabled`
+- `--rocksdb.use-range-delete-in-wal`
 - `--server.allow-method-override`
+- `--server.authenticate-system-only`
 - `--server.check-max-memory-mappings`
-- `--server.disable-authentication`
 - `--server.disable-authentication-unix-sockets`
+- `--server.disable-authentication`
 - `--server.disable-replication-applier`
 - `--server.disable-statistics`
 - `--server.flush-interval`
-- `--server.foxx-queues`
 - `--server.foxx-queues-poll-interval`
+- `--server.foxx-queues`
 - `--server.hide-product-header`
+- `--server.local-authentication`
 - `--server.max-number-detached-threads`
-- `--server.threads`
 - `--ttl.only-loaded-collection`
 - `--wal.allow-oversize-entries`
 - `--wal.directory`
@@ -1230,16 +1239,28 @@ unmaintained.
 The following startup options have been removed from all client-tools.
 They are no longer recognized and throw errors if set:
 
-- `--log.performance`
-- `--log.use-local-time`
-- `--log.use-microtime`
+- `--log` (use `--log.level` instead)
+- `--log.performance` (use `--log.level` instead)
+- `--log.use-local-time` (use `--log.time-format` instead)
+- `--log.use-microtime` (use `--log.time-format` instead)
 
-The following long-obsolete startup options have been removed from
-_arangodump_ and _arangorestore_. They are no longer recognized and throw
+The following long-obsolete or deprecated startup options have been removed
+from _arangodump_ and _arangorestore_. They are no longer recognized and throw
 errors if set:
 
 - _arangodump_: `--envelope`, `--tick-start`, `--tick-end`
-- _arangorestore_: `--envelope`, `--recycle-ids`
+- _arangorestore_: `--envelope`, `--recycle-ids`,
+  `--default-number-of-shards` (use `--number-of-shards` instead),
+  `--default-replication-factor` (use `--replication-factor` instead)
+
+The following old names of renamed startup options have been removed. Use the
+new names instead:
+
+| Client tool | Removed option | Replacement |
+|:------------|:---------------|:------------|
+| _arangodump_ | `--use-experimental-dump` | `--parallel-dump` |
+| _arangoexport_ | `--query` | `--custom-query` |
+| _arangoexport_ | `--query-max-runtime` | `--custom-query-max-runtime` |
 
 ### `--ssl.protocol` renamed
 
