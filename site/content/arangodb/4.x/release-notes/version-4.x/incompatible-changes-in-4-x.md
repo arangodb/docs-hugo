@@ -1054,10 +1054,12 @@ If you try to set a log level for these topics using startup options, like
 their log levels at runtime using the `PUT /_admin/log/level` HTTP API endpoint,
 the server returns an error.
 
-### `--server.allow-use-database` removed
+### `--server.allow-use-database` obsolete
 
 The `--server.allow-use-database` startup option related to the long-deprecated
-and now removed Action feature has been removed. It was only used internally.
+and now removed Action feature is obsolete. It was only used internally.
+You can still specify it without causing an error about an unknown option at
+startup but it doesn't have any effect.
 
 ### Emergency `--console` mode removed
 
@@ -1065,9 +1067,8 @@ The ArangoDB server process could be started in an interactive command-line
 mode (JavaScript REPL) with the `--console` option. This was primarily used
 for debugging purposes in the development of _arangod_.
 
-This feature has been removed and the `--console` startup option is obsolete now.
-It no longer has an effect but it is still recognized to avoid causing a fatal
-error on startup if you specify it.
+This feature has been removed together with the `--console` startup option.
+The option is no longer recognized and throws an error if set.
 
 ### Obsolete startup options
 
