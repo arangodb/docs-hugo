@@ -350,11 +350,17 @@ up the FIPS provider and enable the option automatically, unless you set the
 `USE_FIPS` environment variable to `0`. Other builds refuse to start if you
 enable the option.
 
-Note the following limitation of this experimental feature:
+Note the following limitations of this experimental feature:
 
 - You cannot use TLS encryption for the server endpoints at the same time.
   The server refuses to start if you set the `--tls.keyfile` or
   `--tls.cafile` startup option together with `--server.fips-enable`.
+- You cannot use [Encryption at Rest](../../operations/security/encryption-at-rest.md)
+  at the same time. The server refuses to start if you set any of the
+  `--rocksdb.encryption-keyfile`, `--rocksdb.encryption-key-generator`,
+  `--rocksdb.encryption-key-rotation`, or
+  `--temp.intermediate-results-encryption` startup options together with
+  `--server.fips-enable`.
 
 ## Server options
 
