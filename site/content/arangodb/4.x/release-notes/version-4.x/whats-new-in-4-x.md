@@ -410,8 +410,19 @@ For ArangoDB 4.0, the bundled version of rclone is 1.75.1. Check if your
 rclone configuration files require changes, see
 [Rclone upgrades possibly requiring configuration changes](incompatible-changes-in-4-x.md#rclone-upgrades-possibly-requiring-configuration-changes).
 
-The bundled version of the OpenSSL library is 3.5.9.
+The bundled version of the OpenSSL library is 3.5.10.
 
 The bundled version of the RocksDB library is 9.6.0.
 
-The bundled timezone data (tzdata) is version 2026a.
+The bundled version of the FAISS library that powers the vector search is 1.16.1.
+
+The bundled version of the jemalloc memory allocator is 5.3.1.
+
+The bundled version of the Boost libraries is 1.92.0 (previously 1.78.0).
+
+The bundled version of the libunwind library is 1.8.3 (previously 1.7.2).
+
+The bundled timezone data (tzdata) is version 2026f.
+
+ArangoDB is now compiled with Clang 22.1.8 (previously 19.1.7) and GCC 14
+(previously 13).

@@ -390,34 +390,26 @@ detailed information about breaking changes before upgrading.
   `writeConcern` from ArangoDB v4.0 onward.
 
 - **Outdated startup options**:\
-  The following _arangod_ startup options are deprecated and will be removed
-  in a future version:
-  - `--database.old-system-collections` (no need to use it anymore)
-  - `--server.jwt-secret` (use `--server.jwt-secret-keyfile` or `--server.jwt-secret-folder`) 
+  Startup options that were deprecated, obsolete, or renamed in v3.12.0 or
+  earlier have been removed in ArangoDB v4.0, for example, the following ones:
+  - `--server.jwt-secret` (use `--server.jwt-secret-keyfile` or `--server.jwt-secret-folder`)
   - `--arangosearch.threads` / `--arangosearch.threads-limit`
-    (use the following options instead):
-    - `--arangosearch.commit-threads`
-    - `--arangosearch.commit-threads-idle`
-    - `--arangosearch.consolidation-threads`
-    - `--arangosearch.consolidation-threads-idle`
-  - `--rocksdb.exclusive-writes` (was intended only as a stopgap measure to
-    make porting applications from MMFiles to RocksDB easier)
-  - `--network.protocol`: network protocol to use for cluster-internal 
-    communication. The protocol will be auto-decided from version 3.9 onwards.
-  - `--query.allow-collections-in-expressions`: allow full collections to be 
-    used in AQL expressions. This option defaults to `false` from version 3.9
-    onwards and will be removed in a future version. It is only useful to 
-    enable it when migrating from older versions.
+    (use `--arangosearch.commit-threads` and `--arangosearch.consolidation-threads`)
+  - `--arangosearch.commit-threads-idle` / `--arangosearch.consolidation-threads-idle`
+  - `--rocksdb.exclusive-writes`
+  - `--network.protocol`
+  - `--query.allow-collections-in-expressions`
+  - `--log` and `--log.performance` (use `--log.level` instead)
+  - `--log.use-local-time` and `--log.use-microtime` (use `--log.time-format` instead)
+  - _arangorestore_: `--default-number-of-shards` and `--default-replication-factor`
+    (use `--number-of-shards` and `--replication-factor` instead)
 
-  The following options are deprecated for _arangorestore_:
-  - `--default-number-of-shards` (use `--number-of-shards` instead)
-  - `--default-replication-factor` (use `--replication-factor` instead)
+  See [Incompatible changes in ArangoDB 4.x](version-4.x/incompatible-changes-in-4-x.md#startup-options)
+  for the full list.
 
-  The following startup options are deprecated in _arangod_ and all client tools:
-  - `--log` (use `--log.level` instead)
-  - `--log.use-local-time` (use `--log.time-format` instead)
-  - `--log.use-microtime` (use `--log.time-format` instead)
-  - `--log.performance` (use `--log.level` instead)
+  The following startup option is deprecated in _arangod_ and all client tools
+  and may be removed in a future version:
+  - `--default-language` (use `--icu-language` instead)
 
 - **Obsoleted startup options**:\
   Any startup options marked as obsolete can be
