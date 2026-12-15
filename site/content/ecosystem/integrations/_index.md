@@ -62,3 +62,13 @@ for ArangoDB.
 
 - Repository: [github.com/arangodb/arangodb-tinkerpop-provider](https://github.com/arangodb/arangodb-tinkerpop-provider)
 - [Changelog](https://github.com/arangodb/arangodb-tinkerpop-provider/blob/main/CHANGELOG.md)
+
+## Nodecode CLI
+
+[**Nodecode**](nodecode.md) is an open-source AI agent for the terminal with a
+built-in MCP client. It can use the ArangoDB MCP Server to generate and execute
+AQL queries, inspect collections, and traverse graphs from natural language.
+
+- [Configuration](nodecode.md#configuration)
+- Repository: [github.com/nodecode-ai/nodecode](https://github.com/nodecode-ai/nodecode)
+- Website: [nodecode.ai](https://nodecode.ai/)
