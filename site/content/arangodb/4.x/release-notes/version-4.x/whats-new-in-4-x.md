@@ -422,6 +422,45 @@ Note the following limitations of this experimental feature:
   `--temp.intermediate-results-encryption` startup options together with
   `--server.fips-enable`.
 
+### Security event logging
+
+Log messages can now be marked as security events of one or more categories,
+such as authentication, access control, and account management. These messages
+include a classifier for each category, like
+`arango-security-event-authentication`, so that you can identify them in the
+log output. In the JSON log format, the classifiers are in the `security`
+attribute, which is an array of strings.
+
+Security events always include the `username` and `url` parameters if they are
+available, regardless of the `--log.structured-param` startup option.
+
+By default, security events are subject to the configured log levels like other
+log messages. You can enable the new
+[`--log.always-log-security-events`](../../components/arangodb-server/options.md#--logalways-log-security-events)
+startup option to log security events regardless of the log levels of the
+log topics and log outputs.
+
+### FedRAMP High mode
+
+You can set the new `FEDRAMP_HIGH` environment variable to `on` to start the
+ArangoDB server in FedRAMP High mode. It changes the default of the following
+startup options to `true` and the server refuses to start if you explicitly set
+any of them to `false`:
+
+- `--log.always-log-security-events`: Security events are always logged.
+- `--server.fips-enable`: The server only uses FIPS-approved cryptography.
+  This requires a build of ArangoDB with FIPS support and has limitations, see
+  [FIPS 140-3 mode](#fips-140-3-mode-experimental).
+- `--query.require-with`: AQL queries on single servers require `WITH`
+  operations in the same cases as in cluster deployments.
+
+Furthermore, requests can only read from collections that are declared for the
+query or transaction. Setting the `allowImplicit` option to `true` raises an
+error.
+
+The only supported values for the environment variable are `on` and `off`.
+The server refuses to start if you set it to a different value.
+
 ## Miscellaneous changes
 
 ### Abort wildcard searches in ArangoSearch
