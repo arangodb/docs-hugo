@@ -395,6 +395,17 @@ The `endpointType` reported by the
 [`GET /_arango/experimental/_admin/activities` endpoint](../../develop/http-api/monitoring/activities.md)
 can no longer be `UNIX`.
 
+## MD5 password hashes no longer supported
+
+Support for MD5 as the hash method for the passwords of user accounts has been
+removed. SHA-256 has been the default for many years. If the password of a user
+account is stored as an MD5 hash, logging in with the password is rejected and
+the server logs a warning.
+
+The SHA-1 and SHA-224 hash methods are still supported for stored passwords, but
+the server logs a warning if they are used. They will be removed in a future
+version.
+
 ## AQL
 
 ### Duplicate attribute names in object literals
@@ -469,6 +480,25 @@ them explicitly using the [`TO_STRING()`](../../aql/functions/type-check-and-cas
 function, like `CONTAINS(TO_STRING(doc.value), "42")`. To check whether an array
 contains an element, use the [`POSITION()`](../../aql/functions/array.md#position)
 function or the `IN` operator instead.
+
+### `APPEND()` result changes
+
+The [`APPEND()` AQL function](../../aql/functions/array.md#append) now also
+removes duplicate values if the `unique` parameter is set to `true` and one of
+the arrays is empty or `null`. Previously, the other array was returned
+unmodified in these cases.
+
+The handling of single values and of invalid arguments has changed, too, if one
+of the first two arguments is `null` or an empty array:
+
+| Expression                      | Result before v4.0 | Result from v4.0 onward |
+|:--------------------------------|:-------------------|:------------------------|
+| `APPEND([1, 2, 2], [], true)`   | `[1, 2, 2]`        | `[1, 2]`                |
+| `APPEND([1, 2, 2], null, true)` | `[1, 2, 2]`        | `[1, 2]`                |
+| `APPEND(null, [1, 2, 2], true)` | `[1, 2, 2]`        | `[1, 2]`                |
+| `APPEND(null, null, true)`      | `null`             | `[]`                    |
+| `APPEND(null, 5)`               | `5`                | `[5]`                   |
+| `APPEND("a", [])`               | `"a"`              | `null` and a warning    |
 
 ### New reserved keywords
 
@@ -724,7 +754,13 @@ The following V8-related metrics have been removed from the
 
 - `arangodb_v8_context_alive`
 - `arangodb_v8_context_busy`
+- `arangodb_v8_context_created_total`
+- `arangodb_v8_context_creation_time_msec_total`
+- `arangodb_v8_context_destroyed_total`
 - `arangodb_v8_context_dirty`
+- `arangodb_v8_context_enter_failures_total`
+- `arangodb_v8_context_entered_total`
+- `arangodb_v8_context_exited_total`
 - `arangodb_v8_context_free`
 - `arangodb_v8_context_max`
 - `arangodb_v8_context_min`
@@ -816,6 +852,11 @@ Reference the data sources by their names instead, like
 The `POST /_api/collection` endpoint now rejects unknown attributes and
 attributes with a wrong data type in the request body with an HTTP
 `400 Bad Request` error. Previously, such requests were accepted.
+
+This also affects most attributes set to `null`, a `replicationFactor` of `0`,
+and cluster attributes that were ignored before. See
+[API Changes in ArangoDB 4.x](api-changes-in-4-x.md#stricter-validation-when-creating-collections)
+for details.
 
 ### Permission changes for the query results cache and compaction
 
@@ -912,6 +953,8 @@ changed from version 5 to version 6 (`--rocksdb.format-version` startup option).
 New SST files are written in the newer format with this setting, while existing
 files remain unchanged. Data is not converted when upgrading, but existing data
 may end up in SST files of the new format over time due to compactions.
+
+This change invalidates Hot Backups from earlier versions.
 
 ### `--server.jwt-secret` removed
 

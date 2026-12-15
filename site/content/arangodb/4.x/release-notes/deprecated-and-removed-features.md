@@ -411,6 +411,10 @@ detailed information about breaking changes before upgrading.
   and may be removed in a future version:
   - `--default-language` (use `--icu-language` instead)
 
+  The following startup options of _arangod_ are deprecated from v4.0.0 onward:
+  - `--log.in-memory`
+  - `--log.in-memory-level`
+
 - **Obsoleted startup options**:\
   Any startup options marked as obsolete can be
   removed in any future version of ArangoDB, so their usage is highly

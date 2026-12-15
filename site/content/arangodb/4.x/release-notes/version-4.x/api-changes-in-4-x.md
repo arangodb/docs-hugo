@@ -130,6 +130,16 @@ an HTTP `400 Bad Request` error and the error number `10`
 }
 ```
 
+The following is also rejected with an HTTP `400 Bad Request` error:
+
+- `null` as the value of attributes like `waitForSync`, `numberOfShards`,
+  `distributeShardsLike`, `replicationFactor`, and `keyOptions`
+- A `type` given as a string or as an unknown number
+- A `replicationFactor` of `0` (use `"satellite"` instead)
+- Cluster attributes that were ignored before, such as a `numberOfShards` that
+  differs from the collection referenced by `distributeShardsLike`, or a
+  `writeConcern` higher than the `replicationFactor` on a single server
+
 Previously, such requests were accepted.
 
 #### Collection statuses removed
@@ -184,7 +194,13 @@ due to feature removals:
 - `arangodb_connection_statistics_memory_usage`
 - `arangodb_v8_context_alive`
 - `arangodb_v8_context_busy`
+- `arangodb_v8_context_created_total`
+- `arangodb_v8_context_creation_time_msec_total`
+- `arangodb_v8_context_destroyed_total`
 - `arangodb_v8_context_dirty`
+- `arangodb_v8_context_enter_failures_total`
+- `arangodb_v8_context_entered_total`
+- `arangodb_v8_context_exited_total`
 - `arangodb_v8_context_free`
 - `arangodb_v8_context_max`
 - `arangodb_v8_context_min`
