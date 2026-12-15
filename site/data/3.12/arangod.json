@@ -11077,7 +11077,9 @@
     "enterpriseOnly" : false,
     "experimental" : true,
     "hidden" : true,
-    "introducedIn" : null,
+    "introducedIn" : [
+      "v3.12.8"
+    ],
     "longDescription" : "Specify the HTTP or HTTPS endpoint of an external RBAC\nauthorization service for use by Coordinators and single servers.\nThis service is provided by the Arango Contextual Data Platform, and you cannot\nuse RBAC if you run ArangoDB standalone.\n\n- When set to a non-empty string, all requests use role-based access control\n  (RBAC) via the specified service for authorization decisions.\n\n- When set to an empty string, RBAC is disabled and instead the classic\n  permission system is used.",
     "obsolete" : false,
     "os" : [
@@ -11722,6 +11724,92 @@
     "maxValue" : 18446744073709551615,
     "minInclusive" : true,
     "minValue" : 0,
+    "obsolete" : false,
+    "os" : [
+      "linux"
+    ],
+    "requiresValue" : true,
+    "section" : "server",
+    "type" : "uint64"
+  },
+  "server.rbac-cache" : {
+    "category" : "option",
+    "component" : [
+      "coordinator",
+      "single"
+    ],
+    "default" : true,
+    "deprecatedIn" : null,
+    "description" : "Whether to cache the permissions received from the external RBAC service.",
+    "dynamic" : false,
+    "enterpriseOnly" : false,
+    "experimental" : true,
+    "hidden" : true,
+    "introducedIn" : [
+      "v3.12.15"
+    ],
+    "longDescription" : "If role-based access control (RBAC) is enabled via\n`--server.external-rbac-service`, the server caches the permissions it receives\nfrom the external RBAC service by default. This reduces the number of requests\nto the external RBAC service, but it takes up to\n`--server.rbac-cache-item-lifetime` seconds until changed permissions become\neffective.\n\nSet this option to `false` to switch the cache off. The server then asks the\nexternal RBAC service for every permission check, and the other\n`--server.rbac-cache-*` options have no effect.",
+    "obsolete" : false,
+    "os" : [
+      "linux"
+    ],
+    "required" : false,
+    "requiresValue" : false,
+    "section" : "server",
+    "type" : "boolean"
+  },
+  "server.rbac-cache-item-lifetime" : {
+    "base" : 1,
+    "category" : "option",
+    "component" : [
+      "coordinator",
+      "single"
+    ],
+    "default" : 60,
+    "deprecatedIn" : null,
+    "description" : "The time (in seconds) for which a permission received from the external RBAC service is cached.",
+    "dynamic" : false,
+    "enterpriseOnly" : false,
+    "experimental" : true,
+    "hidden" : true,
+    "introducedIn" : [
+      "v3.12.15"
+    ],
+    "longDescription" : "If role-based access control (RBAC) is enabled via\n`--server.external-rbac-service`, the server caches the permissions it receives\nfrom the external RBAC service. A cached permission is used for this amount of\ntime. Afterwards, the server asks the external RBAC service again.\n\nCached permissions that are still in use late in their lifetime are refreshed\nin the background before they expire.\n\nA higher value reduces the number of requests to the external RBAC service, but\nit takes longer until changed permissions become effective.",
+    "maxInclusive" : true,
+    "maxValue" : 1.7976931348623157e+308,
+    "minInclusive" : false,
+    "minValue" : 0,
+    "obsolete" : false,
+    "os" : [
+      "linux"
+    ],
+    "requiresValue" : true,
+    "section" : "server",
+    "type" : "double"
+  },
+  "server.rbac-cache-max-items" : {
+    "base" : 1,
+    "category" : "option",
+    "component" : [
+      "coordinator",
+      "single"
+    ],
+    "default" : 1000000,
+    "deprecatedIn" : null,
+    "description" : "The maximum number of permissions of the external RBAC service that are cached at the same time.",
+    "dynamic" : false,
+    "enterpriseOnly" : false,
+    "experimental" : true,
+    "hidden" : true,
+    "introducedIn" : [
+      "v3.12.15"
+    ],
+    "longDescription" : "This option limits the memory usage of the cache\nfor permissions of the external RBAC service. One cached permission belongs to\none combination of access token, action, and resource, and it needs roughly the\nsize of the access token in memory.\n\nWhen the cache is full, further permissions are not cached until cached\npermissions expire (see `--server.rbac-cache-item-lifetime`). The server asks\nthe external RBAC service for every permission check that is not cached.",
+    "maxInclusive" : true,
+    "maxValue" : 18446744073709551615,
+    "minInclusive" : true,
+    "minValue" : 1,
     "obsolete" : false,
     "os" : [
       "linux"
