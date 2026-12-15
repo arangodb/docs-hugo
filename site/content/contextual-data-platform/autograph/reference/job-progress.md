@@ -217,7 +217,7 @@ Each object in `operations` has these fields:
 | `status` | string | `running`, `recovering`, `cancelling`, `succeeded`, `partially_succeeded`, `failed`, or `cancelled`. The last four are final. See [Statuses](#statuses). |
 | `statusText` | string | An English sentence that describes the state. Show it, but do not parse it. |
 | `step` | string | The step that runs now, or the last step reached. |
-| `stepIndex` | integer | The position of `step` in `steps`, counted from `1`. It does not go back while the job runs. Exception: when a corpus build is resumed after a restart, it shows `1` until the next step starts, but the files are not read again. |
+| `stepIndex` | integer | The position of `step` in `steps`, counted from `1`. It does not go back while the job runs, not even after a restart. |
 | `steps` | object[] | Every step of the job, in order. See [Steps](#steps). |
 | `progress.percent` | integer \| null | The progress of the whole job, `0` to `100`. Show it as the progress bar of the job. It never goes down, not even after a restart. It is `100` only when the job ends `succeeded` or `partially_succeeded`. A job that ends `failed` or `cancelled` keeps the value it had. `null` while it cannot be computed. |
 | `counts` | object | Knowledge graph builds only. The number of parts per status: `pending`, `running`, `restarting`, `split`, `succeeded`, and `failed`, plus `total`. |
