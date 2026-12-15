@@ -189,6 +189,25 @@ next step, once the service is up and you click **Build Corpus Graph**.
 
 For more details, see [LLM Configuration](llm-configuration.md).
 
+## Track the progress of a build
+
+Building the Corpus Graph, generating strategies, and building the Knowledge
+Graph can each take from minutes to hours for large document sets. They run in
+the background, so you can leave the page and come back. While one of them
+runs, a progress card shows how far it is:
+
+- The title says what the build is doing. For the Corpus Graph, it names the
+  current step, for example *Embedding and saving documents*. Below it, a count
+  shows the work done so far where there is one, for example
+  *0 of 5 topics analyzed*.
+- The progress bar and the percent show how far the whole build is.
+- *Last update* shows when the build last reported. A recent time means that
+  the build is still working, even when the percent does not move for a while.
+- Click **Steps** to see every step of the build, with the steps that are done,
+  the step that is running, and the steps that have not started yet.
+
+For how the progress is computed, see [Job Progress](reference/job-progress.md).
+
 ## Build the Corpus Graph
 
 The **Build** step shows the two operations it performs. For details on what
@@ -210,19 +229,17 @@ happens during the corpus build, see [Corpus Build](reference/corpus-build.md).
 
 2. Click **Build Corpus Graph**.
 3. **Build corpus**: Your documents are extracted into the Corpus Graph. The
-   **Build Corpus Graph** step is marked as **Running** while it extracts your
-   documents, which can take a while for large document sets.
+   progress card shows the step that is running, from *Reading your files* to
+   *Finishing*, see
+   [Track the progress of a build](#track-the-progress-of-a-build).
 
-   ![The Build step building the Corpus Graph](../../images/autograph-ui-build-corpus.png)
+   ![The Build step building the Corpus Graph, with the steps expanded](../../images/autograph-ui-build-corpus.png)
 
    When it completes, a **Corpus Graph ready** notification appears and the
    project overview opens.
 
-{{< info >}}
-If the build fails, the reason is shown above the step list, for example
-*The LLM provider rejected the API key — update it in Configure*. Go **Back** to
-fix the configuration, then click **Retry build**.
-{{< /info >}}
+If the build does not finish as expected, see
+[If a build does not finish as expected](#if-a-build-does-not-finish-as-expected).
 
 ## The project overview
 
@@ -322,11 +339,12 @@ scales with how much you lean on GraphRAG and with image extraction.
 
 ![The Configure step of the strategy generation wizard](../../images/autograph-ui-strategies-configure.png)
 
-Click **Generate strategies**. Generation runs server-side, so you can leave the
-page and come back. The wizard moves to **Review** and reports progress as
-*Analyzing your corpus…*.
+Click **Generate strategies**. The wizard moves to **Review** and shows the
+progress card with *Choosing strategies* and the number of topics analyzed so
+far. Generation runs in the background, so you can leave the page and come
+back.
 
-![The strategy generation wizard analyzing the corpus](../../images/autograph-ui-strategies-generating.png)
+![The strategy generation wizard choosing strategies, with the steps expanded](../../images/autograph-ui-strategies-generating.png)
 
 ### Review strategies
 
@@ -381,11 +399,17 @@ is `1`.
 
 ![The Build step of the strategy generation wizard](../../images/autograph-ui-kg-build.png)
 
-Click **Build Knowledge Graph** to start the import. It reports progress as
-*Importing your corpus…* and runs server-side, so you can leave the page and
-come back.
+Click **Build Knowledge Graph** to start the import. The Knowledge Graph is
+built in parts, and the progress card shows how many parts are done.
+**Parts in progress** lists the parts that are being built right now, and what
+each of them is doing, for example *Indexing* or *Writing to the database*. The
+build runs in the background, so you can leave the page and come back.
 
-![The strategy generation wizard building the Knowledge Graph](../../images/autograph-ui-kg-building.png)
+To stop the build, click **Cancel build** and confirm. Stopping can take up to
+3 minutes, and the parts that are already built are kept. When you start the build again,
+it builds only the parts that are missing.
+
+![The strategy generation wizard building the Knowledge Graph, with the parts in progress](../../images/autograph-ui-kg-building.png)
 
 When the import finishes, **Knowledge Graph built** is displayed. Click
 **Go to overview** to return to the project, where the **Knowledge Graph** card
@@ -397,6 +421,32 @@ You can explore the Knowledge Graph in the
 {{< /tip >}}
 
 ![The Knowledge Graph of a project in the Graph Visualizer](../../images/autograph-ui-kg-visualizer.png)
+
+## If a build does not finish as expected
+
+When something interrupts a build, the progress card shows a message that says
+what happened, and a button for the next step when there is one. The
+situations fall into four groups:
+
+- **The build is still working.** For example, it waits for files to be read,
+  or it resumes after the service restarted. Your work so far is kept, and you
+  don't need to do anything.
+- **The build ended, but you can start it again.** For example, after it was
+  cancelled or stopped, or after a temporary problem with the LLM provider.
+  Click **Start again**. A Knowledge Graph build then builds only the parts
+  that are still missing.
+- **Something needs fixing first.** For example, files that could not be read,
+  an API key that was rejected, or a project without strategies. Fix it as the
+  message describes, then start again.
+- **Another build is already running.** Wait for it to finish, then start
+  yours.
+
+Files that could not be read do not stop a build, unless no file at all can be
+read. The build completes without them and lists them. To add them to the
+Corpus Graph, fix them and upload their category again.
+
+For the details of each situation, see
+[Job Progress](reference/job-progress.md).
 
 ## Change the provider or key
 
