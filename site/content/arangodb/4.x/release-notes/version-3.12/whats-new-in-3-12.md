@@ -563,9 +563,10 @@ perform date and time calculations in certain timezones:
 - `DATE_SUBTRACT(date, amount, unit, timezone)`
 
 The following two functions accept up to two timezone arguments. If you only
-specify the first, then both input dates are assumed to be in this one timezone.
-If you specify two timezones, then the first date is assumed to be in the first
-timezone, and the second date in the second timezone:
+specify the first, then both input dates are evaluated in the local time of this
+one timezone. If you specify two timezones, then the first date is evaluated in
+the local time of the first timezone, and the second date in that of the second
+timezone:
 
 - `DATE_DIFF(date1, date2, unit, asFloat, timezone1, timezone2)` (`asFloat` can be left out)
 - `DATE_COMPARE(date1, date2, unitRangeStart, unitRangeEnd, timezone1, timezone2)`
