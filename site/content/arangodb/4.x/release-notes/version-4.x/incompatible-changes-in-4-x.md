@@ -40,6 +40,9 @@ the server and the `arangodb/client-tools` image the client tools. Up to v3.12,
 the `arangodb/enterprise` image contains both. Note the following changes if you
 use the server image:
 
+- The container images are based on Ubuntu 26.04 instead of Alpine Linux.
+  If you build your own images on top of the ArangoDB images, use `apt-get`
+  instead of `apk` to install additional packages, for example.
 - The database directory in the container is `/var/lib/arangodb4` instead of
   `/var/lib/arangodb3`. Adjust your volume mounts accordingly.
 - Files in `/docker-entrypoint-initdb.d/` are only supported if they are shell
@@ -54,7 +57,27 @@ use the server image:
   `--docker.image=arangodb/core:4.0.0`.
 
 The packages are provided as `tar.gz` archives for Linux on the x86-64 and
-ARM64 architectures. Debian and RPM packages are no longer provided.
+ARM64 architectures. Debian, RPM, and Snap packages as well as macOS bundles
+are no longer provided.
+
+The packages and the directories they use have been renamed from `arangodb3` to
+`arangodb4`, like `arangodb4e-linux-4.0.0_x86_64.tar.gz` for the server package
+and `arangodb4e-client-linux-4.0.0_x86_64.tar.gz` for the client tools package.
+The default directories are the following:
+
+| Directory | Up to v3.12 | From v4.0 onward |
+|:----------|:------------|:-----------------|
+| Configuration | `/etc/arangodb3` | `/etc/arangodb4` |
+| Data | `/var/lib/arangodb3` | `/var/lib/arangodb4` |
+| Logs | `/var/log/arangodb3` | `/var/log/arangodb4` |
+| Resources | `/usr/share/arangodb3` | `/usr/share/arangodb4` |
+
+If you reference these paths, for example, in configuration files, scripts,
+or volume mounts, adjust them accordingly.
+
+For debugging purposes, there is a separate `tar.gz` archive with debug symbols
+for the client tools, like `arangodb4e-dbg-linux-4.0.0_x86_64.tar.gz`. The
+server executable (_arangod_) includes basic debug information itself.
 
 The separation together with the removal of all server-side JavaScript
 functionality (see below) strictly keeps the JavaScript engine (V8) out of the
@@ -214,6 +237,9 @@ Old cluster deployments may still have legacy geo-spatial indexes, however.
 When upgrading to ArangoDB v4.0, any `geo1` and `geo2` are dropped automatically.
 Create matching `geo` indexes manually if necessary.
 
+You can also no longer create indexes of the `geo1` and `geo2` types, which
+previously created `geo` indexes. Use the `geo` type instead.
+
 ## Legacy `fulltext` index type removed
 
 The old index type for full-text has been removed in ArangoDB v4.0. It was
@@ -233,6 +259,10 @@ When you upgrade to v4.0.0 or later, existing `fulltext` indexes are
 It provides sophisticated search capabilities for full-text and other data.
 You need to manually create `inverted` indexes, Views, or both and rewrite
 AQL queries to use them.
+
+When you restore a dump of an older version that contains `fulltext` indexes
+with _arangorestore_, these indexes are skipped and the server logs a warning.
+The data of the collections is restored nonetheless.
 
 ## `hash` and `skiplist` index type aliases removed
 
@@ -349,6 +379,22 @@ You can get more detailed information for monitoring ArangoDB via the
 [`/_admin/metrics` endpoint](../../develop/http-api/monitoring/metrics.md)
 in Prometheus format.
 
+## Unix domain sockets removed
+
+The ArangoDB server and the client tools no longer support Unix domain sockets.
+You can no longer specify endpoints like `unix:///tmp/arangodb.sock` or
+`http+unix:///tmp/arangodb.sock` with the `--server.endpoint` startup option.
+Use TCP/IP endpoints instead, like `http://127.0.0.1:8529`, or
+`https://127.0.0.1:8529` for TLS-encrypted connections.
+
+The `--server.authentication-unix-sockets` startup option is now obsolete.
+You can still specify it without causing a fatal error during startup, but it
+doesn't have any effect anymore.
+
+The `endpointType` reported by the
+[`GET /_arango/experimental/_admin/activities` endpoint](../../develop/http-api/monitoring/activities.md)
+can no longer be `UNIX`.
+
 ## AQL
 
 ### Duplicate attribute names in object literals
@@ -404,6 +450,26 @@ the [`CONCAT()`](../../aql/functions/string.md#concat) function.
 
 For more information, see [String operators](../../aql/operators.md#string-operators).
 
+### `CONTAINS()` requires string arguments
+
+The [`CONTAINS()` AQL function](../../aql/functions/string.md#contains) now
+returns `null` and raises a warning (`invalid argument type in call to function
+'CONTAINS()'`) if the `text` or `search` argument is not a string.
+Previously, non-string arguments were implicitly converted to strings, so that
+`CONTAINS(4, 4)` and `CONTAINS([1, 2, 3], 2)` returned `true`, for example.
+
+This also applies to `null` values, like for missing attributes.
+`CONTAINS(doc.missing, "foo")` previously returned `false` and now returns
+`null` with a warning. In a `FILTER` operation, `null` is falsy like `false`,
+but the warning makes the query fail if you enable the `failOnWarning` query
+option.
+
+If you call `CONTAINS()` with values that are not necessarily strings, convert
+them explicitly using the [`TO_STRING()`](../../aql/functions/type-check-and-cast.md#to_string)
+function, like `CONTAINS(TO_STRING(doc.value), "42")`. To check whether an array
+contains an element, use the [`POSITION()`](../../aql/functions/array.md#position)
+function or the `IN` operator instead.
+
 ### New reserved keywords
 
 The following keywords are now reserved for upcoming AQL language features:
@@ -450,8 +516,8 @@ backwards compatible, but behavioral changes on the provider side or of
 technical nature may require that you modify the configuration.
 
 The version of the bundled rclone has been updated in the ArangoDB hotfix releases
-3.12.9-2 and 3.12.9-4. These and later versions may therefore require action
-regarding the rclone configuration:
+3.12.9-2 and 3.12.9-4 as well as in 4.0.0. These and later versions may
+therefore require action regarding the rclone configuration:
 
 | ArangoDB version | Rclone version    |
 |:-----------------|:------------------|
@@ -460,6 +526,7 @@ regarding the rclone configuration:
 | v3.12.9-2        | v1.73.5 (updated) |
 | v3.12.9-3        | v1.73.5           |
 | v3.12.9-4        | v1.74.3 (updated) |
+| v4.0.0           | v1.75.1 (updated) |
 
 You should check for the following things in particular:
 
@@ -843,7 +910,8 @@ already covered above.
 The default format used by the RocksDB storage engine for its SST files has been
 changed from version 5 to version 6 (`--rocksdb.format-version` startup option).
 New SST files are written in the newer format with this setting, while existing
-files remain unchanged.
+files remain unchanged. Data is not converted when upgrading, but existing data
+may end up in SST files of the new format over time due to compactions.
 
 ### `--server.jwt-secret` removed
 
@@ -856,6 +924,27 @@ You can use [`--server.jwt-secret-keyfile`](../../components/arangodb-server/opt
 instead to specify the path to a file that contains the JWT secret. You can also
 use [`--server.jwt-secret-folder`](../../components/arangodb-server/options.md#--serverjwt-secret-folder)
 to specify a folder path and read secrets from multiple files.
+
+### Minimum length for JWT secrets
+
+Shared JWT secrets for the HMAC-based `HS256` signing are now required to be at
+least 32 bytes (256 bits) long. Previously, any non-empty secret was accepted.
+The maximum length remains 64 bytes. Leading and trailing whitespace is ignored
+and doesn't count towards the length.
+
+The server refuses to start if a secret file that you specify with
+[`--server.jwt-secret-keyfile`](../../components/arangodb-server/options.md#--serverjwt-secret-keyfile)
+or any file in the folder that you specify with
+[`--server.jwt-secret-folder`](../../components/arangodb-server/options.md#--serverjwt-secret-folder)
+contains a shorter secret. Private and public keys for `ES256` in PEM format are
+not affected.
+
+Make sure to replace shorter secrets before upgrading. For example, you can
+create a secret file of the maximum length with the following command:
+
+```sh
+openssl rand -hex 32 > jwt-secret
+```
 
 ### SSL encryption options removed and renamed
 
@@ -886,13 +975,27 @@ old startup options names.
 ### Active Failover options removed
 
 Active Failover for single server deployments is unsupported since v3.12.0 and
-two related leftover startup options are now obsolete:
+the related leftover startup options have been removed. They are no longer
+recognized and throw errors if set:
 
 - `--replication.active-failover`
+- `--replication.active-failover-leader-grace-period`
 - `--replication.automatic-failover`
 
-You can still specify the options without causing errors about unknown options
-at startup but they don't have any effect.
+### Encryption hardware acceleration options obsolete
+
+ArangoDB no longer uses its own code for AES-NI hardware acceleration of the
+encryption at rest and the encryption of intermediate results. The encryption
+relies on OpenSSL instead, which uses the hardware acceleration of the CPU
+automatically if available.
+
+The following startup options are therefore obsolete:
+
+- `--rocksdb.encryption-hardware-acceleration`
+- `--temp.intermediate-results-encryption-hardware-acceleration`
+
+You can still specify the options without causing an error about an unknown
+option at startup but they don't have any effect.
 
 ### Vector index enabled by default
 
@@ -971,10 +1074,12 @@ If you try to set a log level for these topics using startup options, like
 their log levels at runtime using the `PUT /_admin/log/level` HTTP API endpoint,
 the server returns an error.
 
-### `--server.allow-use-database` removed
+### `--server.allow-use-database` obsolete
 
 The `--server.allow-use-database` startup option related to the long-deprecated
-and now removed Action feature has been removed. It was only used internally.
+and now removed Action feature is obsolete. It was only used internally.
+You can still specify it without causing an error about an unknown option at
+startup but it doesn't have any effect.
 
 ### Emergency `--console` mode removed
 
@@ -982,9 +1087,8 @@ The ArangoDB server process could be started in an interactive command-line
 mode (JavaScript REPL) with the `--console` option. This was primarily used
 for debugging purposes in the development of _arangod_.
 
-This feature has been removed and the `--console` startup option is obsolete now.
-It no longer has an effect but it is still recognized to avoid causing a fatal
-error on startup if you specify it.
+This feature has been removed together with the `--console` startup option.
+The option is no longer recognized and throws an error if set.
 
 ### Obsolete startup options
 
@@ -997,6 +1101,8 @@ specify them:
 - `--server.rest-server`: Can no longer be disabled, respectively Coordinators
   with `--database.auto-upgrade` enabled now disable the HTTP listener stack
   automatically.
+- `--server.threads`: Kept for compatibility with the ArangoDB Starter.
+  Use `--server.maximal-threads` to limit the number of scheduler threads.
 
 ### Deprecated startup options removed
 
@@ -1004,14 +1110,124 @@ The following startup options have been removed. They are no longer recognized
 and throw errors if set:
 
 - `--agency.pool-size`
+- `--arangosearch.commit-threads-idle`
+- `--arangosearch.consolidation-threads-idle`
 - `--arangosearch.threads`
 - `--arangosearch.threads-limit`
-- `--log.performance`
-- `--log.use-local-time`
-- `--log.use-microtime`
+- `--log` (use `--log.level` instead)
+- `--log.performance` (use `--log.level` instead)
+- `--log.use-local-time` (use `--log.time-format` instead)
+- `--log.use-microtime` (use `--log.time-format` instead)
 - `--network.protocol`
 - `--query.allow-collections-in-expressions`
 - `--rocksdb.exclusive-writes`
+- `--rocksdb.wal-archive-size-limit`
+
+### Obsolete and renamed startup options removed
+
+Startup options that have been obsolete for a long time, as well as the old
+names of startup options that have been renamed in earlier versions, have been
+removed from _arangod_. They are no longer recognized and throw errors if set.
+Remove them from your configuration files and scripts. If an option has been
+renamed, use the new name instead.
+
+| Removed option | Replacement |
+|:---------------|:------------|
+| `--check-version` | `--database.check-version` |
+| `--database.disable-query-tracking` | `--query.tracking` (inverted meaning) |
+| `--database.extended-names-databases` | `--database.extended-names` |
+| `--database.query-cache-max-results` | `--query.cache-entries` |
+| `--database.query-cache-mode` | `--query.cache-mode` |
+| `--log.escape` | `--log.escape-control-chars` |
+| `--log.tty` | `--log.foreground-tty` |
+| `--rocksdb.delayed_write_rate` | `--rocksdb.delayed-write-rate` |
+| `--scheduler.threads` | `--server.maximal-threads` |
+| `--server.backlog-size` | `--tcp.backlog-size` |
+| `--server.cafile` | `--tls.cafile` |
+| `--server.keep-alive-timeout` | `--http.keep-alive-timeout` |
+| `--server.keyfile` | `--tls.keyfile` |
+| `--server.reuse-address` | `--tcp.reuse-address` |
+| `--server.ssl-cache` | `--tls.session-cache` |
+| `--server.ssl-cipher-list` | `--tls.cipher-list` |
+| `--server.ssl-options` | `--tls.options` |
+| `--server.ssl-protocol` | `--tls.protocol` |
+| `--temp-path` | `--temp.path` |
+| `--upgrade` | `--database.auto-upgrade` |
+
+The following removed options have no replacement:
+
+- `--cluster.agency-prefix`
+- `--cluster.arangod-path`
+- `--cluster.coordinator-config`
+- `--cluster.data-path`
+- `--cluster.dbserver-config`
+- `--cluster.disable-dispatcher-frontend`
+- `--cluster.disable-dispatcher-kickstarter`
+- `--cluster.log-path`
+- `--cluster.my-id`
+- `--cluster.my-local-info`
+- `--cluster.password`
+- `--cluster.username`
+- `--database.check-30-revisions`
+- `--database.force-sync-properties`
+- `--database.index-threads`
+- `--database.maximal-journal-size`
+- `--database.old-system-collections`
+- `--database.replication-applier`
+- `--database.revision-cache-chunk-size`
+- `--database.revision-cache-target-size`
+- `--database.throw-collection-not-loaded-error`
+- `--frontend.proxy-request-check`
+- `--frontend.trusted-proxy`
+- `--frontend.version-check`
+- `--http.allow-method-override`
+- `--http.hide-product-header`
+- `--javascript.endpoints-blacklist`
+- `--javascript.endpoints-whitelist`
+- `--javascript.environment-variables-blacklist`
+- `--javascript.environment-variables-whitelist`
+- `--javascript.files-whitelist`
+- `--javascript.startup-options-blacklist`
+- `--javascript.startup-options-whitelist`
+- `--log.application`
+- `--log.content-filter`
+- `--log.facility`
+- `--log.source-filter`
+- `--no-server`
+- `--nonce.size`
+- `--query.enable-debug-apis`
+- `--query.parallelize-gather-writes`
+- `--rocksdb.edge-cache`
+- `--rocksdb.enabled`
+- `--rocksdb.use-range-delete-in-wal`
+- `--server.allow-method-override`
+- `--server.authenticate-system-only`
+- `--server.check-max-memory-mappings`
+- `--server.disable-authentication-unix-sockets`
+- `--server.disable-authentication`
+- `--server.disable-replication-applier`
+- `--server.disable-statistics`
+- `--server.flush-interval`
+- `--server.foxx-queues-poll-interval`
+- `--server.foxx-queues`
+- `--server.hide-product-header`
+- `--server.local-authentication`
+- `--server.max-number-detached-threads`
+- `--ttl.only-loaded-collection`
+- `--wal.allow-oversize-entries`
+- `--wal.directory`
+- `--wal.flush-timeout`
+- `--wal.historic-logfiles`
+- `--wal.ignore-logfile-errors`
+- `--wal.ignore-recovery-errors`
+- `--wal.logfile-size`
+- `--wal.open-logfiles`
+- `--wal.reserve-logfiles`
+- `--wal.slots`
+- `--wal.sync-interval`
+- `--wal.throttle-wait`
+- `--wal.throttle-when-pending`
+- `--wal.use-mlock`
 
 ### Read write metrics option renamed
 
@@ -1044,9 +1260,28 @@ unmaintained.
 The following startup options have been removed from all client-tools.
 They are no longer recognized and throw errors if set:
 
-- `--log.performance`
-- `--log.use-local-time`
-- `--log.use-microtime`
+- `--log` (use `--log.level` instead)
+- `--log.performance` (use `--log.level` instead)
+- `--log.use-local-time` (use `--log.time-format` instead)
+- `--log.use-microtime` (use `--log.time-format` instead)
+
+The following long-obsolete or deprecated startup options have been removed
+from _arangodump_ and _arangorestore_. They are no longer recognized and throw
+errors if set:
+
+- _arangodump_: `--envelope`, `--tick-start`, `--tick-end`
+- _arangorestore_: `--envelope`, `--recycle-ids`,
+  `--default-number-of-shards` (use `--number-of-shards` instead),
+  `--default-replication-factor` (use `--replication-factor` instead)
+
+The following old names of renamed startup options have been removed. Use the
+new names instead:
+
+| Client tool | Removed option | Replacement |
+|:------------|:---------------|:------------|
+| _arangodump_ | `--use-experimental-dump` | `--parallel-dump` |
+| _arangoexport_ | `--query` | `--custom-query` |
+| _arangoexport_ | `--query-max-runtime` | `--custom-query-max-runtime` |
 
 ### `--ssl.protocol` renamed
 

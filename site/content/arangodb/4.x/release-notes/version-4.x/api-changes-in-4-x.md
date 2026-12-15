@@ -80,6 +80,12 @@ index type. These aliases have now been removed. Affected endpoints:
 - `GET /_api/engine`: The aliases are no longer listed in the `supports.indexes`
   and `supports.aliases.indexes` arrays.
 
+#### `geo1` and `geo2` index types rejected
+
+Attempting to create an index of the legacy `geo1` or `geo2` type via the
+`POST /_api/index` endpoint now fails with an HTTP `400 Bad Request` error and
+the error number `10` (`ERROR_BAD_PARAMETER`). Use the `geo` index type instead.
+
 #### Unsupported HTTP methods disallowed
 
 The following endpoints could previously be called using any HTTP method of
@@ -142,6 +148,18 @@ The `GET /_api/version` endpoint no longer includes the `mode` sub-attribute
 under `details` when requesting the detailed version information. This is
 due to the removal of the emergency console (`arangod --console`) and the
 V8 JavaScript engine in general from the server-side.
+
+The `version` attribute is now always included in the response. Previously, it
+was omitted for user accounts without administrative access if the
+`--server.harden` startup option was enabled.
+
+The `details` object has two new attributes about the vector search library:
+
+- `faiss-simd-level` (string): The level of SIMD instructions that FAISS uses,
+  like `AVX2`, `AVX512`, or `ARM_NEON`.
+- `faiss-simd-dynamic-dispatch` (string): Whether FAISS selects the SIMD level
+  at runtime based on the CPU capabilities (`"true"`) or uses the level it was
+  compiled for (`"false"`).
 
 #### Status API
 
@@ -206,6 +224,43 @@ with an HTTP `403 Forbidden` error and the error number `11`
 
 Reference the data sources by their names instead, like
 `/_api/collection/coll` or `/_api/view/myView`.
+
+#### New error codes
+
+The following error codes have been added:
+
+- `1564` (`ERROR_QUERY_OBJECT_EXPECTED`): Raised as a warning if the operand of
+  the [object spread syntax](../../aql/operators.md#object-spread-syntax) in AQL
+  is not an object, like `{ ...42 }`.
+- `1596` (`ERROR_QUERY_MATCH_EXCLUDED_ATTRIBUTE`): Raised as a warning if a
+  query accesses an attribute that a projection of the experimental
+  [`MATCH` operation](../../aql/high-level-operations/match.md) excludes.
+
+#### Collection name required in document API paths
+
+The document API endpoints for creating, replacing, and updating documents
+no longer accept the collection name in a `collection` query parameter, which
+was an undocumented legacy form. Specify the collection name in the path
+instead, like `POST /_api/document/{collection}`:
+
+- `POST /_api/document?collection={collection}` fails with an HTTP
+  `400 Bad Request` error and the error number `1204`
+  (`ERROR_ARANGO_COLLECTION_PARAMETER_MISSING`).
+- `PUT /_api/document?collection={collection}` and
+  `PATCH /_api/document?collection={collection}` fail with an HTTP
+  `400 Bad Request` error and the error number `400`
+  (`ERROR_HTTP_BAD_PARAMETER`).
+
+#### SmartGraph edge collections require `distributeShardsLike`
+
+Creating an edge collection with `isSmart` set to `true` via the
+`POST /_api/collection` endpoint now requires the `distributeShardsLike`
+attribute to be set to the name of a SmartGraph node collection. Otherwise,
+the request fails with an HTTP `400 Bad Request` error and the error number
+`10` (`ERROR_BAD_PARAMETER`).
+
+This doesn't affect the creation of SmartGraphs and their collections via the
+[Graph API](../../develop/http-api/graphs/named-graphs.md) (`/_api/gharial`).
 
 ### Privilege changes
 
@@ -280,6 +335,15 @@ fails with an HTTP `403 Forbidden` error and the error number `1004`
 (`ERROR_ARANGO_READ_ONLY`).
 
 ### Endpoint return value changes
+
+#### `replicationFactor` reported by single servers
+
+The endpoints of the collections API that return the collection properties,
+like `GET /_api/collection/{collection-name}/properties`, now include the
+`replicationFactor` attribute in single server deployments, too. Previously,
+it was only reported in cluster deployments, or for SatelliteCollections and
+the collections of SmartGraphs and EnterpriseGraphs on single servers.
+The attribute has no effect on single servers.
 
 #### Foxx master removed from server status
 

@@ -150,7 +150,7 @@ Examples:
 ```aql
 -[:knows * 1..3]->
 -[p:knows * 2..2]-
-<-[p:knows|follows * 0..2]-
+<-[p:knows|follows * 1..2]-
 ```
 
 If `min` and `max` are equal, like `* 2..2`, the pattern follows exactly this
@@ -356,9 +356,14 @@ the path variable of a [graph traversal](../graph-queries/traversals.md).
 
 Note the following about variable-length edge patterns:
 
-- `min` and `max` need to be non-negative integers, and `min` cannot be greater
+- `min` and `max` need to be positive integers, and `min` cannot be greater
   than `max`. You can use bind parameters and constant expressions.
-  A `min` of `0` includes the start node itself as a match with an empty path.
+  A `min` of `0` is not supported and raises a parse error
+  (*zero-hop variable-length relationships are not supported*).
+- A pattern with `* 1..1` is treated like an edge pattern without `* min..max`.
+  Its variable holds the edge document rather than a path, and an edge that
+  connects a node to itself (a self-loop) is only matched once for the
+  any-direction pattern `-[ ]-`.
 - You cannot specify attribute values, `WHERE` conditions, or projections for
   variable-length edge patterns. This is not supported by design: the variable
   holds a path rather than an edge, so a condition like `WHERE p.weight > 0.5`
@@ -480,6 +485,12 @@ MATCH path = (a:persons { _key: "eve" }) -[:knows]-> (b:persons) -[:knows]-> (c:
 Path variables also work with variable-length edge patterns. The path then
 includes the nodes and edges of all segments.
 
+You cannot refer to a path variable in a `WHERE` condition of its own pattern,
+like `MATCH path = (a:persons WHERE LENGTH(path.edges) > 1) -[:knows]-> (b:persons)`.
+Such queries raise a parse error (*MATCH path variable '...' cannot be
+referenced in its own pattern WHERE expression*). Use a `FILTER` operation after
+the `MATCH` operation instead.
+
 ### Reuse variables
 
 A node pattern with a variable name and a label, like `(v:persons)`, declares
@@ -547,7 +558,9 @@ Edge variables always need to be new. Using an edge variable name that is
 already defined raises a parse error.
 
 Note that variable names cannot be the same as the collection names that you
-use as labels, like `(persons:persons)`.
+use as labels, like `(persons:persons)`. Labels need to be names of collections
+and not of variables or Views. Node patterns need document collections as labels
+and edge patterns edge collections. Otherwise, the query fails with an error.
 
 ### Match multiple patterns
 

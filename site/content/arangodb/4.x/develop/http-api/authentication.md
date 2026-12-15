@@ -117,7 +117,8 @@ You can set the JWT secrets on server startup in one of the following ways:
 
 A JWT secret can be one of the following:
 
-- A shared secret with a length of up to 64 bytes. Tokens are signed via HMAC
+- A shared secret with a length of 32 to 64 bytes (up to 64 bytes before
+  v4.0.0). Tokens are signed via HMAC
   with SHA-256 (`HS256`). Everyone who knows the secret can both verify and sign
   tokens.
 - From v3.12.8 onward, a private key for the P-256 elliptic curve in PEM format.
@@ -283,6 +284,7 @@ paths:
         The lifetime for the token is controlled by the `--server.session-timeout`
         startup option, unless you specify a different lifetime with the
         `expiryTime` attribute.
+      x-rbac-access: public
       requestBody:
         content:
           application/json:
@@ -470,6 +472,12 @@ paths:
         Creating access tokens is not possible if the server is in read-only
         mode, unless you authenticate with a [superuser JWT](#jwt-superuser-tokens)
         (introduced in v3.12.11).
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:WriteMeta
+          resource: "db:user:{user}"
       parameters:
         - name: user
           in: path
@@ -756,6 +764,12 @@ paths:
         to the `_system` database if you want to list the access tokens for a
         different user. You can always list your own access tokens,
         regardless of database access levels.
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:user:{user}"
       parameters:
         - name: user
           in: path
@@ -948,6 +962,12 @@ paths:
         Deleting access tokens is not possible if the server is in read-only
         mode, unless you authenticate with a [superuser JWT](#jwt-superuser-tokens)
         (introduced in v3.12.11).
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:WriteMeta
+          resource: "db:user:{user}"
       parameters:
         - name: user
           in: path
@@ -1117,6 +1137,13 @@ paths:
       operationId: getServerJwtSecretHashes
       description: |
         Get the SHA-256 hashes of the currently loaded JWT secrets.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -1198,6 +1225,7 @@ paths:
 
         This endpoint requires a [superuser JWT](#jwt-superuser-tokens). User accounts,
         including `root`, are not sufficient.
+      x-rbac-predefined-roles: []
       responses:
         '200':
           description: |

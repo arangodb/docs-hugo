@@ -250,6 +250,8 @@ To determine if or at which position a value is included in an **array**, see th
   is contained in `text`, and `false` otherwise. With `returnIndex` set to `true`,
   the position of the first occurrence of `search` within `text` is returned 
   (starting at offset 0), or `-1` if it is not contained.
+  If `text` or `search` is not a string, `null` is returned and a warning is
+  raised.
 
 **Examples**
 

@@ -37,6 +37,13 @@ paths:
       description: |
         Create a new user. The user account you authenticate with needs `rw`
         access to the `_system` database.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Create
+          resource: "db:user:<user>"
       parameters:
         - name: database-name
           in: path
@@ -131,6 +138,12 @@ paths:
         access levels for databases and collections. You can replace your own
         user data, or you need `rw` access to the `_system` database to replace
         the data of other users.
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:WriteMeta
+          resource: "db:user:{user}"
       parameters:
         - name: database-name
           in: path
@@ -225,6 +238,12 @@ paths:
         Partially modifies the data of an existing user. You can update your own
         user data, or you need `rw` access to the `_system` database to update
         the data of other users.
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:WriteMeta
+          resource: "db:user:{user}"
       parameters:
         - name: database-name
           in: path
@@ -317,6 +336,12 @@ paths:
 
         The user account you authenticate with needs `rw` access to the
         `_system` database.
+      x-rbac-predefined-roles:
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:Drop
+          resource: "db:user:{user}"
       parameters:
         - name: database-name
           in: path
@@ -383,6 +408,15 @@ paths:
         Fetches data about the specified user. You can fetch your own user data,
         or you need `rw` access to the `_system` database to fetch the data of
         other users.
+      x-rbac-predefined-roles:
+        - coredb-reader: Only your own user account
+        - coredb-developer: Only your own user account
+        - coredb-admin
+        - tenant-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:user:{user}"
+          if: unless it is your own user
       parameters:
         - name: database-name
           in: path
@@ -457,6 +491,14 @@ paths:
         - `active`: Whether the user account is able to log in to the database system.
         - `extra`: A JSON object with extra user information. It is used by the web
           interface to store graph viewer settings and saved queries.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminReadUsers
+        - action: db:Read
+          resource: "db:user:<user>"
       parameters:
         - name: database-name
           in: path
@@ -502,6 +544,11 @@ logJsonResponse(response);
 
 ## Manage permissions
 
+If [role-based access control (RBAC)](../../../../contextual-data-platform/access-control/rbac.md)
+is enabled, you cannot manage permissions using access levels with the following
+endpoints. With RBAC, user permissions are managed by assigning roles to grant
+actions and scoping them to resources, such as databases and collections.
+
 ### Set a user's database access level
 
 ```openapi
@@ -513,6 +560,12 @@ paths:
         Sets the database access levels for the database `dbname` of user `user`.
         The user account you authenticate with needs `rw` access to the `_system`
         database.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       requestBody:
         content:
           application/json:
@@ -569,6 +622,8 @@ paths:
           description: |
             The user account you authenticate with lacks `rw` access to the
             `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
       tags:
         - Users
 ```
@@ -605,6 +660,12 @@ paths:
         Sets the collection access level for the `collection` in the database `dbname`
         for user `user`. The user account you authenticate with needs `rw` access
         to the `_system` database.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       requestBody:
         content:
           application/json:
@@ -667,6 +728,8 @@ paths:
           description: |
             The user account you authenticate with lacks `rw` access to the
             `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
       tags:
         - Users
 ```
@@ -710,6 +773,12 @@ paths:
 
         You need `rw` access to the `_system`
         database in order to execute this action.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
@@ -743,6 +812,9 @@ paths:
           description: |
             If the JSON representation is malformed or mandatory data is missing
             from the request.
+        '403':
+          description: |
+            Returned if RBAC is enabled and access levels are therefore not used.
       tags:
         - Users
 ```
@@ -783,6 +855,12 @@ paths:
 
         You need `rw` access to the `_system`
         database in order to execute this action.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
@@ -822,6 +900,9 @@ paths:
         '400':
           description: |
             If there was an error
+        '403':
+          description: |
+            Returned if RBAC is enabled and access levels are therefore not used.
       tags:
         - Users
 ```
@@ -883,6 +964,12 @@ paths:
         The access levels are `rw`, `ro`, and `none`. Databases and collections
         without an explicitly set access level are reported as `undefined` in
         the full result, in which case the wildcard access level (`*`) applies.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
@@ -921,6 +1008,8 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
         '404':
           description: |
             The specified user does not exist.
@@ -981,6 +1070,12 @@ paths:
 
         You can fetch your own access level, or you need `rw` access to the
         `_system` database to fetch the access levels of other users.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
@@ -1017,6 +1112,8 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
       tags:
         - Users
 ```
@@ -1054,6 +1151,12 @@ paths:
 
         You can fetch your own access level, or you need `rw` access to the
         `_system` database to fetch the access levels of other users.
+
+        In the Arango Contextual Data Platform with role-based access control
+        (RBAC) enabled, this endpoint is not available and returns an error, as
+        permissions are then managed with [role assignments](../../../../contextual-data-platform/access-control/rbac.md)
+        instead of access levels.
+      x-rbac-predefined-roles: []
       parameters:
         - name: database-name
           in: path
@@ -1097,6 +1200,8 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+            Also returned if RBAC is enabled and access levels are therefore
+            not used.
       tags:
         - Users
 ```

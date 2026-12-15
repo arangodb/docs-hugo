@@ -215,6 +215,12 @@ The service handles token renewal automatically for long-running imports.
 Read-only endpoints (`GET /v1/jobs` and `GET /v1/jobs/{job_id}`) validate the
 token without renewing it.
 
+If role-based access control (RBAC) is enabled, you need the `ai-developer`
+role to import files and recluster partitions, and the `ai-user` role is enough
+to read the status of import jobs. The scope of your role assignment needs to
+cover the database that the Importer is installed for. See
+[Role-based access control for the Importer](rbac.md).
+
 {{< info >}}
 **Field names are lowerCamelCase over HTTP.** This reference uses the
 protobuf field names, such as `partition_id` or `job_id`. The REST gateway
@@ -230,10 +236,13 @@ These status codes apply to the immediate HTTP response of an API call:
 |-----------|------|
 | Missing or malformed `Authorization` header | `401` |
 | Token rejected | `401` |
+| Token close to expiry and cannot be renewed (ArangoDB RBAC disabled) | `401` |
 | Database access denied after auth | `403` |
+| RBAC enabled and your role doesn't grant the action on the database | `403` |
 | Invalid `rag_mode`, `partition_id`, vector params, or missing `file_name` | `400` |
 | Unexpected server fault | `500` |
 | `POST /v1/recluster` while the import lock is held | `503` |
+| The authentication or authorization service of the platform cannot be reached | `503` |
 
 Many **business** failures (busy importer, multi-file validation) return
 `HTTP 200` with `"success": false` in the JSON body. See
@@ -317,6 +326,8 @@ are on the [Import endpoints](import-endpoints.md#call-sequence) page.
   limits, and which of them are configurable.
 - [**Error Handling**](error-handling.md): Troubleshooting, known
   limitations, and error markers in job status messages.
+- [**RBAC**](rbac.md): The roles and scopes you need, and the permissions that
+  each endpoint checks.
 
 For the full machine-readable API, see the
 [GraphRAG Importer API Reference](https://apiref.arango.ai/#graphrag_importer).
