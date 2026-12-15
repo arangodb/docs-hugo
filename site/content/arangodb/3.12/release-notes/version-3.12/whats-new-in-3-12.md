@@ -2408,6 +2408,47 @@ added:
 |:------|:------------|
 | `arangodb_rbac_request_duration` | Duration of requests to the external RBAC authorization service in microseconds. |
 
+---
+
+<small>Introduced in: v3.12.15</small>
+
+ArangoDB caches the permissions it receives from the external RBAC service.
+This reduces the number of requests to the service and thus the latency of
+requests to ArangoDB if RBAC is enabled. Every Coordinator and single server
+has a cache of its own. The following startup options have been added to
+configure the cache:
+
+- `--server.rbac-cache`:
+  Whether to cache the permissions received from the external RBAC service.
+  The default is `true`. If you set it to `false`, the server asks the
+  external RBAC service for every permission check.
+
+- `--server.rbac-cache-item-lifetime`:
+  The time (in seconds) for which a permission is cached. The default is `60`
+  and the value needs to be greater than `0`. Permissions that are still in use
+  are refreshed in the background before they expire.
+
+  Changes to permissions, such as revoking a role from a user, take up to this
+  amount of time longer to become effective in ArangoDB. A higher value reduces
+  the number of requests to the external RBAC service, whereas a lower value
+  lets changes take effect sooner.
+
+- `--server.rbac-cache-max-items`:
+  The maximum number of permissions that are cached at the same time.
+  The default is `1000000`. A cached permission is a decision for one
+  combination of access token, action, and resource, and it needs roughly the
+  size of the access token in memory.
+
+  When the cache is full, cached permissions are not replaced to make room for
+  new ones. Permissions that are not cached are requested from the external
+  RBAC service for every permission check, until cached permissions expire and
+  free up space in the cache.
+
+Setting any of these options has no effect and logs a warning if
+`--server.external-rbac-service` is not set. The same applies to
+`--server.rbac-cache-item-lifetime` and `--server.rbac-cache-max-items` if
+`--server.rbac-cache` is `false`.
+
 ### Memory limits for decompressing request bodies
 
 <small>Introduced in: v3.12.13</small>
