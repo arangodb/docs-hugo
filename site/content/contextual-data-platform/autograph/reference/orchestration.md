@@ -179,13 +179,14 @@ response body is unchanged.
 
 ### Telling the three `409` responses apart
 
-All three share the status code. The `message` and `error_type` of the response
-distinguish them, and each calls for a different reaction:
+All three share the status code. The `errorCode`, the `message`, and the
+`error_type` of the response distinguish them, and each calls for a different
+reaction:
 
 | Condition | How to recognize it | What it means | What to do |
 |-----------|---------------------|---------------|------------|
 | **Already in progress** | The message names the running operation and its `orchestration_id` (`OrchestrationInProgressError`), or a running document delete or project deletion. When another orchestration is running, the response has `errorCode: PROJECT_WRITE_LOCKED` and identifies the run in `errorDetails.holder`, see [Refused starts](error-handling.md#refused-starts). | Another operation is running | Wait and send the request again. The message tells you whether the running operation is still making progress, see below. |
-| **Nothing to orchestrate** | The message reads `Nothing to orchestrate: …` and lists the categories that are already built | Every eligible category is already in the knowledge graph, and `file_ids` was omitted or empty | **Do not retry.** This is a successful steady state. Check [Project Overview](project-operations.md#project-overview) if you expected work. |
+| **Nothing to orchestrate** | `errorCode: NOTHING_TO_ORCHESTRATE`. The message reads `Nothing to orchestrate: …` and lists the categories that are already built | Every eligible category is already in the knowledge graph, and `file_ids` was omitted or empty | **Do not retry.** This is a successful steady state. Check [Project Overview](project-operations.md#project-overview) if you expected work. |
 | **No matching `file_ids`** | `NoMatchingFilesError`, with `unmatched_file_ids` and a `reasons` map in the error details | You sent `file_ids` and **none** of them is in any strategized cluster within the requested categories, so the run would import nothing | Fix the IDs using `reasons`, see the table below. |
 
 A request that matches **some** of its `file_ids` is not rejected. The unmatched
@@ -463,7 +464,7 @@ finished cancellation.
 - Partitions that finished before the stop are in the knowledge graph and count
   as built. The rest are not. Send `POST /v1/orchestrate` again with the same
   request body to build only the remaining partitions. If every partition is
-  built, the request returns `409` with `Nothing to orchestrate`.
+  built, the request returns `409` with `errorCode: NOTHING_TO_ORCHESTRATE`.
 
 ### HTTP Example
 
@@ -530,7 +531,7 @@ match. Parts that are `pending` or `succeeded` are only in `counts`.
 | `clusterId` | string | The cluster the part covers, the `cluster_id` of the [strategies](rag-strategizer.md#retrieve-rag-strategies). |
 | `status` | string | `running`, `restarting`, `split`, or `failed`. |
 | `phase` | string | Only when `running`: `queued`, `parsing`, `chunking`, `extracting`, `merging`, `clustering`, `community_reports`, `importing`, `indexing`, or `verifying`. A VectorRAG part skips the phases from `extracting` to `community_reports`. |
-| `startedAt` | string | When the part was first started. |
+| `startedAt` | string | When the part was first tried, even if the Importer refused that start. |
 | `finishedAt` | string | Only when `failed`: when the part was given up. |
 | `itemsDone` | integer | Only when `running` in `extracting`, `community_reports`, or `importing`: how far the phase is. |
 | `itemsTotal` | integer | With `itemsDone`: the total of the phase. |
@@ -608,7 +609,7 @@ kept. A run that is not picked up within 3 hours ends `failed` with
   and try again. On `POST /v1/orchestrate` the same status code covers two more
   conditions, see
   [Telling the three `409` responses apart](#telling-the-three-409-responses-apart).
-- **`POST /v1/orchestrate` returns `409` with "Nothing to orchestrate".** Every
+- **`POST /v1/orchestrate` returns `409` with `NOTHING_TO_ORCHESTRATE`.** Every
   category that has strategies is already in the knowledge graph. This is the
   expected steady state when you re-run without new data, so do not retry.
   Check `knowledge_graph.new_categories` in

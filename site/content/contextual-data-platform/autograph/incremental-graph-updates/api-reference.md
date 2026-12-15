@@ -713,7 +713,7 @@ because it bypasses the filter that otherwise only builds partitions that are
 not in the `{project}_kg` knowledge graph yet. Sending `categories` alone does
 not bypass that filter, so it skips exactly the partitions that your addition or
 replacement touched. If nothing else is stale, the request is rejected with a
-`409` and a `Nothing to orchestrate` message, see
+`409` and `errorCode: NOTHING_TO_ORCHESTRATE`, see
 [Telling the three `409` responses apart](../reference/orchestration.md#telling-the-three-409-responses-apart).
 
 ### Response

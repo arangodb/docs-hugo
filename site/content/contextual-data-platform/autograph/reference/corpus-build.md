@@ -218,7 +218,8 @@ read: files whose text no longer fits into the working space of the build
   `error_code: FILE_PARSER_PARTIAL_FAILURE`.
 - If **no** file can be read, the build **fails** with
   `error_code: FILE_PARSER_NO_SUCCESS`, and `message` names the files and the
-  reasons.
+  reasons. For each reason, it names at most five files, then
+  `... and N more file(s)`.
 
 `message` names at most five skipped files, then counts the rest:
 
@@ -356,7 +357,7 @@ in these counters.
 |------|--------|---------|------------|
 | `UNKNOWN_ERROR` | `failed` | The service could not classify the failure. This is the fallback for any unrecognized error. | Read `error` and `message` and quote them in a support ticket. |
 | `FILE_PARSER_PARTIAL_FAILURE` | `completed` | Some files were skipped, or a category could not be analyzed. See [Document parsing](#document-parsing). | `message` names up to five skipped files. The [operations list](job-progress.md#files) reports every skipped file with its error code, and the categories that could not be analyzed. Fix or re-upload those files, then build their category again with `incremental: true`. |
-| `FILE_PARSER_NO_SUCCESS` | `failed` | **No** file could be read, so there was nothing to embed. | `message` names the files and the reasons. Check that the documents contain extractable text and are not corrupt or password-protected. |
+| `FILE_PARSER_NO_SUCCESS` | `failed` | **No** file could be read, so there was nothing to embed. | `message` names the files and the reasons, at most five files per reason. The [operations list](job-progress.md#files) reports every file. Check that the documents contain extractable text and are not corrupt or password-protected. |
 | `FILE_PARSER_TIMEOUT` | `failed` | The File Parser did not finish within 8 hours by default, counted from when the files were sent to it or from the last resume after a restart. The batch was not cancelled and may still complete on the parser side. | Retry the build. The build can also continue on its own after the next restart of the AutoGraph service. If it recurs, the corpus is probably too slow to parse, for example because it is mostly scanned material. |
 | `SERVICE_RESTARTED` | `failed` | The AutoGraph service restarted and the build could not be resumed. See [After a service restart](#after-a-service-restart). | Start the build again. |
 | `FPS_RECOVERY_FAILED` | `failed` | After a restart, the work that the File Parser had already done could not be used. | Start the build again. |

@@ -83,6 +83,9 @@ project is running, `errorCode` is `PROJECT_WRITE_LOCKED`, and
 | [`POST /v1/rag-strategizer/analyze`](rag-strategizer.md#trigger-rag-strategizer) | A corpus build or a strategy generation run |
 | [`POST /v1/orchestrate`](orchestration.md#trigger-orchestration) | A knowledge graph build |
 
+A `409` from `POST /v1/orchestrate` when there is nothing left to build has
+`errorCode: NOTHING_TO_ORCHESTRATE` and no `errorDetails`, see
+[Two outcomes that are not failures](#two-outcomes-that-are-not-failures).
 Other `409` causes, such as a running graph mutation, a document delete, or a
 project deletion, have no `errorCode` and no `holder`. `errorDetails` can also
 be missing in the short moment after the running operation started and before
@@ -91,8 +94,9 @@ it saved its record. Send the request again later in both cases.
 ### Two outcomes that are not failures
 
 - **`202`** means accepted, not finished. Poll the matching status endpoint.
-- **`409` from `POST /v1/orchestrate`** with a message that reads
-  `Nothing to orchestrate: …` means the knowledge graph is already up to date.
+- **`409` from `POST /v1/orchestrate`** with
+  `errorCode: NOTHING_TO_ORCHESTRATE` means the knowledge graph is already up
+  to date.
   Do not retry. Check
   [Project Overview](project-operations.md#project-overview) if you expected
   work to be pending.
