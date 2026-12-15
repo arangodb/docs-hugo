@@ -566,7 +566,7 @@ API version prefix in the URL path use `v1`, and requests with the
 The `v1` API is the same as `v0`, except for the endpoints that have been
 removed and the behavior changes described in this section and in
 [API Changes in ArangoDB 4.x](api-changes-in-4-x.md#http-api).
-ArangoDB 3.12 serves `v1` in addition to `v0` from v3.12.15 onward, so that you
+ArangoDB 3.12 serves `v1` in addition to `v0` from v3.12.16 onward, so that you
 can test your client code with the `/_arango/v1` prefix before you upgrade.
 See [HTTP API versioning](../../develop/http-api/api-versioning.md) for details.
 
