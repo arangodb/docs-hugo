@@ -40,6 +40,7 @@ ArangoDB [Integrations](integrations/_index.md) for popular frameworks and tools
 - [Apache Spark](integrations/arangodb-datasource-for-apache-spark.md)
 - [Apache Kafka](integrations/kafka-connect-arangodb-sink-connector/_index.md)
 - [TinkerPop Provider](integrations/arangodb-tinkerpop-provider.md)
+- [Nodecode CLI](integrations/nodecode.md)
 
 ## Adapters
 
