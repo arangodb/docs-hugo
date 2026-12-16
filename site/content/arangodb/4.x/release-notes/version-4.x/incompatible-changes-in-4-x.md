@@ -395,17 +395,6 @@ The `endpointType` reported by the
 [`GET /_arango/experimental/_admin/activities` endpoint](../../develop/http-api/monitoring/activities.md)
 can no longer be `UNIX`.
 
-## MD5 password hashes no longer supported
-
-Support for MD5 as the hash method for the passwords of user accounts has been
-removed. SHA-256 has been the default for many years. If the password of a user
-account is stored as an MD5 hash, logging in with the password is rejected and
-the server logs a warning.
-
-The SHA-1 and SHA-224 hash methods are still supported for stored passwords, but
-the server logs a warning if they are used. They will be removed in a future
-version.
-
 ## AQL
 
 ### Duplicate attribute names in object literals
