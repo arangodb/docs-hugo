@@ -206,13 +206,27 @@ Use `openssl s_client` to see what the server presents and negotiates:
 openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief </dev/null
 ```
 
+With the default settings and an ECDSA certificate as described above, the
+output looks like this:
+
 ```
+Connecting to 192.0.2.10
+CONNECTION ESTABLISHED
 Protocol version: TLSv1.3
 Ciphersuite: TLS_AES_256_GCM_SHA384
 Peer certificate: CN=db1.example.com
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
 Verification: OK
-Negotiated TLS1.3 group: X25519MLKEM768
+Peer Temp Key: ECDH, prime256v1, 256 bits
+DONE
 ```
+
+- `Verification: OK` means that the certificate is valid for the host name and
+  issued by the CA of `ca.crt`.
+- `Peer Temp Key` shows the key exchange, which uses the P-256 curve by default
+  (`--tls.ecdh-curve prime256v1`). For a post-quantum key exchange, see
+  [Post-quantum encryption](#post-quantum-encryption).
 
 ## Cluster deployments
 
@@ -240,7 +254,9 @@ use [`--network.verify-hosts`](../../components/arangodb-server/options.md#--net
 and set the `SSL_CERT_FILE` environment variable to the path of `ca.crt` when
 starting the servers. The servers don't use the CA certificates of the operating
 system for this. The certificates then need to list the addresses that the
-servers advertise with `--cluster.my-address`.
+servers advertise with `--cluster.my-address`. The option doesn't apply to the
+communication with the Agency. The servers don't verify the certificates of the
+Agents.
 
 ### With the Starter
 
@@ -282,13 +298,17 @@ expiration date of a keyfile with:
 openssl x509 -in server.pem -noout -enddate
 ```
 
+```
+notAfter=Dec 16 14:32:30 2027 GMT
+```
+
 You can replace certificates without a restart:
 
 1. Create the new keyfile as described in [Create certificates](#create-certificates).
    If you change the CA, make sure clients trust the new CA before you continue.
 2. Replace the keyfile at the same path. Write it to a temporary file in the
    same directory first and then move it, so that the server never reads a
-   partially written file:
+   partially written file. In a cluster, replace the keyfile on every machine:
    ```bash
    install -m 600 new-server.pem /srv/arangodb/tls/server.pem.new
    mv /srv/arangodb/tls/server.pem.new /srv/arangodb/tls/server.pem
@@ -298,13 +318,19 @@ You can replace certificates without a restart:
    endpoint. It requires a [superuser JWT](../../develop/http-api/authentication.md#jwt-superuser-tokens),
    so the server needs to be started with a JWT secret, for example, with
    `--server.jwt-secret-keyfile`. The secret must be at least 32 bytes long.
-   You can create the JWT from the secret with the Starter, for example:
+   
+   You can create a superuser JWT from the secret with the Starter. The
+   following example passes it to cURL via the standard input, so that it
+   doesn't show up in the process list, and lets it expire after 5 minutes:
    ```bash
-   curl --cacert ca.crt -X POST https://db1.example.com:8529/_admin/server/tls \
-     -H "$(arangodb auth header --auth.jwt-secret=/srv/arangodb/jwt-secret)"
+   arangodb auth header --auth.jwt-secret=/srv/arangodb/jwt-secret --auth.exp=5m |
+   curl --cacert ca.crt -X POST https://db1.example.com:8529/_admin/server/tls -H @-
    ```
    The response contains the SHA-256 hashes of the loaded files, which you can
    compare to `sha256sum /srv/arangodb/tls/server.pem`.
+
+   The reload only applies to the server that you call. In a cluster, call the
+   endpoint on every server, including the Agents.
 4. Check the certificate that new connections get with `openssl s_client` as
    described in [Check the connection](#check-the-connection). The first
    connection after the reload may still get the old certificate, so connect
@@ -316,15 +342,34 @@ is unavailable during the restart. In a cluster, restart the servers one after
 another.
 
 The reload applies to the keyfile, the keyfiles for SNI, and the CA file of
-`--tls.cafile`. Existing connections keep using the old certificate. In a
-cluster, repeat the steps for every server.
-
-This also works for deployments with the Starter, as it passes the path of the
-keyfile on to the servers. The Starter itself only reads the keyfile for its
-own API at startup.
+`--tls.cafile`. Existing connections keep using the old certificate.
 
 Changes to the `--tls.*` startup options and to the OpenSSL configuration file
 require a restart.
+
+### Certificates in Starter deployments
+
+The procedure for rotating certificates is the same for deployments with the
+Starter. You don't need to stop the Starters or change their options:
+
+- The Starter passes the path of `--ssl.keyfile` on to the servers. Replace the
+  keyfile at this path on every machine. The Starter doesn't copy keyfiles
+  between machines.
+- Create the JWT with the secret file of `--auth.jwt-secret` and call the reload
+  endpoint on every server. With the default ports of the Starter, these are
+  `8529` (Coordinator), `8530` (DB-Server), and `8531` (Agent, only on the
+  machines that run one):
+  ```bash
+  for port in 8529 8530 8531; do
+    arangodb auth header --auth.jwt-secret=/srv/arangodb/jwt-secret --auth.exp=5m |
+    curl --cacert ca.crt -X POST https://db1.example.com:$port/_admin/server/tls -H @-
+  done
+  ```
+
+The Starter also uses the keyfile for its own API (port `8528` by default), but
+only reads it at startup. Its API keeps using the old certificate until you
+restart the Starter. This doesn't affect the cluster, as the Starters don't
+verify each other's certificates.
 
 ## Post-quantum encryption
 
@@ -336,14 +381,15 @@ secret for many years should already use a post-quantum key exchange today.
 Signatures only need to be secure at the time of the handshake.
 
 ArangoDB uses OpenSSL 3.5 or later, which supports the post-quantum key exchange
-**ML-KEM** and the post-quantum signature algorithm **ML-DSA**.
+**ML-KEM** and the post-quantum signature algorithm **ML-DSA**. The server logs
+its OpenSSL version at startup.
 
 ### Hybrid key exchange with X25519MLKEM768
 
 The group **X25519MLKEM768** combines the classic X25519 with ML-KEM-768. The
 connection stays secure as long as one of the two is unbroken. Most current
 clients offer it by default, including web browsers, curl with OpenSSL 3.5 or
-later, Node.js 24, Go 1.24 or later, and Python with OpenSSL 3.5 or later.
+later, Node.js 24.5 or later, Go 1.24 or later, and Python with OpenSSL 3.5 or later.
 
 By default, the server only accepts the P-256 curve for the key exchange
 (`--tls.ecdh-curve prime256v1`). Set the option to an empty string to let
@@ -364,11 +410,24 @@ Clients without post-quantum support can still connect with X25519 or P-256.
 Check which group a client negotiates with:
 
 ```bash
-openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief </dev/null 2>&1 | grep group
+openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief </dev/null
 ```
 
+With a client that supports X25519MLKEM768, like `openssl` 3.5 or later, the
+output contains `Negotiated TLS1.3 group: X25519MLKEM768` instead of the
+`Peer Temp Key` of the [default settings](#check-the-connection):
+
 ```
+Connecting to 192.0.2.10
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Peer certificate: CN=db1.example.com
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
+Verification: OK
 Negotiated TLS1.3 group: X25519MLKEM768
+DONE
 ```
 
 With the Starter, an empty value (`--args.all.tls.ecdh-curve=`) is not passed
@@ -449,25 +508,42 @@ configuration file instead:
    setting contains a typo, the server silently uses the defaults instead.
    Therefore, always check the result as described in the next step.
 
-4. Check that the server accepts ML-KEM-1024 and rejects X25519MLKEM768:
+4. Check that the server accepts ML-KEM-1024:
 
    ```bash
    openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief \
      -groups MLKEM1024 </dev/null
-   # Negotiated TLS1.3 group: MLKEM1024
-
-   openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief \
-     -groups X25519MLKEM768 </dev/null
-   # ... tls alert handshake failure ...
    ```
 
-   Check the cipher suite in the same way. The server should reject
-   `TLS_AES_128_GCM_SHA256`:
+   ```
+   Connecting to 192.0.2.10
+   CONNECTION ESTABLISHED
+   Protocol version: TLSv1.3
+   Ciphersuite: TLS_AES_256_GCM_SHA384
+   Peer certificate: CN=db1.example.com
+   Hash used: UNDEF
+   Signature type: mldsa87
+   Verification: OK
+   Negotiated TLS1.3 group: MLKEM1024
+   DONE
+   ```
+
+   Then check that the server rejects other groups and cipher suites, for
+   example, X25519MLKEM768 and `TLS_AES_128_GCM_SHA256`:
 
    ```bash
    openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief \
+     -groups X25519MLKEM768 </dev/null
+
+   openssl s_client -connect db1.example.com:8529 -CAfile ca.crt -brief \
      -groups MLKEM1024 -ciphersuites TLS_AES_128_GCM_SHA256 </dev/null
-   # ... tls alert handshake failure ...
+   ```
+
+   Both connections need to fail with a handshake failure:
+
+   ```
+   Connecting to 192.0.2.10
+   ...:error:0A000410:SSL routines:ssl3_read_bytes:tls alert handshake failure:...:SSL alert number 40
    ```
 
 Only clients that support ML-DSA-87 signatures and offer `MLKEM1024` can
@@ -477,7 +553,7 @@ connect. Most clients don't do so by default:
 |:-------|:--------|
 | curl (OpenSSL 3.5 or later) | `curl --curves MLKEM1024 --cacert ca.crt ...` |
 | _arangosh_ and other client tools | Start them with the same `OPENSSL_CONF` |
-| JavaScript driver (Node.js 24) | `agentOptions: { connect: { ca, ecdhCurve: "MLKEM1024" } }` |
+| JavaScript driver (Node.js 24.5 or later) | `agentOptions: { connect: { ca, ecdhCurve: "MLKEM1024" } }` |
 | Python driver | Run the application with an `OPENSSL_CONF` file that sets `Groups = MLKEM1024` |
 | Go driver | Not supported, Go's TLS library doesn't support ML-DSA certificates |
 | Web browsers | Not supported, so the web interface is not reachable |
@@ -500,7 +576,8 @@ The log shows the reason, for example:
 - `Unknown curve name`: `--tls.ecdh-curve` is set to a group that is not a
   classic elliptic curve, see [Post-quantum encryption](#post-quantum-encryption).
 - `cannot read key from ...` and `cannot create SSL context`: the keyfile
-  doesn't contain a private key, or the key is protected by a passphrase.
+  doesn't contain a private key, the private key doesn't belong to the
+  certificate, or the key is protected by a passphrase.
 
 With the official Docker images, the server is started once to initialize the
 database when the container starts for the first time. If the server fails to
@@ -519,6 +596,11 @@ not in the SAN of the certificate. Check the SAN with:
 openssl x509 -in server.pem -noout -ext subjectAltName
 ```
 
+```
+X509v3 Subject Alternative Name:
+    DNS:db1.example.com, DNS:localhost, IP Address:127.0.0.1
+```
+
 If clients only trust the root CA, the keyfile must also contain the
 intermediate CA certificates.
 
@@ -529,8 +611,9 @@ that Python requires. Create the certificates as described in
 [Create certificates](#create-certificates).
 
 **The handshake fails with `handshake_failure`**\
-Check whether the private key in the keyfile belongs to the certificate. The
-server starts even if it doesn't, but then every handshake fails:
+Check whether the private key in the keyfile belongs to the certificate. If the
+key has a different type than the certificate, like an RSA key with an ECDSA
+certificate, the server starts, but every handshake fails:
 
 ```bash
 [ "$(openssl x509 -in server.pem -noout -pubkey)" = "$(openssl pkey -in server.pem -pubout)" ] \
