@@ -2,14 +2,14 @@
 
   - name: "4.x"
     version: "4.0.0-beta.1"
-    alias: "devel"
+    alias: "stable"
     deprecated: false
-    inDevelopment: true
+    inDevelopment: false
     allowedAPIVersions: [v1, experimental]
 
   - name: "3.12"
     version: "3.12.15"
-    alias: "stable"
+    alias: "3.12"
     deprecated: false
     inDevelopment: false
     allowedAPIVersions: [v0, experimental] # TODO: Add "v1" again when enabled

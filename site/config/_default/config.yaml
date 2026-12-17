@@ -34,11 +34,11 @@ module:
       # - "! arangodb/4.x/*"
         - "! images/**"
 
-    - source: content/arangodb/3.12
+    - source: content/arangodb/4.x
       target: content/arangodb/stable
 
-    - source: content/arangodb/4.x
-      target: content/arangodb/devel
+   #- source: content/arangodb/5.x
+   #  target: content/arangodb/devel
 
 markup:
   highlight:
