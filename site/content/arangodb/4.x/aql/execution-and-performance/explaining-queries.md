@@ -228,10 +228,12 @@ require("@arangodb/aql/explainer").debugDump("/tmp/query-debug-info", query);
 Entitled users can send the generated file to the Arango support to facilitate 
 reproduction and debugging.
 
+{{< comment >}} TODO: Not available in the web interface of ArangoDB 4.0
 {{< tip >}}
 You can also create debug packages using the web interface, see
 [Query debug packages](../../operations/troubleshooting/query-debug-packages.md).
 {{< /tip >}}
+{{< /comment >}}
 
 If a query contains bind parameters, you need to specify them along with the query
 string:

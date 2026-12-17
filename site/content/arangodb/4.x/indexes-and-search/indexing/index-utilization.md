@@ -39,7 +39,7 @@ unsure about whether using an index will violate the policy, it will not make us
 ## Troubleshooting
 
 When in doubt about whether and which indexes will be used for executing a given AQL query,
-click the **Explain** button in the web interface in the **Queries** view or use
+click the **Explain** button in the **Query Editor** of the web interface or use
 the `explain()` method for the statement as follows (from the ArangoShell):
 
 ```js

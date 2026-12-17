@@ -118,7 +118,7 @@ ArangoDB as opaque strings when they store or use them locally.
 ## View interfaces
 
 The following sections show examples of how you can use the APIs of ArangoDB and
-the official drivers, as well as the ArangoDB Shell and the built-in web interface,
+the official drivers, as well as the ArangoDB Shell and the web interface,
 to perform common operations related to Views. For less common operations
 and other drivers, see the corresponding reference documentation.
 
@@ -134,7 +134,7 @@ configuration:
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Click **Views** in the main navigation.
+1. In the sidebar, click **Management** and then **Views**.
 2. Click the **Add view** button.
 3. Enter a **Name** for the View that isn't already used by a collection or View.
 4. Select the **Type** for the View.
@@ -243,7 +243,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that contains the desired View.
-2. Click **Views** in the main navigation.
+2. In the sidebar, click **Management** and then **Views**.
 3. Click the name or row of the desired View.
 {{< /tab >}}
 
@@ -360,7 +360,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that contains the desired View.
-2. Click **Views** in the main navigation.
+2. In the sidebar, click **Management** and then **Views**.
 3. Click the name or row of the desired View.
 {{< /tab >}}
 
@@ -485,7 +485,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that contains the desired View.
-2. Click **Views** in the main navigation.
+2. In the sidebar, click **Management** and then **Views**.
 3. Click the name or row of the desired View.
 4. Adjust the configuration using the form or the JSON editor.
 5. Click the **Save view** button.
@@ -668,7 +668,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that contains the desired View.
-2. Click **Views** in the main navigation.
+2. In the sidebar, click **Management** and then **Views**.
 3. Click the name or row of the desired View.
 4. Click the **Delete** button and confirm the deletion.
 {{< /tab >}}

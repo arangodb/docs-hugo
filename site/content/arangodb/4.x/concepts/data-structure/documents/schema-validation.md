@@ -17,7 +17,7 @@ and `_to` are ignored by the schema validation.
 
 The following sections show examples of how you can configure the
 schema validation for collections using the APIs of ArangoDB and
-the official drivers, as well as the ArangoDB Shell and the built-in web interface.
+the official drivers, as well as the ArangoDB Shell and the web interface.
 
 ### Enable schema validation for a collection
 
@@ -38,7 +38,7 @@ See [Schema validation properties](#schema-validation-properties) for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](../databases.md#set-the-database-context)
    that contains the desired collection.
-2. Click **Collections** in the main navigation.
+2. In the sidebar, click **Management** and then **Collections**.
 3. Click the name or row of the desired collection.
 4. Go to the **Schema** tab.
 5. Enter the desired JSON Schema. Example:
@@ -248,7 +248,7 @@ To remove an existing schema from a collection, set a `schema` value of either
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](../databases.md#set-the-database-context)
    that contains the desired collection.
-2. Click **Collections** in the main navigation.
+2. In the sidebar, click **Management** and then **Collections**.
 3. Click the name or row of the desired collection.
 4. Go to the **Schema** tab.
 5. You can temporarily disable the document validation by setting the validation

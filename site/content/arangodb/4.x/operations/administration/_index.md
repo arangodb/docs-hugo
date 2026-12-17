@@ -10,14 +10,11 @@ description: >-
 
 Deployments of ArangoDB servers can be managed with the following tools:
 
-{{< comment >}} TODO: new link/description
 - [**Web interface**](../../components/web-interface/_index.md):
-  [arangod](../../components/arangodb-server/_index.md) serves a graphical web interface to
-  be accessed with a browser via the server port. It provides basic and advanced
+  A graphical user interface to be accessed with a browser. It runs as a
+  separate container next to the server and connects to a single server or
+  one of the Coordinators of a cluster. It provides basic and advanced
   functionality to interact with the server and its data.
-  
-  TODO: In case of a cluster, the web interface can be reached via any of the Coordinators. What about other deployment modes?
-{{< /comment >}}
 
 - **ArangoDB Shell**: [arangosh](../../components/tools/arangodb-shell/_index.md) is a V8 shell to
   interact with any local or remote ArangoDB server through a JavaScript
@@ -27,7 +24,7 @@ Deployments of ArangoDB servers can be managed with the following tools:
 
 - **HTTP API**: _arangod_ has an [HTTP interface](../../develop/http-api/_index.md) through
   which it can be fully managed. The official client tools including _arangosh_ and
-  the Web interface talk to this bare metal interface. It is also relevant for
+  the web interface talk to this bare metal interface. It is also relevant for
   [driver](../../../../ecosystem/drivers/_index.md) developers.
 
 - [**ArangoDB Starter**](../../components/tools/arangodb-starter/_index.md): This deployment tool

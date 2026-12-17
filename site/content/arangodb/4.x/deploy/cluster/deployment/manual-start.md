@@ -137,8 +137,10 @@ Upon registering with the _Agency_ during startup the Cluster will assign an _ID
 to every server. The generated _ID_ will be printed out to the log or can be accessed
 via the HTTP API by calling `http://server-address/_admin/server/id`.
 
-You have now launched an ArangoDB Cluster and can contact its _Coordinators_ (and
-their corresponding web interface) at the endpoint `http://127.0.0.1:7001` and `http://127.0.0.1:7002`.
+You have now launched an ArangoDB Cluster and can contact its _Coordinators_
+at the endpoint `http://127.0.0.1:7001` and `http://127.0.0.1:7002`.
+To use the web interface, point it to one of the Coordinators, see
+[Run the web interface](../../../components/web-interface/run-the-web-interface.md#run-the-web-interface-for-a-cluster).
 
 ## Multiple Machines
 

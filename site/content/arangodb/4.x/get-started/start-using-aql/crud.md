@@ -13,16 +13,16 @@ collection. You can [manage collections](../../concepts/data-structure/collectio
 via different interfaces including the web interface, _arangosh_, or a driver.
 It is not possible to do so with AQL, however.
 
-1. In the web interface, click **Collections** in the main navigation.
+1. In the sidebar of the web interface, click **Management** and then **Collections**.
 2. Click the **Add Collection** button.
 3. Enter `Characters` as the **Name**.
 4. Leave the **Type** set to the default value of **Document**.
 5. Click the **Create** button.
 
-The new collection should appear in the list. Next, click **Queries** in the
-main navigation. To create the first document for the collection with AQL,
-use the following AQL query, which you can paste into the query textbox and
-run by clicking the **Execute** button:
+The new collection should appear in the list. Next, click **Query Editor** in the
+sidebar and then **New query**. To create the first document for the collection
+with AQL, use the following AQL query, which you can paste into the query
+textbox and run by clicking the **Run query** button:
 
 ```aql
 INSERT {
@@ -66,9 +66,9 @@ FOR d IN @data
 The `FOR` loop iterates over `@data`, which is a placeholder in the query for
 binding the list of characters in JSON format.
 
-In the web interface, there is a tab called **Bind Variables** on the right-hand
-side of the query editor. When you enter a placeholder like `@data` in the editor,
-a row appears in the **Bind Variables** tab to specify the value for the placeholder.
+In the web interface, there is a **Bind variables & Options** panel in the
+top-right corner of the Query Editor. When you enter a placeholder like `@data`
+in the editor, a field appears in the panel to specify the value for the placeholder.
 Paste the following text into the field for the `data` bind variable:
 
 ```json

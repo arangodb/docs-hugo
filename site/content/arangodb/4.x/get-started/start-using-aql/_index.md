@@ -14,28 +14,27 @@ which makes for an interesting mix of data to work with.
 
 There is no need to import the data before you start. It is provided as part
 of the AQL queries in this tutorial. You can interact with ArangoDB using its
-built-in web interface to manage collections and execute the queries with ease,
-but you may also use a different interface.
+[web interface](../../components/web-interface/_index.md) to manage collections
+and execute the queries with ease, but you may also use a different interface.
 
 ## How to run AQL queries
 
 {{< tabs "interfaces" >}}
 
-{{< comment >}}
 {{< tab "Web interface" >}}
-ArangoDB's web interface has a **Queries** section for
+The web interface has a **Query Editor** for
 [executing AQL queries](../../aql/how-to-invoke-aql/with-the-web-interface.md).
 
 1. If necessary, [switch to the database](../../concepts/data-structure/databases.md#set-the-database-context)
    that you want to run queries in.
-2. Click **Queries** in the main navigation.
-3. Enter an AQL query in the code editor, e.g. `RETURN CONCAT("Hello, ", @name)`.
-4. Specify any needed bind parameters in the panel on the right-hand side on the
-   **Bind Variables** tab, e.g. set `name` to a value of `AQL`.
-5. Optionally set query options on the **Options** tab.
-6. Click the **Execute** button or press {{< kbd "Ctrl Return" >}} respectively {{< kbd "Cmd Return" >}}.
+2. Click **Query Editor** in the sidebar.
+3. Click **New query** and enter an AQL query in the code editor, e.g.
+   `RETURN CONCAT("Hello, ", @name)`.
+4. Specify any needed bind parameters in the **Bind variables & Options** panel
+   in the top-right corner, e.g. set `name` to a value of `AQL`.
+5. Optionally set query options on the **Options** tab of the panel.
+6. Click the **Run query** button or press {{< kbd "Ctrl E" >}} respectively {{< kbd "Cmd E" >}}.
 {{< /tab >}}
-{{< /comment >}}
 
 {{< tab "arangosh" >}}
 You can run AQL queries from the ArangoDB Shell ([arangosh](../../components/tools/arangodb-shell/_index.md))

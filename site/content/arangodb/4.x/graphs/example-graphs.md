@@ -8,14 +8,17 @@ description: >-
 ArangoDB comes with a set of easy-to-understand graphs for demonstration
 purposes.
 
-- In the web interface, navigate to the **Graphs** section, click **Add Graph**,
-  go to the **Examples** tab, and click the **Create** button of one of the listed graphs.
+- In the web interface, click **Management** in the sidebar and then **Graphs**,
+  click **Add Graph**, go to the **Examples** tab, and click the **Create**
+  button of one of the listed graphs.
 
 - In _arangosh_, run `require("@arangodb/graph-examples/example-graph").loadGraph("<name>");`
   with `<name>` substituted by the name of an example graph listed below.
 
-You can visually explore the created graphs in the
-Graph viewer of the web interface. <!-- TODO: new link/description -->
+You can visually explore the created graphs in the Graph Viewer of the
+[web interface](../components/web-interface/_index.md). Click
+**Management** in the sidebar and then **Graphs**, and click the name of a graph
+to open it.
 
 You can take a look at the script that creates the example graphs on
 [GitHub](https://github.com/arangodb/arangodb/blob/devel/js/common/modules/%40arangodb/graph-examples/example-graph.js)

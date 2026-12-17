@@ -77,7 +77,7 @@ The names and data types differ in some of the drivers.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](../databases.md#set-the-database-context)
    that contains the desired collection.
-2. Click **Collections** in the main navigation.
+2. In the sidebar, click **Management** and then **Collections**.
 3. Click the name or row of the desired collection.
 4. Go to the **Computed Values** tab.
 5. Edit the configuration in JSON format. Example:

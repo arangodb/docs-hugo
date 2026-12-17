@@ -119,7 +119,7 @@ ArangoSearch stores data in database-specific directories underneath the
 ## Database interfaces
 
 The following sections show examples of how you can use the APIs of ArangoDB and
-the official drivers, as well as the ArangoDB Shell and the built-in web interface,
+the official drivers, as well as the ArangoDB Shell and the web interface,
 to perform common operations related to databases. For less common operations
 and other drivers, see the corresponding reference documentation.
 
@@ -140,11 +140,11 @@ not switch the database later and continue operating in another.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. If you are logged in, click the name of the current database or the swap icon
-   in the top-right corner.
-2. Select a database from the dropdown list. It only lists databases you have at
+1. When you log in, select the database to work with.
+2. To switch to another database later, click the database selector at the top
+   of the sidebar.
+3. Select a database from the list. It only lists databases you have at
    least read access to.
-3. Click **Select DB**.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
@@ -254,11 +254,10 @@ a database is created. The creation of a database can therefore take a moment.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Switch to the `_system` database.
-2. Click **Databases** in the main navigation.
-3. Click **Add database**.
-4. Set a **Name** and optionally configuration options.
-5. Click **Create**.
+1. In the sidebar, click **Databases** in the **Admin** section.
+2. Click **Add database**.
+3. Set a **Name** and optionally configuration options.
+4. Click **Create**.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
@@ -336,9 +335,8 @@ in the _python-arango_ documentation for details.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Switch to the `_system` database.
-2. Click **Databases** in the main navigation.
-3. Click the name or the row of the database.
+1. In the sidebar, click **Databases** in the **Admin** section.
+2. Click the name or the row of the database.
 
 To switch to the desired database, see [Set the database context](#set-the-database-context).
 {{< /tab >}}
@@ -427,9 +425,8 @@ in the _python-arango_ documentation for details.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Switch to the `_system` database.
-2. Click **Databases** in the main navigation.
-3. All databases are listed, given that no **Filters** are applied.
+1. In the sidebar, click **Databases** in the **Admin** section.
+2. All databases are listed, given that no **Filters** are applied.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
@@ -511,10 +508,9 @@ in the _python-arango_ documentation for details.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Switch to the `_system` database.
-2. Click **Databases** in the main navigation.
-3. Click the name or the row of the database you want to delete.
-4. Click the **Delete** button and confirm the deletion.
+1. In the sidebar, click **Databases** in the **Admin** section.
+2. Click the name or the row of the database you want to delete.
+3. Click the **Delete** button and confirm the deletion.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}

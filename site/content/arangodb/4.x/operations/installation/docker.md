@@ -84,6 +84,21 @@ docker run -it --rm --network arangodb-net arangodb/client-tools:4.0.0 \
   arangosh --server.endpoint http://arangodb-instance:8529
 ```
 
+## Running the web interface
+
+The web interface is provided as the separate `arangodb/arangodb-ui` image.
+Run it in the same network as the server and point it to the server by its
+container name:
+
+```
+docker run -d --name arangodb-ui --network arangodb-net -p 8080:8080 \
+  -e ARANGO_URL=http://arangodb-instance:8529 arangodb/arangodb-ui:latest
+```
+
+Then open `http://localhost:8080/` in your browser. See
+[Run the web interface](../../components/web-interface/run-the-web-interface.md)
+for details.
+
 ## Exposing the port to the outside world
 
 If you want to expose the port to the outside world, run:

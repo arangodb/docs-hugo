@@ -15,7 +15,9 @@ drivers, and the server's HTTP API.
 ### Web Interface
 
 The easiest way to get started with ArangoDB is to use the
-web interface. <!-- TODO: new link/description -->
+[web interface](../components/web-interface/_index.md). It runs as a separate
+container next to the server, see
+[Run the web interface](../components/web-interface/run-the-web-interface.md).
 
 The web interface lets you perform all essential actions like creating
 collections, viewing documents, and running queries. You can also view graphs

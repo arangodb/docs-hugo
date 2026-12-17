@@ -30,9 +30,9 @@ FOR place IN places
   RETURN GEO_POINT(NEW.coordinates[1], NEW.coordinates[0])
 ```
 
-The last line of the query returns the locations as GeoJSON Points to make the
-web interface render a map with markers to give you a visualization of where
-the filming locations are. Note that the coordinate order is longitude, than
+The last line of the query returns the locations as GeoJSON Points so that the
+Query Editor of the web interface can render a map with markers in the **Geo**
+view mode to give you a visualization of where the filming locations are. Note that the coordinate order is longitude, than
 latitude with GeoJSON, whereas the dataset uses latitude, longitude.
  
 ## Geospatial index
@@ -41,7 +41,7 @@ To query based on coordinates, a [geo index](../../indexes-and-search/indexing/w
 is required. It determines which fields contain the latitude and longitude
 values.
 
-1. Click **Collections** in the main navigation.
+1. In the sidebar, click **Management** and then **Collections**.
 2. Click the name or row of the **Locations** collection.
 3. Switch to the **Indexes** tab at the top.
 4. Click the **Add Index** button.

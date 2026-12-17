@@ -514,16 +514,17 @@ without using the vector index.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. In the **Collections** section, click the name or row of the desired collection.
-2. Go to the **Indexes** tab.
-3. Click **Add index**.
-4. Select **Vector** as the **Type**.
-5. Enter the name of the attribute that holds the vector embeddings into **Field**.
-6. Optionally give the index a user-defined **Name**.
-7. Optionally define **Extra stored values** you want to filter on or use to cover projections.
-8. Set the parameters for the vector index. See [Vector index properties](#vector-index-properties)
+1. In the sidebar, click **Management** and then **Collections**.
+2. Click the name or row of the desired collection.
+3. Go to the **Indexes** tab.
+4. Click **Add index**.
+5. Select **Vector** as the **Type**.
+6. Enter the name of the attribute that holds the vector embeddings into **Field**.
+7. Optionally give the index a user-defined **Name**.
+8. Optionally define **Extra stored values** you want to filter on or use to cover projections.
+9. Set the parameters for the vector index. See [Vector index properties](#vector-index-properties)
    under `params`. Optionally adjust the index options such as **Sparse**.
-9. Click **Create**.
+10. Click **Create**.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}

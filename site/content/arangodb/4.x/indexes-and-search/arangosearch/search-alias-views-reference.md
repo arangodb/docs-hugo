@@ -30,14 +30,14 @@ A `search-alias` View stores no data of its own, see the
 [Architecture overview of ArangoSearch](architecture.md).
 
 Inverted indexes can be managed as follows:
-- in the web interface, in the **Collections** section, in the **Indexes** tab
-  of a collection
+- in the web interface, in the **Indexes** tab of a collection
+  (click **Management** and then **Collections** in the sidebar)
 - via the [Indexes HTTP API](../../develop/http-api/indexes/inverted.md)
 - through the [JavaScript API](../indexing/working-with-indexes/_index.md#creating-an-index)
   with `<collection>.ensureIndex()`
 
 Views can be managed as follows:
-- in the web interface, in the **Views** section
+- in the web interface (click **Management** and then **Views** in the sidebar)
 - via the [Views HTTP API](../../develop/http-api/views/_index.md)
 - through the [JavaScript API](../../develop/javascript-api/@arangodb/db-object.md#views)
 
@@ -52,8 +52,8 @@ introduction to Views and how to search them.
 You can create and manage a `search-alias` View through the web interface.
 To get started, follow the steps outlined below.
 
-1. In the web interface, go to the left sidebar menu and select
-   the **Views** entry.
+1. In the sidebar of the web interface, click **Management** and then
+   **Views**.
 2. To add a new View, click **Add View**.
 3. Fill in the required fields:
    - For **Name**, enter a name for the View.

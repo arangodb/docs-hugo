@@ -40,7 +40,6 @@ aliases:
   - ../develop/transactions/javascript-transactions # 3.12 -> 4.x
   - ../develop/http-api/transactions/javascript-transactions # 3.12 -> 4.x
   - ../develop/http-api/monitoring/statistics # 3.12 -> 4.x
-  - ../components/web-interface # 3.12 -> 4.x
   - ../components/web-interface/cluster # 3.12 -> 4.x
   - ../components/web-interface/collections # 3.12 -> 4.x
   - ../components/web-interface/dashboard # 3.12 -> 4.x
@@ -128,8 +127,10 @@ detailed information about breaking changes before upgrading.
   replaced by new web interfaces that run separately from the database core:
 
   - If you use the Arango Contextual Data Platform, there is a new, integrated
-    web interface also known as the platform UI.
-  - If you use ArangoDB standalone, there is a new web interface you can run
+    [web interface](../../../contextual-data-platform/web-interface/_index.md)
+    also known as the platform UI.
+  - If you use ArangoDB standalone, there is a new
+    [web interface](../components/web-interface/_index.md) you can run
     alongside the server also known as the core UI.
 
 - **JavaScript Transactions**:\

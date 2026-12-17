@@ -196,7 +196,7 @@ factor is `1`, which means no replication.
 ## Collection interfaces
 
 The following sections show examples of how you can use the APIs of ArangoDB and
-the official drivers, as well as the ArangoDB Shell and the built-in web interface,
+the official drivers, as well as the ArangoDB Shell and the web interface,
 to perform common operations related to collections. For less common operations
 and other drivers, see the corresponding reference documentation.
 
@@ -205,7 +205,7 @@ and other drivers, see the corresponding reference documentation.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Click **Collections** in the main navigation.
+1. In the sidebar, click **Management** and then **Collections**.
 2. Click **Add collection**.
 3. Set a **Name** and optionally configuration options.
 4. Click **Create**.
@@ -291,7 +291,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that contains the desired collection.
-2. Click **Collections** in the main navigation.
+2. In the sidebar, click **Management** and then **Collections**.
 3. Click the name or row of the desired collection.
 {{< /tab >}}
 
@@ -381,7 +381,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that you want to list the collection of.
-2. Click **Collections** in the main navigation.
+2. In the sidebar, click **Management** and then **Collections**.
 3. All collections are listed, given that no **Filters** are applied and you
    have at least read access for all collections.
 {{< /tab >}}
@@ -472,7 +472,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that contains the desired collection.
-2. Click **Collections** in the main navigation.
+2. In the sidebar, click **Management** and then **Collections**.
 3. Click the name or row of the desired collection.
 4. The properties are listed in the **Info**, **Computed Values**, and
    **Schema** tabs.
@@ -563,7 +563,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that contains the desired collection.
-2. Click **Collections** in the main navigation.
+2. In the sidebar, click **Management** and then **Collections**.
 3. Click the name or row of the desired collection.
 4. The properties you can change are listed in the **Settings**,
    **Computed Values**, and **Schema** tabs.
@@ -670,7 +670,7 @@ in the _python-arango_ documentation for details.
 {{< tab "Web interface" >}}
 1. If necessary, [switch to the database](databases.md#set-the-database-context)
    that contains the desired collection.
-2. Click **Collections** in the main navigation.
+2. In the sidebar, click **Management** and then **Collections**.
 3. Click the name or row of the desired collection.
 4. Go to the **Settings** tab.
 5. Click the **Delete** button and confirm the deletion.

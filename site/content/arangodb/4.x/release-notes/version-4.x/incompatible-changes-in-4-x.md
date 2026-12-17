@@ -90,9 +90,13 @@ The old web interface served by _arangod_, also known as _Aardvark_, has been
 replaced by new web interfaces that run separately from the database core:
 
 - If you use the Arango Contextual Data Platform, there is a new, integrated
-  web interface also known as the platform UI.
-- If you use ArangoDB standalone, there is a new web interface you can run
-  alongside the server also known as the core UI.
+  [web interface](../../../../contextual-data-platform/web-interface/_index.md)
+  also known as the platform UI.
+- If you use ArangoDB standalone, there is a new
+  [web interface](../../components/web-interface/_index.md) you can run
+  alongside the server also known as the core UI. It is provided as the
+  `arangodb/arangodb-ui` container image, see
+  [Run the web interface](../../components/web-interface/run-the-web-interface.md).
 
 The following startup options related to the old web interface have been removed:
 

@@ -256,7 +256,7 @@ following naming constraints are not violated:
 ## Document interfaces
 
 The following sections show examples of how you can use the APIs of ArangoDB and
-the official drivers, as well as the ArangoDB shell and the built-in web interface,
+the official drivers, as well as the ArangoDB shell and the web interface,
 to perform common operations related to documents. For less common operations
 and other drivers, see the corresponding reference documentation.
 
@@ -265,7 +265,7 @@ and other drivers, see the corresponding reference documentation.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Click **Collections** in the main navigation.
+1. In the sidebar, click **Management** and then **Collections**.
 2. Click the name or row of the desired collection.
 3. Go to the **Content** tab.
 4. Click the plus icon on the right-hand side.
@@ -275,7 +275,7 @@ and other drivers, see the corresponding reference documentation.
 
 You can also create documents with AQL queries using the
 [`INSERT` operation](../../../aql/high-level-operations/insert.md)
-in the **Queries** section.
+in the **Query Editor**.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
@@ -469,7 +469,7 @@ in the _python-arango_ documentation for details.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Click **Collections** in the main navigation.
+1. In the sidebar, click **Management** and then **Collections**.
 2. Click the name or row of the desired collection.
 3. Go to the **Content** tab.
 4. You may click the filter icon to filter and sort by document attributes.
@@ -477,7 +477,7 @@ in the _python-arango_ documentation for details.
 
 You can also retrieve documents with AQL queries using the
 [`FOR` operation](../../../aql/high-level-operations/insert.md)
-in the **Queries** section.
+in the **Query Editor**.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
@@ -626,7 +626,7 @@ in the _python-arango_ documentation for details.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Click **Collections** in the main navigation.
+1. In the sidebar, click **Management** and then **Collections**.
 2. Click the name or row of the desired collection.
 3. Go to the **Content** tab.
 4. You may click the filter icon to filter and sort by document attributes.
@@ -636,7 +636,7 @@ in the _python-arango_ documentation for details.
 
 You can also partially modify documents with AQL queries using the
 [`UPDATE` operation](../../../aql/high-level-operations/update.md)
-in the **Queries** section.
+in the **Query Editor**.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
@@ -810,7 +810,7 @@ in the _python-arango_ documentation for details.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Click **Collections** in the main navigation.
+1. In the sidebar, click **Management** and then **Collections**.
 2. Click the name or row of the desired collection.
 3. Go to the **Content** tab.
 4. You may click the filter icon to filter and sort by document attributes.
@@ -820,7 +820,7 @@ in the _python-arango_ documentation for details.
 
 You can also set new content for documents with AQL queries using the
 [`REPLACE` operation](../../../aql/high-level-operations/replace.md)
-in the **Queries** section.
+in the **Query Editor**.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
@@ -994,7 +994,7 @@ in the _python-arango_ documentation for details.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Click **Collections** in the main navigation.
+1. In the sidebar, click **Management** and then **Collections**.
 2. Click the name or row of the desired collection.
 3. Go to the **Content** tab.
 4. You may click the filter icon to filter and sort by document attributes.
@@ -1005,7 +1005,7 @@ in the _python-arango_ documentation for details.
 
 You can also delete documents with AQL queries using the
 [`REMOVE` operation](../../../aql/high-level-operations/remove.md)
-in the **Queries** section.
+in the **Query Editor**.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}

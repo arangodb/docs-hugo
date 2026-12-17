@@ -821,17 +821,17 @@ using wildcard matching.
 {{< info >}}
 Literal backslashes require different amounts of escaping depending on the
 context:
-- `\` in bind variables (_Table_ view mode) in the web interface (automatically
+- `\` in bind variables (_Form_ mode) in the web interface (automatically
   escaped to `\\` unless the value is wrapped in double quotes and already
   escaped properly)
-- `\\` in bind variables (_JSON_ view mode) and queries in the web interface
+- `\\` in bind variables (_JSON_ mode) and queries in the web interface
 - `\\` in bind variables in _arangosh_
 - `\\\\` in queries in _arangosh_
 - Double the amount compared to _arangosh_ in shells that use backslashes for
 escaping (`\\\\` in bind variables and `\\\\\\\\` in queries)
 
 The AQL examples in this documentation use the escaping of the web interface,
-so you can paste them into its query editor and run them unchanged.
+so you can paste them into its Query Editor and run them unchanged.
 {{< /info >}}
 
 The `LIKE()` function cannot be accelerated by any sort of index. However,
@@ -2478,17 +2478,17 @@ however.
 {{< info >}}
 Literal backslashes require different amounts of escaping depending on the
 context:
-- `\` in bind variables (_Table_ view mode) in the web interface (automatically
+- `\` in bind variables (_Form_ mode) in the web interface (automatically
   escaped to `\\` unless the value is wrapped in double quotes and already
   escaped properly)
-- `\\` in bind variables (_JSON_ view mode) and queries in the web interface
+- `\\` in bind variables (_JSON_ mode) and queries in the web interface
 - `\\` in bind variables in _arangosh_
 - `\\\\` in queries in _arangosh_
 - Double the amount compared to _arangosh_ in shells that use backslashes for
 escaping (`\\\\` in bind variables and `\\\\\\\\` in queries)
 
 The AQL examples in this documentation use the escaping of the web interface,
-so you can paste them into its query editor and run them unchanged.
+so you can paste them into its Query Editor and run them unchanged.
 {{< /info >}}
 
 ### Groups and back references

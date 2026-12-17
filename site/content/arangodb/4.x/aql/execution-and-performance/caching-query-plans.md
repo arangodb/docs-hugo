@@ -21,9 +21,9 @@ plans to the cache. Otherwise, the plan cache is bypassed.
 {{< tabs "interfaces" >}}
 
 {{< tab "Web interface" >}}
-1. Click **Queries** in the main navigation.
+1. Click **Query Editor** in the sidebar.
 2. Enter an AQL query and specify the values for bind variables if necessary.
-3. Switch to the **Options** tab to access the query options.
+3. Switch to the **Options** tab of the **Bind variables & Options** panel.
 4. Expand the **Advanced** panel.
 5. Enable the **Use Plan Cache** option.
 {{< /tab >}}

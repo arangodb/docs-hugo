@@ -1011,10 +1011,10 @@ using wildcard matching.
 {{< info >}}
 Literal backlashes require different amounts of escaping depending on the
 context:
-- `\` in bind variables (_Table_ view mode) in the web interface (automatically
+- `\` in bind variables (_Form_ mode) in the web interface (automatically
   escaped to `\\` unless the value is wrapped in double quotes and already
   escaped properly)
-- `\\` in bind variables (_JSON_ view mode) and queries in the web interface
+- `\\` in bind variables (_JSON_ mode) and queries in the web interface
 - `\\` in bind variables in _arangosh_
 - `\\\\` in queries in _arangosh_
 - Double the amount compared to _arangosh_ in shells that use backslashes for

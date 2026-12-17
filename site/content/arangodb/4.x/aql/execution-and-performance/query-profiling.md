@@ -10,8 +10,8 @@ ArangoDB allows you to execute your query with special instrumentation code enab
 It provides you a query plan with detailed execution statistics.
 
 To use this in an interactive fashion on the shell you can use
-`db._profileQuery(..)` in _arangosh_. Alternatively, there is a button
-_Profile_ in the Query tab of the web interface.
+`db._profileQuery(..)` in _arangosh_. Alternatively, there is a
+**Profile** button in the Query Editor of the web interface.
 
 The printed execution plan then contains three additional columns:
 
@@ -55,7 +55,7 @@ it, does some processing and then outputs a certain number of output rows.
 Without any detailed insight into the query execution it is impossible to tell
 how many results each pipeline-block had to work on and how long this took.
 By executing the query with the query profiler (`db._profileQuery()` or via
-the _Profile_ button in the web interface) you can check exactly how much work
+the **Profile** button in the web interface) you can check exactly how much work
 each stage had to do.
 
 Without any indexes this query should have to perform the following operations:

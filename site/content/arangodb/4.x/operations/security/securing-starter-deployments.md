@@ -16,7 +16,9 @@ the _root_ user will be created with an _empty_ password.
 
 In order to the change the password of the _root_ user, you can:
 
-- Open the ArangoDB web interface and change the password from there. <!-- TODO: new link/description -->
+- Open the [web interface](../../components/web-interface/_index.md) and
+  change the password in the **Users** view of the **Management** menu while
+  the `_system` database is selected. See [Manage users in the web interface](../administration/user-management/_index.md#manage-users-in-the-web-interface).
 - Open _arangosh_ and use the [`users.replace()` function](../administration/user-management/in-arangosh.md#replace).
 
 In case you would like to automate the _root_ password change, you might use the 

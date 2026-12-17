@@ -344,11 +344,11 @@ aliases:
 
 ## Administration
 
-- **Web-based User Interface**: <!-- TODO: new link/description -->
-  Graphical UI for your browser to work with ArangoDB. It allows you to
-  view, create, and modify databases, collections, documents, graphs, etc.
-  You can also run, explain, and profile AQL queries. Includes a graph viewer
-  with WebGL support.
+- [**Web-based User Interface**](../components/web-interface/_index.md):
+  Graphical UI for your browser to work with ArangoDB that runs as a separate
+  container. It allows you to view, create, and modify databases, collections,
+  documents, graphs, etc. You can also run, explain, and profile AQL queries.
+  Includes a graph viewer with WebGL support.
 
 - **Cluster-friendly User Interface**:
   View the status of your cluster and its individual nodes, and move and

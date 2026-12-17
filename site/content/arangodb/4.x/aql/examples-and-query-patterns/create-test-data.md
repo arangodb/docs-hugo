@@ -11,7 +11,7 @@ We assume that there is already a collection to the hold documents called
 One of the easiest ways to fill a collection with test data is to use an AQL
 query that iterates over a range.
 
-Run the following AQL query e.g. from the _AQL Editor_ in the web interface
+Run the following AQL query e.g. from the **Query Editor** in the web interface
 to insert 1,000 documents into the collection:
 
 ```aql

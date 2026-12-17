@@ -17,7 +17,7 @@ more common way of communicating with the server is via a database
 A driver abstracts the complexity of the API away by providing a simple
 interface for your programming language or environment and handling things like
 authentication, connection pooling, asynchronous requests, and multi-part replies
-in the background. You can also use ArangoDB's web interface, <!-- TODO: new link/description -->
+in the background. You can also use ArangoDB's [web interface](../../components/web-interface/_index.md),
 the [arangosh](../../components/tools/arangodb-shell/_index.md) shell, or other tools.
 
 The API documentation is relevant for you in the following cases:
@@ -226,7 +226,7 @@ are included as the `x-rbac-predefined-roles` extension of the operation. It is
 a list of role names, where an item can also be an object that maps the role
 name to a remark, like `{"coredb-reader": "Only your own queries"}`.
 
-{{< comment >}} TODO: Swagger UI in new core UI?
+{{< comment >}} TODO: Swagger UI in new core UI? Rest API tab hidden for now (FE-1039)
 You can explore the API with the interactive **Swagger UI** using the
 [ArangoDB web interface](../../components/web-interface/_index.md).
 

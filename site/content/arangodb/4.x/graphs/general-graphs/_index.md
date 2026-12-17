@@ -19,10 +19,10 @@ module will handle it for you.
 
 ### Create a General Graph using the web interface
 
-The web interface (also called Web UI) allows you to easily create and manage
+The [web interface](../../components/web-interface/_index.md) allows you to easily create and manage
 General Graphs. To get started, follow the steps outlined below.
 
-1. In the web interface, navigate to the **Graphs** section.
+1. In the sidebar of the web interface, click **Management** and then **Graphs**.
 2. To add a new graph, click **Add Graph**.
 3. In the **Create Graph** dialog that appears, select the
    **GeneralGraph** tab.

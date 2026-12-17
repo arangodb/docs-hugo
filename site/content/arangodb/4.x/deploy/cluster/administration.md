@@ -202,8 +202,8 @@ Rebalancing might occur, amongst other scenarios, when:
 - There are changes in the number or size of data collections.
 
 A _shard_ can be moved from a _DB-Server_ to another, and the entire shard distribution
-can be rebalanced using the corresponding buttons in the web interface.
-<!-- TODO: New link / description -->
+can be rebalanced. In the [web interface](../../components/web-interface/_index.md),
+you can rebalance the shards in the **Distribution** tab of the **Dashboard**.
 
 You can also do any of the following by using the API:
 - Calculate the current cluster imbalance.
@@ -261,9 +261,11 @@ Firing up any _DB-Server_ from a clean data directory, while specifying any
 of the available Agency endpoints, integrates the new _DB-Server_ into the
 cluster.
 
-To distribute shards onto the new _DB-Server_, go to the **Distribution** tab
-in the **Cluster** page of the web interface and click the **Rebalance**
-button at the bottom of the **Shard distribution** section.
+To distribute shards onto the new _DB-Server_, click **Dashboard** in the
+sidebar of the web interface and go to the **Distribution** tab. In the
+**Shard rebalancing** section, enable **Move Leader Shards** and
+**Move Follower Shards** so that data is moved, not only leaders changed, and
+click **Rebalance**.
 
 The clean out process can be monitored using the following script,
 which periodically prints the amount of shards that still need to be moved.

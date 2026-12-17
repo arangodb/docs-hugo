@@ -45,7 +45,7 @@ you can run a query that combines joining and filtering to match up the right
 character documents, then use their `_id` attribute to insert an edge into an
 edge collection called `ChildOf`.
 
-1. Click **Collections** in the main navigation.
+1. In the sidebar, click **Management** and then **Collections**.
 2. Click the **Add collection** button.
 3. Enter `ChildOf` as the **Name**.
 4. Change the collection type to **Edge**.

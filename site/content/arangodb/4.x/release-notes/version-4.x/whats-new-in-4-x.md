@@ -461,6 +461,29 @@ error.
 The only supported values for the environment variable are `on` and `off`.
 The server refuses to start if you set it to a different value.
 
+## Web interface
+
+The web interface of ArangoDB is no longer served by the server. It is now
+provided as the separate `arangodb/arangodb-ui` container image that you run
+next to a single server or the Coordinators of a cluster, and it shares the
+look and feel of the web interface of the Arango Contextual Data Platform.
+
+As the web interface no longer runs inside the server, the server doesn't need
+to ship and execute its JavaScript code. Together with the removal of Foxx
+microservices, JavaScript Transactions, and user-defined AQL functions, this
+means that there is no JavaScript engine (V8) on the server-side anymore.
+This reduces the attack surface of the server, as vulnerabilities in JavaScript
+libraries and their dependencies are found frequently.
+
+The web interface comes with a new **Query Editor** that lets you work on multiple queries in
+tabs, view the results side by side with the queries, and keep a history of
+results. Databases are managed in the new **Databases** view, which you can
+open regardless of the selected database. The other features of the previous
+web interface are available in the **Management** menu.
+
+See [Web interface](../../components/web-interface/_index.md) and
+[Run the web interface](../../components/web-interface/run-the-web-interface.md).
+
 ## Miscellaneous changes
 
 ### Abort wildcard searches in ArangoSearch

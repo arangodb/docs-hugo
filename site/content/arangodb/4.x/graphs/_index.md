@@ -196,7 +196,8 @@ could be dangling edges after all. The graph modules guarantee to not introduce
 new inconsistencies only.
 
 You can create and manage named graphs in the following ways:
-- With the web interface <!-- TODO: new link/description -->
+- With the [web interface](../components/web-interface/_index.md), by
+  clicking **Management** and then **Graphs** in the sidebar
 - In _arangosh_ using the respective graph-related modules of the
   JavaScript API (see the above links of the named graph types)
 - Using the [Gharial HTTP API](../develop/http-api/graphs/named-graphs.md)

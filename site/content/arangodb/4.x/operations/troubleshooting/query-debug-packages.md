@@ -24,6 +24,7 @@ Before sharing a debug package, open the file locally and check if it contains
 anything that you are not allowed or willing to share and obfuscate it.
 {{< /security >}}
 
+{{< comment >}} TODO: Not available in the web interface of ArangoDB 4.0 (query/debugDump endpoint of Aardvark not migrated)
 ## Create a query debug package in the web interface
 
 1. In **Queries** section of the web interface, enter an AQL query into the
@@ -31,6 +32,7 @@ anything that you are not allowed or willing to share and obfuscate it.
 2. Click **Create Debug Package** below the text area.
 3. The download of a compressed debug package starts.
 4. Unzip the downloaded file if you want to inspect its content.
+{{< /comment >}}
 
 ## Create a query debug package with *arangosh*
 

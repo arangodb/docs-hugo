@@ -40,5 +40,6 @@ The _Starter_ will now:
 
 The cluster will now recover automatically. It will however have one more _Coordinators_
 and _DB-Servers_ than expected. Exactly one _Coordinator_ and one _DB-Server_ will
-be listed "red" in the web interface of the database. They will have to be removed manually
-using the ArangoDB web interface.
+be listed "red" in the **Nodes** view of the **Management** menu in the
+[web interface](../../../components/web-interface/_index.md). They have to be
+removed manually in this view using the delete icon of the respective node.

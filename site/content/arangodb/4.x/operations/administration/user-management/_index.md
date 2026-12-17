@@ -30,8 +30,8 @@ actions and access levels.
 
 You can manage ArangoDB user accounts in the following ways:
 
-- In the web interface <!-- TODO: new link/description --> while
-  logged on to the `_system` database
+- In the [web interface](#manage-users-in-the-web-interface) while
+  the `_system` database is selected
 - In [arangosh](in-arangosh.md), the ArangoDB shell
 - Via the [HTTP API](../../../develop/http-api/users.md)
 - Using a [driver](../../../../../ecosystem/drivers/_index.md), if it supports
@@ -172,9 +172,25 @@ is allowed to read, create, modify or delete documents in the collection
 *data*. But the user is, for example, not allowed to create indexes for the
 collection *data* nor create new collections in the database *example*.
 
+## Manage users in the web interface
+
+User accounts are stored in the `_system` database. To manage them in the
+[web interface](../../../components/web-interface/_index.md), select the
+`_system` database in the database selector, click **Management** in the
+sidebar, and then **Users**.
+
+- Click **Add user** to create a new user account.
+- Click a user to open the **General** tab with the username, name, and active
+  status, as well as options to change the password and to delete the user.
+- Go to the **Permissions** tab of a user to set the access levels for
+  databases. The default database access level of the user is shown in the
+  row with the database name `*`. Click a database to set the access levels for
+  its collections, with the default collection access level in the row with the
+  collection name `*`.
+
 ## How to grant access levels
 
-Access levels can be managed via the web interface <!-- TODO: new link/description -->
+Access levels can be managed via the [web interface](#manage-users-in-the-web-interface),
 in [arangosh](in-arangosh.md), or via the [HTTP API](../../../develop/http-api/users.md#manage-permissions).
 
 In order to grant an access level to a user, you can assign one of

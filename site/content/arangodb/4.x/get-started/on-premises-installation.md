@@ -32,6 +32,12 @@ You should then be presented the dashboard with server statistics like this:
 For a more detailed description of the interface, see [Web Interface](../components/web-interface/_index.md).
 -->
 
+## Web interface
+
+The web interface of ArangoDB is not part of the server. You can run it as a
+separate container next to the server, see
+[Run the web interface](../components/web-interface/run-the-web-interface.md).
+
 ## Securing the Installation
 
 The default installation contains one database `_system` and a user
