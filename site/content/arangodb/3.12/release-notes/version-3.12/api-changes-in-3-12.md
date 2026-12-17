@@ -470,8 +470,8 @@ access level for all requests. Single servers are unaffected because they
 already enforced the check.
 
 This applies to both classic authorization and RBAC. If the user account you
-authenticate with has `none` access to the collection, the request fails with
-an HTTP `403 Forbidden` error.
+authenticate with has the `none` access level for the collection, the request
+fails with an HTTP `403 Forbidden` error.
 
 #### Maximum lifetime of replication batches
 
