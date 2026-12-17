@@ -71,9 +71,21 @@ outputFormats:
     baseName: nav
     isHTML: true
     mediaType: text/html
+  # llms.txt index (https://llmstxt.org/) of the site and of every section
+  llms:
+    baseName: llms
+    mediaType: text/plain
+    isPlainText: true
+    notAlternative: true
+  # Built-in format, Markdown copy of every page for LLMs and agents. With
+  # ugly URLs, /path/to/page/ is available as /path/to/page.md
+  markdown:
+    ugly: true
 
 outputs:
-  home: ["HTML", "navigation", "redirects"]
+  home: ["HTML", "navigation", "redirects", "llms", "markdown"]
+  section: ["HTML", "llms", "markdown"]
+  page: ["HTML", "markdown"]
 
 enableRobotsTXT: true
 

@@ -1,0 +1,30 @@
+{{- /*
+  Markdown copy of a page for LLMs and agents (output format "markdown"),
+  returned as a string. Converts the rendered HTML content, so shortcodes,
+  examples and links are resolved. Sections also list their child pages.
+*/ -}}
+{{- $html := .Content -}}
+{{- /* Drop the copy-link anchors that the heading render hook adds */ -}}
+{{- $html = replaceRE `<a [^>]*class="header-link"[^>]*>.*?</a>` "" $html -}}
+{{- /* Tabs: drop the tab buttons and label each panel instead */ -}}
+{{- $html = replaceRE `(?s)<div class="tab-nav".*?</div>` "" $html -}}
+{{- $html = replaceRE `<div data-tab-item="([^"]+)"` `<p><strong>${1}</strong></p><div data-tab-item="${1}"` $html -}}
+{{- /* Cards: a link with the card title, then the card text */ -}}
+{{- $html = replaceRE `(?s)<a href="([^"]*)" class="card-link">.*?<span class="card-title-text">(.*?)</span>.*?<div class="card-body">\s*<p>(.*?)</p>\s*</div>\s*</div>\s*</a>` `<p><a href="${1}">${2}</a></p><div>${3}</div>` $html -}}
+{{- $md := $html | transform.HTMLToMarkdown | string -}}
+{{- /* Empty links, such as the anchors of OpenAPI parameters */ -}}
+{{- $md = replaceRE `\[\]\([^)\s]*\)` "" $md -}}
+{{- $md = partial "llms/absolute-links.txt" $md -}}
+
+{{- $parts := slice (printf "# %s" (partial "llms/plain.txt" .Title)) -}}
+{{- /* Directive for LLMs and agents (https://agentdocsspec.com/) */ -}}
+{{- $parts = $parts | append (printf "> For the complete documentation index, see [llms.txt](%s).\n> Any page is available as Markdown: replace the trailing slash of its URL with `.md`." ("llms.txt" | absURL)) -}}
+{{- with .Description }}{{ $parts = $parts | append (printf "> %s" (partial "llms/plain.txt" .)) }}{{ end -}}
+{{- $parts = $parts | append (printf "Source: %s" .Permalink) -}}
+{{- with strings.TrimSpace $md }}{{ $parts = $parts | append . }}{{ end -}}
+{{- with .Pages -}}
+  {{- $list := slice -}}
+  {{- range . }}{{ $list = $list | append (partial "llms/entry.txt" .) }}{{ end -}}
+  {{- $parts = $parts | append "## Pages in this section" (delimit $list "\n") -}}
+{{- end -}}
+{{- return printf "%s\n" (delimit $parts "\n\n") -}}

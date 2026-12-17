@@ -5,6 +5,37 @@ weight: 1
 description: >-
   Guides, references and quick starts for the Arango data platform, AI suite
   and database.
+# The /llms.txt index for LLMs and agents is rendered by the layout
+# themes/arangodb-docs-theme/layouts/_default/list.llms.txt. It lists the
+# sections below with their direct children, then the ArangoDB versions other
+# than stable (from data/versions.yaml). Use "title" and "description" to
+# override what the section's own front matter provides.
+llms:
+  intro: >-
+    Arango is a contextual data platform for AI agents and applications. It
+    includes ArangoDB, a multi-model database for graphs, documents, vectors,
+    and search with one query language (AQL), and the Agentic AI Suite with
+    AutoGraph, AutoRAG, GraphML, and Graph Analytics.
+
+
+    Links point to Markdown copies of the pages. To get the Markdown copy of
+    any page, replace the trailing slash of its URL with `.md`. Every section
+    has an index of all of its pages at `llms.txt` below the section URL, such
+    as https://docs.arango.ai/arangodb/stable/aql/llms.txt.
+
+
+    ArangoDB links point to the stable version. Other versions are listed under
+    Optional.
+  sections:
+    - path: /get-started/
+    - path: /contextual-data-platform/
+    - path: /arangodb/stable/
+      title: ArangoDB (stable)
+      description: >-
+        ArangoDB is a scalable graph database system with an integrated search
+        engine, JSON support, vector indexes, and one query language (AQL)
+    - path: /amp/
+    - path: /ecosystem/
 # The homepage body is rendered by the layout
 # themes/arangodb-docs-theme/layouts/_default/home.html from the parameters
 # below. Internal links are root-relative content paths and are checked like

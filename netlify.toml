@@ -1,0 +1,10 @@
+# Used by "netlify deploy" in the CircleCI deploy job, which runs in this
+# folder. The site is built by CircleCI, not by Netlify.
+
+# Content negotiation: requests for pages with "Accept: text/markdown" get the
+# Markdown copy (netlify/edge-functions/markdown.ts). netlify-cli only bundles
+# edge functions that are declared here, not ones with an inline config.
+[[edge_functions]]
+  function = "markdown"
+  path = "/*"
+  excludedPath = ["/css/*", "/js/*", "/fonts/*", "/images/*", "/img/*", "/*.md", "/*.txt"]
