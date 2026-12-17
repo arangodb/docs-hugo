@@ -143,9 +143,11 @@ RBAC is enforced at two levels:
   [classic permissions](authorization.md).
 
 {{< warning >}}
-RBAC is disabled by default. You can [enable it](#enable-rbac) per
-deployment. Once enabled, RBAC always applies to the AI services, and they
-cannot be excluded from it. ArangoDB RBAC remains optional.
+The overall data platform RBAC is disabled by default. You can
+[enable it](#enable-rbac) per data platform deployment.
+
+Once enabled, RBAC always applies to the AI services, and they cannot be
+excluded from it. ArangoDB RBAC remains optional.
 {{< /warning >}}
 
 ## Enable RBAC
