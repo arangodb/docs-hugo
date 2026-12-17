@@ -405,20 +405,22 @@ connections between cluster nodes, for example. The server refuses to start if
 the FIPS provider cannot be loaded.
 
 This requires a build of ArangoDB with FIPS support. A preview is available as
-the `arangodb/core-fips-preview` container image. Containers of this image set
-up the FIPS provider and enable the option automatically, unless you set the
-`USE_FIPS` environment variable to `0`. Other builds refuse to start if you
-enable the option.
+the `arangodb/core-fips-preview` container image on
+[Docker Hub](https://hub.docker.com/r/arangodb/core-fips-preview/tags).
+Containers of this image set up the FIPS provider and enable the option 
+automatically, unless you set the `USE_FIPS` environment variable to `0`.
+Other builds refuse to start if you enable the option.
 
 Note the following limitations of this experimental feature:
 
 - You cannot use TLS encryption for the server endpoints at the same time.
-  The server refuses to start if you set the `--tls.keyfile` or
+  The server refuses to start if you specify an HTTPS endpoint
+  (`--server.endpoint https://...`) and set the `--tls.keyfile` or
   `--tls.cafile` startup option together with `--server.fips-enable`.
 - You cannot use [Encryption at Rest](../../operations/security/encryption-at-rest.md)
   at the same time. The server refuses to start if you set any of the
-  `--rocksdb.encryption-keyfile`, `--rocksdb.encryption-key-generator`,
-  `--rocksdb.encryption-key-rotation`, or
+  `--rocksdb.encryption-keyfile`, `--rocksdb.encryption-keyfolder`,
+  `--rocksdb.encryption-key-generator`, `--rocksdb.encryption-key-rotation`, or
   `--temp.intermediate-results-encryption` startup options together with
   `--server.fips-enable`.
 
