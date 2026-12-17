@@ -513,7 +513,8 @@ user.
 The number of background threads can be limited in the following way:
 
 ``` 
---arangosearch.threads-limit 1
+--arangosearch.commit-threads 1
+--arangosearch.consolidation-threads 1
 --rocksdb.max-background-jobs 4
 --server.maintenance-threads 3
 --server.maximal-threads 5

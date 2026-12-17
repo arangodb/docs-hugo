@@ -563,9 +563,10 @@ perform date and time calculations in certain timezones:
 - `DATE_SUBTRACT(date, amount, unit, timezone)`
 
 The following two functions accept up to two timezone arguments. If you only
-specify the first, then both input dates are assumed to be in this one timezone.
-If you specify two timezones, then the first date is assumed to be in the first
-timezone, and the second date in the second timezone:
+specify the first, then both input dates are evaluated in the local time of this
+one timezone. If you specify two timezones, then the first date is evaluated in
+the local time of the first timezone, and the second date in that of the second
+timezone:
 
 - `DATE_DIFF(date1, date2, unit, asFloat, timezone1, timezone2)` (`asFloat` can be left out)
 - `DATE_COMPARE(date1, date2, unitRangeStart, unitRangeEnd, timezone1, timezone2)`
@@ -2407,6 +2408,47 @@ added:
 | Label | Description |
 |:------|:------------|
 | `arangodb_rbac_request_duration` | Duration of requests to the external RBAC authorization service in microseconds. |
+
+---
+
+<small>Introduced in: v3.12.15</small>
+
+ArangoDB caches the permissions it receives from the external RBAC service.
+This reduces the number of requests to the service and thus the latency of
+requests to ArangoDB if RBAC is enabled. Every Coordinator and single server
+has a cache of its own. The following startup options have been added to
+configure the cache:
+
+- `--server.rbac-cache`:
+  Whether to cache the permissions received from the external RBAC service.
+  The default is `true`. If you set it to `false`, the server asks the
+  external RBAC service for every permission check.
+
+- `--server.rbac-cache-item-lifetime`:
+  The time (in seconds) for which a permission is cached. The default is `60`
+  and the value needs to be greater than `0`. Permissions that are still in use
+  are refreshed in the background before they expire.
+
+  Changes to permissions, such as revoking a role from a user, take up to this
+  amount of time longer to become effective in ArangoDB. A higher value reduces
+  the number of requests to the external RBAC service, whereas a lower value
+  lets changes take effect sooner.
+
+- `--server.rbac-cache-max-items`:
+  The maximum number of permissions that are cached at the same time.
+  The default is `1000000`. A cached permission is a decision for one
+  combination of access token, action, and resource, and it needs roughly the
+  size of the access token in memory.
+
+  When the cache is full, cached permissions are not replaced to make room for
+  new ones. Permissions that are not cached are requested from the external
+  RBAC service for every permission check, until cached permissions expire and
+  free up space in the cache.
+
+Setting any of these options has no effect and logs a warning if
+`--server.external-rbac-service` is not set. The same applies to
+`--server.rbac-cache-item-lifetime` and `--server.rbac-cache-max-items` if
+`--server.rbac-cache` is `false`.
 
 ### Memory limits for decompressing request bodies
 

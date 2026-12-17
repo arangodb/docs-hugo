@@ -389,6 +389,78 @@ header to let the server reject requests it cannot serve.
 See [HTTP API versioning](../../develop/http-api/api-versioning.md) and
 [API changes in ArangoDB 4.x](api-changes-in-4-x.md#api-versioning) for details.
 
+## Security and compliance
+
+### FIPS 140-3 mode (experimental)
+
+ArangoDB can now be restricted to cryptography that is approved by the
+FIPS 140-3 standard (Federal Information Processing Standards). FIPS-validated
+cryptography is required for systems in regulated environments, for example,
+for U.S. federal agencies and cloud services that need FedRAMP authorization.
+
+If you enable the new `--server.fips-enable` startup option, the server loads
+the OpenSSL FIPS provider on startup and uses it for all cryptographic
+operations. Only FIPS-approved algorithms can be used afterwards, for the
+connections between cluster nodes, for example. The server refuses to start if
+the FIPS provider cannot be loaded.
+
+This requires a build of ArangoDB with FIPS support. A preview is available as
+the `arangodb/core-fips-preview` container image. Containers of this image set
+up the FIPS provider and enable the option automatically, unless you set the
+`USE_FIPS` environment variable to `0`. Other builds refuse to start if you
+enable the option.
+
+Note the following limitations of this experimental feature:
+
+- You cannot use TLS encryption for the server endpoints at the same time.
+  The server refuses to start if you set the `--tls.keyfile` or
+  `--tls.cafile` startup option together with `--server.fips-enable`.
+- You cannot use [Encryption at Rest](../../operations/security/encryption-at-rest.md)
+  at the same time. The server refuses to start if you set any of the
+  `--rocksdb.encryption-keyfile`, `--rocksdb.encryption-key-generator`,
+  `--rocksdb.encryption-key-rotation`, or
+  `--temp.intermediate-results-encryption` startup options together with
+  `--server.fips-enable`.
+
+### Security event logging
+
+Log messages can now be marked as security events of one or more categories,
+such as authentication, access control, and account management. These messages
+include a classifier for each category, like
+`arango-security-event-authentication`, so that you can identify them in the
+log output. In the JSON log format, the classifiers are in the `security`
+attribute, which is an array of strings.
+
+Security events always include the `username` and `url` parameters if they are
+available, regardless of the `--log.structured-param` startup option.
+
+By default, security events are subject to the configured log levels like other
+log messages. You can enable the new
+[`--log.always-log-security-events`](../../components/arangodb-server/options.md#--logalways-log-security-events)
+startup option to log security events regardless of the log levels of the
+log topics and log outputs.
+
+### FedRAMP High mode
+
+You can set the new `FEDRAMP_HIGH` environment variable to `on` to start the
+ArangoDB server in FedRAMP High mode. It changes the default of the following
+startup options to `true` and the server refuses to start if you explicitly set
+any of them to `false`:
+
+- `--log.always-log-security-events`: Security events are always logged.
+- `--server.fips-enable`: The server only uses FIPS-approved cryptography.
+  This requires a build of ArangoDB with FIPS support and has limitations, see
+  [FIPS 140-3 mode](#fips-140-3-mode-experimental).
+- `--query.require-with`: AQL queries on single servers require `WITH`
+  operations in the same cases as in cluster deployments.
+
+Furthermore, requests can only read from collections that are declared for the
+query or transaction. Setting the `allowImplicit` option to `true` raises an
+error.
+
+The only supported values for the environment variable are `on` and `off`.
+The server refuses to start if you set it to a different value.
+
 ## Miscellaneous changes
 
 ### Abort wildcard searches in ArangoSearch
@@ -410,8 +482,19 @@ For ArangoDB 4.0, the bundled version of rclone is 1.75.1. Check if your
 rclone configuration files require changes, see
 [Rclone upgrades possibly requiring configuration changes](incompatible-changes-in-4-x.md#rclone-upgrades-possibly-requiring-configuration-changes).
 
-The bundled version of the OpenSSL library is 3.5.9.
+The bundled version of the OpenSSL library is 3.5.10.
 
 The bundled version of the RocksDB library is 9.6.0.
 
-The bundled timezone data (tzdata) is version 2026a.
+The bundled version of the FAISS library that powers the vector search is 1.16.1.
+
+The bundled version of the jemalloc memory allocator is 5.3.1.
+
+The bundled version of the Boost libraries is 1.92.0 (previously 1.78.0).
+
+The bundled version of the libunwind library is 1.8.3 (previously 1.7.2).
+
+The bundled timezone data (tzdata) is version 2026f.
+
+ArangoDB is now compiled with Clang 22.1.8 (previously 19.1.7) and GCC 14
+(previously 13).
