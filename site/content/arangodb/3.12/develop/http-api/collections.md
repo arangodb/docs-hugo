@@ -35,6 +35,9 @@ paths:
       description: |
         Returns basic information for all collections in the current database,
         optionally excluding system collections.
+
+        Collections for which the user account you authenticate with has the
+        `none` access level are not included in the result.
       x-rbac-predefined-roles:
         - coredb-reader
         - coredb-developer
@@ -43,23 +46,8 @@ paths:
         - action: db:Read
           resource: "db:database:{database-name}"
         - action: db:Read
-          resource: "db:collection:{database-name}:_aqlfunctions"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_apps"
-        - action: db:Read
           resource: "db:collection:{database-name}:<collection>"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_graphs"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_queues"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_appbundles"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_jobs"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_frontend"
-        - action: db:Read
-          resource: "db:collection:{database-name}:_analyzers"
+          if: for each collection to include in the result
       parameters:
         - name: database-name
           in: path
@@ -5886,8 +5874,8 @@ paths:
         '401':
           description: |
             Authentication is enabled and the user account you authenticate with
-            has `none` access to the specified database, the credentials are
-            wrong, or the user account is inactive.
+            has the `none` access level for the specified database, the
+            credentials are wrong, or the user account is inactive.
           content:
             application/json:
               schema:

@@ -51,10 +51,12 @@ types:
 
 fallback:
   db: >-
-    There is no resource type for `%s`. Enter it as a
-    **Name pattern (advanced)**, or choose **Everything**.
+    In the web interface of the data platform, there is no resource type for
+    `%s`. Enter it as a **Name pattern (advanced)**, or choose **Everything**.
   ai: >-
-    In the web interface, only **Everything** covers `%s`. With the HTTP API,
-    you can add this resource to the scope instead.
+    In the web interface of the data platform, only the **Everything** option
+    covers `%s`. With the HTTP API, you can add the corresponding resource to
+    the scope instead.
   everything: >-
-    Only **Everything** covers this endpoint.
+    In the web interface of the data platform, only the **Everything** option
+    covers this endpoint.

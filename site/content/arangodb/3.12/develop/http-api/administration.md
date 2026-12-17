@@ -595,8 +595,8 @@ paths:
                                 const: mdi
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
           content:
             application/json:
               schema:
@@ -684,9 +684,9 @@ paths:
                 type: object
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database, the credentials are wrong, or the user account
-            is inactive.
+            The user account you authenticate with has the `none` access level
+            for the specified database, the credentials are wrong, or the user
+            account is inactive.
           content:
             application/json:
               schema:
@@ -1283,9 +1283,9 @@ paths:
                 type: object
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            `_system` database (`--server.options-api` set to `public`), the
-            credentials are wrong, or the user account is inactive.
+            The user account you authenticate with has the `none` access level
+            for the `_system` database (`--server.options-api` set to `public`),
+            the credentials are wrong, or the user account is inactive.
           content:
             application/json:
               schema:
@@ -1649,7 +1649,7 @@ paths:
         '401':
           description: |
             Authentication is enabled and the user account you authenticated with
-            has `none` access to the specified database, the
+            has the `none` access level for the specified database, the
             credentials are wrong, or the user account is inactive.
           content:
             application/json:
@@ -2207,8 +2207,8 @@ paths:
                     format: uuid
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
           content:
             application/json:
               schema:
@@ -2340,8 +2340,9 @@ paths:
         '401':
           description: |
             Returned if authentication is enabled and the user account you
-            authenticate with has `none` access to the specified database, the
-            credentials are wrong, or the user account is inactive.
+            authenticate with has the `none` access level for the specified
+            database, the credentials are wrong, or the user account is
+            inactive.
           content:
             application/json:
               schema:
@@ -2522,8 +2523,9 @@ paths:
         '401':
           description: |
             Returned if authentication is enabled and the user account you
-            authenticate with has `none` access to the specified database, the
-            credentials are wrong, or the user account is inactive.
+            authenticate with has the `none` access level for the specified
+            database, the credentials are wrong, or the user account is
+            inactive.
           content:
             application/json:
               schema:
@@ -2727,8 +2729,9 @@ paths:
         '401':
           description: |
             Returned if authentication is enabled and the user account you
-            authenticate with has `none` access to the specified database, the
-            credentials are wrong, or the user account is inactive.
+            authenticate with has the `none` access level for the specified
+            database, the credentials are wrong, or the user account is
+            inactive.
           content:
             application/json:
               schema:

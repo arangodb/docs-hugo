@@ -105,8 +105,8 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
       tags:
         - Queries
 ```
@@ -185,8 +185,8 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
       tags:
         - Queries
 ```
@@ -271,8 +271,8 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
       tags:
         - Queries
 ```
@@ -407,8 +407,8 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
       tags:
         - Queries
 ```

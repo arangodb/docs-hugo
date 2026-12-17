@@ -96,8 +96,8 @@ paths:
             returns a JSON object containing a list of indexes on that collection.
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            collection.
+            The user account you authenticate with has the `none` access level
+            for the collection.
       tags:
         - Indexes
 ```
@@ -179,8 +179,8 @@ paths:
             If the index exists, then a *HTTP 200* is returned.
         '403':
           description: |
-            The user account you authenticate with has `none` access to the
-            collection.
+            The user account you authenticate with has the `none` access level
+            for the collection.
         '404':
           description: |
             If the index does not exist, then a *HTTP 404*
