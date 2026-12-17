@@ -687,6 +687,38 @@ MATCH (a:persons) -[:knows]-> (b:persons)
   RETURN { name, knownBy }
 ```
 
+Like `FOR`, a `MATCH` operation opens a new scope. The pattern variables are
+only visible inside this scope, which means the following:
+
+- You can use `RETURN DISTINCT` after a `MATCH` operation to remove duplicate
+  results, also at the top level of a query.
+- A `COLLECT` operation after a `MATCH` operation ends the scope of the pattern
+  variables, like it does for the variables of a `FOR` loop. This includes
+  any variables declared between the `MATCH` and the `COLLECT` operation, as
+  well as the variables of enclosing `FOR` loops and `MATCH` operations of the
+  same query or subquery. Afterward, you can only access the variables that the
+  `COLLECT` operation introduces and the variables that are declared outside of
+  any `FOR` loop or `MATCH` operation, like with a `LET` operation at the top
+  level of the query before the `MATCH` operation, or in an outer query if the
+  `MATCH` and `COLLECT` operations are in a subquery. If you refer to a pattern
+  variable after a `COLLECT`, AQL interprets the name as the name of a
+  collection or View, and the query fails with the error
+  *collection or view not found* unless a collection or View with this name
+  happens to exist.
+
+```aql
+---
+name: aqlMatch_return_distinct
+description: |
+  Return the names of all persons who know someone, without duplicates:
+dataset: knows_graph
+options:
+  matchStatement: experimental
+---
+MATCH (a:persons) -[:knows]-> (:persons)
+  RETURN DISTINCT a.name
+```
+
 ## `MATCH` compared to graph traversals
 
 `MATCH` and [graph traversals](../graph-queries/traversals.md) (`FOR ... IN
