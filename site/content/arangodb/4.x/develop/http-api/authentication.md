@@ -117,7 +117,8 @@ You can set the JWT secrets on server startup in one of the following ways:
 
 A JWT secret can be one of the following:
 
-- A shared secret with a length of up to 64 bytes. Tokens are signed via HMAC
+- A shared secret with a length of 32 to 64 bytes (up to 64 bytes before
+  v4.0.0). Tokens are signed via HMAC
   with SHA-256 (`HS256`). Everyone who knows the secret can both verify and sign
   tokens.
 - From v3.12.8 onward, a private key for the P-256 elliptic curve in PEM format.

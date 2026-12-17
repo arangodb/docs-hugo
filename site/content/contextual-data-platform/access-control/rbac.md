@@ -139,8 +139,9 @@ RBAC is enforced at two levels:
   `coredb-*` roles grant, if you enable RBAC for ArangoDB, called
   ArangoDB RBAC in this documentation (see [Enable RBAC](#enable-rbac)).
   ArangoDB then asks the authorization sidecar of
-  its pod for every decision. Otherwise, ArangoDB uses its
-  [classic permissions](authorization.md).
+  its pod for the decisions and caches them for a short time (see
+  [When changes take effect](#when-changes-take-effect)). Otherwise, ArangoDB
+  uses its [classic permissions](authorization.md).
 
 {{< warning >}}
 RBAC is disabled by default. You can [enable it](#enable-rbac) per
@@ -985,6 +986,47 @@ HTTP API. Enforcement can take up to about 30 seconds. Keep that delay in mind
 when verifying a change, and when revoking access that must take effect right
 away.
 
+If ArangoDB RBAC is enabled, the ArangoDB core database system additionally
+caches the decisions it receives from the authorization sidecar, so that it
+doesn't need to ask for every request. A cached decision is used for up to
+60 seconds by default before ArangoDB asks again. Changes to role assignments
+can therefore take up to about 90 seconds to be enforced for the endpoints of
+ArangoDB, as opposed to about 30 seconds for the AI services.
+
+You can configure the cache with the following startup options of ArangoDB:
+
+- [`--server.rbac-cache-item-lifetime`](../../arangodb/4.x/components/arangodb-server/options.md#--serverrbac-cache-item-lifetime):
+  How long a decision is cached, in seconds (default: `60`). A lower value
+  lets changes take effect sooner but causes more requests to the sidecar.
+- [`--server.rbac-cache-max-items`](../../arangodb/4.x/components/arangodb-server/options.md#--serverrbac-cache-max-items):
+  How many decisions are cached at most (default: `1000000`). When the cache
+  is full, ArangoDB doesn't replace cached decisions but asks the sidecar
+  for every decision that is not cached.
+- [`--server.rbac-cache`](../../arangodb/4.x/components/arangodb-server/options.md#--serverrbac-cache):
+  Set it to `false` to disable the cache, so that ArangoDB asks the sidecar
+  for every decision (default: `true`).
+
+The cache only exists on Coordinators and single servers. Set the options in the
+specification of your `ArangoDeployment` under `spec.coordinators.args` for
+a cluster deployment, or under `spec.single.args` for a single server
+deployment. For example, to apply changes to role assignments sooner:
+
+```yaml
+apiVersion: "database.arangodb.com/v1"
+kind: "ArangoDeployment"
+metadata:
+  name: "deployment-example"
+spec:
+  mode: Cluster
+  coordinators:
+    args:
+      - --server.rbac-cache-item-lifetime=20
+  # ...
+```
+
+See [Create a deployment](../install-and-upgrade/online-setup.md#step-5-create-a-deployment)
+for a full example of the specification.
+
 ## Troubleshoot denied access
 
 The data platform's services do not silently drop actions a user is not allowed
@@ -998,7 +1040,8 @@ check two things in Access Control:
 Remember that an assignment grants only what its role and its scope allow at
 the same time, so a role that covers the action is still not enough if the
 scope leaves the resource out. Also give a recent change time to propagate, as
-[enforcement](#when-changes-take-effect) can lag by up to about 30 seconds.
+[enforcement](#when-changes-take-effect) can lag by up to about 30 seconds,
+or about 90 seconds for ArangoDB RBAC.
 
 Users can check whether they are allowed to perform an action on a resource
 with the HTTP API, using their own session token. No particular role is
