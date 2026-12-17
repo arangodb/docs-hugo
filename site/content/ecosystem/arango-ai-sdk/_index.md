@@ -105,4 +105,6 @@ The SDK is a client for services that are documented in their own right:
   that answers questions against it.
 - [SDK reference documentation](https://arango-ai-sdk-reference.arango.ai/): every class, method, parameter, and
   exception in the SDK.
+- [PyPI package](https://pypi.org/project/arango-ai-sdk/): the released versions
+  of the SDK.
 - [Source code](https://github.com/arangoml/arango-ai-sdk): the SDK's GitHub repository, including its changelog.
