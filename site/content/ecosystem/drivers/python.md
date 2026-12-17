@@ -296,6 +296,70 @@ async with ArangoClient(hosts="http://localhost:8529") as client:
 
 {{< /tabs >}}
 
+## Secure connections (TLS)
+
+To connect to a server with TLS encryption, use an `https://` URL. The driver
+verifies the server certificate with the CA certificates of the system.
+If the server uses a certificate of a private CA or a self-signed certificate,
+pass the CA certificate (or the self-signed certificate) to the driver:
+
+{{< tabs "python-driver" >}}
+
+{{< tab "python-arango" >}}
+Set the `verify_override` parameter to the path of the CA certificate:
+
+```python
+from arango import ArangoClient
+
+client = ArangoClient(
+    hosts="https://localhost:8529",
+    verify_override="ca.crt",
+)
+sys_db = client.db("_system", username="root", password="passwd")
+```
+
+Alternatively, set the `REQUESTS_CA_BUNDLE` environment variable to the path of
+the CA certificate when starting your application, and leave out
+`verify_override`.
+
+For more options, see the
+[python-arango documentation](https://docs.python-arango.com/en/main/certificates.html).
+{{< /tab >}}
+
+{{< tab "python-arango-async" >}}
+Create an SSL context with the CA certificate and pass it to the HTTP client:
+
+```python
+import ssl
+
+from arangoasync import ArangoClient
+from arangoasync.auth import Auth
+from arangoasync.http import DefaultHTTPClient
+
+ssl_context = ssl.create_default_context(cafile="ca.crt")
+http_client = DefaultHTTPClient(ssl_context=ssl_context)
+
+async with ArangoClient(
+    hosts="https://localhost:8529", http_client=http_client
+) as client:
+    auth = Auth(username="root", password="passwd")
+    sys_db = await client.db("_system", auth=auth)
+```
+
+Alternatively, set the `SSL_CERT_FILE` environment variable to the path of the
+CA certificate when starting your application, and use the default HTTP client.
+
+For more options, see the
+[python-arango-async documentation](https://python-arango-async.readthedocs.io/en/stable/certificates.html).
+{{< /tab >}}
+
+{{< /tabs >}}
+
+Python 3.13 and later reject certificates that lack certain extensions,
+like a CA certificate without `keyUsage`. See
+[Encryption in transit](../../arangodb/3.12/operations/security/encryption-in-transit.md#create-certificates)
+for how to create suitable certificates.
+
 ## Work with databases
 
 ### Connect to a database

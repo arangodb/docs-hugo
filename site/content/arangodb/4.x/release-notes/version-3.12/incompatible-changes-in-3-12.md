@@ -1392,6 +1392,40 @@ the separators when checking the size of the output string against the limit of
 16 MB. Up to v3.12.13, the separators can make the output string exceed this
 limit.
 
+## `LIMIT` is no longer applied before `WINDOW` if more rows are needed
+
+<small>Introduced in: v3.12.15</small>
+
+The AQL optimizer now keeps a `LIMIT` operation after a
+[`WINDOW` operation](../../aql/high-level-operations/window.md) if the window
+needs following rows, or if the `LIMIT` has an offset and the window needs
+preceding rows. Up to v3.12.14, the optimizer could move the `LIMIT` before the
+`WINDOW`, causing the window to aggregate incomplete input.
+
+## `DATE_TRUNC()` with timezones and daylight saving time
+
+<small>Introduced in: v3.12.15</small>
+
+The [`DATE_TRUNC()` AQL function](../../aql/functions/date.md#date_trunc) no
+longer throws an error if you specify a timezone and the truncated local time is
+ambiguous or skipped due to a daylight saving time transition. The results now
+match those of PostgreSQL's `date_trunc()` function.
+
+If the truncated local time is skipped, the UTC offset before the transition is
+used. If it exists twice, the offset after the transition is used. For units
+smaller than a day, the UTC offset of the input date is kept.
+
+## Validation of vector attributes during the index build
+
+<small>Introduced in: v3.12.15</small>
+
+Documents with a missing or malformed vector attribute are now rejected while a
+[vector index](../../indexes-and-search/indexing/working-with-indexes/vector-indexes.md)
+is ingesting documents. Up to v3.12.14, such documents were accepted and made
+the index build fail.
+
+If the vector index is sparse, documents without the attribute are accepted.
+
 ## HTTP API
 
 ### JavaScript-based traversal using `/_api/traversal` removed

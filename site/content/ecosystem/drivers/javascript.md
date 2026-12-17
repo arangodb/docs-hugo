@@ -196,6 +196,39 @@ For AQL, please check out the
 for writing parametrized AQL queries without making your code vulnerable to
 injection attacks.
 
+## Secure connections (TLS)
+
+To connect to a server with TLS encryption, use an `https://` URL. The driver
+verifies the server certificate with the CA certificates that Node.js trusts.
+If the server uses a certificate of a private CA or a self-signed certificate,
+you need to make Node.js trust the CA certificate (or the self-signed
+certificate) in one of the following ways:
+
+- Set the `NODE_EXTRA_CA_CERTS` environment variable to the path of the CA
+  certificate when starting your application:
+
+  ```sh
+  NODE_EXTRA_CA_CERTS=ca.crt node app.js
+  ```
+
+- Pass the CA certificate via the `agentOptions` of the driver. This requires
+  the [`undici`](https://www.npmjs.com/package/undici) package
+  (`npm install undici`). Put the TLS settings into the `connect` object:
+
+  ```js
+  import fs from "node:fs";
+  import { Database } from "arangojs";
+
+  const db = new Database({
+    url: "https://localhost:8529",
+    agentOptions: {
+      connect: {
+        ca: fs.readFileSync("ca.crt"),
+      },
+    },
+  });
+  ```
+
 ## Stream Transactions
 
 [Stream Transactions](../../arangodb/3.12/develop/transactions/stream-transactions.md)

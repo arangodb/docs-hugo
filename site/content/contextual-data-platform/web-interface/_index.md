@@ -34,8 +34,8 @@ an ArangoDB user account.
    **Graph Analytics** and **GraphML** jobs, and talk to your data with **Ada**.
 5. **Other services**: Open deployed **Applications**, **AI Tools** such as
    notebook servers and MLflow, and the **Monitoring** dashboards.
-6. **Admin**: Manage **Databases**, **Secrets**, the **File Manager**, and the
-   **Container Manager**.
+6. **Admin**: Manage **Databases**, **Secrets**, the **File Manager**, the
+   **Container Manager**, and **Access Control**.
 7. **Sidebar footer**: The user you are logged in as, the ArangoDB version, and
    the logout button.
 8. **Workspace**: The main area where the selected view opens.
