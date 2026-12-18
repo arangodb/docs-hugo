@@ -8,16 +8,25 @@ description: >-
 ---
 {{< tag "Agentic AI Suite" >}}
 
-AutoGraph turns your files into documents in ArangoDB collections and connects
-them in two named graphs. You can view these collections and their documents in
-the ArangoDB web interface and compare them with the tables below.
+This page explains what AutoGraph saves in your database when it builds a
+knowledge graph from your files, and how to group your files to get the graph
+you want.
 
-You decide how to split your files into categories. AutoGraph derives
-everything else from that choice. Put files in the same category if they should
-be compared and clustered with each other, for example the documentation of one
-product version, and in different categories if they belong to separate domains,
-such as legal contracts and engineering specifications. See
-[Designing categories](#designing-categories) for more guidance.
+AutoGraph reads your files and saves the results in ArangoDB: one entry per
+file, the text cut into short passages, and the people, products, places, and
+other things that the files mention. It links these entries in two graphs:
+
+- The **Corpus Graph** shows which files are similar to each other.
+- The **Knowledge Graph** holds the content that answers questions.
+
+You can open both graphs in the ArangoDB web interface. The tables on this page
+describe what each part contains.
+
+The main decision you make is how to sort your files into categories. AutoGraph
+only compares files within the same category. Put files in one category if they
+cover the same subject, such as the documentation of one product. Put unrelated
+subjects, such as legal contracts and engineering specifications, in separate
+categories. See [Designing categories](#designing-categories).
 
 ## ArangoDB terms used in this guide
 
