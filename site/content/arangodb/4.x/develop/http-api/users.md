@@ -589,6 +589,7 @@ paths:
           description: |
             The user account you authenticate with lacks `rw` access to the
             `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
       tags:
@@ -690,6 +691,7 @@ paths:
           description: |
             The user account you authenticate with lacks `rw` access to the
             `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
       tags:
@@ -965,6 +967,7 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
         '404':
@@ -1064,6 +1067,7 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
       tags:
@@ -1147,6 +1151,7 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
       tags:
