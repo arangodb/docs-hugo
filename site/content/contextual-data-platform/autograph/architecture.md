@@ -160,10 +160,18 @@ It contains two edge definitions:
 
 ### Replication factor
 
-AutoGraph creates every collection and graph of both layers with a replication
-factor of **3**, or with the cluster's `minReplicationFactor` if that is higher.
-The value is fixed and cannot be configured; a single-server deployment is
-unaffected.
+AutoGraph creates every collection and graph of both layers with the same
+replication factor as the database's `_graphs` system collection. ArangoDB sets
+that value from the cluster's settings, within the cluster's minimum and maximum
+replication factor, so it suits the size of your cluster. On a cluster with
+default settings, the replication factor is `2`.
+
+If the cluster's minimum replication factor was raised after the `_graphs`
+collection was created, AutoGraph uses the new minimum instead. AutoGraph can
+raise the replication factor of an existing collection but never lowers it.
+
+The replication factor cannot be configured. On a single server, AutoGraph does
+not set a replication factor.
 
 Where collections inherit their replication factor from a prototype collection
 through `distributeShardsLike`, as in a OneShard database, the inherited value
