@@ -3280,7 +3280,8 @@ body.sidebar-collapsed .main-nav-ol.shimmer {
        scroll past its end by the height of the button. */
     top: 0;
     left: 0;
-    z-index: 50;
+    /* Above the content, below the sticky table of contents bar (20) */
+    z-index: 15;
     display: flex;
     align-items: center;
     gap: 0.35rem;
@@ -3323,7 +3324,8 @@ body.sidebar-collapsed .main-nav-ol.shimmer {
 /* Only without hover, see ZOOM_BADGE_QUERY */
 .image-zoom-badge {
     position: absolute;
-    z-index: 50;
+    /* Below the sticky table of contents bar (20), like the hint */
+    z-index: 15;
     display: none;
     align-items: center;
     justify-content: center;
