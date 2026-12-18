@@ -31,16 +31,16 @@ test("hides the version selector while the ArangoDB section is collapsed", async
 });
 
 test("switches to the same page in another version", async ({ page }) => {
-  await open(page, `/arangodb/stable/${PATH}`);
+  await open(page, `/arangodb/3.12/${PATH}`);
   await showNav(page);
-  await chooseVersion(page, "devel");
-  await expect(page).toHaveURL(`/arangodb/devel/${PATH}`);
+  await chooseVersion(page, "stable");
+  await expect(page).toHaveURL(`/arangodb/stable/${PATH}`);
   await waitForApp(page);
-  await expect(page.locator(".main-nav .nav-ol.selected-version")).toHaveAttribute("data-version", "devel");
-  expect(await page.evaluate(() => localStorage.getItem("docs-version"))).toBe("devel");
+  await expect(page.locator(".main-nav .nav-ol.selected-version")).toHaveAttribute("data-version", "stable");
+  expect(await page.evaluate(() => localStorage.getItem("docs-version"))).toBe("stable");
   // The version is remembered on unversioned pages
   await open(page, "/amp/");
   await showNav(page);
   await versionedHeader(page).locator(".expand-nav").click();
-  expect(await selectedVersion(page)).toBe("devel");
+  expect(await selectedVersion(page)).toBe("stable");
 });
