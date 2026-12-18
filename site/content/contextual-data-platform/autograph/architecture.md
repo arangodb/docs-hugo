@@ -341,10 +341,16 @@ flowchart TD
     Client -.->|optional override| PATCHSTRAT
     Client -->|Step 4 - 202| ORCH
     Client -.->|poll anytime| ORCHSTATUS
+    Client -.->|track all jobs anytime| OPS
 
     %% Health
     HEALTH["`<code>GET /v1/health</code>
       Confirm service status is <code>SERVING</code>`"]
+
+    %% Operations list
+    OPS["`<code>GET /v1/projects/{project}/operations</code>
+      Steps and progress of corpus builds,
+      strategy generation, and Knowledge Graph builds`"]
 
     %% Layer 1
     subgraph L1 ["`**Layer 1** — Categories`"]
@@ -372,7 +378,7 @@ flowchart TD
               (<code>categories</code> via File Manager,
               or legacy imported files on disk)`"]
             B2["`Extract text
-              (File Parsing Service - preview scope
+              (File Parser - preview scope
               first 4800 chars, no images;
               imported files parsed in-process)`"]
             B3["`Generate embeddings

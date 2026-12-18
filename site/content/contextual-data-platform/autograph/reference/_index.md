@@ -156,7 +156,9 @@ background jobs (corpus build, RAG strategizer, orchestration).
 in snake_case, such as `rag_partition_id` or `overall_status`. Responses come
 back with the lowerCamelCase equivalents, `ragPartitionId` and `overallStatus`,
 so convert accordingly when you read one. Request bodies are accepted in either
-form.
+form. The [Job Progress](job-progress.md) page, the `operationId` field of the
+start replies, and `errorCode` and `errorDetails` of error replies are the
+exception: they use the lowerCamelCase names as sent.
 {{< /info >}}
 
 ## Endpoints
@@ -194,6 +196,7 @@ architecture, see [Architecture](../architecture.md#complete-pipeline).
 | Method | Path | Description | Details |
 |--------|------|-------------|---------|
 | `GET` | `/v1/projects/{project}/overview` | Read the whole project state in one call | [Project Operations](project-operations.md#project-overview) |
+| `GET` | `/v1/projects/{project}/operations` | Track the progress of corpus builds, strategy generation, and knowledge graph builds | [Job Progress](job-progress.md) |
 | `PUT` | `/v1/projects/{project}/model-config/credentials` | Set the chat and embedding configuration | [Project Operations](project-operations.md#update-model-config-credentials) |
 | `DELETE` | `/v1/projects/{project}/categories/{category}` | Remove a category and its graph data | [Project Operations](project-operations.md#delete-category) |
 | `DELETE` | `/v1/projects/{project}` | Tear down the whole project | [Project Operations](project-operations.md#delete-project) |
@@ -295,6 +298,11 @@ At any point,
 reports where the project stands: the document and cluster counts, whether the
 corpus, the strategies, or the knowledge graph are stale, and which categories
 still need work.
+
+You can also track jobs with [`GET /v1/projects/{project}/operations`](job-progress.md).
+It reports the steps of each run, the skipped files, and the parts of a
+knowledge graph build, and it still answers after a restart of the AutoGraph
+service.
 
 Once the Knowledge Graph is built, deploy a retriever and query it with
 [AutoRAG](../../autorag/_index.md).
@@ -433,6 +441,14 @@ curl -H "Authorization: Bearer <token>" \
 ```bash
 curl -H "Authorization: Bearer <token>" \
   http://localhost:8080/v1/projects/my_project/overview
+```
+
+### Tracking the running jobs
+
+```bash
+curl -G -H "Authorization: Bearer <token>" \
+  -d "active=true" \
+  http://localhost:8080/v1/projects/my_project/operations
 ```
 
 ### Removing a category
