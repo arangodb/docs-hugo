@@ -71,7 +71,7 @@ For the chat and embedding models validated for the Importer, see
 {
   "env": {
     "db_name": "your_database_name",
-    "project_name": "your_project_name",
+    "genai_project_name": "your_project_name",
     "chat_api_provider": "openai",
     "chat_api_url": "https://api.openai.com/v1",
     "embedding_api_provider": "openai",
@@ -87,7 +87,7 @@ For the chat and embedding models validated for the Importer, see
 
 Where:
 - `db_name`: Name of the ArangoDB database where the knowledge graph will be stored
-- `project_name`: The project name created via the
+- `genai_project_name`: The project name created via the
    [web interface](../web-interface.md#create-an-autograph-project) or
   [Project API](../../control-plane-acp/api.md#create-a-project).
   This name is used as a prefix for all ArangoDB collections (for example, a
@@ -138,7 +138,7 @@ on your needs for performance, cost, or model availability.
 {
   "env": {
     "db_name": "your_database_name",
-    "project_name": "your_project_name",
+    "genai_project_name": "your_project_name",
     "chat_api_provider": "custom",
     "embedding_api_provider": "openai",
     "chat_api_url": "https://openrouter.ai/api/v1",
@@ -184,7 +184,7 @@ Use the model deployment names from your Azure resource as `chat_model` and
 {
   "env": {
     "db_name": "your_database_name",
-    "project_name": "your_project_name",
+    "genai_project_name": "your_project_name",
     "chat_api_provider": "custom",
     "embedding_api_provider": "custom",
     "chat_api_url": "https://your-resource.cognitiveservices.azure.com/openai/v1/",
