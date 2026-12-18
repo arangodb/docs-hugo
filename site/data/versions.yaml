@@ -2,14 +2,14 @@
 
   - name: "4.x"
     version: "4.0.0"
-    alias: "devel"
+    alias: "stable"
     deprecated: false
-    inDevelopment: true
+    inDevelopment: false
     allowedAPIVersions: [v1, experimental]
 
   - name: "3.12"
-    version: "3.12.14"
-    alias: "stable"
+    version: "3.12.15"
+    alias: "3.12"
     deprecated: false
     inDevelopment: false
     allowedAPIVersions: [v0, v1, experimental]

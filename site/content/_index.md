@@ -20,10 +20,10 @@ home:
       link: /arangodb/stable/aql/graph-queries/traversals/
     - title: Graph Visualizer
       link: /contextual-data-platform/graph-visualizer/
-    - title: Python driver
-      link: /ecosystem/drivers/python/
-    - title: Java driver
-      link: /ecosystem/drivers/java/
+    - title: RBAC
+      link: /contextual-data-platform/access-control/rbac/
+    - title: Bring your own code
+      link: /contextual-data-platform/container-manager/
   start:
     title: Get started in minutes
     more:
@@ -77,20 +77,24 @@ home:
         tags:
           - title: Quick start
             link: /contextual-data-platform/aqlizer/quick-start/
-          - title: Web interface
-            link: /contextual-data-platform/aqlizer/web-interface/
+          - title: Generate queries
+            link: /contextual-data-platform/aqlizer/web-interface/#generate-a-query
+          - title: Optimize queries
+            link: /contextual-data-platform/aqlizer/web-interface/#optimize-a-query
       - title: GraphML & Graph Analytics
         icon: /img/home/analytics.svg
         link: /contextual-data-platform/graphml/
+        # titles instead of title: one heading row and link per product
+        titles:
+          - title: GraphML
+            link: /contextual-data-platform/graphml/
+          - title: Graph Analytics
+            link: /contextual-data-platform/graph-analytics/
         description: Train models and run analytics on graph structure.
         tags:
-          - title: GraphML quick start
-            link: /contextual-data-platform/graphml/quick-start/
-          - title: GraphML web interface
+          - title: Train and predict
             link: /contextual-data-platform/graphml/ui/
-          - title: Graph Analytics quick start
-            link: /contextual-data-platform/graph-analytics/quick-start/
-          - title: Graph Analytics web interface
+          - title: Run graph algorithms
             link: /contextual-data-platform/graph-analytics/web-interface/
       - title: ArangoDB core
         icon: /img/home/database.svg
@@ -112,10 +116,12 @@ home:
         tags:
           - title: AI SDK
             link: /ecosystem/arango-ai-sdk/
-          - title: Drivers
-            link: /ecosystem/drivers/
-          - title: Integrations
-            link: /ecosystem/integrations/
+          - title: Python driver
+            link: /ecosystem/drivers/python/
+          - title: Java driver
+            link: /ecosystem/drivers/java/
+          - title: Go driver
+            link: /ecosystem/drivers/go/
   news:
     title: What's new
     items:

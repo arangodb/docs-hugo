@@ -679,8 +679,48 @@ The driver supports endpoints that use TLS using the `https` URL scheme.
 Supplying endpoints that start with `https://` instead of `http://` is all you
 need to do to use an encrypted connection.
 
-If you want to connect to a server that has a secure endpoint using a
-**self-signed certificate**, you need to skip the certificate verification.
+The driver verifies the server certificate with the CA certificates of the
+operating system. If the server uses a certificate of a private CA or a
+self-signed certificate, add the CA certificate (or the self-signed
+certificate) to a `tls.Config`:
+
+```go
+import (
+    "crypto/tls"
+    "crypto/x509"
+    "log"
+    "os"
+
+    "github.com/arangodb/go-driver/v2/arangodb"
+    "github.com/arangodb/go-driver/v2/connection"
+    "golang.org/x/net/http2"
+)
+
+caCert, err := os.ReadFile("ca.crt")
+if err != nil {
+    log.Fatalf("Failed to read the CA certificate: %v", err)
+}
+caPool := x509.NewCertPool()
+if !caPool.AppendCertsFromPEM(caCert) {
+    log.Fatal("Failed to parse the CA certificate")
+}
+
+endpoint := connection.NewRoundRobinEndpoints([]string{"https://localhost:8529"})
+conn := connection.NewHttp2Connection(connection.New[connection.Http2Configuration](
+    connection.WithHTT2PEndpoint(endpoint),
+    connection.WithHTTP2Transport(
+        connection.DefaultHTTP2TransportSettings,
+        func(t *http2.Transport) {
+            t.TLSClientConfig = &tls.Config{RootCAs: caPool}
+        },
+    ),
+))
+client := arangodb.NewClient(conn)
+```
+
+For testing only, you can skip the certificate verification instead. The
+connection is then still encrypted, but the driver cannot detect if it talks to
+an impostor:
 
 ```go
 endpoint := connection.NewRoundRobinEndpoints([]string{"https://localhost:8529"})

@@ -518,8 +518,8 @@ paths:
                         const: false
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
           content:
             application/json:
               schema:
@@ -601,9 +601,9 @@ paths:
                 type: object
         '401':
           description: |
-            The user account you authenticate with has `none` access to the
-            specified database, the credentials are wrong, or the user account
-            is inactive.
+            The user account you authenticate with has the `none` access level
+            for the specified database, the credentials are wrong, or the user
+            account is inactive.
           content:
             application/json:
               schema:

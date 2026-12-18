@@ -1,19 +1,19 @@
 ---
-title: List Flavours with _oasisctl_
-menuTitle: List Flavours
+title: List Flavors with _oasisctl_
+menuTitle: List Flavors
 weight: 20
 # This is a generated file, DO NOT MODIFY directly!
 ---
 
-List deployment flavours available for an organization
+List deployment flavors available for an organization
 
 ```
-oasisctl list flavours [flags]
+oasisctl list flavors [flags]
 ```
 
 ## Options
 ```
-  -h, --help                     help for flavours
+  -h, --help                     help for flavors
   -o, --organization-id string   Identifier of the organization
   -r, --region-id string         Identifier of the region
 ```

@@ -115,13 +115,13 @@ test.describe("details boxes", () => {
   // Example code with output (render.html)
   const EXAMPLE_PAGE = "/arangodb/stable/aql/execution-and-performance/parsing-queries/";
   // The details shortcode
-  const SHORTCODE_PAGE = "/arangodb/stable/develop/http-api/batch-requests/";
+  const SHORTCODE_PAGE = "/amp/security-and-access-control/";
   // Startup options with a long description (program-options.md)
   const OPTIONS_PAGE = "/arangodb/stable/components/tools/arangodb-shell/options/";
 
   for (const [name, path, summary] of [
     ["example output", EXAMPLE_PAGE, "Show output"],
-    ["details shortcode", SHORTCODE_PAGE, "Show output"],
+    ["details shortcode", SHORTCODE_PAGE, "List of predefined roles and their permissions"],
     ["startup options", OPTIONS_PAGE, "Show details"],
   ]) {
     test(`expand and collapse in place: ${name}`, async ({ page }) => {

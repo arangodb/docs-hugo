@@ -44,7 +44,7 @@ The experimental API is identified by just `experimental`, without the
 [Experimental API](#experimental-api).
 
 ArangoDB 4.x serves the major API version `v1`. ArangoDB 3.12 serves `v1` as
-well (from v3.12.15 onward), so that you can test your client code against the
+well (from v3.12.16 onward), so that you can test your client code against the
 API of ArangoDB 4.x before you upgrade. ArangoDB 3.12 also serves the legacy
 API version `v0`, which is its default. ArangoDB 4.x doesn't support `v0`.
 

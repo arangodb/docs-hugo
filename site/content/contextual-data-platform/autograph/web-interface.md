@@ -27,10 +27,9 @@ The workflow has two stages:
    **AutoGraph Studio**.
 
 {{< info >}}
-This page describes how to build a knowledge graph from scratch. To keep it
-up-to-date afterwards by inserting, deleting, or replacing individual documents,
-you need to use the API. These operations are not available in the web interface
-in Arango Contextual Data Platform 4.1.x. See
+This page describes how to build a Context Graph from scratch. To keep it up to
+date afterwards, you can add and delete whole categories in the web interface.
+To insert, replace, or delete individual documents, you need to use the API. See
 [Incremental Graph Updates](incremental-graph-updates/_index.md).
 {{< /info >}}
 
@@ -128,17 +127,18 @@ you name the category yourself.
 In the **Configure** step, choose the LLM provider used to build the Corpus
 Graph. A banner confirms what you are building from, for example
 *Building from 19 documents across 3 categories*. A callout summarizes what
-clicking **Start build** does: it deploys the AutoGraph service with these
-settings and builds the Corpus Graph from your uploaded documents. When it is
-ready, the wizard finishes at your project overview, where you can generate
-retrieval strategies and build the Knowledge Graph (AutoRAG).
+happens after you click **Start build**: the AutoGraph service is deployed with
+these settings, and you can then build the Corpus Graph from your uploaded
+documents. When the Corpus Graph is built from all of your files, the wizard
+finishes at your project overview, where you can generate retrieval strategies
+and build the Knowledge Graph.
 
 ![The Configure step of the AutoGraph setup wizard](../../images/autograph-ui-configure.png)
 
 {{< warning >}}
 The Corpus Graph is built with the provider configuration you set here. You can
 [change it later](#change-the-provider-or-key), but the change only applies to
-future builds and queries — to re-process what you already built, rebuild the
+future builds and queries. To re-process what you already built, rebuild the
 Corpus Graph.
 {{< /warning >}}
 
@@ -189,6 +189,25 @@ next step, once the service is up and you click **Build Corpus Graph**.
 
 For more details, see [LLM Configuration](llm-configuration.md).
 
+## Track the progress of a build
+
+Building the Corpus Graph, generating strategies, and building the Knowledge
+Graph can each take from minutes to hours for large document sets. They run in
+the background, so you can leave the page and come back. While one of them
+runs, a progress card shows how far it is:
+
+- The title says what the build is doing. For the Corpus Graph, it names the
+  current step, for example *Embedding and saving documents*. Below it, a count
+  shows the work done so far where there is one, for example
+  *0 of 5 topics analyzed*.
+- The progress bar and the percent show how far the whole build is.
+- *Last update* shows when the build last reported. A recent time means that
+  the build is still working, even when the percent does not move for a while.
+- Click **Steps** to see every step of the build, with the steps that are done,
+  the step that is running, and the steps that have not started yet.
+
+For how the progress is computed, see [Job Progress](reference/job-progress.md).
+
 ## Build the Corpus Graph
 
 The **Build** step shows the two operations it performs. For details on what
@@ -204,25 +223,25 @@ happens during the corpus build, see [Corpus Build](reference/corpus-build.md).
    respond. This might take up to 10 minutes.* The **AutoGraph service ID** is
    displayed, for example `arangodb-autograph-wdpdd`.
 
-   Wait for the confirmation message **AutoGraph service deployed**.
+   Wait for the confirmation message *AutoGraph service deployed*.
 
    ![The Build step with the AutoGraph service deployed](../../images/autograph-ui-build-deployed.png)
 
 2. Click **Build Corpus Graph**.
-3. **Build corpus**: Your documents are extracted into the Corpus Graph. The
-   **Build Corpus Graph** step is marked as **Running** while it extracts your
-   documents, which can take a while for large document sets.
+3. **Build Corpus Graph**: Your documents are extracted into the Corpus Graph.
+   The progress card shows the step that is running, from *Reading your files* to
+   *Finishing*, see
+   [Track the progress of a build](#track-the-progress-of-a-build).
 
-   ![The Build step building the Corpus Graph](../../images/autograph-ui-build-corpus.png)
+   ![The Build step building the Corpus Graph, with the steps expanded](../../images/autograph-ui-build-corpus.png)
 
-   When it completes, a **Corpus Graph ready** notification appears and the
-   project overview opens.
+   When the build completes and all files were read, a *Corpus Graph ready*
+   notification appears and the project overview opens. If files could not be
+   read, you stay in the wizard to fix them first, see
+   [If files cannot be read](#if-files-cannot-be-read).
 
-{{< info >}}
-If the build fails, the reason is shown above the step list, for example
-*The LLM provider rejected the API key — update it in Configure*. Go **Back** to
-fix the configuration, then click **Retry build**.
-{{< /info >}}
+If the build does not finish as expected, see
+[If a build does not finish as expected](#if-a-build-does-not-finish-as-expected).
 
 ## The project overview
 
@@ -235,10 +254,10 @@ The project overview is the home of your project. It has the following sections:
 
 ![The project overview of an AutoGraph project](../../images/autograph-ui-project-overview.png)
 
-Your Context Graph is the Corpus Graph together with the Knowledge Graph — as
-the **Context Graph** section puts it, everything AutoGraph generates there is
-part of your Context Graph. The credentials and retriever services shown
-alongside them configure and serve the Context Graph, but are not part of it.
+Your Context Graph is the Corpus Graph together with the Knowledge Graph.
+Everything AutoGraph generates in the **Context Graph** section is part of it.
+The credentials and retriever services shown alongside them configure and serve
+the Context Graph, but are not part of it.
 
 ## Explore the Corpus Graph
 
@@ -266,20 +285,24 @@ You can add documents to an existing project at any time.
 4. Click **Add `<N>` categories**.
 
 Added categories are staged as pending. They are listed with a
-**pending build** badge and an **Undo** button, and an
-**Unbuilt changes — update the Corpus Graph** banner appears at the top of the
-project naming the affected categories.
+**pending build** badge and an **Undo** button, and a
+*Pending changes; update the Corpus Graph* banner appears at the top of the
+project listing the changes.
 
-To include them in your Context Graph, click **Update Corpus Graph**. A
-**Corpus Graph rebuilt** notification confirms that your category changes are
+To include them in your Context Graph, click **Update Corpus Graph**. The banner
+shows *Updating Corpus Graph* and the affected categories are marked with
+*building…* while the update runs. You can leave the page and come back. A
+*Corpus Graph rebuilt* notification confirms that your category changes are
 live. To drop the staged categories instead, click **Discard changes** in the
-banner.
+banner before you start the update.
 
-{{< info >}}
-If the update fails, an error notification names the failing step, for example a
-File Parser batch that produced no successful Markdown documents. Check the file
-formats of the affected category and try again.
-{{< /info >}}
+If some of the new files cannot be read, the Corpus Graph is updated without
+them, and a card at the top of the project overview lists them. See
+[If files cannot be read](#if-files-cannot-be-read).
+
+To delete a category, click the trash icon next to it in the **Categories**
+section. The deletion is also a pending change that takes effect when you click
+**Update Corpus Graph**.
 
 ## Generate strategies and build the Knowledge Graph
 
@@ -293,8 +316,12 @@ Click **Generate strategies** on the **Knowledge Graph** card to open a
 three-step wizard: **Configure**, **Review**, and **Build**.
 
 {{< info >}}
-**Generate strategies** is disabled while there are unbuilt changes. Update the
-Corpus Graph first so that the strategies cover your latest documents.
+If the Corpus Graph changed after you generated strategies, the button is called
+**Update strategies**. The button is disabled while there are pending changes,
+while the Corpus Graph is being updated, and while a category has files that
+could not be read. Update the Corpus Graph first so that the strategies cover
+your latest documents. If files could not be read,
+[upload their category again](#if-files-cannot-be-read) first.
 {{< /info >}}
 
 ### Configure strategy generation
@@ -306,9 +333,9 @@ every cluster the strategy that fits it. Drag the slider between
 
 | Level | Label | What it does |
 |-------|-------|--------------|
-| Fast & cheap | Vector only | Every cluster uses VectorRAG — chunks are embedded directly, no entity extraction. Cheapest and fastest to build. |
-| Balanced | Balanced graph | The strategizer chooses GraphRAG or VectorRAG per cluster based on its content — a mix of both. |
-| Thorough | Mostly graph | GraphRAG for most clusters — richer entity graphs and more relationships, at higher cost. |
+| Fast & cheap | Vector only | Every cluster uses VectorRAG: chunks are embedded directly, without entity extraction. Cheapest and fastest to build. |
+| Balanced | Balanced graph | The strategizer chooses GraphRAG or VectorRAG per cluster based on its content, for a mix of both. |
+| Thorough | Mostly graph | GraphRAG for most clusters, for richer entity graphs and more relationships at higher cost. |
 | Deep | Graph + images | GraphRAG for every cluster, with image extraction always on. The most thorough and most expensive setting. |
 
 Two intermediate stops between these levels let you fine-tune the mix.
@@ -322,11 +349,12 @@ scales with how much you lean on GraphRAG and with image extraction.
 
 ![The Configure step of the strategy generation wizard](../../images/autograph-ui-strategies-configure.png)
 
-Click **Generate strategies**. Generation runs server-side, so you can leave the
-page and come back. The wizard moves to **Review** and reports progress as
-*Analyzing your corpus…*.
+Click **Generate strategies**. The wizard moves to **Review** and shows the
+progress card with *Choosing strategies* and the number of topics analyzed so
+far. Generation runs in the background, so you can leave the page and come
+back.
 
-![The strategy generation wizard analyzing the corpus](../../images/autograph-ui-strategies-generating.png)
+![The strategy generation wizard choosing strategies, with the steps expanded](../../images/autograph-ui-strategies-generating.png)
 
 ### Review strategies
 
@@ -334,7 +362,7 @@ The **Review strategies** step lists each category and the clusters below it,
 with the assigned **Strategy**, the size of its **Ontology**, and the number of
 **Documents**. Every category row summarizes its clusters, for example
 *1 cluster · 1 GraphRAG · ontology: 12 types*. Your edits here are staged and
-applied when you build — the footer counts them, for example
+applied when you build. The footer counts them, for example
 *1 staged edit — applied on build*, and edited rows are marked with an
 **edited** badge.
 
@@ -347,7 +375,7 @@ applied when you build — the footer counts them, for example
   **Next** to move between clusters.
 - Click **Override** on a category to set one shared entity-type list for all of
   its GraphRAG clusters. The button is disabled while a category has no GraphRAG
-  clusters — switch a cluster to GraphRAG first.
+  clusters; switch a cluster to GraphRAG first.
 - To change the overall mix instead of individual clusters, click
   **adjust the complexity and regenerate**.
 
@@ -381,13 +409,19 @@ is `1`.
 
 ![The Build step of the strategy generation wizard](../../images/autograph-ui-kg-build.png)
 
-Click **Build Knowledge Graph** to start the import. It reports progress as
-*Importing your corpus…* and runs server-side, so you can leave the page and
-come back.
+Click **Build Knowledge Graph** to start the import. The Knowledge Graph is
+built in parts, and the progress card shows how many parts are done.
+**Parts in progress** lists the parts that are being built right now, and what
+each of them is doing, for example *Indexing* or *Writing to the database*. The
+build runs in the background, so you can leave the page and come back.
 
-![The strategy generation wizard building the Knowledge Graph](../../images/autograph-ui-kg-building.png)
+To stop the build, click **Cancel build** and confirm. Stopping can take up to
+3 minutes, and the parts that are already built are kept. When you start the
+build again, it builds only the parts that are missing.
 
-When the import finishes, **Knowledge Graph built** is displayed. Click
+![The strategy generation wizard building the Knowledge Graph, with the parts in progress](../../images/autograph-ui-kg-building.png)
+
+When the import finishes, *Knowledge Graph built* is displayed. Click
 **Go to overview** to return to the project, where the **Knowledge Graph** card
 now shows the graph as built.
 
@@ -397,6 +431,58 @@ You can explore the Knowledge Graph in the
 {{< /tip >}}
 
 ![The Knowledge Graph of a project in the Graph Visualizer](../../images/autograph-ui-kg-visualizer.png)
+
+## If a build does not finish as expected
+
+When something interrupts a build, the progress card shows a message that says
+what happened, and a button for the next step when there is one. The
+situations fall into four groups:
+
+- **The build is still working.** For example, it waits for files to be read,
+  or it resumes after the service restarted. Your work so far is kept, and you
+  don't need to do anything.
+- **The build ended, but you can start it again.** For example, after it was
+  cancelled or stopped, or after a temporary problem with the LLM provider.
+  Click **Start again**. A Knowledge Graph build then builds only the parts
+  that are still missing.
+- **Something needs fixing first.** For example, an API key that was rejected,
+  or a project without strategies. Fix it as the message describes, then start
+  again. For files that could not be read, see
+  [If files cannot be read](#if-files-cannot-be-read).
+- **Another build is already running.** Wait for it to finish, then start
+  yours.
+
+For the details of each situation, see
+[Job Progress](reference/job-progress.md).
+
+### If files cannot be read
+
+If some files cannot be read, for example because they are password protected,
+the Corpus Graph is built without them. The card lists them under
+**Skipped files**, grouped by [reason](reference/job-progress.md#skipped-files).
+If no file can be read, the build fails with *No file could be read*.
+
+To add the skipped files, upload their category again after the build finishes.
+
+{{< warning >}}
+When you start the build in the last step, all files stored for the category are
+deleted first, and then the files you selected are uploaded. Select all files of
+the category, not only the ones you fixed.
+{{< /warning >}}
+
+1. Fix the files, for example by removing the password. Leave out any file that
+   you can't fix.
+2. On the card, click **Upload category again**.
+3. Add all files of the category, including the ones that were read before, and
+   click **Replace category**. Nothing is deleted yet.
+4. Start the build:
+   - **In the setup wizard**: Click **Start again** on the card, and keep the
+     page open until the upload finishes. If the upload fails, click
+     **Start again** to retry.
+   - **On the project overview**: Click **Update Corpus Graph** in the banner.
+
+A Knowledge Graph build can also skip files. To add those, see
+[Skipped files](reference/job-progress.md#skipped-files).
 
 ## Change the provider or key
 
@@ -420,7 +506,7 @@ Retrievers let your agents and applications ask questions against your Context
 Graph. You can deploy one or as many as you wish.
 
 {{< info >}}
-AutoRAG is the second stage — there is nothing to query until your Context Graph
+AutoRAG is the second stage. There is nothing to query until your Context Graph
 is ready. **Deploy a retriever** stays disabled until the Knowledge Graph is
 built, and the **Retrievers** panel points you back to the overview to build it.
 {{< /info >}}
@@ -437,12 +523,10 @@ built, and the **Retrievers** panel points you back to the overview to build it.
 3. In the **Deploy retriever** form, configure the following:
    - **CHAT LLM**: The **Provider** (for example **OpenAI**), the
      **Chat model** (for example **GPT-5.4 Nano**), and the **Chat API key**.
-   - **EMBEDDING**: The **Provider** and **Embedding model** — and the **URL**
-     for a custom provider — are locked to your corpus build, because the
+   - **EMBEDDING**: The **Provider** and **Embedding model**, and the **URL**
+     for a custom provider, are locked to your corpus build, because the
      retriever must embed queries with the same provider and model that the
-     import used. The **Embedding API key** stays editable — the corpus pins the
-     endpoint, not the credential for it, as the hint states:
-     *Only its key can be changed*.
+     import used. You can only change the **Embedding API key**.
    - Both key fields are required and independent of each other. Select a saved
      key or add a new one for each. Keys are managed in the
      [Secrets Manager](../secrets-manager.md).
@@ -451,9 +535,9 @@ built, and the **Retrievers** panel points you back to the overview to build it.
 
 4. Click **Deploy retriever**.
 
-The retriever appears in the **Retriever services** list. Retrievers have no name
-of their own, so each is listed by its service ID with the
-`graphrag-retriever-` prefix stripped, next to a colored status dot. Hover over
+The retriever appears in the **Retriever services** list. Retrievers have no
+name of their own, so each is listed by its service ID without the
+`arangodb-graphrag-retriever-` prefix, next to a colored status dot. Hover over
 the dot for the status:
 
 | Dot | Status | Meaning |
@@ -505,14 +589,15 @@ with a **Check again** button, or *This retriever failed to start*.
    - **Response instruction**: Tell the model how to shape the answer, for
      example `Concise answer in 2-3 sentences` or
      `Provide detailed analysis with examples`. Without one, the default
-     instruction for the search mode applies — Instant Search, for instance, aims
+     instruction for the search mode applies. Instant Search, for instance, aims
      for 60 words.
 3. Select the chat model for the answer from the model dropdown menu, for example
    **GPT-5.4 Nano**.
 4. Enter your question in the **Ask anything about your Context Graph** field and
    submit it, or click one of the **Suggested questions**.
 
-Every claim in the answer links back to the exact source chunk it came from.
+When **Show citations** is on, the claims in the answer link back to the exact
+source chunks they came from.
 
 ![The question composer of a deployed AutoRAG retriever](../../images/autograph-ui-retriever.png)
 
@@ -526,13 +611,13 @@ trust. It has the following views:
   the inline `[1]`, `[2]` markers in the text, for both search modes. Each entry
   names the document the passage comes from and shows the retrieved chunk itself,
   so you can compare a claim against the original wording. Documents imported
-  with a canonical URL link out to it — see
+  with a canonical URL link out to it, see
   [`citable_url`](importer/parameters.md#file-source-parameters).
   Each entry also offers **Open document in database**.
 
   ![The Citations view of the Provenance panel](../../images/autograph-ui-provenance-citations.png)
 
-- **Graph**: The part of your Context Graph the answer was drawn from — the
+- **Graph**: The part of your Context Graph the answer was drawn from: the
   entities and relationships the retriever traversed to assemble it. This is
   where a GraphRAG answer differs from a plain vector search: you see the
   connections that produced the answer, not just the matching text. The view
@@ -572,15 +657,17 @@ deployed retrievers with their status and past questions.
 
 - Click **+ Deploy** to add another retriever with a different configuration.
 - Use the menu next to a retriever for **Edit retriever** and
-  **Delete retriever**. Both are only available while the service is live — a
+  **Delete retriever**. Both are only available while the service is live. A
   tooltip explains why they are disabled otherwise.
 - Use the chevron between the list and the composer to collapse the list.
 
 **Edit retriever** reopens the deploy form in edit mode, to update this
 retriever's chat model, provider, or keys. Click **Save changes** to apply them
-to the running service — no redeployment is needed.
+to the running service. No redeployment is needed.
 
-Each retriever can have different settings for search mode, response
-instructions, and other parameters, allowing you to create specialized
-retrievers optimized for different types of queries or use cases. For more
-details, see the [AutoRAG](../autorag/) reference documentation.
+Each retriever has its own chat model, provider, and keys, so you can deploy
+several to compare models, for example. The search mode and response instruction
+are set for each question, see
+[Ask questions against your Context Graph](#ask-questions-against-your-context-graph).
+For more details, see the [AutoRAG](../autorag/_index.md) reference
+documentation.
