@@ -8,8 +8,8 @@ note: the database that the AutoGraph service is installed for
 actions:
   - name: ai:autograph.read
     summary: >-
-      Get the status of builds, strategizer jobs, and orchestrations, read
-      the strategy and the project overview
+      Get the status and progress of corpus builds, strategy generation, and
+      knowledge graph builds, and read the strategy and the project overview
     resource: ai:database:<database>
     roles: [ai-user, ai-developer]
   - name: ai:autograph.build
@@ -108,6 +108,9 @@ endpoints:
         because: the settings name secret profiles
   - method: GET
     path: /v1/projects/{project}/overview
+    action: ai:autograph.read
+  - method: GET
+    path: /v1/projects/{project}/operations
     action: ai:autograph.read
   - method: DELETE
     path: /v1/projects/{project}/categories/{category}

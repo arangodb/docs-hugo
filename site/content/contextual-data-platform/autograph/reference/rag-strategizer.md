@@ -115,13 +115,15 @@ everywhere and image extraction. See
 
 ```json
 {
-  "strategize_job_id": "strat_1738000000_a1b2c3d4"
+  "strategize_job_id": "strat_1738000000_a1b2c3d4",
+  "operationId": "strat_1738000000_a1b2c3d4"
 }
 ```
 
 | Field | Meaning |
 |-------|---------|
-| `strategize_job_id` | The ID of the run. Poll [`GET /v1/rag-strategizer/jobs/{strategize_job_id}`](#monitor-a-strategizer-job) with it for the progress. |
+| `strategize_job_id` | The ID of the run. Call [`GET /v1/rag-strategizer/jobs/{strategize_job_id}`](#monitor-a-strategizer-job) with it repeatedly for the progress. |
+| `operationId` | The same value as `strategize_job_id`. Use it to find the run in the [operations list](job-progress.md), see [Strategy generation progress](#strategy-generation-progress). |
 
 For each cluster, the strategizer samples documents, calculates a complexity
 score, and assigns FullGraphRAG or VectorRAG. For FullGraphRAG clusters, it also
@@ -155,6 +157,11 @@ clean start, or override individual clusters with
 | `409` | A corpus build is still running, another strategizer run is active, or a project deletion has started. |
 | `500` | Server error. |
 
+When the `409` is caused by a running corpus build or strategy generation, the
+response has `errorCode: PROJECT_WRITE_LOCKED`, and `errorDetails.holder`
+identifies the running operation. See
+[Refused starts](error-handling.md#refused-starts).
+
 ### HTTP example
 
 ```bash
@@ -177,7 +184,8 @@ curl -X POST \
 {{< rbac-endpoint "autograph" "GET /v1/rag-strategizer/jobs/{strategize_job_id}" >}}
 
 Returns the progress of a strategizer run. The call is synchronous. Use it to
-show a progress bar while the run works in the background.
+show a progress bar while the run works in the background. To track the steps
+of the run, use the [operations list](job-progress.md) instead.
 
 ### Parameters
 
@@ -190,7 +198,7 @@ show a progress bar while the run works in the background.
 ```json
 {
   "status": "running",
-  "progress": 42.0,
+  "progress": 37.0,
   "clusters_total": 10,
   "clusters_done": 4
 }
@@ -199,13 +207,22 @@ show a progress bar while the run works in the background.
 | Field | Meaning |
 |-------|---------|
 | `status` | `idle`, `pending`, `running`, `completed`, or `failed`. |
-| `progress` | The overall progress in percent, from `0.0` to `100.0`. |
+| `progress` | The overall progress in percent, from `0.0` to `100.0`. The same value as `progress.percent` in the operations list, see [Strategy generation progress](#strategy-generation-progress), except that a failed run answers `0`. |
 | `clusters_total` | The number of clusters to analyze. `0` until the number is known. |
 | `clusters_done` | The clusters that have finished, including empty and failed ones. |
 
-Poll until `status` is `completed` or `failed`. The final status is kept for a
-limited time, one hour by default, and then removed. The status is only held
-in memory and is lost when the pod restarts.
+Repeat the request until `status` is `completed` or `failed`.
+
+A run is kept in memory for one hour after it ends. After that hour, or after a
+restart of the AutoGraph service, the endpoint answers from the saved record of
+the run, with the same fields:
+
+- A completed run answers `completed` and `100`.
+- A run that is saved as running answers `running` with the last saved
+  progress.
+- A failed run answers `failed` and `0`, and its message ends with the error
+  code, for example
+  `Strategy generation stopped because the service restarted. [SERVICE_RESTARTED]`.
 
 {{< info >}}
 **A run limited to categories fails as a whole.** If you sent `categories` and
@@ -220,7 +237,7 @@ case-sensitive. Check them against the
 |-------------|---------|
 | `200` | The status is returned. |
 | `401` | Authentication failed. |
-| `404` | Unknown or expired `strategize_job_id`, including an empty ID. |
+| `404` | Unknown `strategize_job_id`, a run of another project, an empty ID, or a run that is not in memory and whose saved record cannot be read. |
 
 ### HTTP example
 
@@ -229,6 +246,58 @@ curl -X GET \
   -H "Authorization: Bearer <token>" \
   https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/rag-strategizer/jobs/strat_1738000000_a1b2c3d4
 ```
+
+## Strategy generation progress
+
+The [operations list](job-progress.md) reports a strategy generation run step by
+step, with `type: "strategize"` and the `strategize_job_id` as `operationId`.
+
+| Step | What happens | `progress` |
+|------|--------------|------------|
+| `LOAD_TOPICS` | Loads the clusters, which the operations list calls topics. | None |
+| `ANALYSE_TOPICS` | Reads sample documents of each topic and scores them. This step takes the longest. | `topics`: `completed` is the topics analyzed, `failed` the topics that could not be analyzed. |
+| `ASSIGN_STRATEGIES` | Assigns FullGraphRAG or VectorRAG to each topic. | None |
+| `CHOOSE_ENTITY_TYPES` | Generates the entity types of the FullGraphRAG topics. `skipped` when no topic gets FullGraphRAG. | None |
+| `SAVE_STRATEGIES` | Saves the strategy profiles to `rags`. | None |
+
+A topic that cannot be analyzed gets no strategy. The step ends
+`partially_succeeded`, and the run still ends `succeeded`.
+
+`progress.percent` is `0` in `LOAD_TOPICS`, then rises from `5` to `85` as
+topics are analyzed, failed topics included. It is `85` in `ASSIGN_STRATEGIES`
+and `CHOOSE_ENTITY_TYPES`, and `95` in `SAVE_STRATEGIES`. A strategy generation
+run cannot be cancelled.
+
+While a topic waits for the File Parser, `lastProgressAt` can stay the same for
+minutes, but `lastHeartbeatAt` keeps changing, so the run is still alive.
+
+A failed run has `error` with the `errorCode`, the reason as `message`, and the
+step it failed in:
+
+| `errorCode` | Meaning | What to do |
+|-------------|---------|------------|
+| `LLM_AUTHENTICATION_FAILED`, `LLM_PERMISSION_DENIED`, `LLM_API_KEY_MISSING` | The LLM provider rejected the key, or no key is set. | Update the key with [`PUT …/model-config/credentials`](project-operations.md#update-the-model-configuration-credentials), then start the run again. |
+| `LLM_RATE_LIMITED`, `LLM_QUOTA_EXCEEDED` | The LLM provider limited the requests or the quota is used up. | Wait or raise the limit with the provider, then start the run again. |
+| `CORPUS_TOO_SMALL` | The corpus is too small to produce a strategy, or no topic produced a usable strategy. | Upload more documents and run a corpus build with `incremental: true`, then start the run again. |
+| `SERVICE_RESTARTED` | The AutoGraph service restarted during the run. See [After a service restart](#after-a-service-restart). | Start the run again. |
+| `UNKNOWN_ERROR` | Any other cause. `message` gives the reason. | Check `message`, then start the run again. |
+
+These codes are described in more detail in
+[Provider-failure error codes](error-handling.md#provider-failure-error-codes).
+
+### After a service restart
+
+A strategy generation run is not resumed when the AutoGraph service restarts.
+Until about 2 to 2.5 minutes after the restart, the run still shows `running`,
+and a new `POST /v1/rag-strategizer/analyze` is refused with `409` and
+`errorCode: PROJECT_WRITE_LOCKED`, the same as for a run that is still
+running.
+
+After that time, AutoGraph marks the run `failed` with `SERVICE_RESTARTED` and
+the message `Strategy generation stopped because the service restarted.` On the
+operations list, the step it was in is `failed`, the later steps are `not_run`,
+and the percent stays what it was. The next `POST /v1/rag-strategizer/analyze`
+is accepted and starts a new run from the beginning.
 
 ## Retrieve RAG strategies
 
