@@ -76,7 +76,6 @@ project and category joined with an underscore. For the category
 }
 ```
 
-The underscore that joins the project and the category is a separator, so
 AutoGraph stores an underscore inside a project or category name as `=u`. The
 category `tech_articles` in the project `enterprise-docs-api` has the stored
 label `enterprise-docs-api_tech=uarticles`, and its category document is
@@ -293,12 +292,11 @@ collections:
 | `hospital_corpus_relations` | Edge | 38: 2 `HAS_CLUSTER` and 36 `IN_DOMAIN` |
 | `hospital_file_parser_corpus_builds` | Document | One per build |
 
-Even though each category covers three topics, 18 short records are not enough
-for the Leiden algorithm to tell them apart, so it puts each category into a
-single cluster: `cluster_hospital_medications_0` and
-`cluster_hospital_devices_0`. How many clusters you get depends on how many
-similarity edges the build creates, so it can change between builds of the same
-files. See [Designing categories](#designing-categories).
+Each category covers three topics, but the Leiden algorithm puts each category
+into a single cluster: `cluster_hospital_medications_0` and
+`cluster_hospital_devices_0`. For how the size of a category affects
+clustering, see [Designing categories](#designing-categories). The number of
+similarity edges can differ between builds of the same files.
 
 Every `SIMILAR_TO` edge connects two files of the same category, because
 similarity edges never cross categories. The heparin record mentions the
@@ -382,9 +380,8 @@ to each other through `RELATED_TO` edges and to their communities through
 Entities are never shared between partitions. `INTENSIVE CARE UNIT` appears in
 both categories, so there are two entity documents for it,
 `hospital_medications_0_a:9572311860391678708_1` and
-`hospital_devices_0_a:9572311860391678708_2`. The hash is the same because the
-name is the same, but the partition ID and the import number make the keys
-different.
+`hospital_devices_0_a:9572311860391678708_2`. The keys share the same hash and
+differ in the partition ID and the import number.
 
 ## Per-cluster entity schema (entity_types)
 
