@@ -30,13 +30,13 @@ such as legal contracts and engineering specifications. See
 | SmartGraph | A named graph that is sharded by the value of one node attribute, so nodes with the same value are stored together. | `{project}_kg`, sharded by `partition_id` |
 
 The examples in this guide use the inventory records of a hospital: the
-project `med_inventory` with the categories `medications` and `devices`, see
+project `hospital` with the categories `medications` and `devices`, see
 [Example: a medical inventory with two categories](#example-a-medical-inventory-with-two-categories).
 They use the category `medications` unless they say otherwise.
 
 Every collection and graph name starts with your project name. In the project
-`med_inventory`, the `sources` collection is
-`med_inventory_sources`. The collection names in this guide leave out that
+`hospital`, the `sources` collection is
+`hospital_sources`. The collection names in this guide leave out that
 prefix.
 
 ## The three layers
@@ -65,15 +65,23 @@ file's scope, `[project, category]`.
 The corpus build writes one document per category to the `modules` document
 collection. Its `_key` is `module_<stored label>`, where the stored label is the
 project and category joined with an underscore. For the category
-`medications` in the project `med_inventory`:
+`medications` in the project `hospital`:
 
 ```json
 {
-  "_key": "module_med_inventory_medications",
-  "name": "med_inventory_medications",
-  "clusters": ["med_inventory_domains/cluster_med_inventory_medications_0", "..."]
+  "_key": "module_hospital_medications",
+  "name": "hospital_medications",
+  "clusters": ["hospital_domains/cluster_hospital_medications_0"],
+  "top_k": 7
 }
 ```
+
+The underscore that joins the project and the category is a separator, so
+AutoGraph stores an underscore inside a project or category name as `=u`. The
+category `tech_articles` in the project `enterprise-docs-api` has the stored
+label `enterprise-docs-api_tech=uarticles`, and its category document is
+`module_enterprise-docs-api_tech=uarticles`. Hyphens are kept as they are. Use
+names without underscores if you want keys that are easy to read and to query.
 
 Files you upload without a category, with only the project in their scope, are
 built as the `default` category (`categories: ["default"]`). `default` does not
@@ -96,7 +104,7 @@ A category is the unit of isolation:
 **`module` is the internal name for a category.** The collection is called
 `modules`, and documents in other collections store their category in a
 `module` field. That field always contains the stored label (for example
-`med_inventory_medications`), never the bare category name you send in
+`hospital_medications`), never the bare category name you send in
 requests.
 {{< /info >}}
 
@@ -118,8 +126,8 @@ directions of their embeddings. The corpus build then writes the following:
 
 Read the edges the same way as any ArangoDB edge. An edge in
 `corpus_relations` with
-`_from: "med_inventory_modules/module_med_inventory_medications"`,
-`_to: "med_inventory_domains/cluster_med_inventory_medications_0"`,
+`_from: "hospital_modules/module_hospital_medications"`,
+`_to: "hospital_domains/cluster_hospital_medications_0"`,
 and `label: "HAS_CLUSTER"` says that the category `medications` has
 cluster 0.
 
@@ -178,8 +186,8 @@ section explains.
 The partition ID connects the two graphs. The RAG Strategizer creates it from
 the cluster key: it drops the `cluster_` prefix and adds a suffix for the
 strategy, `_a` for FullGraphRAG and `_b` for VectorRAG. Cluster
-`cluster_med_inventory_medications_0` with the FullGraphRAG strategy becomes
-partition `med_inventory_medications_0_a`.
+`cluster_hospital_medications_0` with the FullGraphRAG strategy becomes
+partition `hospital_medications_0_a`.
 
 The partition ID is stored in two places:
 
@@ -191,9 +199,9 @@ There is no edge from `rags` to `Documents`. To go from one to the other, match
 the two fields in a query:
 
 ```aql
-FOR r IN med_inventory_rags
-  FILTER r.rag_partition_id == "med_inventory_medications_0_a"
-  FOR c IN med_inventory_Chunks
+FOR r IN hospital_rags
+  FILTER r.rag_partition_id == "hospital_medications_0_a"
+  FOR c IN hospital_Chunks
     FILTER c.partition_id == r.rag_partition_id
     RETURN { strategy: r.strategy_type, chunk: c._key, tokens: c.tokens }
 ```
@@ -210,9 +218,9 @@ inside one partition then does not need network hops between servers. See
 
 You can see this in the keys. In a SmartGraph, the `_key` of every node starts
 with its SmartGraph attribute value and a colon. The Importer builds the rest of
-the key from a hash and the import number. A chunk of partition
-`med_inventory_medications_0_a` that was written by import 1 has a key
-like `med_inventory_medications_0_a:<hash>_1`.
+the key from a hash and the import number. The chunk of `heparin.txt` in
+partition `hospital_medications_0_a`, written by import 1, has the key
+`hospital_medications_0_a:18388823205488432179_1`.
 
 Current limits:
 
@@ -230,39 +238,40 @@ Current limits:
 
 The same category label shows up, in its stored form, in the keys and fields of
 every layer. Following one file of the category `medications` in the project
-`med_inventory`:
+`hospital`:
 
 | Step | Collection | What is written |
 |------|------------|-----------------|
-| You upload the file | File Manager | Scope `["med_inventory", "medications"]` |
-| Corpus build | `modules` | `_key: "module_med_inventory_medications"` (once per category) |
-| Corpus build | `sources` | `_key: "doc_<hash>"`, `module: "med_inventory_medications"` |
-| Corpus build | `domains` | `_key: "cluster_med_inventory_medications_0"` |
+| You upload the file | File Manager | Scope `["hospital", "medications"]` |
+| Corpus build | `modules` | `_key: "module_hospital_medications"` (once per category) |
+| Corpus build | `sources` | `_key: "doc_<hash>"`, `module: "hospital_medications"` |
+| Corpus build | `domains` | `_key: "cluster_hospital_medications_0"` |
 | Corpus build | `corpus_relations` | `HAS_CLUSTER` edge from the module to the cluster, `IN_DOMAIN` edge from the file to the cluster |
-| RAG Strategizer | `rags` | `_key: "rag_med_inventory_medications_0_a"`, `rag_partition_id: "med_inventory_medications_0_a"`, and an `INGESTED_AS` edge from the cluster |
-| Knowledge Graph build | `Documents`, `Chunks`, `Relations` | `partition_id: "med_inventory_medications_0_a"` on every document, and keys that start with `med_inventory_medications_0_a:` |
+| RAG Strategizer | `rags` | `_key: "rag_hospital_medications_0_a"`, `rag_partition_id: "hospital_medications_0_a"`, and an `INGESTED_AS` edge from the cluster |
+| Knowledge Graph build | `Documents`, `Chunks`, `Relations` | `partition_id: "hospital_medications_0_a"` on every document, and keys that start with `hospital_medications_0_a:` |
 
 Because each cluster becomes its own partition, you can rebuild or reprocess one
 category without touching the data of the others.
 
 ## Example: a medical inventory with two categories
 
-A hospital keeps one short inventory record per item: where it is stored, who
-supplies or makes it, and which wards use it. The records go into the project
-`med_inventory`, in two categories:
+A hospital keeps one short record per item in its inventory: what the item is
+for, which wards use it, and where the stock comes from. The records go into
+the project `hospital`, in two categories of 18 files each:
 
 | Category | Files |
 |----------|-------|
-| `medications` | `amoxicillin.txt`, `insulin_glargine.txt`, `heparin.txt` |
-| `devices` | `infusion_pump.txt`, `defibrillator.txt`, `ventilator.txt` |
+| `medications` | Antibiotics, such as `amoxicillin.txt` and `vancomycin.txt`; blood thinners, such as `heparin.txt` and `warfarin.txt`; diabetes and hormone medicines, such as `insulin_glargine.txt` and `metformin.txt` |
+| `devices` | Pumps, such as `infusion_pump.txt` and `syringe_pump.txt`; breathing equipment, such as `ventilator.txt` and `nebulizer.txt`; heart monitoring equipment, such as `defibrillator.txt` and `ecg_machine.txt` |
 
 The record `heparin.txt`, for example, reads:
 
 ```
-Heparin sodium 5,000 units/mL vials are stored in the central pharmacy, shelf
-C2. The supplier is Northbridge Medical Supply. Lot HEP-7813 expires in August
-2027. Heparin infusions in the intensive care unit run through the Sentra 400
-infusion pumps. Stock is reordered when fewer than 120 vials remain.
+Heparin is an anticoagulant that stops blood clots from forming or growing. The
+intensive care unit gives it as a continuous infusion through the Sentra 400
+infusion pumps, and a blood test every six hours checks how long the blood takes
+to clot. The main risk is bleeding. Stock: 5,000 units/mL vials from Northbridge
+Medical Supply, pharmacy shelf C2, lot HEP-7813, expires August 2027.
 ```
 
 Medications and devices are different kinds of records, so they are in separate
@@ -272,45 +281,50 @@ the corpus build, with `categories: ["devices"]`. This is the
 [Add a category](#changing-data-later) case: the `medications` documents are not
 touched.
 
-After the corpus build, the database contains these collections:
+After the corpus build of both categories, the database contains these
+collections:
 
 | Collection | Type | Documents |
 |------------|------|-----------|
-| `med_inventory_modules` | Document | 2, one per category |
-| `med_inventory_sources` | Document | 6, one per file |
-| `med_inventory_similarities` | Edge | One per pair of similar files, inside each category |
-| `med_inventory_domains` | Document | 2 |
-| `med_inventory_corpus_relations` | Edge | 8 |
-| `med_inventory_file_parser_corpus_builds` | Document | One per build |
+| `hospital_modules` | Document | 2, one per category |
+| `hospital_sources` | Document | 36, one per file |
+| `hospital_similarities` | Edge | One per pair of similar files, inside each category. 150 in the run shown here, 74 in `medications` and 76 in `devices`. |
+| `hospital_domains` | Document | 2 |
+| `hospital_corpus_relations` | Edge | 38: 2 `HAS_CLUSTER` and 36 `IN_DOMAIN` |
+| `hospital_file_parser_corpus_builds` | Document | One per build |
 
-Each category is small, so the Leiden algorithm puts each into a single
-cluster: `cluster_med_inventory_medications_0` and
-`cluster_med_inventory_devices_0`. Every `SIMILAR_TO` edge connects two files
-of the same category, because similarity edges never cross categories. The
-heparin record mentions the infusion pumps, but it is never linked to
-`infusion_pump.txt`. The `file_parser_corpus_builds` collection records the
-progress of each build and is not part of the graph. The named graph
-`med_inventory_CorpusGraph` connects the rest. The corpus build also creates
-the ArangoSearch View `med_inventory_sources_search_view` for the full-text
-part of the similarity search.
+Even though each category covers three topics, 18 short records are not enough
+for the Leiden algorithm to tell them apart, so it puts each category into a
+single cluster: `cluster_hospital_medications_0` and
+`cluster_hospital_devices_0`. How many clusters you get depends on how many
+similarity edges the build creates, so it can change between builds of the same
+files. See [Designing categories](#designing-categories).
 
-After the RAG Strategizer, `med_inventory_rags` contains two strategy
-documents, one per cluster. In this example, both clusters get FullGraphRAG,
-each with its own entity schema:
+Every `SIMILAR_TO` edge connects two files of the same category, because
+similarity edges never cross categories. The heparin record mentions the
+infusion pumps, but it is never linked to `infusion_pump.txt`. The
+`file_parser_corpus_builds` collection records the progress of each build and is
+not part of the graph. The named graph `hospital_CorpusGraph` connects the rest.
+The corpus build also creates the ArangoSearch View
+`hospital_sources_search_view` for the full-text part of the similarity search.
 
-| Partition | Strategy | Entity types, for example |
-|-----------|----------|---------------------------|
-| `med_inventory_medications_0_a` | FullGraphRAG | `MEDICATION`, `SUPPLIER`, `STORAGE_LOCATION`, `LOT_NUMBER`, `HOSPITAL_UNIT` |
-| `med_inventory_devices_0_a` | FullGraphRAG | `MEDICAL_DEVICE`, `MANUFACTURER`, `HOSPITAL_UNIT`, `MAINTENANCE_TASK`, `SUPPLIER` |
+After the RAG Strategizer, run with `complexity: "very_high"`, `hospital_rags`
+contains two strategy documents, one per cluster. Both clusters get
+FullGraphRAG, each with its own entity schema of 12 types:
+
+| Partition | Strategy | Some of its entity types |
+|-----------|----------|--------------------------|
+| `hospital_medications_0_a` | FullGraphRAG | `ANTIBIOTIC_MEDICATION`, `MEDICAL_CONDITION`, `HOSPITAL_DEPARTMENT`, `PHARMACY_STOCK_LOCATION`, `LOT` |
+| `hospital_devices_0_a` | FullGraphRAG | `INFUSION_PUMP`, `VENTILATOR`, `DEFIBRILLATOR`, `CARE_UNIT`, `MEDICAL_SUPPLY_STOCK` |
 
 The entity types are written by an LLM, so the exact names and their number
 differ from run to run.
 
-`med_inventory_corpus_relations` gains one `INGESTED_AS` edge per cluster. To
+`hospital_corpus_relations` gains one `INGESTED_AS` edge per cluster. To
 count the edges of each kind in your own project, group them by label:
 
 ```aql
-FOR e IN med_inventory_corpus_relations
+FOR e IN hospital_corpus_relations
   COLLECT label = e.label WITH COUNT INTO n
   RETURN { label, n }
 ```
@@ -318,44 +332,59 @@ FOR e IN med_inventory_corpus_relations
 ```json
 [
   { "label": "HAS_CLUSTER", "n": 2 },
-  { "label": "IN_DOMAIN", "n": 6 },
+  { "label": "IN_DOMAIN", "n": 36 },
   { "label": "INGESTED_AS", "n": 2 }
 ]
 ```
 
-After the Knowledge Graph build, five more collections exist:
-`med_inventory_Documents` (6), `med_inventory_Chunks` (6, as every record fits
-into one chunk), `med_inventory_Entities`, `med_inventory_Communities`, and the
-edge collection `med_inventory_Relations`. They form the named graph
-`med_inventory_kg`. How many entities, communities, and relations there are
-depends on what the LLM extracts. The chunk of `infusion_pump.txt` looks like
-this:
+After the Knowledge Graph build, five more collections exist. They form the
+named graph `hospital_kg`:
+
+| Collection | Type | Documents in the run shown here |
+|------------|------|---------------------------------|
+| `hospital_Documents` | Document | 36, one per file |
+| `hospital_Chunks` | Document | 36, as every record fits into one chunk |
+| `hospital_Entities` | Document | 529: 283 in `medications` and 246 in `devices` |
+| `hospital_Communities` | Document | 63: 35 in `medications` and 28 in `devices` |
+| `hospital_Relations` | Edge | 1,723: 680 `MENTIONED_IN`, 656 `IN_COMMUNITY`, 311 `RELATED_TO`, 40 `SUB_COMMUNITY_OF`, and 36 `PART_OF` |
+
+The documents and chunks follow from your files. How many entities,
+communities, and relations there are depends on what the LLM extracts. The
+chunk of `infusion_pump.txt` looks like this:
 
 ```json
 {
-  "_id": "med_inventory_Chunks/med_inventory_devices_0_a:<hash>_2",
-  "_key": "med_inventory_devices_0_a:<hash>_2",
+  "_id": "hospital_Chunks/hospital_devices_0_a:17098101164365460790_2",
+  "_key": "hospital_devices_0_a:17098101164365460790_2",
   "chunk_order_index": 0,
-  "content": "St. Aldric General Hospital has 36 Sentra 400 infusion pumps, made by Corvane Medical. ...",
+  "content": "An infusion pump pushes fluids and medicines into a vein at a rate that the\nnurse programs, ...",
   "import_number": 2,
-  "partition_id": "med_inventory_devices_0_a",
-  "embedding": []
+  "partition_id": "hospital_devices_0_a",
+  "tokens": 103,
+  "embedding": [ ... ]
 }
 ```
 
-The content is shortened here. The chunk also has a `tokens` field with its
-length. The `embedding` is the chunk's embedding, a list of 512 numbers. When
-you ask a question, retrieval creates an embedding for the question and returns
-the chunks whose embeddings are closest to it.
+The content is shortened here. `tokens` is the length of the chunk. The
+`embedding` is the chunk's embedding, a list of 512 numbers. When you ask a
+question, retrieval creates an embedding for the question and returns the chunks
+whose embeddings are closest to it.
 
 From the key and the `partition_id`, you can tell that this chunk comes from
 cluster 0 of the category `devices`, that the cluster uses the FullGraphRAG
 strategy (`_a`), and that it was written by the second import of the project.
-In `med_inventory_Relations`, the chunk has a `PART_OF` edge to its document and
-a `MENTIONED_IN` edge from each entity that it mentions, such as
+In `hospital_Relations`, the chunk has a `PART_OF` edge to its document and
+a `MENTIONED_IN` edge from each of the 17 entities that it mentions, such as
 `SENTRA 400`, `CORVANE MEDICAL`, and `INTENSIVE CARE UNIT`. The entities connect
 to each other through `RELATED_TO` edges and to their communities through
 `IN_COMMUNITY` edges.
+
+Entities are never shared between partitions. `INTENSIVE CARE UNIT` appears in
+both categories, so there are two entity documents for it,
+`hospital_medications_0_a:9572311860391678708_1` and
+`hospital_devices_0_a:9572311860391678708_2`. The hash is the same because the
+name is the same, but the partition ID and the import number make the keys
+different.
 
 ## Per-cluster entity schema (entity_types)
 
@@ -363,16 +392,18 @@ For each FullGraphRAG cluster, the RAG Strategizer samples documents and asks an
 LLM for the entity types that best describe them, typically 8 to 12. It stores
 the list in the `entity_types` field of the cluster's `rags` document. In the
 [example](#example-a-medical-inventory-with-two-categories), the two clusters
-get lists such as:
+got these lists, among others:
 
-- `medications`: `MEDICATION`, `SUPPLIER`, `STORAGE_LOCATION`, `LOT_NUMBER`
-- `devices`: `MEDICAL_DEVICE`, `MANUFACTURER`, `HOSPITAL_UNIT`, `MAINTENANCE_TASK`
+- `medications`: `ANTIBIOTIC_MEDICATION`, `MEDICAL_CONDITION`, `DOSAGE_FORM`, `PHARMACY_STOCK_LOCATION`
+- `devices`: `INFUSION_PUMP`, `VENTILATOR`, `DEVICE_COMPONENT`, `MEDICAL_SUPPLY_STOCK`
 
 The entity schema is a list of type names derived from your documents. It is not
 an ontology in the formal sense: the types have no definitions, hierarchy, or
 rules, and they differ between clusters, projects, and runs. Northbridge Medical
-Supply appears in both categories, but each cluster has its own list, so it can
-be typed `SUPPLIER` in one cluster and `ORGANIZATION` in the other.
+Supply appears in both categories, but each cluster has its own list, so the
+entity `NORTHBRIDGE MEDICAL SUPPLY` has the type `vial_or_product_item` in the
+`medications` partition and `medical_supply_stock` in the `devices` partition.
+The `entity_type` field of an entity stores the type in lowercase.
 
 The Importer passes the list to the LLM that extracts entities, so the entity
 schema steers what the Knowledge Graph of the partition contains. It does not filter
