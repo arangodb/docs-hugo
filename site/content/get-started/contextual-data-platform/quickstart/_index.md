@@ -216,7 +216,8 @@ you built earlier. It is the quickest way to put the data platform to work from
 your own code, and it is what the quick start below uses.
 
 The SDK requires **Python 3.12 or higher**. Check your version with
-`python3 --version`.
+`python3 --version`, or `py --version` on Windows. If it is lower, install a
+newer version from [python.org](https://www.python.org/downloads/) first.
 
 We recommend installing the SDK in a virtual environment. It keeps the SDK's
 dependencies separate from your other projects, and some systems, such as
