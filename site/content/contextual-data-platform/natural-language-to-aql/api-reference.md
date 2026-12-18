@@ -8,6 +8,12 @@ description: >-
 ---
 {{< tag "Agentic AI Suite" "Beta" >}}
 
+{{< warning >}}
+Natural Language to AQL was the previous version of the AQLizer and is deprecated
+in favor of the new [AQLizer](../aqlizer/_index.md). Use the AQLizer to
+generate and optimize AQL queries.
+{{< /warning >}}
+
 This page documents the runtime HTTP endpoints of the Natural Language to AQL
 service. For deployment and configuration, see [Setup](setup.md).
 
@@ -26,6 +32,12 @@ Use your data platform's external endpoint and the trailing segment of the
 
 Example: `https://localhost:8529/graph-rag/xqfnq/v1/process_text_stream`
 
+If role-based access control (RBAC) is enabled, every endpoint except for the
+health check additionally requires a permission. Expand the
+**Role-based access control (RBAC)** box below the URL of an endpoint to see
+the required permission and the predefined roles that grant it. See
+[Role-based access control for Natural Language to AQL](rbac.md) for details.
+
 ## Endpoints
 
 ### Process Text
@@ -34,6 +46,8 @@ Ask general questions to the LLM and receive natural language responses.
 This endpoint does not query your database.
 
 {{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/graph-rag/{serviceIdPostfix}/v1/process_text" >}}
+
+{{< rbac-endpoint "nls" "POST /v1/process_text" >}}
 
 **Request body:**
 
@@ -68,6 +82,8 @@ complete response.
 
 {{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/graph-rag/{serviceIdPostfix}/v1/process_text_stream" >}}
 
+{{< rbac-endpoint "nls" "POST /v1/process_text_stream" >}}
+
 **Request body:**
 
 | Field | Type | Required | Description |
@@ -100,7 +116,7 @@ curl --request POST \
 Graph databases offer several key advantages: 1) Efficient relationship handling...
 ```
 
-#### AQLizer mode
+#### `aqlizer` mode
 
 Set `"mode": "aqlizer"` to generate schema-aware AQL from natural language.
 Use `response_instruction` to guide the output style.
@@ -140,6 +156,8 @@ Convert a natural language question into an AQL query and execute it against you
 database. Returns results in one or more formats.
 
 {{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/graph-rag/{serviceIdPostfix}/v1/translate_query" >}}
+
+{{< rbac-endpoint "nls" "POST /v1/translate_query" >}}
 
 **Request body:**
 
@@ -220,6 +238,8 @@ curl --request POST \
 Check whether the service is running and healthy.
 
 {{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/graph-rag/{serviceIdPostfix}/v1/health" >}}
+
+{{< rbac-endpoint "nls" "GET /v1/health" >}}
 
 **Example:**
 

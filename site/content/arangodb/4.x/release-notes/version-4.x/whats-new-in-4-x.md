@@ -3,8 +3,9 @@ title: Features and Improvements in ArangoDB 4.x
 menuTitle: What's New in 4.x
 weight: 5
 description: >-
-  Faster joins in sharded clusters and SmartGraphs, spread syntax and easier
-  string concatenation in AQL
+  HTTP API versioning, faster joins in sharded clusters and SmartGraphs, spread
+  syntax and easier string concatenation in AQL, and experimental graph pattern
+  matching
 ---
 ArangoDB 4.x streamlines the database core. The server (_arangod_) no longer
 executes JavaScript: [Foxx microservices](incompatible-changes-in-4-x.md#foxx-removed),
@@ -21,18 +22,6 @@ full list and how to migrate.
 The following list shows in detail which features have been added or improved in
 ArangoDB 4.x. ArangoDB 4.x also contains several bug fixes that are not listed
 here.
-
-## ArangoSearch
-
-
-
-## Analyzers
-
-
-
-## Web interface
-
-
 
 ## AQL
 
@@ -144,6 +133,23 @@ question mark operator:
 ["foo", "bar"][? ANY FILTER ! REGEX_TEST(CURRENT, "^mo+$")]
 ```
 
+### Indexed access in computed values and AQL Analyzers
+
+The expressions of [computed values](../../concepts/data-structure/documents/computed-values.md)
+and the queries of [`aql` Analyzers](../../indexes-and-search/analyzers.md#aql)
+now support accessing array elements by position with the `[n]` syntax,
+including negative positions to count from the end of an array. Previously,
+such expressions were rejected and you needed to use functions like `NTH()` or
+`LAST()` instead.
+
+For example, you can now define an `aql` Analyzer that extracts the last word
+of a text like this:
+
+```js
+var analyzers = require("@arangodb/analyzers");
+analyzers.save("lastWord", "aql", { queryString: 'RETURN SPLIT(@param, " ")[-1]' }, []);
+```
+
 ### Sub-attributes as edge weights in graph queries
 
 The `weightAttribute` option of graph queries is no longer limited to top-level
@@ -232,7 +238,105 @@ FOR n IN nodes
       RETURN [n, e, m]
 ```
 
+### Improved SmartJoins and SatelliteCollection joins
+
+[SmartJoins](../../develop/smartjoins.md) are now also used if the filter
+conditions contain `OR` conditions in addition to the join condition, like
+`FILTER doc1._key == doc2.parent AND (doc2.x == 1 OR doc2.y == 2)`. Moreover,
+optimizing queries with many `OR` conditions no longer keeps the Coordinator
+busy for a long time.
+
+Joins with [SatelliteCollections](../../develop/satellitecollections.md) in
+between two other collections are now performed on the shards of the preceding
+collection where possible, like `FOR e1 IN edges FOR v IN sat FILTER v._id == e1._from FOR e2 IN edges ...`.
+Previously, every shard of the subsequent collection repeated the lookups in
+the SatelliteCollection for each row. If the values from the SatelliteCollection
+determine the shard key of the subsequent collection, the rows are now
+distributed to the relevant shards only.
+
+### Graph pattern matching with `MATCH` (experimental)
+
+AQL has a new, experimental `MATCH` operation that lets you query graphs by
+describing the pattern of nodes and edges that you want to find. You write
+nodes in parentheses and edges in square brackets with arrows, and you use
+collection names as labels. The syntax corresponds to a subset of the graph
+patterns of Cypher and GQL, with differences in the details:
+
+```aql
+MATCH (a:persons { name: "Eve" }) -[:knows]-> (b:persons) -[:knows]-> (c:persons)
+  RETURN [a.name, b.name, c.name]
+```
+
+The current implementation supports the following:
+
+- Outbound (`-[ ]->`), inbound (`<-[ ]-`), and any-direction (`-[ ]-`)
+  edge patterns, with multiple edge collections like `-[e:knows|follows]->`
+- Inline filters with attribute values (`(p:persons { name: "Eve" })`) and
+  `WHERE` conditions (`(p:persons WHERE p.age > 30)`)
+- Variable-length edge patterns like `-[p:knows * 1..3]->` whose variable
+  holds the path
+- Path variables like `MATCH path = (a:persons) -[:knows]-> (b:persons)`
+- Multiple comma-separated patterns that share variables
+- References to variables defined before the `MATCH` operation, like `(v)`
+- Projections that limit the attributes of the pattern variables, like
+  `(p:persons RETURN name, profile.age)`
+- Collection bind parameters as labels, like `(p:@@coll)`
+
+The feature is disabled by default. To try it out, set the `matchStatement`
+query option to `"experimental"`:
+
+```js
+db._query(`
+  MATCH (a:persons) -[:knows]-> (b:persons)
+    RETURN [a._key, b._key]
+`, {}, { matchStatement: "experimental" }).toArray();
+```
+
+The syntax and behavior may change in future versions. Don't use it in
+production.
+
+See [`MATCH` operation in AQL](../../aql/high-level-operations/match.md)
+for details.
+
 ## Indexing
+
+### Geo index support for containment of geometries
+
+[Geo-spatial indexes](../../indexes-and-search/indexing/working-with-indexes/geo-spatial-indexes.md#query-for-results-containing-a-geometry)
+can now be utilized for finding the documents whose stored geometry contains
+a given GeoJSON object, with the indexed attribute as the first argument of the
+`GEO_CONTAINS()` function:
+
+```aql
+FOR doc IN coll
+  FILTER GEO_CONTAINS(doc.geometry, @point)
+  RETURN doc
+```
+
+Previously, only the opposite direction was supported by geo indexes, i.e.
+finding the documents whose stored geometry is contained in a given polygon
+with `GEO_CONTAINS(@polygon, doc.geometry)`. Queries like the above were
+executed as full collection scans.
+
+### `_id` support for persistent indexes with `_key`
+
+Persistent indexes that include the `_key` attribute can now also be used for
+the `_id` attribute, because the document identifier is composed of the
+collection name and the document key:
+
+- Filter conditions on `_id` can utilize a persistent index with `_key` in its
+  `fields`. For example, `FOR doc IN coll FILTER doc._id IN @ids RETURN doc.value`
+  can use an index over `["_key"]` with `storedValues: ["value"]` to look up
+  the documents and return the value without reading the documents. Note that
+  the optimizer may prefer the primary index for such lookups. You can use the
+  `indexHint` option to select the persistent index.
+- Projections of `_id` can be covered by a persistent index with `_key` in its
+  `fields` or `storedValues`, and projections of `_key` by an index with `_id`
+  in its `storedValues`. This avoids document lookups for queries like
+  `FOR doc IN coll FILTER doc.value == 42 RETURN doc._id` with an index over
+  `["value", "_key"]`.
+
+See [Indexing basics](../../indexes-and-search/indexing/basics.md) for details.
 
 ### Upgrading vector indexes
 
@@ -246,18 +350,153 @@ To take advantage of the optimizations, you need to recreate the vector indexes
 after upgrading to v3.12.10 or later. Existing vector indexes are not
 automatically rewritten to the new format.
 
-## Server options
+### Vector search statistics
 
+AQL queries that use a vector index now report statistics about the vector
+search, such as how many lists (Voronoi cells) were scanned, how many distances
+were computed, and how much time was spent on selecting the lists to scan
+compared to scanning them. This helps you tune vector indexes and the `nProbe`
+search parameter, for example, to find out whether increasing `nProbe` is still
+worthwhile.
 
+The statistics are returned as new `vector*` attributes in the
+[query statistics](../../aql/execution-and-performance/query-statistics.md)
+and shown in a new **Vector Search Statistics** section when profiling a query:
+
+```
+Vector Search Statistics:
+ Searches      Lists Scanned      Distances      Heap Updates      Coarse Time [s]      List Scan Time [s]
+        1                 64           3715                17              0.00399                 0.00546
+```
+
+See [Analyze vector search performance](../../indexes-and-search/indexing/working-with-indexes/vector-indexes.md#analyze-vector-search-performance)
+for how to interpret the statistics.
+
+## HTTP API versioning
+
+The HTTP API now has a version of its own that is independent of the ArangoDB
+version. Breaking changes are only made in a new major API version that you
+need to request explicitly, so that a server upgrade doesn't break your client
+code as long as the server serves the API version you use, even across major
+ArangoDB releases.
+
+ArangoDB 4.x serves the API version `v1`, which you can select explicitly with
+the `/_arango/v1` prefix in the URL path, like
+`/_arango/v1/_db/mydb/_api/collection`. Clients can declare the full API version
+they are written for, like `v1.0-4`, with the new `x-arango-api-version` HTTP
+header to let the server reject requests it cannot serve.
+
+See [HTTP API versioning](../../develop/http-api/api-versioning.md) and
+[API changes in ArangoDB 4.x](api-changes-in-4-x.md#api-versioning) for details.
+
+## Security and compliance
+
+### FIPS 140-3 mode (experimental)
+
+ArangoDB can now be restricted to cryptography that is approved by the
+FIPS 140-3 standard (Federal Information Processing Standards). FIPS-validated
+cryptography is required for systems in regulated environments, for example,
+for U.S. federal agencies and cloud services that need FedRAMP authorization.
+
+If you enable the new `--server.fips-enable` startup option, the server loads
+the OpenSSL FIPS provider on startup and uses it for all cryptographic
+operations. Only FIPS-approved algorithms can be used afterwards, for the
+connections between cluster nodes, for example. The server refuses to start if
+the FIPS provider cannot be loaded.
+
+This requires a build of ArangoDB with FIPS support. A preview is available as
+the `arangodb/core-fips-preview` container image on
+[Docker Hub](https://hub.docker.com/r/arangodb/core-fips-preview/tags).
+Containers of this image set up the FIPS provider and enable the option 
+automatically, unless you set the `USE_FIPS` environment variable to `0`.
+Other builds refuse to start if you enable the option.
+
+Note the following limitations of this experimental feature:
+
+- You cannot use TLS encryption for the server endpoints at the same time.
+  The server refuses to start if you specify an HTTPS endpoint
+  (`--server.endpoint https://...`) and set the `--tls.keyfile` or
+  `--tls.cafile` startup option together with `--server.fips-enable`.
+- You cannot use [Encryption at Rest](../../operations/security/encryption-at-rest.md)
+  at the same time. The server refuses to start if you set any of the
+  `--rocksdb.encryption-keyfile`, `--rocksdb.encryption-keyfolder`,
+  `--rocksdb.encryption-key-generator`, `--rocksdb.encryption-key-rotation`, or
+  `--temp.intermediate-results-encryption` startup options together with
+  `--server.fips-enable`.
+
+### Security event logging
+
+Log messages can now be marked as security events of one or more categories,
+such as authentication, access control, and account management. These messages
+include a classifier for each category, like
+`arango-security-event-authentication`, so that you can identify them in the
+log output. In the JSON log format, the classifiers are in the `security`
+attribute, which is an array of strings.
+
+Security events always include the `username` and `url` parameters if they are
+available, regardless of the `--log.structured-param` startup option.
+
+By default, security events are subject to the configured log levels like other
+log messages. You can enable the new
+[`--log.always-log-security-events`](../../components/arangodb-server/options.md#--logalways-log-security-events)
+startup option to log security events regardless of the log levels of the
+log topics and log outputs.
+
+### FedRAMP High mode
+
+You can set the new `FEDRAMP_HIGH` environment variable to `on` to start the
+ArangoDB server in FedRAMP High mode. It changes the default of the following
+startup options to `true` and the server refuses to start if you explicitly set
+any of them to `false`:
+
+- `--log.always-log-security-events`: Security events are always logged.
+- `--server.fips-enable`: The server only uses FIPS-approved cryptography.
+  This requires a build of ArangoDB with FIPS support and has limitations, see
+  [FIPS 140-3 mode](#fips-140-3-mode-experimental).
+- `--query.require-with`: AQL queries on single servers require `WITH`
+  operations in the same cases as in cluster deployments.
+
+Furthermore, requests can only read from collections that are declared for the
+query or transaction. Setting the `allowImplicit` option to `true` raises an
+error.
+
+The only supported values for the environment variable are `on` and `off`.
+The server refuses to start if you set it to a different value.
 
 ## Miscellaneous changes
 
+### Abort wildcard searches in ArangoSearch
 
+Search queries with complex wildcard patterns can now be aborted while
+ArangoSearch prepares the pattern matching, which can take a long time for some
+patterns. This applies to the [`LIKE()` function](../../aql/functions/arangosearch.md#like)
+and the `LIKE` operator in `SEARCH` operations as well as to wildcards in
+[`PHRASE()`](../../aql/functions/arangosearch.md#phrase) queries.
 
-## Client tools
-
-
+Such queries now respect the `maxRuntime` query option and can be killed like
+other queries, instead of running until the preparation is complete.
 
 ## Internal changes
 
+### Upgraded bundled library versions
 
+For ArangoDB 4.0, the bundled version of rclone is 1.75.1. Check if your
+rclone configuration files require changes, see
+[Rclone upgrades possibly requiring configuration changes](incompatible-changes-in-4-x.md#rclone-upgrades-possibly-requiring-configuration-changes).
+
+The bundled version of the OpenSSL library is 3.5.10.
+
+The bundled version of the RocksDB library is 9.6.0.
+
+The bundled version of the FAISS library that powers the vector search is 1.16.1.
+
+The bundled version of the jemalloc memory allocator is 5.3.1.
+
+The bundled version of the Boost libraries is 1.92.0 (previously 1.78.0).
+
+The bundled version of the libunwind library is 1.8.3 (previously 1.7.2).
+
+The bundled timezone data (tzdata) is version 2026f.
+
+ArangoDB is now compiled with Clang 22.1.8 (previously 19.1.7) and GCC 14
+(previously 13).

@@ -189,6 +189,13 @@ paths:
         The very same request is forwarded synchronously to that DB-Server.
         It is an error if this attribute is not bound in the Coordinator case.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -416,6 +423,10 @@ paths:
         {{</* info */>}}
         There will be no distinction between inserts and updates when calling this method.
         {{</* /info */>}}
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
       parameters:
         - name: database-name
           in: path
@@ -825,13 +836,27 @@ paths:
     get:
       operationId: getReplicationClusterInventory
       description: |
-        Returns the array of collections and indexes available on the cluster.
+        Returns the collections and indexes available on the cluster.
 
-        The response will be an array of JSON objects, one for each collection.
-        Each collection contains exactly two keys, `parameters` and `indexes`.
-        This information comes from `Plan/Collections/{DB-Name}/*` in the Agency,
-        just that the `indexes` attribute there is relocated to adjust it to
-        the data format of arangodump.
+        The response is a JSON object with a `collections` array, one entry for
+        each collection. Each entry contains exactly two keys, `parameters` and
+        `indexes`. This information comes from `Plan/Collections/{DB-Name}/*` in
+        the Agency, just that the `indexes` attribute there is relocated to
+        adjust it to the data format of arangodump.
+
+        The `properties` attribute describes the database itself, including a `path` attribute
+        that reports `"none"` on Coordinators as they have no local database directory.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - anyOf:
+            - action: db:AdminDump
+            - action: db:Read
+              resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path

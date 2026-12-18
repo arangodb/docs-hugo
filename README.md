@@ -228,6 +228,16 @@ server runs until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 The site will be available at `http://localhost:1313`.
 
+The `stable` and `devel` paths are second mounts of the version folders they
+point to (see `module.mounts` in `site/config/_default/config.yaml`). When you
+edit a file in one of these folders, the live server only rebuilds the page
+under the alias path. For example, if `stable` is 3.12, an edit to
+`site/content/arangodb/3.12/aql/_index.md` shows up at
+`http://localhost:1313/arangodb/stable/aql/` but not at
+`http://localhost:1313/arangodb/3.12/aql/`, which keeps the old content until
+you restart the server. Preview such changes under the alias path. Static builds
+render both paths correctly.
+
 To make the documentation tooling not start a live server in watch mode but
 rather create a static build and exit, set the environment variable `ENV` to
 any value other than `local` before calling `docker compose ...`:
@@ -248,7 +258,7 @@ includes Google Analytics etc.
 
 Browser tests with [Playwright](https://playwright.dev/) check the
 functionality of the built site, like the navigation, version selector, copy
-buttons, tabs, image viewer, and keyboard access, in Chromium, Firefox, and WebKit on desktop and
+buttons, tabs, tables, details boxes, image viewer, and keyboard access, in Chromium, Firefox, and WebKit on desktop and
 mobile viewports. They are in `toolchain/frontend-tests/`.
 
 CircleCI runs them before deploying a release, after scheduled and example
@@ -689,6 +699,94 @@ active tab of each group.
 The parameter for the `tab` shortcode is the label to display for the tab in the
 tab panel. Tab groups using the same identifier should use the same tab labels.
 
+#### API version tabs
+
+Display multiple versions of the same HTTP API endpoint in a tabbed interface.
+Only use this if an endpoint has to be documented separately per API version
+because it actually differs between them, like a changed path or request body
+between API v0 and API v1. If a single description covers all API versions, use
+a plain `openapi` code block.
+
+````markdown
+## Set the AQL query results cache configuration
+
+{{< api-versions "v0" "v1" >}}
+
+{{< api-version >}}
+
+```openapi
+---
+apiVersions: [v0]
+---
+paths:
+  /_db/{database-name}/_api/query-cache/properties:
+    put:
+      operationId: setQueryCacheProperties
+      # ...
+```
+
+{{< api-version >}}
+
+```openapi
+---
+apiVersions: [v1]
+---
+paths:
+  /_db/_system/_api/query-cache/properties:
+    put:
+      operationId: setQueryCacheProperties
+      # ...
+```
+
+{{< api-versions-end >}}
+````
+
+Every pane still needs the `apiVersions` front matter in its `openapi` code
+block. The shortcodes only create the tab panel, whereas the front matter alone
+decides which OpenAPI file an endpoint ends up in, see
+[Configure the OpenAPI metadata and API versions](#configure-the-openapi-metadata-and-api-versions).
+You can put `curl` examples into the panes as well.
+
+Note that the endpoint paths don't start with `/_arango/<api-version>`. This is
+automatically prepended by the toolchain if necessary (non-default API version).
+
+Unlike with the `tabs` shortcode, the panes are not nested inside the shortcode.
+`{{< api-version >}}` and `{{< api-versions-end >}}` are markers that only emit
+the surrounding HTML elements so that the `openapi` code blocks stay part of the
+page's Markdown. Nested inside a shortcode, Hugo would render them with
+`RenderString` only after the Markdown pass of the page is done, with two
+consequences:
+
+- The endpoint summaries are wrong. The heading render hook stores every
+  headline it renders, and the `openapi` render hook reads the most recently
+  stored one to use it as the endpoint summary and as the prefix of the anchor
+  IDs. A nested code block is rendered after the Markdown pass, however, so the
+  stored headline is the last one of the entire page by then.
+
+- Admonitions in endpoint descriptions break. Hugo removes one level of escaping
+  from a `{{</* warning */>}}` and executes it, leaving an internal placeholder
+  like `HAHAHUGOSHORTCODE1s0HBHB` in the description that is sent to
+  _arangoproxy_, so that the placeholder ends up in the generated `openapi.json`
+  instead of the admonition. The placeholders are numbered per page render,
+  which makes a version and its alias (like `3.12` and `stable`) send different
+  descriptions for the same endpoint, and the toolchain reports it as a
+  duplicate. Alias pages don't call _arangoproxy_ anymore, so the duplicate
+  error no longer occurs, but the admonition would still not render correctly.
+
+The API versions have to be listed in the opening `{{< api-versions >}}`
+shortcode because it renders before the panes exist, and the tab buttons need to
+precede the tab panels in the HTML so that keyboard and screen reader users
+reach them first. `{{< api-version >}}` takes its label from this list, in
+order. No group identifier is needed as all version tabs share a single group,
+so that selecting an API version switches every endpoint on the page, and is
+remembered across pages.
+
+The build fails if the number of panes doesn't match the number of declared
+versions, if a marker is used outside of a group, or if a group is still open
+when the next one starts. A missing `{{< api-versions-end >}}` at the end of a
+page cannot be detected, however, because no further marker follows that could
+report it. It results in unclosed HTML elements.
+
 #### Images
 
 Use the native Markdown syntax for including images, using a relative file path:
@@ -710,6 +808,31 @@ Available attributes:
 - `alt`: image description for accessibility
 - `class`: CSS classes to apply
 - `style`: CSS inline styles to apply
+
+##### Screenshots
+
+The main content column is only about 800 pixels wide. Wider images are scaled
+down to fit, which can make text and other details illegible. Keep the following
+in mind when taking screenshots of web interfaces:
+
+- **Avoid wide screenshots**: Don't capture an entire browser window with an
+  extreme aspect ratio, like a maximized window on an ultra-wide display.
+- **Zoom the page**: Even with a normal aspect ratio, text can end up too small
+  after scaling. Zoom in on the page, e.g. to 150% or 175%, rather than making
+  the browser window smaller. This results in a higher-resolution screenshot
+  that stays sharp.
+- **Don't zoom in too much**: Excessive zoom levels can break the page layout or
+  make the interface look worse than it does under normal conditions, like by
+  causing excessive text wrapping.
+- **Capture only what is relevant**: It is often best to screenshot only the
+  part of the interface that the surrounding documentation is about instead of
+  the entire viewport. Don't include the address bar or other browser chrome,
+  and no artificial effects like drop shadows around the window.
+- **Prepare the content**: Set up the content in the interface so that it looks
+  tidy and representative, e.g. with meaningful names and example data.
+- **Touch up the page**: You can use the browser's developer tools to edit the
+  page before taking a screenshot, like changing text or removing elements in
+  the border areas that are not relevant for what should be shown.
 
 ##### Image compression
 
@@ -1055,6 +1178,11 @@ The following shortcodes also exist but are rarely used:
   {{< /details >}}
   ```
 
+  It renders a rounded box like the table of contents on narrow screens, which
+  expands in place. Add `open="true"` to expand it initially. To stack several
+  boxes with a single outline, wrap them in `{{< accordion >}}` and
+  `{{< /accordion >}}`.
+
 - `{{< youtube id="dQw4w9WgXcQ" >}}` can be used to embed a single YouTube video,
   and `{{< youtube-playlist id="PL0tn-TSss6NV45d1HnLA57VJFH6h1SeH7" >}}`
   for a YouTube playlist.
@@ -1074,6 +1202,25 @@ The following shortcodes also exist but are rarely used:
 - `{{% service-versions %}}` renders the service versions that every release of
   the Arango Contextual Data Platform bundles, see
   [Add a Contextual Data Platform release](#add-a-contextual-data-platform-release).
+
+- `{{% rbac-roles %}}`, `{{% rbac-actions "<service>" %}}`,
+  `{{% rbac-endpoints "<service>" %}}`, and
+  `{{< rbac-endpoint "<service>" "<METHOD> <path>" >}}` render the role-based
+  access control (RBAC) information of the data platform services from
+  [`site/data/rbac_services/`](site/data/rbac_services/roles.yaml): the overview
+  of what each predefined AI role grants per service, the actions of a
+  service, the permissions of all its endpoints, and the permission of a
+  single endpoint. Place `rbac-endpoint` below the `endpoint` shortcode of the
+  endpoint, with the path relative to the `prefix` of the service. The build
+  fails if the service or endpoint is not listed in the data file. The comment
+  at the top of `roles.yaml` describes the structure and sources, with one
+  file per service in `services/`. The data
+  only records technical resource names like `ai:database:<database>`; the
+  names in the web interface come from
+  [`site/data/rbac_scope.yaml`](site/data/rbac_scope.yaml). For the endpoints
+  of ArangoDB, see [Predefined RBAC roles](#predefined-rbac-roles).
+- `{{< full-version "3.12" >}}` renders the full ArangoDB version (e.g. `3.12.14`)
+  of a docs version as set in `site/data/versions.yaml`. It is currently unused.
 
 ### Content Guidelines
 
@@ -1216,6 +1363,10 @@ the release notes:
   ~~read access~~, ~~write access~~, ~~read/write access~~, or
   ~~administrate access~~.
 
+- Write _`rw` access_ and _`ro` access_, but _the `none` access level_, because
+  ~~`none` access~~ doesn't read as English. For example: _… has the `none`
+  access level for the specified database_.
+
 - Write _at least `ro` access_ if `rw` access is sufficient as well.
 
 - Name the database or collection the access level applies to, e.g.
@@ -1223,7 +1374,7 @@ the release notes:
   Admin permissions are expressed as `rw` access to the `_system` database.
 
 - Make the user account the subject: _The user account you authenticate with
-  needs …_ in descriptions, and _… has `none` access to …_ or
+  needs …_ in descriptions, and _… has the `none` access level for …_ or
   _… lacks `rw` access to …_ in error responses.
 
 - Write _superuser JWT_, not ~~superuser token~~, ~~superuser rights~~,
@@ -1240,7 +1391,7 @@ Examples:
 |:-----------|:------|
 | The user needs **Administrate** access to the `_system` database. | The user account you authenticate with needs `rw` access to the `_system` database. |
 | …needs at least read access to this database as well as **write** access to the `_system` database. | …needs at least `ro` access to this database and `rw` access to the `_system` database. |
-| Returned if you have *No access* database access level to the `_system` database. | Returned if you have `none` access to the `_system` database. |
+| Returned if you have *No access* database access level to the `_system` database. | Returned if the user account you authenticate with has the `none` access level for the `_system` database. |
 | …lacks write access to the `_system` database. | …lacks `rw` access to the `_system` database. |
 | This is a protected API and can only be executed with superuser rights. | This endpoint requires a [superuser JWT](…#jwt-superuser-tokens). |
 | …with the exception of the superuser. | …unless you authenticate with a [superuser JWT](…#jwt-superuser-tokens). |
@@ -2107,7 +2258,7 @@ db.ids.ensureIndex({ type: "persistent", fields: [ "myId" ], unique: true });
 db.ids.save({ "myId": 123 });
 db.ids.save({ 
   "myId": 123
-}); // xpError(ERROR_ARANGO_UNIQUE_CONSTRAINT_VIOLATED)
+}); // expectedError(ERROR_ARANGO_UNIQUE_CONSTRAINT_VIOLATED)
 ~db._drop("ids");
 ```
 ````
@@ -2233,13 +2384,25 @@ If a statement is expected to fail (e.g. to demonstrate the error case), then
 this has to be indicated with a special JavaScript comment:
 
 ```js
-db._document("collection/does_not_exist"); // xpError(ERROR_ARANGO_DOCUMENT_NOT_FOUND)
+db._document("collection/does_not_exist"); // expectedError(ERROR_ARANGO_DOCUMENT_NOT_FOUND)
 ```
 
 This will make the example generation continue despite the error. See
 [Error codes and meanings](https://docs.arango.ai/arangodb/stable/develop/error-codes/)
-for a list of all error codes and their names. If a unexpected error is raised,
-then the example generation will abort with an error.
+for a list of all error codes and their names. The error is shown in a short
+form in the output, e.g. `[ArangoError 1202: document not found]`, and the
+output of the following statements is shown as usual.
+
+The example generation fails with an error if:
+
+- an error is raised that the example doesn't declare (including JavaScript
+  errors like a `ReferenceError`),
+- a declared error is not raised, or
+- a declared error name is unknown.
+
+The check covers the whole example rather than individual statements, so the
+comment can follow a statement that spans multiple lines. If an example
+expects multiple different errors, add a comment for each of them.
 
 Every backslash in a query needs to be escaped with another backslash, i.e.
 JSON escape sequences require two backslashes, and literal backslashes four:
@@ -2293,7 +2456,7 @@ for the available datasets.
 
 To get the query explain output including the execution plan instead of the
 actual query result, you can optionally specify the `explain` option in the
-front matter:
+front matter. The output is the same as of `db._explain()` in arangosh:
 
 ```yaml
 explain: true
@@ -2323,6 +2486,62 @@ bindVars:
 FOR doc IN @@coll
   RETURN doc.@attr
 ```
+
+The query can optionally set query options via the `options` key in the
+front matter. It corresponds to the `options` object of the cursor API, i.e.
+it accepts the sub-options like `maxRuntime`, `optimizer`, or `fullCount`, but
+not the attributes at the top level of the request body like `count` or
+`batchSize`. The options are shown below the query like the bind parameters:
+
+```yaml
+---
+...
+options:
+  matchStatement: experimental
+  optimizer:
+    rules: ["-all"]
+# or using JSON notation:
+#options: { "matchStatement": "experimental", "optimizer": { "rules": ["-all"] } }
+---
+MATCH (a:persons) -[:knows]-> (b:persons)
+  RETURN [a._key, b._key]
+```
+
+The bind parameters and query options are also used if you set `explain: true`.
+
+If a query is expected to fail, indicate this with an AQL comment like in
+JavaScript examples. It is not shown in the rendered example:
+
+```aql
+---
+name: aqlMatchUnboundVariable
+description: ''
+options:
+  matchStatement: experimental
+---
+MATCH (a) RETURN a // expectedError(ERROR_QUERY_PARSE)
+```
+
+If a query is expected to produce warnings, declare each of them with an
+`expectedWarning` comment. Warnings have the codes of errors, so use the error
+names (see [Error codes and meanings](https://docs.arango.ai/arangodb/stable/develop/error-codes/)).
+The comment is not shown in the rendered example, but other comments before it
+on the same line are:
+
+```aql
+---
+name: aqlJsonParse_5
+description: ''
+---
+RETURN JSON_PARSE("abc") // invalid JSON // expectedWarning(ERROR_QUERY_FUNCTION_ARGUMENT_TYPE_MISMATCH)
+```
+
+The warnings are shown below the query result. Like for errors, the example
+generation fails with an error if the query produces a warning that the example
+doesn't declare, if a declared warning doesn't occur, or if a declared name is
+unknown. This way, queries that produce warnings by accident are noticed.
+Warnings are only collected for AQL examples, not for queries in JavaScript
+examples.
 
 #### Backslashes in AQL examples
 
@@ -2416,12 +2635,12 @@ paths:
 Only define a **single tag** in `tags` as this is used to categorize the endpoints.
 
 The tag descriptions live in [`site/data/openapi_tags/`](site/data/openapi_tags/)
-and are merged into the `openapi.json` files (see below). For the ArangoDB
-HTTP API, the files are stored as:
+and are merged into the `openapi*.json` files (see below). For the ArangoDB
+HTTP API, there is one file per API version:
 
-- `arangodb_0.yaml` (API v0)
-- `arangodb_1.yaml` (API v1)
-- `arangodb_2.yaml` (experimental API)
+- `arangodb_v0.yaml` (API v0)
+- `arangodb_v1.yaml` (API v1)
+- `arangodb_experimental.yaml` (experimental API)
 
 For other services, use `site/data/openapi_tags/<Service-Name>.yaml`
 if you need tags.
@@ -2431,9 +2650,9 @@ _arangoproxy_ also converts the YAML to JSON and assembles full OpenAPI
 specifications when creating a [static build](#plain-build). These are saved to
 disk under `site/data/<version>/` for the ArangoDB API, so one folder per ArangoDB
 version and with one or more files depending on the supported API versions:
-- `0-openapi.json` (API v0)
-- `1-openapi.json` (API v1)
-- `2-openapi.json` (experimental API)
+- `openapi-v0.json` (API v0)
+- `openapi-v1.json` (API v1)
+- `openapi-experimental.json` (experimental API)
 
 These files are checked into the `OpenAPI` folder in the
 [`arangodb/arangodb`](https://github.com/arangodb/arangodb/tree/devel/OpenAPI)
@@ -2447,6 +2666,8 @@ in using front matter at the beginning of `openapi` code blocks:
 ````yaml
 ### Get the service README
 
+{{< tag "API v0 only" >}}
+
 ```openapi
 ---
 apiVersions: [v0]
@@ -2457,8 +2678,14 @@ paths:
 ````
 
 A value of `[v0]` for the `apiVersions` option will add the endpoint only to
-`0-openapi.json`. The experimental API uses the next available number, hence
-`2-openapi.json`.
+`openapi-v0.json`, and `[experimental]` only to `openapi-experimental.json`.
+
+If an endpoint is only available in one of multiple supported API versions
+(with the `experimental` version excluded), add a tag above the `` ```openapi ``
+code block as shown above. This lets readers distinguish between endpoints that
+are available in multiple API versions and the same behavior from the endpoint
+only being available in a single API version – neither uses tabs, there is only
+one description of the endpoint(s).
 
 ````yaml
 ## Get the activities (experimental)
@@ -2472,10 +2699,9 @@ paths:
     ...
 ````
 
-Endpoint paths are automatically prefixed for ArangoDB as follows:
-- No prefix for API v0
-- `/_arango/v1` for API v1
-- `/_arango/experimental` for the experimental API
+Endpoint paths are automatically prefixed for ArangoDB with
+`/_arango/<API-version>`, e.g. `/_arango/v1` for API v1 and
+`/_arango/experimental` for the experimental API. API v0 has no prefix.
 
 To write OpenAPI descriptions for something other than ArangoDB, use the
 `service` front matter option. This writes the OpenAPI specification to
@@ -2496,20 +2722,114 @@ paths:
 The default front matter values allow you to omit the front matter block
 entirely in many cases. The defaults are:
 - `service: arangodb`
-- `apiVersions: [v0]` for ArangoDB 3.10
-- `apiVersions: [v0]` for ArangoDB 3.11
-- `apiVersions: [v0, v1]` for ArangoDB 3.12
-- `apiVersions: [v1]` for ArangoDB 4.x
+- `apiVersions`: the `allowedAPIVersions` of the ArangoDB version in
+  [`versions.yaml`](site/data/versions.yaml) except for `experimental`,
+  e.g. `[v0]` for 3.12 and `[v1]` for 4.x at the moment
+
+#### Predefined RBAC roles
+
+ArangoDB endpoints can state which predefined roles of the role-based access
+control (RBAC) of the Arango Contextual Data Platform grant access to them,
+using the `x-rbac-predefined-roles` OpenAPI extension. Place it after the
+`description` and before `parameters`, `requestBody`, and `responses`:
+
+```yaml
+paths:
+  /_db/{database-name}/_api/query/current:
+    get:
+      operationId: listAqlQueries
+      description: |
+        ...
+      x-rbac-predefined-roles:
+        - coredb-reader: Only your own queries
+        - coredb-developer: Only your own queries
+        - coredb-admin
+      parameters:
+        ...
+```
+
+- The value is a list of role names without the `managed:predefined:` prefix,
+  ordered from the least to the most privileged role: `coredb-reader`,
+  `coredb-developer`, `coredb-admin`, `tenant-admin`.
+- List every predefined role that grants access to the endpoint **on its own**,
+  i.e. when it is the only role assigned to a user, with a scope that covers
+  the resources of the request (the database, collection, etc. in the URL).
+- Leave out `super-admin`. It is reserved for the `root` user and grants access
+  to all endpoints except for those that require a superuser token. The
+  `_index.md` page of the HTTP API explains this to readers.
+- To note a limitation for a role, use a single-key object with the role name
+  as the key and a short remark as the value instead of the plain name, like
+  `- coredb-reader: Only your own queries`. Use remarks for cases where a role
+  grants access but with a restriction, for example, it only lets you see your
+  own queries or transactions, it only allows read-only queries, or a query
+  parameter like `details=true` has no effect. Behavior that applies regardless
+  of the role belongs in the `description` instead.
+- Use an empty list (`x-rbac-predefined-roles: []`) if no predefined role grants
+  access, for example, because the endpoint requires a superuser token or is
+  not available with RBAC. Explain the reason in the `description`.
+- Omit the extension for endpoints that require no authentication (use
+  `x-rbac-access` instead), and for endpoints for which the required
+  permissions haven't been determined yet.
+
+Which roles grant access to an endpoint depends on the permission checks the
+ArangoDB server performs for the endpoint, and on the policies of the
+predefined roles, which are defined in the
+[`arangodb-core-rbac-permissions`](https://github.com/arangodb/arangodb-core-rbac-permissions/blob/main/charts/arangodb-core-rbac-permissions/templates/predefined_roles_coredb.yaml)
+Helm chart. If either of them changes, the role lists need to be reviewed.
+The checks can differ between ArangoDB versions, so determine them per version
+folder.
+
+Two further extensions complement the roles, in the same place:
+
+```yaml
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: db:database:{database-name}
+        - action: db:Read
+          resource: db:collection:{database-name}:{collection}
+        - action: db:WriteData
+          resource: db:collection:{database-name}:{collection}
+```
+
+This is `POST /_api/document/{collection}`.
+
+- `x-rbac-permissions` lists the permission checks that the server performs:
+  an `action` and a `resource`, plus an `if` condition for checks that only
+  some requests trigger, like `if: in a cluster`. Use the names of the path
+  parameters as placeholders in the resources, `<collection>` etc. for names
+  from the request body or query string, and `_system` for endpoints that
+  don't take a database. Leave out the `resource` for administrative actions
+  like `db:AdminBackup`. If one of several checks suffices, use an item with
+  `anyOf` and a list of alternative `action`/`resource` items instead. Leave
+  out `db:UseApiVersion` on `db:apiversion:<version>`, which is checked for
+  every request and explained once in the `_index.md` page of the HTTP API.
+  The checks can differ between versions, so determine them per version
+  folder, like the roles.
+- `x-rbac-access: public` marks endpoints that require no authentication, like
+  `POST /_open/auth`. Don't combine it with the other two extensions.
+
+The extensions are rendered in a collapsed **Role-based access control (RBAC)**
+box directly below the endpoint URL, the same box that the `rbac-endpoint`
+shortcode renders for the data platform services (`partials/rbac/box.html`),
+and they are included in the generated `openapi.json` files. The **Scope** line
+of the box is derived from the resources of the unconditional checks, using the
+mapping of resource prefixes to the resource types of the web interface in
+[`site/data/rbac_scope.yaml`](site/data/rbac_scope.yaml).
 
 ### Configure the OpenAPI metadata and API versions
 
 **`site/data/versions.yaml`**
 
-For each ArangoDB documentation version, you can set `allowedAPIVersions` to
-declare which API versions (v0, v1, experimental) are valid for that version.
-_arangoproxy_ uses this to know which OpenAPI files to expect per version
-(e.g. `0-openapi.json`, `1-openapi.json`, `2-openapi.json` under
-`site/data/<version>/`). Example:
+For each ArangoDB documentation version, you need to set `allowedAPIVersions`
+to declare which API versions (like v0, v1, experimental) are valid for that
+version. This is the single source of truth for the API versions:
+_arangoproxy_ writes one OpenAPI file per listed API version
+(e.g. `openapi-v0.json` and `openapi-experimental.json` under
+`site/data/<version>/`), and the Hugo templates derive the default
+`apiVersions` from it. Example:
 
 ```yaml
 - name: "4.x"
@@ -2523,9 +2843,8 @@ _arangoproxy_ uses this to know which OpenAPI files to expect per version
   allowedAPIVersions: [v0]
 ```
 
-Allowed values are `v0`, `v1`, and `experimental`. If you add a new docs version,
-set `allowedAPIVersions` accordingly; omitting it means the toolchain falls back
-to allowing all indices for that version.
+If you add a new docs version, set `allowedAPIVersions` accordingly. The
+toolchain reports an error if it is missing.
 
 **`site/data/openapi_services.yaml`**
 
@@ -2533,7 +2852,7 @@ This file defines base metadata per OpenAPI service (`title`, `summary`, `contac
 `externalDocs`, and for non-ArangoDB services also `version`). _arangoproxy_
 merges this with the per-version OpenAPI content. For ArangoDB (`service: arangodb`),
 `version` and `license` are computed in Go from `versions.yaml` and the API
-version index; for other services, all fields are read from this file. Example:
+version; for other services, all fields are read from this file. Example:
 
 ```yaml
 arangodb:
@@ -2561,10 +2880,11 @@ handling of front matter such as `apiVersions`, see
 To adjust the OpenAPI processing and how the `*openapi.json` files are written,
 see [`service.go`](toolchain/arangoproxy/internal/service/service.go).
 
-If a new API version is added to ArangoDB, both need to adjusted to handle it,
-and you also need to update `allowedAPIVersions` fields for affected versions in
-[`versions.yaml`](site/data/versions.yaml), as well as add a new file with the
-OpenAPI tags (`site/data/openapi_tags/arangodb_#.yaml`).
+If a new API version is added to ArangoDB (e.g. `v2`), add it to the
+`allowedAPIVersions` fields of the affected versions in
+[`versions.yaml`](site/data/versions.yaml) and add a file with the
+OpenAPI tags (`site/data/openapi_tags/arangodb_v2.yaml`). No code changes are
+needed as long as the API version uses the `/_arango/<API-version>` path prefix.
 
 ### Add a new cURL example
 

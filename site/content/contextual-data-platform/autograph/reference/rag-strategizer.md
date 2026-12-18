@@ -36,6 +36,8 @@ ends with it, for example `.../autograph/vyk1t/`.
 
 {{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/rag-strategizer/analyze" >}}
 
+{{< rbac-endpoint "autograph" "POST /v1/rag-strategizer/analyze" >}}
+
 Analyzes the existing clusters and assigns a RAG strategy to each of them. The
 call is asynchronous and returns `202`.
 
@@ -172,6 +174,8 @@ curl -X POST \
 
 {{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/rag-strategizer/jobs/{strategize_job_id}" >}}
 
+{{< rbac-endpoint "autograph" "GET /v1/rag-strategizer/jobs/{strategize_job_id}" >}}
+
 Returns the progress of a strategizer run. The call is synchronous. Use it to
 show a progress bar while the run works in the background.
 
@@ -229,6 +233,8 @@ curl -X GET \
 ## Retrieve RAG strategies
 
 {{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/rag-strategizer/strategy" >}}
+
+{{< rbac-endpoint "autograph" "GET /v1/rag-strategizer/strategy" >}}
 
 Returns all RAG strategies that have been created. The call is synchronous and
 only reads data, so you can call it at any time.
@@ -313,6 +319,8 @@ curl -X GET \
 ## Update a cluster strategy
 
 {{< endpoint "PATCH" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/rag-strategizer/strategy/{cluster_id}" >}}
+
+{{< rbac-endpoint "autograph" "PATCH /v1/rag-strategizer/strategy/{cluster_id}" >}}
 
 Overrides the strategy type, the entity types, and the image extraction flag of
 one cluster. The call is synchronous. Use it if the strategy that was assigned

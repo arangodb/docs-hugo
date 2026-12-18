@@ -42,6 +42,8 @@ request takes a list of categories in `categories`.
 
 {{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/orchestrate" >}}
 
+{{< rbac-endpoint "autograph" "POST /v1/orchestrate" >}}
+
 Starts Importer workers for the strategy profiles that are not in the knowledge
 graph yet. The API calls this operation orchestrate. The call is asynchronous
 and returns `202`.
@@ -248,6 +250,8 @@ curl -X POST \
 
 {{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/orchestrate/{orchestration_id}" >}}
 
+{{< rbac-endpoint "autograph" "GET /v1/orchestrate/{orchestration_id}" >}}
+
 Returns the status of the build that
 [`POST /v1/orchestrate`](#build-the-knowledge-graph) started. The call is
 synchronous. This is where the results of each partition become visible,
@@ -423,6 +427,8 @@ curl -X GET \
 ## Cancel a knowledge graph build
 
 {{< endpoint "DELETE" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/orchestrate/{orchestration_id}" >}}
+
+{{< rbac-endpoint "autograph" "DELETE /v1/orchestrate/{orchestration_id}" >}}
 
 Asks the running build to stop and free the single-flight slot of the project,
 so that you can clear a stuck build without changing the database by hand. The

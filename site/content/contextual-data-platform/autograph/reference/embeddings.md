@@ -28,6 +28,8 @@ ends with it, for example `.../autograph/vyk1t/`.
 
 {{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/embed-field-in-collection" >}}
 
+{{< rbac-endpoint "autograph" "POST /v1/embed-field-in-collection" >}}
+
 Creates embeddings for one field of the documents in an existing collection and
 stores them in the same documents. The call is synchronous and returns the
 counts of the run.

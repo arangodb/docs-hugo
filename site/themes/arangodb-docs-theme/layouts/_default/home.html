@@ -59,6 +59,10 @@
     .hd-card h3 a { display: flex; align-items: center; gap: 16px; color: var(--hd-text); }
     .hd-card h3 img { width: 48px; height: 48px; flex: none; }
     .hd-card h3 .arr { vertical-align: -3px; margin-left: 6px; }
+    /* Cards covering two products: each product name in the heading is its own link, on its own row */
+    .hd-card h3.split { display: flex; align-items: center; gap: 16px; }
+    .hd-card h3.split .names { display: flex; flex-direction: column; gap: 4px; }
+    .hd-card h3.split a { display: inline; }
     .hd-card p { margin: 0 0 12px; font-size: .9375rem; line-height: 1.45; color: var(--hd-muted); }
     .hd-tags { display: flex; flex-wrap: wrap; gap: 6px 8px; }
     .hd-tags a { font-size: .8125rem; line-height: 1.2; color: var(--hd-text); background: var(--hd-soft); border-radius: 999px; padding: 5px 10px; }
@@ -117,7 +121,16 @@
     {{- $last := index (last 1 $words) 0 }}
     {{- $rest := delimit (first (sub (len $words) 1) $words) " " }}
     <div class="hd-card card">
+      {{- $icon := .icon }}
+      {{- with .titles }}
+      <h3 class="split"><img src="{{ $icon }}" alt=""><span class="names">
+        {{- range $t := . }}
+        {{- $w := split $t.title " " }}{{ $l := index (last 1 $w) 0 }}{{ $r := delimit (first (sub (len $w) 1) $w) " " -}}
+        <a class="link" href="{{ (partial "resolve-link.html" (dict "link" $t.link "page" $)).href }}"><span class="t">{{ with $r }}{{ . }} {{ end }}<span class="nw">{{ $l }}{{ $arrow }}</span></span></a>
+        {{- end }}</span></h3>
+      {{- else }}
       <h3><a class="link" href="{{ (partial "resolve-link.html" (dict "link" .link "page" $)).href }}"><img src="{{ .icon }}" alt=""><span class="t">{{ with $rest }}{{ . }} {{ end }}<span class="nw">{{ $last }}{{ $arrow }}</span></span></a></h3>
+      {{- end }}
       <p>{{ .description }}</p>
       <div class="hd-tags">
         {{- range .tags }}

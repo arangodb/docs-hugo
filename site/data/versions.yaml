@@ -1,18 +1,18 @@
 /arangodb/:
 
   - name: "4.x"
-    version: "4.0.0"
+    version: "4.0.0-beta.1"
     alias: "devel"
     deprecated: false
     inDevelopment: true
     allowedAPIVersions: [v1, experimental]
 
   - name: "3.12"
-    version: "3.12.13"
+    version: "3.12.15"
     alias: "stable"
     deprecated: false
     inDevelopment: false
-    allowedAPIVersions: [v0, experimental] # TODO: Add "v1" again for 3.12.10
+    allowedAPIVersions: [v0, experimental] # TODO: Add "v1" again when enabled
 
   - name: "3.11"
     version: "3.11.14"

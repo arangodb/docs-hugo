@@ -381,8 +381,7 @@ sets the replication factor to `2` for all collections but "mycollection",
 which gets a replication factor of just `1`.
 
 {{< info >}}
-The options `--number-of-shards` and `replication-factor`, as well as the deprecated
-options `--default-number-of-shards` and `--default-replication-factor`, are
+The options `--number-of-shards` and `--replication-factor` are
 **not applicable to system collections**. They are managed by the server.
 {{< /info >}}
 

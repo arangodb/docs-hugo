@@ -32,6 +32,8 @@ ends with it, for example `.../autograph/vyk1t/`.
 
 {{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/corpus/builds" >}}
 
+{{< rbac-endpoint "autograph" "POST /v1/corpus/builds" >}}
+
 Starts a corpus build from File Manager categories, or from files that you
 have imported directly. The call is asynchronous. It returns `202` with a
 `corpus_build_id` and runs the build in the background.
@@ -209,6 +211,8 @@ curl -X POST \
 ## Monitor a corpus build
 
 {{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/corpus/builds/{corpus_build_id}" >}}
+
+{{< rbac-endpoint "autograph" "GET /v1/corpus/builds/{corpus_build_id}" >}}
 
 Returns the progress and the result of a corpus build. The call is
 synchronous.

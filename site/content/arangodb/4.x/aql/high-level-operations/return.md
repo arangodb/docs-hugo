@@ -145,7 +145,7 @@ The `DISTINCT` keyword will ensure uniqueness of the values returned by the
   RETURN DISTINCT <em>expression</em></code></pre>
 
 `RETURN DISTINCT` is not allowed on the top-level of a query if there is no `FOR`
-loop preceding it.
+loop or [`MATCH` operation](match.md) preceding it.
 
 Below example returns `["foo", "bar", "baz"]`:
 

@@ -563,9 +563,10 @@ perform date and time calculations in certain timezones:
 - `DATE_SUBTRACT(date, amount, unit, timezone)`
 
 The following two functions accept up to two timezone arguments. If you only
-specify the first, then both input dates are assumed to be in this one timezone.
-If you specify two timezones, then the first date is assumed to be in the first
-timezone, and the second date in the second timezone:
+specify the first, then both input dates are evaluated in the local time of this
+one timezone. If you specify two timezones, then the first date is evaluated in
+the local time of the first timezone, and the second date in that of the second
+timezone:
 
 - `DATE_DIFF(date1, date2, unit, asFloat, timezone1, timezone2)` (`asFloat` can be left out)
 - `DATE_COMPARE(date1, date2, unitRangeStart, unitRangeEnd, timezone1, timezone2)`
@@ -2020,6 +2021,14 @@ results (`LIMIT`, including the offset). This memory also counts towards the
 memory limit of the query (`memoryLimit` query option or
 `--query.memory-limit` startup option).
 
+---
+
+<small>Introduced in: v3.12.14</small>
+
+Vector index operations are faster because ArangoDB now selects SIMD
+instructions at runtime: AVX2 or AVX-512 on x86-64, and NEON or SVE on
+ARM (aarch64).
+
 ## Server options
 
 ### Effective and available startup options
@@ -2371,11 +2380,27 @@ With RBAC enabled, ArangoDB talks to a service of the data platform to determine
 whether to allow or deny actions on specific resources. Where this service runs
 can be configured with the new `--server.external-rbac-service` startup option,
 which enables RBAC for ArangoDB at the same time.
+In the data platform, the ArangoDB Kubernetes Operator sets this option for
+you if you enable the `rbac-coredb` feature. See
+[Enable RBAC](../../../../contextual-data-platform/access-control/rbac.md#enable-rbac).
 
 | Authorization Type | RBAC | Classic |
 |---|---|---|
 | ArangoDB standalone | – | ✅ |
 | Arango Contextual Data Platform | ✅ | ✅ |
+
+When RBAC is enabled, the access levels of the classic authorization system are
+not used (`rw`/`ro`/`none` access on databases and collections). Therefore, the
+following endpoints related to managing permissions using access levels return
+HTTP status code `403` and inform you that you cannot use them if RBAC is on:
+
+- {{< endpoint "GET" "/_api/user/{user}/database" >}}
+- {{< endpoint "GET" "/_api/user/{user}/database/{db}" >}}
+- {{< endpoint "GET" "/_api/user/{user}/database/{db}/{coll}" >}}
+- {{< endpoint "PUT" "/_api/user/{user}/database/{db}" >}}
+- {{< endpoint "PUT" "/_api/user/{user}/database/{db}/{coll}" >}}
+- {{< endpoint "DELETE" "/_api/user/{user}/database/{db}" >}}
+- {{< endpoint "DELETE" "/_api/user/{user}/database/{db}/{coll}" >}}
 
 A new metric for monitoring how long requests to the RBAC service take has been
 added:
@@ -2384,7 +2409,48 @@ added:
 |:------|:------------|
 | `arangodb_rbac_request_duration` | Duration of requests to the external RBAC authorization service in microseconds. |
 
-### Memory limit for decompressing request bodies
+---
+
+<small>Introduced in: v3.12.15</small>
+
+ArangoDB caches the permissions it receives from the external RBAC service.
+This reduces the number of requests to the service and thus the latency of
+requests to ArangoDB if RBAC is enabled. Every Coordinator and single server
+has a cache of its own. The following startup options have been added to
+configure the cache:
+
+- `--server.rbac-cache`:
+  Whether to cache the permissions received from the external RBAC service.
+  The default is `true`. If you set it to `false`, the server asks the
+  external RBAC service for every permission check.
+
+- `--server.rbac-cache-item-lifetime`:
+  The time (in seconds) for which a permission is cached. The default is `60`
+  and the value needs to be greater than `0`. Permissions that are still in use
+  are refreshed in the background before they expire.
+
+  Changes to permissions, such as revoking a role from a user, take up to this
+  amount of time longer to become effective in ArangoDB. A higher value reduces
+  the number of requests to the external RBAC service, whereas a lower value
+  lets changes take effect sooner.
+
+- `--server.rbac-cache-max-items`:
+  The maximum number of permissions that are cached at the same time.
+  The default is `1000000`. A cached permission is a decision for one
+  combination of access token, action, and resource, and it needs roughly the
+  size of the access token in memory.
+
+  When the cache is full, cached permissions are not replaced to make room for
+  new ones. Permissions that are not cached are requested from the external
+  RBAC service for every permission check, until cached permissions expire and
+  free up space in the cache.
+
+Setting any of these options has no effect and logs a warning if
+`--server.external-rbac-service` is not set. The same applies to
+`--server.rbac-cache-item-lifetime` and `--server.rbac-cache-max-items` if
+`--server.rbac-cache` is `false`.
+
+### Memory limits for decompressing request bodies
 
 <small>Introduced in: v3.12.13</small>
 
@@ -2402,6 +2468,33 @@ memory this can take:
 
 Up to v3.12.12, the maximum decompressed size is not configurable and requests
 exceeding it are rejected with an HTTP `400 Bad Request` error.
+
+---
+
+<small>Introduced in: v3.12.14</small>
+
+A startup option to limit the global memory usage for decompressing
+request bodies has been added:
+
+- `--http.decompressed-request-body-global-memory-limit`:
+  The maximum combined size of all decompressed request bodies that the server
+  holds at the same time (in bytes). Each compressed request body (gzip,
+  deflate, or lz4) reserves its decompressed size from this budget until the
+  request is finished. Requests that would exceed the budget are rejected with
+  an HTTP `503 Service Unavailable` error and can be retried later.
+  The default is 10% of the physical memory. A value of `0` disables the limit.
+  The memory usage is tracked in steps of 32 KiB.
+
+  The budget needs to be at least as large as
+  `--http.max-decompressed-request-body-size` so that a request body of the
+  maximum size can be decompressed. If the budget is smaller (and not `0`):
+
+  - If you set both options, the server refuses to start.
+  - If you only set the budget, the maximum size of a single decompressed
+    request body is lowered to the budget.
+  - Otherwise, the budget is raised to the maximum size of a single
+    decompressed request body. For example, this happens with the default
+    settings if 10% of the physical memory is less than 512 MiB.
 
 ## Miscellaneous changes
 
@@ -3438,6 +3531,8 @@ connection errors. This makes the creation of dumps more likely to succeed
 despite any temporary errors that can occur.
 
 ### arangorestore
+
+#### `--write-concern` startup option
 
 The following startup option has been added that allows _arangorestore_ to override
 the `writeConcern` value specified in a database dump when creating new

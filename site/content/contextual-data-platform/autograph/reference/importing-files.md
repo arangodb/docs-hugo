@@ -67,6 +67,8 @@ Manager builds extract the text through the File Parsing Service instead, see
 
 {{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/import-multiple" >}}
 
+{{< rbac-endpoint "autograph" "POST /v1/import-multiple" >}}
+
 Uploads files and attaches every file of the request to one category, which
 you set in `module`. The call is synchronous. Each call creates one new
 partition for that category and deletes what the previous call staged. To

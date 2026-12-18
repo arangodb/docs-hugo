@@ -279,6 +279,15 @@ paths:
         The query details include the query string plus optional query options and
         bind parameters. These values need to be passed in a JSON representation in
         the body of the POST request.
+      x-rbac-predefined-roles:
+        - coredb-reader: Only for queries that don't modify data
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -690,6 +699,14 @@ paths:
                         transaction, not the individual read operations.
                       type: boolean
                       default: false
+                    matchStatement:
+                      description: |
+                        Set this option to `"experimental"` to enable the experimental
+                        [`MATCH` operation](../../../aql/high-level-operations/match.md) for the query.
+                        Queries that use `MATCH` fail with error `9` (not implemented) unless
+                        you set this option.
+                      type: string
+                      enum: ["experimental"]
       responses:
         '201':
           description: |
@@ -909,6 +926,40 @@ paths:
                               or `intermediateCommitCount` thresholds. Note: in a cluster, intermediate commits can happen
                               on each participating DB-Server.
                             type: integer
+                          vectorSearches:
+                            description: |
+                              The number of searches performed in vector indexes, one for
+                              each query vector and shard. The `vector*` attributes are
+                              only present if the query uses a vector index.
+                            type: integer
+                          vectorListsScanned:
+                            description: |
+                              The number of non-empty lists (Voronoi cells) scanned in
+                              vector indexes across all searches. This is at most the
+                              number of searches multiplied by `nProbe`.
+                            type: integer
+                          vectorDistancesComputed:
+                            description: |
+                              The number of distance calculations between query vectors
+                              and indexed vectors during the scans of the lists.
+                            type: integer
+                          vectorHeapUpdates:
+                            description: |
+                              The number of times an indexed vector entered the set of
+                              the closest vectors found so far (top-k heap) during the
+                              scans of the lists.
+                            type: integer
+                          vectorCoarseSearchTime:
+                            description: |
+                              The time in seconds spent on comparing query vectors against
+                              the centroids to select the lists to scan, summed up over all
+                              searches and shards.
+                            type: number
+                          vectorListScanTime:
+                            description: |
+                              The time in seconds spent on scanning the selected lists,
+                              summed up over all searches and shards.
+                            type: number
                           nodes:
                             description: |
                               When the query is executed with the `profile` option set to at least `2`,
@@ -1446,6 +1497,13 @@ paths:
 
         If the cursor is not fully consumed, the time-to-live for the cursor
         is renewed by this API call.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -1681,6 +1739,40 @@ paths:
                               or `intermediateCommitCount` thresholds. Note: in a cluster, intermediate commits can happen
                               on each participating DB-Server.
                             type: integer
+                          vectorSearches:
+                            description: |
+                              The number of searches performed in vector indexes, one for
+                              each query vector and shard. The `vector*` attributes are
+                              only present if the query uses a vector index.
+                            type: integer
+                          vectorListsScanned:
+                            description: |
+                              The number of non-empty lists (Voronoi cells) scanned in
+                              vector indexes across all searches. This is at most the
+                              number of searches multiplied by `nProbe`.
+                            type: integer
+                          vectorDistancesComputed:
+                            description: |
+                              The number of distance calculations between query vectors
+                              and indexed vectors during the scans of the lists.
+                            type: integer
+                          vectorHeapUpdates:
+                            description: |
+                              The number of times an indexed vector entered the set of
+                              the closest vectors found so far (top-k heap) during the
+                              scans of the lists.
+                            type: integer
+                          vectorCoarseSearchTime:
+                            description: |
+                              The time in seconds spent on comparing query vectors against
+                              the centroids to select the lists to scan, summed up over all
+                              searches and shards.
+                            type: number
+                          vectorListScanTime:
+                            description: |
+                              The time in seconds spent on scanning the selected lists,
+                              summed up over all searches and shards.
+                            type: number
                           nodes:
                             description: |
                               When the query is executed with the `profile` option set to at least `2`,
@@ -1950,6 +2042,13 @@ paths:
         resources.
 
         The time-to-live for the cursor is renewed by this API call.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -2194,6 +2293,40 @@ paths:
                               or `intermediateCommitCount` thresholds. Note: in a cluster, intermediate commits can happen
                               on each participating DB-Server.
                             type: integer
+                          vectorSearches:
+                            description: |
+                              The number of searches performed in vector indexes, one for
+                              each query vector and shard. The `vector*` attributes are
+                              only present if the query uses a vector index.
+                            type: integer
+                          vectorListsScanned:
+                            description: |
+                              The number of non-empty lists (Voronoi cells) scanned in
+                              vector indexes across all searches. This is at most the
+                              number of searches multiplied by `nProbe`.
+                            type: integer
+                          vectorDistancesComputed:
+                            description: |
+                              The number of distance calculations between query vectors
+                              and indexed vectors during the scans of the lists.
+                            type: integer
+                          vectorHeapUpdates:
+                            description: |
+                              The number of times an indexed vector entered the set of
+                              the closest vectors found so far (top-k heap) during the
+                              scans of the lists.
+                            type: integer
+                          vectorCoarseSearchTime:
+                            description: |
+                              The time in seconds spent on comparing query vectors against
+                              the centroids to select the lists to scan, summed up over all
+                              searches and shards.
+                            type: number
+                          vectorListScanTime:
+                            description: |
+                              The time in seconds spent on scanning the selected lists,
+                              summed up over all searches and shards.
+                            type: number
                           nodes:
                             description: |
                               When the query is executed with the `profile` option set to at least `2`,
@@ -2443,6 +2576,13 @@ paths:
 
         Note: the server will also destroy abandoned cursors automatically after a
         certain server-controlled timeout to avoid resource leakage.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -2519,6 +2659,13 @@ paths:
       operationId: getAqlQueryTrackingProperties
       description: |
         Returns the current query tracking properties of the specified database.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -2655,6 +2802,14 @@ paths:
         Changing the properties is not possible in read-only mode, except with a
         superuser JWT. Up to v3.12.12, any user account with at least `ro`
         access to the database could change the properties.
+      x-rbac-predefined-roles:
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:UpdateQueryProperties
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -2895,6 +3050,15 @@ paths:
         has `rw` access to the `_system` database (classic authorization) or the
         `coredb-admin` role (RBAC). Requests with a
         [superuser JWT](../authentication.md#jwt-superuser-tokens) are not restricted.
+      x-rbac-predefined-roles:
+        - coredb-reader: Only your own queries
+        - coredb-developer: Only your own queries
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminMonitorAqlQueries
+          if: to see the queries of other users
       parameters:
         - name: database-name
           in: path
@@ -3149,6 +3313,15 @@ paths:
         has `rw` access to the `_system` database (classic authorization) or the
         `coredb-admin` role (RBAC). Requests with a
         [superuser JWT](../authentication.md#jwt-superuser-tokens) are not restricted.
+      x-rbac-predefined-roles:
+        - coredb-reader: Only your own queries
+        - coredb-developer: Only your own queries
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminMonitorAqlQueries
+          if: to see the queries of other users
       parameters:
         - name: database-name
           in: path
@@ -3375,6 +3548,15 @@ paths:
         has `rw` access to the `_system` database (classic authorization) or the
         `coredb-admin` role (RBAC). Requests with a
         [superuser JWT](../authentication.md#jwt-superuser-tokens) are not restricted.
+      x-rbac-predefined-roles:
+        - coredb-reader: Only your own queries
+        - coredb-developer: Only your own queries
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminMonitorAqlQueries
+          if: to clear the entries of other users
       parameters:
         - name: database-name
           in: path
@@ -3477,6 +3659,15 @@ paths:
         has `rw` access to the `_system` database (classic authorization) or the
         `coredb-admin` role (RBAC). Requests with a
         [superuser JWT](../authentication.md#jwt-superuser-tokens) are not restricted.
+      x-rbac-predefined-roles:
+        - coredb-reader: Only your own queries
+        - coredb-developer: Only your own queries
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminKillAqlQueries
+          if: to kill a query of another user
       parameters:
         - name: database-name
           in: path
@@ -3581,6 +3772,15 @@ paths:
 
         - `variables`: array of variables used in the query (note: this may contain
           internal variables created by the optimizer)
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:<collection>"
       parameters:
         - name: database-name
           in: path
@@ -3709,6 +3909,14 @@ paths:
                         for details.
                       type: boolean
                       default: false
+                    matchStatement:
+                      description: |
+                        Set this option to `"experimental"` to enable the experimental
+                        [`MATCH` operation](../../../aql/high-level-operations/match.md) for the query.
+                        Queries that use `MATCH` fail with error `9` (not implemented) unless
+                        you set this option.
+                      type: string
+                      enum: ["experimental"]
       responses:
         '200':
           description: |
@@ -3910,6 +4118,13 @@ paths:
       description: |
         This endpoint is for query validation only. To actually query the database,
         see `/api/cursor`.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -3998,6 +4213,13 @@ paths:
       operationId: getAqlQueryOptimizerRules
       description: |
         A list of all optimizer rules and their properties.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path

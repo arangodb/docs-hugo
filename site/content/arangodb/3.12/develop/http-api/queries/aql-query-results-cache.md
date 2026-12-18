@@ -23,6 +23,13 @@ paths:
       description: |
         Returns metadata about the AQL query results currently stored in the query results cache
         of the selected database. The cached result data itself isn't included.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -105,8 +112,8 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with lacks read access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
       tags:
         - Queries
 ```
@@ -146,6 +153,12 @@ paths:
       operationId: deleteAqlQueryCache
       description: |
         Clears all results stored in the AQL query results cache for the selected database.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminQueryCache
       parameters:
         - name: database-name
           in: path
@@ -186,13 +199,13 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with lacks read access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
         '403':
           description: |
-            The user account you authenticated with lacks read access to the
-            `_system` database (introduced in v3.12.11). Up to v3.12.10, this
-            endpoint didn't perform this permission check.
+            The user account you authenticate with has the `none` access level
+            for the `_system` database (introduced in v3.12.11). Up to v3.12.10,
+            this endpoint didn't perform this permission check.
       tags:
         - Queries
 ```
@@ -218,6 +231,13 @@ paths:
       operationId: getQueryCacheProperties
       description: |
         Returns the global AQL query results cache configuration.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
       parameters:
         - name: database-name
           in: path
@@ -277,8 +297,8 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with lacks read access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
       tags:
         - Queries
 ```
@@ -310,6 +330,12 @@ paths:
         Adjusts the global properties for the AQL query results cache.
 
         Changing the properties may invalidate all results currently in the cache.
+      x-rbac-predefined-roles:
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:AdminQueryCache
       parameters:
         - name: database-name
           in: path
@@ -414,13 +440,13 @@ paths:
             The request is malformed.
         '401':
           description: |
-            The user account you authenticate with lacks read access to the
-            specified database.
+            The user account you authenticate with has the `none` access level
+            for the specified database.
         '403':
           description: |
-            The user account you authenticated with lacks read access to the
-            `_system` database (introduced in v3.12.11). Up to v3.12.10, this
-            endpoint didn't perform this permission check.
+            The user account you authenticate with has the `none` access level
+            for the `_system` database (introduced in v3.12.11). Up to v3.12.10,
+            this endpoint didn't perform this permission check.
       tags:
         - Queries
 ```

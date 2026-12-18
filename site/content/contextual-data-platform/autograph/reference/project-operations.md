@@ -42,6 +42,8 @@ codes of each endpoint.
 
 {{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/{project}/overview" >}}
 
+{{< rbac-endpoint "autograph" "GET /v1/projects/{project}/overview" >}}
+
 Returns the state of a project in one aggregate call: a corpus graph card, a
 knowledge graph card, a strategies block, and a list of categories with
 staleness flags. The call is synchronous and read-only, so you can call it at
@@ -200,6 +202,8 @@ curl -X GET \
 ## Update the model configuration credentials
 
 {{< endpoint "PUT" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/{project}/model-config/credentials" >}}
+
+{{< rbac-endpoint "autograph" "PUT /v1/projects/{project}/model-config/credentials" >}}
 
 Sets the chat and embedding provider, the models, and the secret profiles of a
 project. The call is synchronous. The service validates the credentials against
@@ -388,6 +392,8 @@ curl -X PUT \
 
 {{< endpoint "DELETE" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/{project}/categories/{category}" >}}
 
+{{< rbac-endpoint "autograph" "DELETE /v1/projects/{project}/categories/{category}" >}}
+
 Removes a category from the corpus graph and from the knowledge graph, and
 optionally deletes its files from the File Manager. The call is synchronous.
 
@@ -506,6 +512,8 @@ curl -X DELETE \
 ## Delete a project
 
 {{< endpoint "DELETE" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/{project}" >}}
+
+{{< rbac-endpoint "autograph" "DELETE /v1/projects/{project}" >}}
 
 Tears down an entire project: every service, graph, view, and collection that
 AutoGraph owns, optionally its File Manager files, its project metadata, and the

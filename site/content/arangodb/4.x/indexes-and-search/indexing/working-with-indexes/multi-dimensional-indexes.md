@@ -182,13 +182,13 @@ narrow down the search space to a subset of multi-dimensional index data before
 performing the range checking.
 
 The attributes for equality checking are specified via the `prefixFields`
-property of `mdi-prefix` indexes. These attributes can have non-numeric values,
+property of `mdi-prefixed` indexes. These attributes can have non-numeric values,
 unlike the attributes you use as `fields`.
 
 ```js
 db.<collection>.ensureIndex({
   type: "mdi-prefixed",
-  prefixFields: ["v", "w"]
+  prefixFields: ["v", "w"],
   fields: ["x", "y"],
   fieldValueTypes: "double"
 });

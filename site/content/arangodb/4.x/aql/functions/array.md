@@ -39,9 +39,9 @@ it in an array (unless it is an array itself). You may also use [`PUSH()`](#push
 - **anyArray** (array): array with elements of arbitrary type
 - **values** (array\|any): array, whose elements shall be added to `anyArray`
 - **unique** (bool, *optional*): if set to `true`, all duplicate values are
-  removed from the resulting array. If `values` is an empty array or if either
-  `anyArray` or `values` is `null`, then the other input array is returned
-  unmodified. The default is `false`.
+  removed from the resulting array, even if one of the input arrays is empty or
+  `null`. If set to `false` and one of the input arrays is empty or `null`, then
+  the other input array is returned unmodified. The default is `false`.
 - returns **newArray** (array): the modified array
 
 **Examples**
@@ -702,7 +702,7 @@ Trying to access out of bounds, without providing a padding value will result in
 name: aqlArrayReplaceNth_3
 description: ''
 ---
-db._query('RETURN REPLACE_NTH( [ "a", "b", "c" ], 6 , "z")'); // xpError(ERROR_QUERY_FUNCTION_ARGUMENT_TYPE_MISMATCH)
+db._query('RETURN REPLACE_NTH( [ "a", "b", "c" ], 6 , "z")'); // expectedError(ERROR_QUERY_FUNCTION_ARGUMENT_TYPE_MISMATCH)
 ```
 
 ## REMOVE_VALUE()

@@ -1138,7 +1138,7 @@ You should check for the following things in particular:
   You might need to force specific settings in case your provider is not known
   to rclone and therefore doesn't handle specific quirks on its own.
 
-### Telemetrics removed
+## Telemetrics removed
 
 <small>Removed in: v3.12.10</small>
 
@@ -1338,6 +1338,93 @@ REVERSE("We 🥑 avocado!") // now "!odacova 🥑 eW" instead of "!odacova ��
 Up to v3.12.12, every code point above U+FFFF is turned into two U+FFFD
 replacement characters, and everything before a U+FFFF character in the input
 is dropped.
+
+## Range filters on `_key` and `_id` with floating-point numbers
+
+<small>Introduced in: v3.12.14</small>
+
+AQL range filters on the `_key` or `_id` attribute that compare against a
+floating-point number, like `FILTER doc._key < 1.5`, now return results instead
+of failing with an internal error. Up to v3.12.13, such filters only support
+`null`, Booleans, and integer numbers as comparison values.
+
+Document keys and identifiers are strings, and numbers sort before strings in
+[AQL's type order](../../aql/fundamentals/type-and-value-order.md). Therefore,
+filters with `<`, `<=`, and `==` match no documents, and filters with `>` and
+`>=` match all documents. The primary index is used in either case.
+
+```aql
+FOR doc IN coll FILTER doc._key < 1.5 RETURN doc  // no documents
+FOR doc IN coll FILTER doc._key > 1.5 RETURN doc  // all documents
+```
+
+## Sorted `COLLECT` reuses `SORT` only if it starts with the group variables
+
+<small>Introduced in: v3.12.14</small>
+
+If a [`COLLECT` operation](../../aql/high-level-operations/collect.md) uses the
+`sorted` method, the AQL optimizer no longer reuses a preceding `SORT` operation
+unless the group variables are the leading sort keys of it. Otherwise, it adds
+a `SORT` on the group variables, the same as if there was no preceding `SORT`.
+The order and direction of the leading sort keys don't matter.
+
+Up to v3.12.13, the optimizer reuses a preceding `SORT` if the group variables
+appear anywhere among its sort keys. The rows of a group are then not
+necessarily adjacent, and a query like the following can return the same group
+multiple times, with the counts and aggregated values split across the
+duplicates:
+
+```aql
+FOR d IN coll
+  SORT d.a, d.b
+  COLLECT b = d.b WITH COUNT INTO count
+  RETURN { b, count }
+```
+
+Such queries now return each group once.
+
+## `REPEAT()` counts separators towards the output limit
+
+<small>Introduced in: v3.12.14</small>
+
+The [`REPEAT()` AQL function](../../aql/functions/string.md#repeat) now includes
+the separators when checking the size of the output string against the limit of
+16 MB. Up to v3.12.13, the separators can make the output string exceed this
+limit.
+
+## `LIMIT` is no longer applied before `WINDOW` if more rows are needed
+
+<small>Introduced in: v3.12.15</small>
+
+The AQL optimizer now keeps a `LIMIT` operation after a
+[`WINDOW` operation](../../aql/high-level-operations/window.md) if the window
+needs following rows, or if the `LIMIT` has an offset and the window needs
+preceding rows. Up to v3.12.14, the optimizer could move the `LIMIT` before the
+`WINDOW`, causing the window to aggregate incomplete input.
+
+## `DATE_TRUNC()` with timezones and daylight saving time
+
+<small>Introduced in: v3.12.15</small>
+
+The [`DATE_TRUNC()` AQL function](../../aql/functions/date.md#date_trunc) no
+longer throws an error if you specify a timezone and the truncated local time is
+ambiguous or skipped due to a daylight saving time transition. The results now
+match those of PostgreSQL's `date_trunc()` function.
+
+If the truncated local time is skipped, the UTC offset before the transition is
+used. If it exists twice, the offset after the transition is used. For units
+smaller than a day, the UTC offset of the input date is kept.
+
+## Validation of vector attributes during the index build
+
+<small>Introduced in: v3.12.15</small>
+
+Documents with a missing or malformed vector attribute are now rejected while a
+[vector index](../../indexes-and-search/indexing/working-with-indexes/vector-indexes.md)
+is ingesting documents. Up to v3.12.14, such documents were accepted and made
+the index build fail.
+
+If the vector index is sparse, documents without the attribute are accepted.
 
 ## HTTP API
 
@@ -1607,8 +1694,8 @@ access level for all requests. Single servers are unaffected because they
 already enforced the check.
 
 This applies to both classic authorization and RBAC. If the user account you
-authenticate with has `none` access to the collection, the request fails with
-an HTTP `403 Forbidden` error.
+authenticate with has the `none` access level for the collection, the request
+fails with an HTTP `403 Forbidden` error.
 
 ## JavaScript API
 

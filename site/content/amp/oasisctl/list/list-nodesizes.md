@@ -1,7 +1,7 @@
 ---
 title: List Node Sizes with _oasisctl_
 menuTitle: List Node Sizes
-weight: 26
+weight: 27
 # This is a generated file, DO NOT MODIFY directly!
 ---
 
@@ -13,6 +13,7 @@ oasisctl list nodesizes [flags]
 
 ## Options
 ```
+      --flavor string            Only list node sizes that support this flavor (coredb, aisuite = Contextual Data Platform)
   -h, --help                     help for nodesizes
       --model string             Identifier of the model (default "oneshard")
   -o, --organization-id string   Identifier of the organization
