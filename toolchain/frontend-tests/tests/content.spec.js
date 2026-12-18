@@ -368,6 +368,28 @@ test.describe("image viewer", () => {
       await page.keyboard.press("Enter");
       await expect(hint).not.toHaveClass(/visible/);
     });
+
+    test("stays behind the sticky table of contents bar", async ({ page }) => {
+      // Narrow enough for the table of contents to be a bar above the content
+      await page.setViewportSize({ width: 1000, height: 800 });
+      await open(page, "/arangodb/stable/aql/functions/geo/");
+      const img = page.locator("article img[data-zoomable]").first();
+      await img.scrollIntoViewIfNeeded();
+      // Scroll the top of the illustration, where the hint is, behind the bar
+      const toc = await page.locator(".toc").boundingBox();
+      const before = await img.boundingBox();
+      await page.evaluate(y => window.scrollBy(0, y), before.y - toc.y - 10);
+      const box = await img.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height - 20);
+      const hint = page.locator(".image-zoom-hint");
+      await expect(hint).toHaveClass(/visible/);
+      const topmost = await hint.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        const atHint = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return atHint.closest(".toc") ? "toc" : atHint.closest(".image-zoom-hint") ? "hint" : atHint.tagName;
+      });
+      expect(topmost).toBe("toc");
+    });
   });
 
   test("doesn't offer to enlarge small icons", async ({ page }) => {
