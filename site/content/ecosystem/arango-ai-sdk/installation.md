@@ -3,8 +3,7 @@ title: Install the Arango AI SDK
 menuTitle: Installation
 weight: 5
 description: >-
-  Requirements for the Arango AI SDK and how to install it from a clone of its
-  GitHub repository
+  Requirements for the Arango AI SDK and how to install it from PyPI
 ---
 {{< tag "Experimental" >}}
 
@@ -12,8 +11,6 @@ description: >-
 
 - **Python 3.12 or newer.** The package declares support for Python 3.12 and
   3.13.
-- **[uv](https://docs.astral.sh/uv/)**, which manages the SDK's environment, and
-  Git to clone the repository.
 - **An Arango Contextual Data Platform deployment with the Agentic AI Suite**,
   reachable from wherever your code runs. See the
   [AutoGraph prerequisites](../../contextual-data-platform/autograph/reference/_index.md#prerequisites)
@@ -25,38 +22,22 @@ description: >-
 
 ## Install the package
 
-The SDK is open source under the Apache License 2.0. It is not on the public
-PyPI yet, so you install it from a clone of the
-[arango-ai-sdk repository](https://github.com/arangoml/arango-ai-sdk) on GitHub:
+The SDK is open source under the Apache License 2.0 and available on
+[PyPI](https://pypi.org/project/arango-ai-sdk/). Install it with pip:
 
 ```bash
-git clone https://github.com/arangoml/arango-ai-sdk
-cd arango-ai-sdk
-make install
+pip install arango-ai-sdk
 ```
 
-`make install` runs `uv sync`, which creates a virtual environment in `.venv`
-with the SDK and its dependencies. Without `make`, for example on a default
-Windows setup, run `uv sync` directly.
+If you manage your project with [uv](https://docs.astral.sh/uv/), add the SDK as
+a dependency instead:
 
-Activate the environment, then run any script that imports the SDK from that
-shell:
-
-{{< tabs "arango-ai-sdk-activate" >}}
-
-{{< tab "macOS and Linux" >}}
 ```bash
-source .venv/bin/activate
+uv add arango-ai-sdk
 ```
-{{< /tab >}}
 
-{{< tab "Windows" >}}
-```powershell
-.venv\Scripts\activate
-```
-{{< /tab >}}
-
-{{< /tabs >}}
+If pip reports an `externally-managed-environment` error, install the SDK in a
+[virtual environment](https://docs.python.org/3/library/venv.html).
 
 ## Verify the installation
 
@@ -65,6 +46,19 @@ import arango_ai_sdk
 
 print(arango_ai_sdk.__version__)
 ```
+
+## Upgrade the package
+
+To upgrade to the latest version with pip, run the following command:
+
+```bash
+pip install --upgrade arango-ai-sdk
+```
+
+In a uv project, run `uv add --upgrade-package arango-ai-sdk arango-ai-sdk`
+instead. See the
+[changelog](https://github.com/arangoml/arango-ai-sdk/blob/main/CHANGELOG.md)
+for what changed between versions.
 
 ## Next step
 

@@ -3,20 +3,17 @@
 /arangodb/3.12/aql/graph-queries/traversals-explained/                          /arangodb/3.12/aql/graph-queries/traversals/#how-traversals-work     301
 /arangodb/stable/aql/graph-queries/traversals-explained/                        /arangodb/stable/aql/graph-queries/traversals/#how-traversals-work   301
 /arangodb/4.x/aql/graph-queries/traversals-explained/                           /arangodb/4.x/aql/graph-queries/traversals/#how-traversals-work      301
-/arangodb/devel/aql/graph-queries/traversals-explained/                         /arangodb/devel/aql/graph-queries/traversals/#how-traversals-work    301
 
 /arangodb/3.10/components/tools/arangodump/limitations/                         /arangodb/3.10/components/tools/arangodump/examples/    301
 /arangodb/3.11/components/tools/arangodump/limitations/                         /arangodb/3.11/components/tools/arangodump/examples/    301
 /arangodb/3.12/components/tools/arangodump/limitations/                         /arangodb/3.12/components/tools/arangodump/examples/    301
 /arangodb/stable/components/tools/arangodump/limitations/                       /arangodb/stable/components/tools/arangodump/examples/  301
 /arangodb/4.x/components/tools/arangodump/limitations/                          /arangodb/4.x/components/tools/arangodump/examples/     301
-/arangodb/devel/components/tools/arangodump/limitations/                        /arangodb/devel/components/tools/arangodump/examples/   301
 
 /arangodb/3.11/aql/graphs/*                                                     /arangodb/3.11/aql/graph-queries/:splat                         301
 /arangodb/3.12/aql/graphs/*                                                     /arangodb/3.12/aql/graph-queries/:splat                         301
 /arangodb/stable/aql/graphs/*                                                   /arangodb/stable/aql/graph-queries/:splat                       301
 /arangodb/4.x/aql/graphs/*                                                      /arangodb/4.x/aql/graph-queries/:splat                          301
-/arangodb/devel/aql/graphs/*                                                    /arangodb/devel/aql/graph-queries/:splat                        301
 
 /agentic-ai-suite/reference/autograph/                                          /contextual-data-platform/autograph/reference/                          301
 /agentic-ai-suite/reference/autograph/corpus-build/                             /contextual-data-platform/autograph/reference/corpus-build/             301

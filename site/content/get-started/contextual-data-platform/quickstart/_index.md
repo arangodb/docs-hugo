@@ -12,7 +12,7 @@ Context Graph that you can ask questions in natural language:
 - [Install the data platform](#install-arango-contextual-data-platform): set up a
   local evaluation deployment.
 - [Install the Arango AI SDK](#install-the-arango-ai-sdk): the official Python
-  to drive an AutoGraph workflow.
+  SDK to drive an AutoGraph workflow.
 - [Connect](#connect): sign in, create a project, and start AutoGraph.
 - [Build](#build): upload a few short texts and turn them into a Context Graph.
 - [Query](#query): deploy a retriever and ask questions that span all the
@@ -49,6 +49,7 @@ Context Graph that you can ask questions in natural language:
 - **Resources**: 2+ CPU cores, 8 GB+ RAM, and 50 GB+ free disk space.
 - **Connectivity**: Active internet connection for downloading container images
   and tools.
+- **Python**: Python 3.12 or higher, for the Arango AI SDK.
 - **License key**: An Arango license key. Get one for free from the
   [Arango Developer Edition page](https://arango.ai/arango-developer-edition/) -
   fill in your name, work email, company, and country, accept the license
@@ -214,26 +215,42 @@ authentication, waiting on long-running steps, and reconnecting to a project
 you built earlier. It is the quickest way to put the data platform to work from
 your own code, and it is what the quick start below uses.
 
-Installing from the repository requires `git` and
-[uv](https://docs.astral.sh/uv/getting-started/installation/). The
-`make install` step uses uv to create a virtual environment in `.venv` with a
-suitable Python interpreter (the SDK requires **Python 3.12 or higher**) and
-installs the SDK into it:
+The SDK requires **Python 3.12 or higher**. Check your version with
+`python3 --version`, or `py --version` on Windows. If it is lower, install a
+newer version from [python.org](https://www.python.org/downloads/) first.
 
+We recommend installing the SDK in a virtual environment. It keeps the SDK's
+dependencies separate from your other projects, and some systems, such as
+Homebrew on macOS and recent Debian and Ubuntu versions, do not allow installing
+packages globally with pip. Create a virtual environment, activate it, and
+install the SDK from [PyPI](https://pypi.org/project/arango-ai-sdk/):
+
+{{< tabs "quickstart-install-sdk" >}}
+
+{{< tab "macOS and Linux" >}}
 ```bash
-git clone https://github.com/arangoml/arango-ai-sdk
-cd arango-ai-sdk
-make install
+python3 -m venv .venv
 source .venv/bin/activate
+pip install arango-ai-sdk
 ```
+{{< /tab >}}
 
-The last command activates the virtual environment, so run the quick start
-below from the same shell. The `activate` script is for Bash and Zsh. Other
-shells have their own variant in the same folder, for example
-`source .venv/bin/activate.fish` for Fish, `source .venv/bin/activate.csh` for
-csh and tcsh. On Windows, run `.venv\Scripts\activate` instead.
+{{< tab "Windows" >}}
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install arango-ai-sdk
+```
+{{< /tab >}}
 
-If `make install` fails with `uv: command not found`, install uv first.
+{{< /tabs >}}
+
+On Debian and Ubuntu, you may need to install the `python3-venv` package first.
+
+Run the quick start below from the same shell, so that the virtual environment
+stays active. The `activate` script is for Bash and Zsh. Other shells have their
+own variant in the same folder, for example `source .venv/bin/activate.fish` for
+Fish and `source .venv/bin/activate.csh` for csh and tcsh.
 
 ### Run the Python code
 
