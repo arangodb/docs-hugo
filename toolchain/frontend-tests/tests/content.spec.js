@@ -226,7 +226,7 @@ test("long code blocks can be expanded", async ({ page }) => {
 
 test.describe("deep links to OpenAPI properties", () => {
   for (const [path, id, parents] of [
-    ["/arangodb/stable/develop/http-api/batch-requests/", "execute-a-batch-request_res_200", []],
+    ["/arangodb/stable/develop/http-api/transactions/stream-transactions/", "begin-a-stream-transaction_res_201", []],
     // Nested property
     ["/arangodb/stable/develop/http-api/collections/", "create-a-collection_body_keyOptions_type", ["create-a-collection_body_keyOptions"]],
     // Array items (double underscore)
@@ -249,7 +249,7 @@ test.describe("deep links", () => {
   for (const target of [
     "/arangodb/stable/graphs/example-graphs/#city-graph",
     "/arangodb/stable/indexes-and-search/arangosearch/geospatial-search/#search-for-polygons-within-polygons",
-    "/arangodb/stable/develop/http-api/batch-requests/#execute-a-batch-request_res_200",
+    "/arangodb/stable/develop/http-api/transactions/stream-transactions/#begin-a-stream-transaction_res_201",
   ]) {
     test(`scroll to the target: ${target}`, async ({ page }) => {
       await open(page, target);
@@ -275,7 +275,7 @@ test("renders mermaid diagrams", async ({ page }) => {
 
 test.describe("image viewer", () => {
   test("enlarges images and closes with Escape", async ({ page }) => {
-    await open(page, "/arangodb/stable/components/web-interface/graphs/");
+    await open(page, "/arangodb/stable/aql/functions/geo/");
     const img = page.locator("article img[data-zoomable]").first();
     await img.scrollIntoViewIfNeeded();
     await img.click();
