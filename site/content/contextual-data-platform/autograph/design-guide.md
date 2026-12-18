@@ -434,7 +434,47 @@ Each kind of change rewrites a different part of the collections:
 
 Once a category has data in the Knowledge Graph, you cannot rebuild it in place,
 because the Importer only adds to a partition and cannot remove what a rebuild
-makes outdated. Delete the category first.
+makes outdated. A corpus build with `incremental: false` that lists an existing
+category is rejected with `REBUILD_NOT_ALLOWED`. Delete the category first.
+
+An incremental build of a category whose files come from the File Manager also
+removes the corpus documents of files that are no longer in the File Manager.
+
+## Which call does what
+
+You run the steps of this guide through the AutoGraph API, or through the
+[web interface](web-interface.md). You do not call the Importer yourself:
+building the Knowledge Graph starts the Importer workers and gives them their
+jobs.
+
+| Task | Call |
+|------|------|
+| Upload files to a category | Upload them to the [File Manager](../file-manager/api.md#scopes) with the scope `[project, category]` |
+| Build Layers 1 and 2 | [`POST /v1/corpus/builds`](reference/corpus-build.md#start-a-corpus-build) |
+| Follow a corpus build | [`GET /v1/corpus/builds/{id}`](reference/corpus-build.md#monitor-a-corpus-build) |
+| Choose a strategy and entity types per cluster | [`POST /v1/rag-strategizer/analyze`](reference/rag-strategizer.md#start-the-rag-strategizer) |
+| Read the strategies | [`GET /v1/rag-strategizer/strategy`](reference/rag-strategizer.md#retrieve-rag-strategies) |
+| Edit the entity types of a cluster | [`PATCH /v1/rag-strategizer/strategy/{cluster_id}`](reference/rag-strategizer.md#update-a-cluster-strategy) |
+| Build Layer 3, the Knowledge Graph | [`POST /v1/orchestrate`](reference/orchestration.md#build-the-knowledge-graph) |
+| Follow a Knowledge Graph build | [`GET /v1/orchestrate/{orchestration_id}`](reference/orchestration.md#monitor-a-knowledge-graph-build) |
+| Follow any of these builds in one list | [`GET /v1/projects/{project}/operations`](reference/job-progress.md) |
+| See the state of the project and its categories | [`GET /v1/projects/{project}/overview`](reference/project-operations.md#get-the-project-overview) |
+| Add, remove, or replace individual files | [`POST /v1/graph/insert`, `/delete`, and `/update`](incremental-graph-updates/api-reference.md#add-documents) |
+| Reorganize the communities of a FullGraphRAG partition after many changes | [`POST /v1/graph/recluster`](incremental-graph-updates/api-reference.md#reorganize-partitions) |
+| Remove a category and everything it wrote | [`DELETE /v1/projects/{project}/categories/{category}`](reference/project-operations.md#delete-a-category) |
+| Add embeddings to a field of an existing collection | [`POST /v1/embed-field-in-collection`](reference/embeddings.md) |
+
+`POST /v1/orchestrate` accepts these options for the Importer:
+
+- `categories` builds only the listed categories. You cannot choose single
+  partitions of a category.
+- `file_ids` imports only the listed files, into the partitions that contain
+  them.
+- `importer_env` passes extra settings to the Importer workers, such as model
+  names or timeouts.
+
+See [Build the knowledge graph](reference/orchestration.md#build-the-knowledge-graph)
+for the details.
 
 ## Designing categories
 
@@ -450,8 +490,10 @@ category, when:
 
 - All documents cover one product or system.
 - The corpus is small. Clustering has little to work with below a few hundred
-  documents. If the documents of a category have no similarity edges between
-  them, AutoGraph puts them all in a single cluster.
+  documents. A category with fewer than about 20 documents forms a single
+  cluster, so the RAG Strategizer has little to tell apart. In the
+  [example](#example-a-medical-inventory-with-two-categories), each category
+  has 18 files and forms one cluster.
 - You are prototyping and do not know the domain boundaries yet.
 
 Leaving files unlabeled only works in a project without named categories. Their
@@ -470,3 +512,13 @@ keys use the project name alone, without `default`, for example
 Start with fewer categories and split later if answers mix unrelated domains.
 Category labels end up in `_key` values and `module` fields across the
 database, so choose names that do not change.
+
+## Next steps
+
+- [Architecture](architecture.md): the collections and graphs of each layer,
+  field by field
+- [AutoGraph API](reference/_index.md): set up a project and run the steps
+  through the API
+- [Incremental Graph Updates](incremental-graph-updates/_index.md): change
+  individual files in a Knowledge Graph that is already built
+- [Error Handling](reference/error-handling.md): what to do when a call fails
