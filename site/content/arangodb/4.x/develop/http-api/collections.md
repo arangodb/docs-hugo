@@ -1133,6 +1133,305 @@ logJsonResponse(response);
 db._drop(cn);
 ```
 
+### Get a random sample of document keys
+
+```openapi
+paths:
+  /_db/{database-name}/_api/collection/{collection-name}/sample:
+    post:
+      operationId: getCollectionSample
+      description: |
+        <small>Introduced in: v4.1.0</small>
+
+        Returns the keys of a uniform random sample of the documents in a
+        collection. Each document is equally likely to be selected, and no key is
+        returned more than once.
+
+        The sample depends on the seed. If you send the same seed again and the
+        data hasn't changed, you get the same keys in the same order, also in a
+        cluster with a different number of shards. A request with a smaller
+        `count` and the same seed returns the first keys of the larger sample.
+        If you don't set a seed, the server picks one and returns it, so that you
+        can repeat the request.
+
+        If the collection holds fewer documents than requested, the keys of all
+        documents are returned.
+
+        Every request reads the whole primary index of the collection, even for a
+        small `count`. Sampling large collections often can therefore cause a
+        considerable read load.
+
+        The memory that all sample requests on a server can use together is
+        limited by the `--collection-sample.max-memory-usage` startup option.
+      x-rbac-predefined-roles:
+        - coredb-reader
+        - coredb-developer
+        - coredb-admin
+      x-rbac-permissions:
+        - action: db:Read
+          resource: "db:database:{database-name}"
+        - action: db:Read
+          resource: "db:collection:{database-name}:{collection-name}"
+      parameters:
+        - name: database-name
+          in: path
+          required: true
+          example: _system
+          description: |
+            The name of the database.
+          schema:
+            type: string
+        - name: collection-name
+          in: path
+          required: true
+          description: |
+            The name of the collection.
+          schema:
+            type: string
+        - name: x-arango-trx-id
+          in: header
+          required: false
+          description: |
+            To make this operation a part of a Stream Transaction, set this header to the
+            transaction ID returned by the `POST /_api/transaction/begin` call.
+
+            The sample then includes documents that the transaction has inserted
+            and excludes documents that it has removed, even before it is committed.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - format
+                - count
+              properties:
+                format:
+                  description: |
+                    What to return for each sampled document. The only supported
+                    value is `"keys"`, which returns the document keys.
+                  type: string
+                  enum: [keys]
+                count:
+                  description: |
+                    The number of document keys to return. It must not be greater
+                    than the value of the `--collection-sample.max-count` startup
+                    option (default: `100000`).
+                  type: integer
+                seed:
+                  description: |
+                    The seed for the random selection, as a string with an
+                    unsigned 64-bit integer in decimal notation, like `"4711"`.
+                    The value can be between `"0"` and `"18446744073709551615"`.
+
+                    If you omit the attribute or set it to `null`, the server
+                    picks a random seed.
+                  type: string
+      responses:
+        '200':
+          description: |
+            The sample has been drawn.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                  - code
+                  - result
+                  - count
+                  - seed
+                properties:
+                  error:
+                    description: |
+                      A flag indicating that no error occurred.
+                    type: boolean
+                    example: false
+                  code:
+                    description: |
+                      The HTTP response status code.
+                    type: integer
+                    example: 200
+                  result:
+                    description: |
+                      The keys of the sampled documents.
+                    type: array
+                    items:
+                      type: string
+                  count:
+                    description: |
+                      The number of returned keys. It is lower than the requested
+                      `count` if the collection holds fewer documents.
+                    type: integer
+                  seed:
+                    description: |
+                      The seed that was used, as a string with an unsigned 64-bit
+                      integer in decimal notation. Send it in another request to
+                      get the same sample again.
+                    type: string
+        '400':
+          description: |
+            The request body is invalid. This is the case if it isn't a JSON
+            object, if `format` or `count` is missing or invalid, if `count` is
+            greater than `--collection-sample.max-count`, if `seed` isn't a decimal
+            string, or if the body contains other attributes.
+            You cannot use a numeric ID to reference the collection.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                  - code
+                  - errorNum
+                  - errorMessage
+                properties:
+                  error:
+                    description: |
+                      A flag indicating that an error occurred.
+                    type: boolean
+                    example: true
+                  code:
+                    description: |
+                      The HTTP response status code.
+                    type: integer
+                    example: 400
+                  errorNum:
+                    description: |
+                      The ArangoDB error number for the error that occurred.
+                    type: integer
+                  errorMessage:
+                    description: |
+                      A descriptive error message.
+                    type: string
+        '404':
+          description: |
+            A collection called `collection-name` could not be found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                  - code
+                  - errorNum
+                  - errorMessage
+                properties:
+                  error:
+                    description: |
+                      A flag indicating that an error occurred.
+                    type: boolean
+                    example: true
+                  code:
+                    description: |
+                      The HTTP response status code.
+                    type: integer
+                    example: 404
+                  errorNum:
+                    description: |
+                      The ArangoDB error number for the error that occurred.
+                    type: integer
+                  errorMessage:
+                    description: |
+                      A descriptive error message.
+                    type: string
+        '405':
+          description: |
+            The request uses an HTTP method other than `POST`.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                  - code
+                  - errorNum
+                  - errorMessage
+                properties:
+                  error:
+                    description: |
+                      A flag indicating that an error occurred.
+                    type: boolean
+                    example: true
+                  code:
+                    description: |
+                      The HTTP response status code.
+                    type: integer
+                    example: 405
+                  errorNum:
+                    description: |
+                      The ArangoDB error number for the error that occurred.
+                    type: integer
+                  errorMessage:
+                    description: |
+                      A descriptive error message.
+                    type: string
+        '503':
+          description: |
+            The server could not reserve enough memory for the sample because the
+            running sample requests would exceed
+            `--collection-sample.max-memory-usage`. The error number is `32`
+            (resource limit exceeded). You can retry the request later.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                  - code
+                  - errorNum
+                  - errorMessage
+                properties:
+                  error:
+                    description: |
+                      A flag indicating that an error occurred.
+                    type: boolean
+                    example: true
+                  code:
+                    description: |
+                      The HTTP response status code.
+                    type: integer
+                    example: 503
+                  errorNum:
+                    description: |
+                      The ArangoDB error number for the error that occurred.
+                    type: integer
+                  errorMessage:
+                    description: |
+                      A descriptive error message.
+                    type: string
+      tags:
+        - Collections
+```
+
+**Examples**
+
+```curl
+---
+name: RestCollectionSample
+description: |-
+  Get the keys of three random documents, using a fixed seed to get a
+  reproducible sample:
+---
+var cn = "products";
+db._drop(cn);
+var coll = db._create(cn);
+for (var i = 1; i <= 10; i++) {
+  coll.insert({ _key: "p" + i });
+}
+
+var body = { format: "keys", count: 3, seed: "4711" };
+var response = logCurlRequest('POST', "/_api/collection/" + cn + "/sample", body);
+
+assert(response.code === 200);
+assert(response.parsedBody.result.length === 3);
+
+logJsonResponse(response);
+db._drop(cn);
+```
+
 ### Get the collection statistics
 
 ```openapi

@@ -127,6 +127,57 @@ only for **already stored** database documents. Therefore,
 Determine the amount of documents in a collection. [`LENGTH()`](#length)
 is preferred.
 
+### COLLECTION_SAMPLE()
+
+<small>Introduced in: v4.1.0</small>
+
+`COLLECTION_SAMPLE(coll, count, seed) → keys`
+
+Return the keys of a uniform random sample of the documents in a collection.
+Each document is equally likely to be selected, and no key is returned more than
+once. If the collection holds fewer documents than `count`, the keys of all
+documents are returned.
+
+With the same seed and unchanged data, the function returns the same keys in the
+same order. A smaller `count` with the same seed returns the first keys of the
+larger sample.
+
+The function reads the whole primary index of the collection, even for a small
+`count`.
+
+- **coll** (string): the name of a collection
+- **count** (number): the number of keys to return. It must be a non-negative
+  integer and not greater than the value of the
+  [`--collection-sample.max-count`](../../components/arangodb-server/options.md#--collection-samplemax-count)
+  startup option (default: `100000`).
+- **seed** (string\|null, *optional*): the seed for the random selection, as a
+  string with an unsigned 64-bit integer in decimal notation, like `"4711"`.
+  Numbers are not accepted. If you omit it or pass `null`, a random seed is used.
+- returns **keys** (array): the document keys of the sampled documents
+
+You cannot use the function to read a collection after you modified it in the
+same query.
+
+Get the keys of 10 random documents, the same ones every time as long as the
+collection doesn't change:
+
+```aql
+RETURN COLLECTION_SAMPLE("products", 10, "4711")
+```
+
+Fetch the full documents of a sample:
+
+```aql
+LET keys = COLLECTION_SAMPLE("products", 10, "4711")
+FOR doc IN DOCUMENT("products", keys)
+  RETURN doc
+```
+
+The same sample is also available via the
+[HTTP API](../../develop/http-api/collections.md#get-a-random-sample-of-document-keys)
+and the [`collection.sample()`](../../develop/javascript-api/@arangodb/collection-object.md#collectionsampleoptions)
+method in arangosh.
+
 ### COLLECTIONS()
 
 `COLLECTIONS() → docArray`

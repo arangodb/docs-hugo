@@ -376,7 +376,34 @@ deprecated `Timestamp` sub-attribute of the last heartbeat received under
 
 ### Endpoints added
 
+#### Collection sample API
 
+<small>Introduced in: v4.1.0</small>
+
+The new `POST /_db/{database-name}/_api/collection/{collection-name}/sample`
+endpoint returns the keys of a uniform random sample of the documents in a
+collection.
+
+The request body is a JSON object with the following attributes:
+
+- `format` (string, required): Must be `"keys"`.
+- `count` (integer, required): The number of keys to return. It must not be
+  greater than the value of the `--collection-sample.max-count` startup option
+  (default: `100000`).
+- `seed` (string, optional): The seed for the random selection, as an unsigned
+  64-bit integer in decimal notation, like `"4711"`. If you omit it or set it to
+  `null`, the server picks a random seed.
+
+The response contains the sampled keys in `result`, the number of keys in
+`count`, and the seed that was used in `seed`. With the same seed and unchanged
+data, the endpoint returns the same keys in the same order.
+
+If the memory that all sample requests use together would exceed the
+`--collection-sample.max-memory-usage` startup option, the endpoint responds
+with HTTP `503` and error `32` (resource limit exceeded).
+
+See [Get a random sample of document keys](../../develop/http-api/collections.md#get-a-random-sample-of-document-keys)
+for details.
 
 ### Endpoints augmented
 
