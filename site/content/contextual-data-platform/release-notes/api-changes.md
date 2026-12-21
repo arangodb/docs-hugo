@@ -9,6 +9,288 @@ description: >-
 pageToc:
   maxHeadlineLevel: 3
 ---
+## v4.4.0 (December 2026)
+
+| Service | v4.3.0 (November 2026) | v4.4.0 (December 2026) |
+|---------|------------------------|------------------------|
+| [AutoGraph](#autograph-v0028) | v0.0.27 | v0.0.28 |
+| [Importer](#importer-v0045) | v0.0.44 | v0.0.45 |
+| [AutoRAG](#autorag-v0027) | v0.0.26 | v0.0.27 |
+
+### AutoGraph (v0.0.28)
+
+{{< tag "Agentic AI Suite" >}}
+
+#### New endpoints
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /v1/projects/{project}/operations` | List the corpus builds, strategy runs, and Knowledge Graph builds of a project, with their status, progress, and the files that could not be read. Pass an `operationId` to read a single operation. |
+
+See [Job progress](../autograph/reference/job-progress.md).
+
+#### Other changes
+
+- A corpus build in which some files cannot be read now ends with the status
+  `completed` and the code `FILE_PARSER_PARTIAL_FAILURE`, instead of `failed`.
+  The operations list shows which files were skipped.
+- `POST /v1/corpus/builds`, `POST /v1/rag-strategizer/analyze`, and
+  `POST /v1/orchestrate` return an `operationId` that you can look up in the
+  operations list.
+- Error responses can include an `errorCode` and `errorDetails`. If another
+  operation is already running on the project, a new one is refused with `409`
+  and `PROJECT_WRITE_LOCKED`, and `errorDetails.holder` names the running
+  operation. If there is nothing left to build, `POST /v1/orchestrate` answers
+  `409` with `NOTHING_TO_ORCHESTRATE`. See
+  [Refused starts](../autograph/reference/error-handling.md#refused-starts).
+- `POST /v1/orchestrate` and the `/v1/graph/*` endpoints answer `503` while
+  AutoGraph cannot yet read its records of running operations, for example
+  shortly after it starts.
+- After AutoGraph restarts, Knowledge Graph builds and corpus builds that
+  already reached the File Parser continue. Strategy runs and other corpus
+  builds fail with `SERVICE_RESTARTED`. `GET /v1/corpus/builds/{id}` and
+  `GET /v1/rag-strategizer/jobs/{id}` return the last known status instead of
+  `404`. See
+  [After a service restart](../autograph/reference/job-progress.md#after-a-service-restart).
+- A Knowledge Graph build that runs longer than 4 days fails with
+  `MAX_DURATION_EXCEEDED`. The limit was 3 days.
+
+### Importer (v0.0.45)
+
+{{< tag "Agentic AI Suite" >}}
+
+- If the Importer cannot read its job records, `GET /v1/jobs/{job_id}` answers
+  `Job status unavailable` instead of `Job not found`, and
+  `POST /v1/recluster` answers `503`.
+
+### AutoRAG (v0.0.27)
+
+{{< tag "Agentic AI Suite" >}}
+
+- A caller without the required permission now always gets `403`. Previously,
+  some of these requests got `401`.
+
+## v4.3.0 (November 2026)
+
+| Service | v4.2.0 (November 2026) | v4.3.0 (November 2026) |
+|---------|------------------------|------------------------|
+| [AutoGraph](#autograph-v0026-to-v0027) | v0.0.25 | v0.0.27 |
+| [Importer](#importer-v0044) | v0.0.43 | v0.0.44 |
+| [AutoRAG](#autorag-v0026) | v0.0.25 | v0.0.26 |
+| [AQLizer](#aqlizer-v0019-to-v0021) | v0.0.18 | v0.0.21 |
+| [Arango Control Plane](#arango-control-plane-v0028-to-v0031) | v0.0.27 | v0.0.31 |
+
+### AutoGraph (v0.0.26 to v0.0.27)
+
+{{< tag "Agentic AI Suite" >}}
+
+- Every endpoint except `GET /v1/health` requires a permission. Without it, a
+  request is rejected with `403`. See
+  [Role-based access control](../autograph/reference/rbac.md).
+- Some requests need additional permissions:
+  - A full corpus build (`incremental: false`) needs
+    `ai:autograph.data.manage`.
+  - `POST /v1/orchestrate` needs `ai:acp.secret.read`.
+  - `POST /v1/orchestrate` with its own chat or embedding settings, such as a
+    provider, model, or secret profile, needs `ai:autograph.config.manage`.
+- If the authentication or authorization service cannot be reached, requests
+  are rejected with `503` instead of `401`.
+- `triton` is no longer a supported chat or embedding provider. Use `openai` or
+  `custom` instead. See
+  [Supported providers](../autograph/llm-configuration.md#supported-providers).
+- `DELETE /v1/projects/{project}/categories/{category}` answers `404` if
+  `{project}` is not the project that the AutoGraph service is deployed for.
+- `POST /v1/embed-field-in-collection` only accepts the corpus and Knowledge
+  Graph collections of the project, and answers `400` for any other collection.
+
+### Importer (v0.0.44)
+
+{{< tag "Agentic AI Suite" >}}
+
+- Every endpoint except `GET /v1/health` requires a permission on the
+  database. Without it, a request is rejected with `403`:
+  - Imports need `ai:importer.import`.
+  - `POST /v1/recluster` needs `ai:importer.data.manage`.
+  - Reading and listing jobs needs `ai:importer.read`.
+
+  See
+  [Role-based access control for the Importer](../autograph/importer/rbac.md).
+- If the authentication or authorization service cannot be reached, requests
+  are rejected with `503` instead of `401`.
+- `GET /v1/jobs/{job_id}` only returns jobs of the database and project that
+  the Importer is deployed for.
+- Every name in `satellite_collections` must start with the project name
+  followed by `_`. Other names are rejected with `400`.
+
+### AutoRAG (v0.0.26)
+
+{{< tag "Agentic AI Suite" >}}
+
+- Every endpoint except `GET /v1/health` requires a permission on the
+  database. Without it, a request is rejected with `403`:
+  - Queries and the query run history need `ai:retriever.query`.
+  - `PUT /v1/projects/{project}/model-config/credentials` needs
+    `ai:retriever.config.manage`.
+
+  See [Role-based access control for AutoRAG](../autorag/rbac.md).
+- If the authorization service cannot be reached, requests are rejected with
+  `503`.
+- `GET /v1/health` no longer requires a token.
+- `POST /v1/graphrag-query-stream` answers `403` instead of `SEARCH_ERROR` if
+  you have no access to the database, the same as `POST /v1/graphrag-query`.
+- `triton` is no longer a supported chat or embedding provider. Use `openai` or
+  `custom` instead.
+
+### AQLizer (v0.0.19 to v0.0.21)
+
+{{< tag "Agentic AI Suite" >}}
+
+- The default chat model changed from `gpt-5.4-nano` to `gpt-5.4-mini`, because
+  OpenAI deprecated `gpt-5.4-nano`. A service installed with `gpt-5.4-nano`
+  fails every request with `Model not found`. Install it again with
+  `gpt-5.4-mini` or another supported model. See
+  [Language model](../aqlizer/_index.md#language-model).
+- `POST /query`, `POST /txt2aql`, and `POST /query/permission` require the
+  `ai:reasoner.query` permission on the database. A request is rejected with
+  `401` if the token is missing or invalid, with `403` if the permission is
+  missing, and with `503` if the authorization service cannot be reached. See
+  [Role-based access control for the AQLizer](../aqlizer/rbac.md).
+- `POST /query/permission` only accepts sessions that you started yourself.
+  Any other session is rejected with `403`.
+- `GET /` and `GET /health` no longer return `environment`.
+  [`GET /health/ready`](../aqlizer/api-reference.md#check-that-the-service-is-ready)
+  only returns `ready` and the status of each check.
+
+### Arango Control Plane (v0.0.28 to v0.0.31)
+
+{{< tag "Platform Suite" >}}
+
+- If [role-based access control](../access-control/rbac.md) is enabled, every
+  request requires a permission. A request is rejected with `401` if the token
+  is missing or invalid, with `403` if the permission is missing, and with
+  `503` if the authorization service cannot be reached. Creating, changing,
+  and deleting secrets requires the `secret-admin` role. See
+  [RBAC for the Arango Control Plane](../control-plane-acp/rbac.md).
+- `POST /v1/list_services` only returns the services you are allowed to see.
+- The `ai-user` and `ai-developer` roles now include access to AutoGraph, the
+  Importer, the MCP Server, the AQLizer, MLflow, GraphML, and Graph Analytics.
+  See [What the AI roles grant](../access-control/rbac.md#what-the-ai-roles-grant).
+- `PUT /v1/service/{serviceId}` rejects a `db_name` or `genai_project_name`
+  that differs from the installed value with `400`. If you leave them out of
+  `env`, the installed values are kept.
+
+## v4.2.0 (November 2026)
+
+| Service | v4.1.1 (October 2026) | v4.2.0 (November 2026) |
+|---------|-----------------------|------------------------|
+| [AutoGraph](#autograph-v0021-to-v0025) | v0.0.20 | v0.0.25 |
+| [Importer](#importer-v0038-to-v0043) | v0.0.37 | v0.0.43 |
+| [AQLizer](#aqlizer-v0013-to-v0018) | v0.0.12 | v0.0.18 |
+| [Container Manager](#container-manager-v0010-to-v0011) | v0.0.9 | v0.0.11 |
+
+### AutoGraph (v0.0.21 to v0.0.25)
+
+{{< tag "Agentic AI Suite" >}}
+
+- `GET /v1/rag-strategizer/strategy` and
+  `PATCH /v1/rag-strategizer/strategy/{cluster_id}` return the `category` of
+  each strategy. See
+  [Retrieve RAG Strategies](../autograph/reference/rag-strategizer.md#retrieve-rag-strategies).
+- A full corpus build (`incremental: false`) is rejected with
+  `REBUILD_NOT_ALLOWED` only for categories that already have Knowledge Graph
+  data. You can now repeat a corpus build that stopped before its data reached
+  the Knowledge Graph.
+
+### Importer (v0.0.38 to v0.0.43)
+
+{{< tag "Agentic AI Suite" >}}
+
+- A full GraphRAG import now fails with `COUNTS_DO_NOT_MATCH` if fewer
+  documents were stored than the import produced, and with
+  `COUNTS_UNAVAILABLE` if they cannot be counted.
+- If storing a relationship fails, the import fails instead of skipping the
+  relationship.
+
+### AQLizer (v0.0.13 to v0.0.18)
+
+{{< tag "Agentic AI Suite" >}}
+
+#### New endpoints
+
+| Endpoint | Purpose |
+|----------|---------|
+| `POST /txt2aql` | Turn a question into an AQL query, run it, and answer the question with the result. |
+
+See [Generate a query](../aqlizer/api-reference.md#generate-a-query).
+
+#### Other changes
+
+- New [language model](../aqlizer/_index.md#language-model) settings:
+  `chat_api_provider`, `chat_model`, `chat_api_url`, and `chat_model_options`.
+- `openai_api_key` and `openai_secret_profile_id` are renamed to
+  `chat_api_key` and `chat_secret_profile_id`. The old names still work.
+- The `openai_base_url`, `summarize_model`, `summarize_temperature`, and
+  `summarize_max_tokens` settings have been removed. Use `chat_api_url` and
+  `chat_model` instead.
+- The `json` field of a `POST /txt2aql` response holds at most 50 rows. If the
+  query returns more, the answer says that it is based on the first 50 rows
+  only.
+- `POST /query` stops with an error instead of retrying if the query tries to
+  write data.
+
+### Container Manager (v0.0.10 to v0.0.11)
+
+{{< tag "Platform Suite" >}}
+
+- Services can run on both `amd64` and `arm64` nodes.
+
+## v4.1.1 (October 2026)
+
+| Service | v4.1.0 (August 2026) | v4.1.1 (October 2026) |
+|---------|----------------------|-----------------------|
+| [AutoGraph](#autograph-v0017-to-v0020) | v0.0.16 | v0.0.20 |
+| [Importer](#importer-v0035-to-v0037) | v0.0.34 | v0.0.37 |
+| [AutoRAG](#autorag-v0021-to-v0022) | v0.0.20 | v0.0.22 |
+
+### AutoGraph (v0.0.17 to v0.0.20)
+
+{{< tag "Agentic AI Suite" >}}
+
+- If the File Parser cannot read some of the files, a corpus build fails with
+  `FILE_PARSER_PARTIAL_FAILURE`, or with `FILE_PARSER_NO_SUCCESS` if it cannot
+  read any of them. No data is written in either case.
+- `GET /v1/rag-strategizer/jobs/{strategize_job_id}` returns a `message` field
+  that explains why a job failed.
+- A RAG Strategizer job fails if one of its `categories` does not exist, and
+  fails with `CORPUS_TOO_SMALL` if the corpus is too small to produce a
+  strategy.
+- `GET /v1/health` no longer requires authentication and no longer returns
+  `message`.
+
+### Importer (v0.0.35 to v0.0.37)
+
+{{< tag "Agentic AI Suite" >}}
+
+- [`GET /v1/health`](../autograph/importer/import-endpoints.md#health-check)
+  no longer requires authentication and only reports whether the service is
+  running. It no longer includes the result of the model configuration check.
+- The message of a completed import reports `recovered_endpoints` and
+  `rejected_relationships` if any relationships were recovered or rejected.
+
+### AutoRAG (v0.0.21 to v0.0.22)
+
+{{< tag "Agentic AI Suite" >}}
+
+- [`GET /v1/retriever-runs`](../autorag/verify-and-monitor.md#list-runs)
+  supports paging. It accepts an `offset` query parameter and returns `total`,
+  `limit`, `offset`, and `hasMore` next to `runs`.
+- `GET /v1/retriever-runs` no longer returns `response` and `metadata` for each
+  run. Use `GET /v1/retriever-runs/{run_id}` to read them.
+- `GET /v1/retriever-runs` only lists the runs of the AutoRAG service that you
+  call.
+- Queries, the query run history, and the response cache access the database
+  with your token. You need read access to the database.
+
 ## v4.1.0 (August 2026)
 
 The service versions this release bundles, next to the ones the previous
