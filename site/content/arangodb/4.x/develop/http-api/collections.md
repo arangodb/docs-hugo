@@ -1204,6 +1204,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               required:
                 - format
                 - count
