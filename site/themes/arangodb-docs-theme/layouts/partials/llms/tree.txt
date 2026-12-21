@@ -1,0 +1,12 @@
+{{- /* All descendants of a section as a nested list, returned as a string */ -}}
+{{- $indent := .indent -}}
+{{- $lines := slice -}}
+{{- range .page.Pages -}}
+  {{- $lines = $lines | append (printf "%s%s" $indent (partial "llms/entry.txt" .)) -}}
+  {{- if .IsSection -}}
+    {{- with partial "llms/tree.txt" (dict "page" . "indent" (printf "%s  " $indent)) -}}
+      {{- $lines = $lines | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return delimit $lines "\n" -}}

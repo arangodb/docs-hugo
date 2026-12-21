@@ -31,5 +31,12 @@
 {{ range $alias, $target := $s.Get "rules" -}}
 {{ $alias }}  {{ $target }}  301!
 {{ end }}
+# Markdown copies of sections: /path/ is available as /path/index.md, also
+# serve it as /path.md like for pages (the "markdown" output format)
+{{ range $section := where site.Pages "IsSection" true -}}
+{{ with .OutputFormats.Get "markdown" -}}
+{{ printf "%s.md" (strings.TrimSuffix "/" $section.RelPermalink) }}  {{ .RelPermalink }}  200
+{{ end -}}
+{{ end }}
 # Manually maintained rules from site/_redirects
 {{ readFile "_redirects" }}

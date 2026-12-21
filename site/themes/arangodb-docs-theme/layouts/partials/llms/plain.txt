@@ -1,0 +1,2 @@
+{{- /* Front matter text (title, description) as one line of plain text */ -}}
+{{- return (. | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) -}}

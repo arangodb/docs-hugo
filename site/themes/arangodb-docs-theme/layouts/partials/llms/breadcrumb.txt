@@ -1,0 +1,7 @@
+{{- /* Section path from the top level by menu title, like ArangoDB › 3.12 › AQL */ -}}
+{{- $names := slice -}}
+{{- range .Ancestors.Reverse -}}
+  {{- if not .IsHome }}{{ $names = $names | append (.Params.menuTitle | default .LinkTitle) }}{{ end -}}
+{{- end -}}
+{{- $names = $names | append (.Params.menuTitle | default .LinkTitle) -}}
+{{- return partial "llms/plain.txt" (delimit $names " › ") -}}

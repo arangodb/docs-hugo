@@ -1,0 +1,68 @@
+{{- /*
+  llms.txt index (https://llmstxt.org/), output format "llms". The home page
+  lists the sections configured in the "llms" front matter of
+  content/_index.md with their direct children, then the ArangoDB versions
+  other than stable. Every other section lists all of its pages.
+  Links point to the Markdown copies of the pages (output format "markdown").
+  Text from partials is returned as strings because partials are HTML
+  templates and would escape printed text.
+*/ -}}
+{{- if .IsHome -}}
+{{- $cfg := .Params.llms -}}
+# {{ site.Title }}
+
+> {{ partial "llms/plain.txt" .Description }}
+{{ with $cfg.intro }}
+{{ strings.TrimSpace . }}
+{{ end }}
+{{- range $cfg.sections }}
+{{- $section := site.GetPage .path }}
+{{- if $section }}
+
+## {{ .title | default (partial "llms/breadcrumb.txt" $section) }}
+{{ with .description | default $section.Description }}
+{{ partial "llms/plain.txt" . }}
+{{ end }}
+{{ partial "llms/overview.txt" $section }}
+{{ range $section.Pages -}}
+{{ partial "llms/entry.txt" . }}
+{{ end -}}
+{{ with $section.OutputFormats.Get "llms" -}}
+- [All pages of this section]({{ .Permalink }}): Index of every page below {{ $section.RelPermalink }}
+{{ end -}}
+{{- else }}
+{{- warnf "llms.txt: section %q not found" .path }}
+{{- end }}
+{{- end }}
+
+## Optional
+{{/* ArangoDB versions other than stable, from data/versions.yaml */}}
+{{- range $v := index hugo.Data.versions "/arangodb/" }}
+{{- if ne $v.alias "stable" }}
+{{- $note := cond $v.inDevelopment "in development" (cond $v.deprecated "deprecated" ($v.label | default "")) }}
+{{- with site.GetPage (printf "/arangodb/%s/" $v.alias) }}
+{{- with .OutputFormats.Get "llms" }}
+- [ArangoDB {{ $v.name }}{{ with $note }} ({{ . }}){{ end }}]({{ .Permalink }}): Index of the ArangoDB {{ $v.name }} documentation
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{ else -}}
+# {{ partial "llms/breadcrumb.txt" . }}
+{{ with .Description }}
+> {{ partial "llms/plain.txt" . }}
+{{ end }}
+Links point to Markdown copies of the pages. Index of the whole site: {{ site.BaseURL }}llms.txt
+
+{{ partial "llms/overview.txt" . }}
+{{ range where .Pages "IsSection" false -}}
+{{ partial "llms/entry.txt" . }}
+{{ end -}}
+{{ range where .Pages "IsSection" true }}
+## {{ partial "llms/plain.txt" .Title }}
+
+{{ partial "llms/entry.txt" . }}
+{{ with partial "llms/tree.txt" (dict "page" . "indent" "  ") }}{{ . }}
+{{ end -}}
+{{ end -}}
+{{ end -}}
