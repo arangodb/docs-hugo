@@ -1382,7 +1382,7 @@
       "agent",
       "single"
     ],
-    "default" : 3580412928,
+    "default" : 3580413952,
     "deprecatedIn" : null,
     "description" : "The global size limit for all caches (in bytes).",
     "dynamic" : true,
@@ -2123,6 +2123,67 @@
     "section" : "cluster",
     "type" : "uint32"
   },
+  "collection-sample.max-count" : {
+    "base" : 1,
+    "category" : "option",
+    "component" : [
+      "coordinator",
+      "single"
+    ],
+    "default" : 100000,
+    "deprecatedIn" : null,
+    "description" : "Maximum number of documents that a single collection sample request can return.",
+    "dynamic" : false,
+    "enterpriseOnly" : false,
+    "experimental" : false,
+    "hidden" : true,
+    "introducedIn" : [
+      "v4.1.0"
+    ],
+    "longDescription" : "Requests to `POST /_api/collection/{name}/sample`\nwith a larger `count` are rejected, also if the collection holds fewer\ndocuments. The value bounds the memory a sample request uses and the size of\nits response. It does not bound the work of a request: every request reads\nthe whole primary index of the collection, also for a small `count`.\n\nIn a cluster, the Coordinators apply this option.",
+    "maxInclusive" : true,
+    "maxValue" : 18446744073709551615,
+    "minInclusive" : true,
+    "minValue" : 0,
+    "obsolete" : false,
+    "os" : [
+      "linux"
+    ],
+    "requiresValue" : true,
+    "section" : "collection-sample",
+    "type" : "uint64"
+  },
+  "collection-sample.max-memory-usage" : {
+    "base" : 1,
+    "category" : "option",
+    "component" : [
+      "coordinator",
+      "dbserver",
+      "single"
+    ],
+    "default" : 1432165580,
+    "deprecatedIn" : null,
+    "description" : "Maximum memory (in bytes) that all collection sample requests on this server can use together.",
+    "dynamic" : true,
+    "enterpriseOnly" : false,
+    "experimental" : false,
+    "hidden" : true,
+    "introducedIn" : [
+      "v4.1.0"
+    ],
+    "longDescription" : "A sample request fails with HTTP 503 and error\n32 (resource limit exceeded) if the memory of all running sample requests\nwould exceed this value. The client can retry the request later.\n\nThe default is 10 % of the RAM size minus 2 GiB, and at least 64 MiB. On\nDB-Servers, a request needs memory for the sampled keys of its shard. On\nCoordinators, it needs memory for the keys of all shards, about twice, while\nthe shard results are merged.",
+    "maxInclusive" : true,
+    "maxValue" : 18446744073709551615,
+    "minInclusive" : true,
+    "minValue" : 1048576,
+    "obsolete" : false,
+    "os" : [
+      "linux"
+    ],
+    "requiresValue" : true,
+    "section" : "collection-sample",
+    "type" : "uint64"
+  },
   "config" : {
     "category" : "option",
     "component" : [
@@ -2793,7 +2854,7 @@
       "dbserver",
       "single"
     ],
-    "default" : 2864330342,
+    "default" : 2864331161,
     "deprecatedIn" : null,
     "description" : "Maximum memory usage (in bytes) to be used by all ongoing dumps.",
     "dynamic" : true,
@@ -3042,7 +3103,7 @@
       "agent",
       "single"
     ],
-    "default" : 1646913536,
+    "default" : 1646913945,
     "deprecatedIn" : null,
     "description" : "The maximum combined size of all decompressed request bodies held by the server at the same time (in bytes).",
     "dynamic" : true,
@@ -4271,6 +4332,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
+    "longDescription" : "If you enable this option, the servers of a\ncluster verify the certificate of the server they connect to when they\ncommunicate with each other via TLS:\n\n- The certificate chain must lead to a CA that the server trusts. The server\n  doesn't use the CA certificates of the operating system for this, nor the\n  ones of the `--tls.cafile` option. To trust a CA, set the `SSL_CERT_FILE`\n  environment variable to the path of a PEM file with the CA certificates when\n  starting the server. Alternatively, set the `SSL_CERT_DIR` environment\n  variable to a folder with CA certificates prepared with `openssl rehash`.\n- The certificate needs to list the host name or IP address of the endpoint\n  that is used to connect to the server, as advertised in the cluster, in its\n  Subject Alternative Name (SAN) extension.\n\nThe option does not apply to the communication with the Agency. The\ncertificates of the Agents are not verified.\n\nIf the verification fails, the servers cannot communicate with each other and\nthe cluster doesn't start up. With the default log levels, the logs only show\ngeneric connection errors (`Unable to connect`). To see the reason, set\n`--log.level communication=debug`. The server whose certificate is rejected\nthen logs messages like\n`error during TLS handshake: 'tlsv1 alert unknown ca (SSL routines)'`.\n\n```bash\nSSL_CERT_FILE=/path/to/ca.crt arangod \\\n  --server.endpoint https://192.168.1.1:8530 \\\n  --tls.keyfile server.pem \\\n  --network.verify-hosts \\\n  --log.level communication=debug \\\n  ...\n```",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -4705,7 +4767,7 @@
     "type" : "boolean"
   },
   "query.global-memory-limit" : {
-    "base" : 16469135360,
+    "base" : 16469139456,
     "category" : "option",
     "component" : [
       "coordinator",
@@ -4713,7 +4775,7 @@
       "agent",
       "single"
     ],
-    "default" : 13339999641,
+    "default" : 13340002959,
     "deprecatedIn" : null,
     "description" : "The memory threshold for all AQL queries combined (in bytes, 0 = no limit).",
     "dynamic" : true,
@@ -5040,7 +5102,7 @@
     "type" : "uint64"
   },
   "query.memory-limit" : {
-    "base" : 16469135360,
+    "base" : 16469139456,
     "category" : "option",
     "component" : [
       "coordinator",
@@ -5048,7 +5110,7 @@
       "agent",
       "single"
     ],
-    "default" : 9881481216,
+    "default" : 9881483673,
     "deprecatedIn" : null,
     "description" : "The memory threshold per AQL query (in bytes, 0 = no limit).",
     "dynamic" : true,
@@ -6280,7 +6342,7 @@
       "agent",
       "single"
     ],
-    "default" : 4296495513,
+    "default" : 4296496742,
     "deprecatedIn" : null,
     "description" : "The size of block cache (in bytes).",
     "dynamic" : true,
@@ -8891,7 +8953,7 @@
       "agent",
       "single"
     ],
-    "default" : 5728660684,
+    "default" : 5728662323,
     "deprecatedIn" : null,
     "description" : "The maximum total size of in-memory write buffers (0 = unbounded).",
     "dynamic" : true,
@@ -9540,7 +9602,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
-    "longDescription" : "You can specify this option multiple times to let\nthe ArangoDB server listen for incoming requests on multiple endpoints.\n\nThe endpoints are normally specified either in ArangoDB's configuration file or\non the command-line with `--server.endpoint`. ArangoDB supports different types\nof endpoints:\n\n- `tcp://ipv4-address:port` - TCP/IP endpoint, using IPv4\n- `tcp://[ipv6-address]:port` - TCP/IP endpoint, using IPv6\n- `ssl://ipv4-address:port` - TCP/IP endpoint, using IPv4, SSL encryption\n- `ssl://[ipv6-address]:port` - TCP/IP endpoint, using IPv6, SSL encryption\n\nYou can use `http://` as an alias for `tcp://`, and `https://` as an alias for\n`ssl://`.\n\nIf a TCP/IP endpoint is specified without a port number, then the default port\n(8529) is used.\n\nIf you use SSL-encrypted endpoints, you must also supply the path to a server\ncertificate using the `--ssl.keyfile` option.\n\n```bash\narangod --server.endpoint tcp://127.0.0.1:8529 \\\n        --server.endpoint ssl://127.0.0.1:8530 \\\n        --ssl.keyfile server.pem /tmp/data-dir\n\n...\n2022-11-07T10:39:30Z [1] INFO [6ea38] {general} using endpoint 'http+ssl://0.0.0.0:8530' for ssl-encrypted requests\n2022-11-07T10:39:30Z [1] INFO [6ea38] {general} using endpoint 'http+tcp://0.0.0.0:8529' for non-encrypted requests\n2022-11-07T10:39:31Z [1] INFO [cf3f4] {general} ArangoDB (version 3.10.0 [linux]) is ready for business. Have fun!\n```\n\nOn one specific ethernet interface, each port can only be bound\n**exactly once**. You can look up your available interfaces using the `ifconfig`\ncommand on Linux. The general names of the\ninterfaces differ between operating systems and the hardware they run on.\nHowever, every host has typically a so called loopback interface, which is a\nvirtual interface. By convention, it always has the address `127.0.0.1` (IPv4)\nor `::1` (IPv6), and can only be reached from the very same host. Ethernet\ninterfaces usually have names like `eth0`, `wlan0`, `eth1:17`, `le0`.\n\nTo find out which services already use ports (so ArangoDB can't bind them\nanymore), you can use the `netstat` command. It behaves a little different on\neach platform; run it with `-lnpt` on Linux for valuable information.\n\nArangoDB can also do a so called *broadcast bind* using `tcp://0.0.0.0:8529`.\nThis way, it is reachable on all interfaces of the host. This may be useful on\ndevelopment systems that frequently change their network setup, like laptops.\n\nArangoDB can also listen to IPv6 link-local addresses via adding the zone ID\nto the IPv6 address in the form `[ipv6-link-local-address%zone-id]`. However,\nwhat you probably want instead is to bind to a local IPv6 address. Local IPv6\naddresses start with `fd`. If you only see a `fe80:` IPv6 address in your\ninterface configuration but no IPv6 address starting with `fd`, your interface\nhas no local IPv6 address assigned. You can read more about IPv6 link-local\naddresses here: https://en.wikipedia.org/wiki/Link-local_address#IPv6.\n\nTo bind to a link-local and local IPv6 address, run `ifconfig` or equivalent\ncommand. The command lists all interfaces and assigned IP addresses. The\nlink-local address may be `fe80::6257:18ff:fe82:3ec6%eth0` (IPv6 address plus\ninterface name). A local IPv6 address may be `fd12:3456::789a`.\nTo bind ArangoDB to it, start `arangod` with\n`--server.endpoint tcp://[fe80::6257:18ff:fe82:3ec6%eth0]:8529`.\nYou can use `telnet` to test the connection.",
+    "longDescription" : "You can specify this option multiple times to let\nthe ArangoDB server listen for incoming requests on multiple endpoints.\n\nThe endpoints are normally specified either in ArangoDB's configuration file or\non the command-line with `--server.endpoint`. ArangoDB supports the following\ntypes of endpoints:\n\n| Endpoint               | Encryption |\n|:-----------------------|:-----------|\n| `http://address:port`  | None       |\n| `https://address:port` | TLS        |\n\nThe address can be one of the following:\n\n- An IPv4 address, like `http://192.168.1.1:8529`\n- An IPv6 address in square brackets, like `https://[fd12:3456::789a]:8529`\n- A host name, like `https://db.example.com:8529`. The server resolves the name\n  once on startup and binds to the first IPv4 address it resolves to. To\n  resolve the name to an IPv6 address, put it in square brackets, like\n  `https://[db.example.com]:8529`.\n\nIf you don't specify a port number, the default port 8529 is used.\n\nIf you use TLS-encrypted endpoints, you must also supply the path to a server\ncertificate using the `--tls.keyfile` option.\n\nTLS-encrypted endpoints are not available if FIPS mode is enabled\n(`--server.fips-enable`), and the server refuses to start with them. To encrypt\nthe connections in this case, terminate TLS outside of the server, for example,\nin a proxy or service mesh. To stay FIPS-compliant, it needs to use\nFIPS-validated cryptography, too.\n\n```bash\narangod \\\n  --server.endpoint http://127.0.0.1:8529 \\\n  --server.endpoint https://127.0.0.1:8530 \\\n  --tls.keyfile server.pem \\\n  /tmp/data-dir\n\n...\n2026-10-28T13:12:19Z [1] INFO [6ea38] {general} using endpoint 'http+ssl://127.0.0.1:8530' for TLS-encrypted requests\n2026-10-28T13:12:19Z [1] INFO [6ea38] {general} using endpoint 'http+tcp://127.0.0.1:8529' for non-encrypted requests\n2026-10-28T13:12:20Z [1] INFO [cf3f4] {general} ArangoDB (version 3.12.13 enterprise [linux]) is ready for business. Have fun!\n```\n\nThe server logs the endpoints in a normalized form, with `http+tcp://` for\n`http://` and `http+ssl://` for `https://`. The `ssl` in these names is a\nhistorical term and refers to TLS. ArangoDB doesn't support the outdated SSL\nprotocols. For backward compatibility, you can also specify endpoints in this\nform, or use `tcp://` and `ssl://` as aliases for `http://` and `https://`.\n\nOn a network interface, each port can only be bound **exactly once**. You can\nlook up the available interfaces and their addresses with the `ip address`\ncommand on Linux. Interface names differ between operating systems and the\nhardware they run on, like `eth0`, `enp3s0`, or `wlan0`. Every host typically\nhas a loopback interface, which is a virtual interface. By convention, it has\nthe address `127.0.0.1` (IPv4) or `::1` (IPv6), and can only be reached from the\nsame host.\n\nTo find out which services already use ports so that ArangoDB can't bind them\nanymore, you can use `ss -lntp` on Linux, or `netstat -lntp` on systems without\n`ss`.\n\nTo make ArangoDB reachable on all network interfaces of the host, bind it to\nthe unspecified address `0.0.0.0` (IPv4) or `[::]` (IPv6), like\n`http://0.0.0.0:8529`. This is required when running ArangoDB in a container\nand you want to reach it from outside the container. It may also be useful on\ndevelopment systems that frequently change their network setup, like laptops.\n\nArangoDB can also listen on IPv6 link-local addresses if you add the zone ID\nto the IPv6 address in the form `[ipv6-link-local-address%zone-id]`. However,\nwhat you probably want instead is to bind to a local IPv6 address. Local IPv6\naddresses start with `fd`. If you only see an IPv6 address starting with `fe80:`\nin your interface configuration but none starting with `fd`, your interface\nhas no local IPv6 address assigned. You can read more about IPv6 link-local\naddresses here: https://en.wikipedia.org/wiki/Link-local_address#IPv6.\n\nFor example, `ip address` may list the link-local address\n`fe80::6257:18ff:fe82:3ec6` for the interface `eth0`, and the local IPv6 address\n`fd12:3456::789a`. To bind ArangoDB to the link-local address, start `arangod`\nwith `--server.endpoint http://[fe80::6257:18ff:fe82:3ec6%eth0]:8529`. To bind\nit to the local address, use `--server.endpoint http://[fd12:3456::789a]:8529`.\nYou can use `curl` to test the connection, like\n`curl http://[fd12:3456::789a]:8529/_api/version`.",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -9670,7 +9732,7 @@
     "introducedIn" : [
       "v4.0.0"
     ],
-    "longDescription" : "If set to `true`, the server loads the OpenSSL\nFIPS provider on startup, before any TLS context is created, and makes it the\ndefault for all cryptographic operations. Only FIPS-approved algorithms can be\nused afterwards, for incoming TLS connections as well as for the server's own\noutgoing connections, e.g. between cluster nodes.\n\nThe provider is loaded from `/opt/lib/ossl-modules/fips.so` with the\nconfiguration in `/opt/ssl/fips-only.cnf`, which includes the\n`/opt/ssl/fipsmodule.cnf` file generated for the installed module with\n`openssl fipsinstall`. The server refuses to start if any of these files is\nmissing or if the provider cannot be loaded. In the FIPS Docker images, setting\nthe `USE_FIPS` environment variable generates `fipsmodule.cnf` and sets this\noption.\n\nThis option is only available in builds with FIPS support. Other builds refuse\nto start if it is set to `true`.",
+    "longDescription" : "If set to `true`, the server loads the OpenSSL\nFIPS provider on startup, before any TLS context is created, and makes it the\ndefault for all cryptographic operations of OpenSSL. Only FIPS-approved\nalgorithms can be used afterwards.\n\nThe following features are not available in FIPS mode, and the server refuses\nto start if you configure them:\n\n- TLS-encrypted endpoints (`https://` or `ssl://` in `--server.endpoint`). The\n  `--tls.keyfile` and `--tls.cafile` options are ignored. To encrypt\n  connections, terminate TLS outside of the server, for example, in a proxy or\n  service mesh. This also applies to the communication between the servers of\n  a cluster. To stay FIPS-compliant, the proxy or service mesh needs to use\n  FIPS-validated cryptography, too.\n- Encryption at rest (the `--rocksdb.encryption-*` options) and the encryption\n  of temporary files (`--temp.intermediate-results-encryption`). To protect the\n  data on disk, encrypt the underlying volume or block device instead, which\n  covers all files of the server. To stay FIPS-compliant, use FIPS-validated\n  encryption for this, too.\n\nThe provider is loaded from `/opt/lib/ossl-modules/fips.so` with the\nconfiguration in `/opt/ssl/fips-only.cnf`, which includes the\n`/opt/ssl/fipsmodule.cnf` file generated for the installed module with\n`openssl fipsinstall`. The server refuses to start if any of these files is\nmissing or if the provider cannot be loaded. In the FIPS Docker images, setting\nthe `USE_FIPS` environment variable generates `fipsmodule.cnf` and sets this\noption.\n\nThis option is only available in builds with FIPS support. Other builds refuse\nto start if it is set to `true`.",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -9774,7 +9836,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
-    "longDescription" : "The server reads JWT secrets from every file in\nthe configured folder.\n\nFiles are sorted lexicographically by name.\nThe following entries are ignored: hidden files (names starting with `.`),\nfiles ending in `.tmp`, and anything that is not a regular file, such as\nsubfolders, sockets, devices, or named pipes. Symbolic links are followed and\nare only used if they point to a regular file.\n\n- **First remaining file = active secret.** Signs new tokens and verifies\n  incoming ones.\n- **Every other file = passive secret.** Verifies only, never signs.\n\nA token is accepted if *any* secret verifies it. This allows zero-downtime\nrotation: keep the old secret in the folder as a passive secret so existing\ntokens stay valid, and put the new one first so it takes over signing\n(e.g. name the files like `01-current`, `02-previous` to control the order).\n\nTo reload the JWT secrets from disk without restarting, call the\n`POST /_admin/server/jwt` HTTP API endpoint. This lets you roll out new\nJWT secrets throughout a cluster.\n\n**File contents:**\n\nEach file is either a PEM-encoded key or raw bytes; the server decides by\ninspecting the content.\n\n| File contains | As active secret | As passive secret |\n|---|---|---|\n| PEM public/private key pair | Signs with the private key, verifies with the public key | Verifies with the public key |\n| PEM public key only | ⚠️ Cannot sign — server starts but can't issue tokens | Verifies with the public key |\n| PEM with no usable key | Error | Error |\n| Anything else | Raw bytes used as an HMAC secret; signs and verifies | Raw bytes used as an HMAC secret; verifies |",
+    "longDescription" : "The server reads JWT secrets from every file in\nthe configured folder.\n\nFiles are sorted lexicographically by name.\nThe following entries are ignored: hidden files (names starting with `.`),\nfiles ending in `.tmp`, and anything that is not a regular file, such as\nsubfolders, sockets, devices, or named pipes. Symbolic links are followed and\nare only used if they point to a regular file.\n\n- **First remaining file = active secret.** Signs new tokens and verifies\n  incoming ones.\n- **Every other file = passive secret.** Verifies only, never signs.\n\nA token is accepted if *any* secret verifies it. This allows zero-downtime\nrotation: keep the old secret in the folder as a passive secret so existing\ntokens stay valid, and put the new one first so it takes over signing\n(e.g. name the files like `01-current`, `02-previous` to control the order).\n\nTo reload the JWT secrets from disk without restarting, call the\n`POST /_admin/server/jwt` HTTP API endpoint. This lets you roll out new\nJWT secrets throughout a cluster.\n\n**File contents:**\n\nEach file is either a PEM-encoded key or raw bytes; the server decides by\ninspecting the content.\n\n| File contains | As active secret | As passive secret |\n|---|---|---|\n| PEM public/private key pair | Signs with the private key, verifies with the public key | Verifies with the public key |\n| PEM public key only | ⚠️ Cannot sign — server starts but can't issue tokens | Verifies with the public key |\n| PEM with no usable key | Error | Error |\n| Anything else | Raw bytes used as an HMAC secret; signs and verifies | Raw bytes used as an HMAC secret; verifies |\n\nA raw secret must be between 32 and 64 bytes long. If any file in the folder\ndoesn't meet this requirement, loading the secrets fails.",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -9799,7 +9861,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
-    "longDescription" : "ArangoDB uses JSON Web Tokens to authenticate\nrequests. Using this option lets you specify a JWT secret stored in a file.\nThe secret must be at most 64 bytes long.\n\n**Warning**: Avoid whitespace characters in the secret because they may get\ntrimmed, leading to authentication problems:\n- Character Tabulation (`\\t`, U+0009)\n- End of Line (`\\n`, U+000A)\n- Line Tabulation (`\\v`, U+000B)\n- Form Feed (`\\f`, U+000C)\n- Carriage Return (`\\r`, U+000D)\n- Space (U+0020)\n- Next Line (U+0085)\n- No-Break Space (U+00A0)\n\nIn single server setups, ArangoDB generates a secret if none is specified.\n\nIn cluster deployments which have authentication enabled, a secret must\nbe set consistently across all cluster nodes so they can talk to each other.\n\nYou can reload JWT secrets from disk without restarting the server or the nodes\nof a cluster deployment via the `POST /_admin/server/jwt` HTTP API endpoint.\nYou can use this feature to roll out new JWT secrets throughout a cluster.",
+    "longDescription" : "ArangoDB uses JSON Web Tokens to authenticate\nrequests. Using this option lets you specify a JWT secret stored in a file.\nA raw secret (not a PEM-encoded key) must be between 32 and 64 bytes long.\n\n**Warning**: Avoid whitespace characters in the secret because they may get\ntrimmed, leading to authentication problems:\n- Character Tabulation (`\\t`, U+0009)\n- End of Line (`\\n`, U+000A)\n- Line Tabulation (`\\v`, U+000B)\n- Form Feed (`\\f`, U+000C)\n- Carriage Return (`\\r`, U+000D)\n- Space (U+0020)\n- Next Line (U+0085)\n- No-Break Space (U+00A0)\n\nIn single server setups, ArangoDB generates a secret if none is specified.\n\nIn cluster deployments which have authentication enabled, a secret must\nbe set consistently across all cluster nodes so they can talk to each other.\n\nYou can reload JWT secrets from disk without restarting the server or the nodes\nof a cluster deployment via the `POST /_admin/server/jwt` HTTP API endpoint.\nYou can use this feature to roll out new JWT secrets throughout a cluster.",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -10840,7 +10902,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
-    "longDescription" : "You can use this option to specify a file with\nCA certificates that are sent to the client whenever the server requests a\nclient certificate. If you specify a file, the server only accepts client\nrequests with certificates issued by these CAs. Do not specify this option if\nyou want clients to be able to connect without specific certificates.\n\nThe certificates in the file must be PEM-formatted.",
+    "longDescription" : "You can use this option to specify a file with\nCA certificates for verifying client certificates (mutual TLS). When the server\nrequests a client certificate, it sends the names of these CAs to the client\nand only accepts client certificates issued by these CAs.\n\nThe server only requests client certificates if you also enable the\n`--tls.require-peer-certificate` option. Without it, this option has no effect\non which clients can connect.\n\nThe certificates in the file must be PEM-formatted. To trust multiple CAs,\nconcatenate their certificates in one file.\n\nThe server reads the file at startup. To apply changes to the file without a\nrestart, call `POST /_admin/server/tls` as a superuser.\n\n```bash\narangod \\\n  --server.endpoint https://0.0.0.0:8529 \\\n  --tls.keyfile server.pem \\\n  --tls.cafile client-ca.crt \\\n  --tls.require-peer-certificate \\\n  ...\n```",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -10865,7 +10927,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
-    "longDescription" : "You can use this option to restrict the server to\ncertain SSL ciphers only, and to define the relative usage preference of SSL\nciphers.\n\nThe format of the option's value is documented in the OpenSSL documentation.\n\nTo check which ciphers are available on your platform, you may use the\nfollowing shell command:\n\n```bash\n> openssl ciphers -v\n\nECDHE-RSA-AES256-SHA    SSLv3 Kx=ECDH     Au=RSA  Enc=AES(256)  Mac=SHA1\nECDHE-ECDSA-AES256-SHA  SSLv3 Kx=ECDH     Au=ECDSA Enc=AES(256)  Mac=SHA1\nDHE-RSA-AES256-SHA      SSLv3 Kx=DH       Au=RSA  Enc=AES(256)  Mac=SHA1\nDHE-DSS-AES256-SHA      SSLv3 Kx=DH       Au=DSS  Enc=AES(256)  Mac=SHA1\nDHE-RSA-CAMELLIA256-SHA SSLv3 Kx=DH       Au=RSA  Enc=Camellia(256)\nMac=SHA1\n...\n```",
+    "longDescription" : "You can use this option to restrict the server to\ncertain cipher suites only, and to define the relative usage preference of the\ncipher suites.\n\nThe option only applies to TLS 1.2 and older protocol versions. The cipher\nsuites of TLS 1.3 are not affected by this option. You can only restrict them\nwith the `Ciphersuites` setting in an OpenSSL configuration file that you point\nthe `OPENSSL_CONF` environment variable to when starting the server.\n\nThe format of the option's value is documented in the OpenSSL documentation:\n<https://docs.openssl.org/3.5/man1/openssl-ciphers/>\n\nTo check which cipher suites a value selects, you can use the `openssl` tool.\nFor example, for the default value:\n\n```bash\n> openssl ciphers -v 'HIGH:!EXPORT:!aNULL@STRENGTH'\n\nTLS_AES_256_GCM_SHA384         TLSv1.3 Kx=any      Au=any   Enc=AESGCM(256)            Mac=AEAD\nTLS_CHACHA20_POLY1305_SHA256   TLSv1.3 Kx=any      Au=any   Enc=CHACHA20/POLY1305(256) Mac=AEAD\nTLS_AES_128_GCM_SHA256         TLSv1.3 Kx=any      Au=any   Enc=AESGCM(128)            Mac=AEAD\nECDHE-ECDSA-AES256-GCM-SHA384  TLSv1.2 Kx=ECDH     Au=ECDSA Enc=AESGCM(256)            Mac=AEAD\nECDHE-RSA-AES256-GCM-SHA384    TLSv1.2 Kx=ECDH     Au=RSA   Enc=AESGCM(256)            Mac=AEAD\nDHE-DSS-AES256-GCM-SHA384      TLSv1.2 Kx=DH       Au=DSS   Enc=AESGCM(256)            Mac=AEAD\nDHE-RSA-AES256-GCM-SHA384      TLSv1.2 Kx=DH       Au=RSA   Enc=AESGCM(256)            Mac=AEAD\nECDHE-ECDSA-CHACHA20-POLY1305  TLSv1.2 Kx=ECDH     Au=ECDSA Enc=CHACHA20/POLY1305(256) Mac=AEAD\nECDHE-RSA-CHACHA20-POLY1305    TLSv1.2 Kx=ECDH     Au=RSA   Enc=CHACHA20/POLY1305(256) Mac=AEAD\n...\n```\n\nThe output depends on the OpenSSL version of the `openssl` tool, which can\ndiffer from the OpenSSL version that is built into the server. The server logs\nits OpenSSL version at startup.\n\nThe cipher suites need to match the key type of the server certificate. For\nexample, an ECDSA certificate requires `ECDHE-ECDSA-*` cipher suites, and an\nRSA certificate requires cipher suites with RSA authentication like\n`ECDHE-RSA-*`. If no allowed cipher suite matches, TLS 1.2 handshakes fail with\na `handshake_failure` alert.\n\nFor example, you can only allow cipher suites with forward secrecy and\nauthenticated encryption for TLS 1.2 as follows:\n\n```bash\narangod --tls.cipher-list 'ECDHE+AESGCM:ECDHE+CHACHA20' ...\n```\n\nYou can also set the OpenSSL security level with this option by appending\n`@SECLEVEL=<level>` to a cipher selection, for example,\n`HIGH:!aNULL:@SECLEVEL=0`. `@SECLEVEL=0` alone selects no cipher suites and\nis rejected. The default security level doesn't permit TLS 1.0 and TLS 1.1.\nLowering the security level is insecure and not recommended.\n\nNote that the server treats `@` characters in startup option values specially:\n`@NAME@` is replaced by the value of the environment variable `NAME`, and `@@`\nstands for a literal `@`. A value with a single `@` is used as is, but if a\nvalue contains multiple `@` characters, you need to escape them as `@@`. For\nexample, use `HIGH:!aNULL@@STRENGTH:@@SECLEVEL=0` to pass\n`HIGH:!aNULL@STRENGTH:@SECLEVEL=0` to OpenSSL. Without the escaping, the server\nsilently uses `HIGH:!aNULLSECLEVEL=0`. The server logs the cipher list it uses\nwith `--log.level ssl=info` at startup.",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -10890,6 +10952,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
+    "longDescription" : "The elliptic curve to use for the ephemeral\nElliptic Curve Diffie-Hellman (ECDHE) key exchange of TLS 1.2 and TLS 1.3\nconnections. It is unrelated to the curve of an ECDSA key in the server\ncertificate.\n\nThe server only accepts this one curve for the key exchange:\n\n- TLS 1.3 clients that don't support the curve cannot connect.\n- TLS 1.2 clients that don't support the curve cannot use ECDHE cipher suites.\n  Depending on the server certificate and the allowed cipher suites, the\n  handshake fails or uses a key exchange without forward secrecy.\n- Clients that support the curve but initially offer a key for a different\n  curve, like X25519, need an additional round trip to establish the\n  connection (HelloRetryRequest).\n\nYou can only set this option to the name of an elliptic curve as listed by\n`openssl ecparam -list_curves`, like `prime256v1` (P-256, the default),\n`secp384r1`, or `secp521r1`. You cannot set it to other key exchange groups\nlike `X25519` or the post-quantum groups `X25519MLKEM768` and `MLKEM1024`, and\ndoing so prevents the server from starting.\n\nHowever, the server can still use these groups if you set the option to an\nempty string. The key exchange is then not restricted to a single curve, and\nOpenSSL negotiates one of its default groups with the client. These include\nX25519 and, as of OpenSSL 3.5, the hybrid post-quantum group X25519MLKEM768:\n\n```bash\narangod --tls.ecdh-curve \"\" ...\n```\n\nThe defaults of OpenSSL don't include the post-quantum group `MLKEM1024`, and\nyou cannot enable it with this option. It requires the `Groups` setting in an\nOpenSSL configuration file that you point the `OPENSSL_CONF` environment\nvariable to, and this option set to an empty string.\n\nOpenSSL doesn't report errors in this file. If the path is wrong or a setting\ncontains a typo, the server silently uses the defaults instead. Check that\nclients with `MLKEM1024` can connect and that other clients are rejected, for\nexample, with `openssl s_client -groups MLKEM1024` and `openssl s_client`.",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -10914,7 +10977,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
-    "longDescription" : "If you use TLS/SSL encryption by binding the\nserver to an `ssl://` endpoint (e.g. `--server.endpoint ssl://127.0.0.1:8529`),\nyou must use this option to specify the filename of the server's private key.\nThe file must be PEM-formatted and contain both, the certificate and the\nserver's private key.\n\nYou can generate a keyfile using OpenSSL as follows:\n\n```bash\n# create private key in file \"server.key\"\nopenssl genpkey -out server.key -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -aes-128-cbc\n\n# create certificate signing request (csr) in file \"server.csr\"\nopenssl req -new -key server.key -out server.csr\n\n# copy away original private key to \"server.key.org\"\ncp server.key server.key.org\n\n# remove passphrase from the private key\nopenssl rsa -in server.key.org -out server.key\n\n# sign the csr with the key, creates certificate PEM file \"server.crt\"\nopenssl x509 -req -days 365 -in server.csr -signkey server.key -out server.crt\n\n# combine certificate and key into single PEM file \"server.pem\"\ncat server.crt server.key > server.pem\n```\n\nYou may use certificates issued by a Certificate Authority or self-signed\ncertificates. Self-signed certificates can be created by a tool of your\nchoice. When using OpenSSL for creating the self-signed certificate, the\nabove commands should create a valid keyfile with a structure like this:\n\n```\n-----BEGIN CERTIFICATE-----\n\n(base64 encoded certificate)\n\n-----END CERTIFICATE-----\n-----BEGIN RSA PRIVATE KEY-----\n\n(base64 encoded private key)\n\n-----END RSA PRIVATE KEY-----\n```\n\nFor further information please check the manuals of the tools you use to create\nthe certificate.",
+    "longDescription" : "If you use TLS encryption by binding the server\nto an `https://` endpoint (e.g. `--server.endpoint https://127.0.0.1:8529`),\nyou must use this option to specify the path to a file with the server's\ncertificate and private key.\n\nThe file must be PEM-formatted and contain the server certificate, followed by\nany intermediate CA certificates, and the server's private key. Clients that\nonly trust the root CA can't verify the server certificate if the intermediate\nCA certificates are missing.\n\nUse a private key that is not protected by a passphrase. Otherwise, OpenSSL\nprompts for the passphrase on the terminal during startup, possibly multiple\ntimes, and the server fails to start if no terminal is attached, for example,\nwhen running as a service or in a container.\n\nYou may use certificates issued by a Certificate Authority (CA) or self-signed\ncertificates. The certificate needs to list all host names and IP addresses\nthat clients use to connect to the server in the Subject Alternative Name (SAN)\nextension. Many clients, including web browsers and Go-based tools, ignore the\nCommon Name (CN) of the certificate subject. Clients that still fall back to\nthe CN only do so for host names, not for IP addresses.\n\nYou can generate a self-signed certificate with an ECDSA key (curve P-256) and\ncreate a keyfile using OpenSSL as follows:\n\n```bash\n# Create a private key in file \"server.key\" and a self-signed certificate\n# in file \"server.crt\" that is valid for 365 days\nopenssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \\\n  -keyout server.key -out server.crt -days 365 \\\n  -subj \"/CN=localhost\" \\\n  -addext \"subjectAltName=DNS:localhost,IP:127.0.0.1\"\n\n# combine certificate and key into a single PEM file \"server.pem\"\ncat server.crt server.key > server.pem\n```\n\nReplace `localhost` and `127.0.0.1` with the host names and IP addresses of\nyour server. To create an RSA key instead, use `-newkey rsa:2048` (or a larger\nkey size) in place of `-newkey ec -pkeyopt ec_paramgen_curve:P-256`. With\nOpenSSL 3.5 or later, you can also create a post-quantum ML-DSA key, for\nexample, with `-newkey ML-DSA-87`. Only clients that support ML-DSA signatures\ncan then connect.\n\nThe resulting keyfile has a structure like this:\n\n```\n-----BEGIN CERTIFICATE-----\n(base64-encoded certificate)\n-----END CERTIFICATE-----\n-----BEGIN PRIVATE KEY-----\n(base64-encoded private key)\n-----END PRIVATE KEY-----\n```\n\nThe keyfile contains the private key, so only the operating system user that\nruns the server should be able to read it, for example, with `chmod 600`.\n\nIf you use an ECDSA certificate and restrict the ciphers with\n`--tls.cipher-list`, make sure to allow ECDSA cipher suites (`ECDHE-ECDSA-*`)\nfor TLS 1.2 connections.\n\nThe server reads the keyfile at startup. To replace the certificate without a\nrestart, overwrite the file and call `POST /_admin/server/tls` as a superuser.\n\nIf FIPS mode is enabled (`--server.fips-enable`), the server doesn't support\nTLS and ignores this option.\n\nFor further information, see the manuals of the tools you use to create\nthe certificate.",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -10940,7 +11003,7 @@
     "experimental" : false,
     "hidden" : true,
     "introducedIn" : null,
-    "longDescription" : "You can use this option to set various SSL-related\noptions. Individual option values must be combined using bitwise OR.\n\nWhich options are available on your platform is determined by the OpenSSL\nversion you use. The list of options available on your platform might be\nretrieved by the following shell command:\n\n```bash\n > grep \"#define SSL_OP_.*\" /usr/include/openssl/ssl.h\n\n #define SSL_OP_MICROSOFT_SESS_ID_BUG                    0x00000001L\n #define SSL_OP_NETSCAPE_CHALLENGE_BUG                   0x00000002L\n #define SSL_OP_LEGACY_SERVER_CONNECT                    0x00000004L\n #define SSL_OP_NETSCAPE_REUSE_CIPHER_CHANGE_BUG         0x00000008L\n #define SSL_OP_SSLREF2_REUSE_CERT_TYPE_BUG              0x00000010L\n #define SSL_OP_MICROSOFT_BIG_SSLV3_BUFFER               0x00000020L\n ...\n```\n\nA description of the options can be found online in the OpenSSL documentation:\nhttp://www.openssl.org/docs/ssl/SSL_CTX_set_options.html)",
+    "longDescription" : "You can use this option to set various TLS-related\noptions of OpenSSL. Individual option values must be combined using bitwise OR.\n\nThe default value is `2147485776` (`0x80000850`), which corresponds to the\n`SSL_OP_ALL` set of bug workarounds of OpenSSL 3: `SSL_OP_TLSEXT_PADDING`,\n`SSL_OP_SAFARI_ECDHE_ECDSA_BUG`, `SSL_OP_DONT_INSERT_EMPTY_FRAGMENTS`, and\n`SSL_OP_CRYPTOPRO_TLSEXT_BUG`. The server logs the active options with\n`--log.level ssl=info` at startup:\n\n```\nINFO [afcd3] {ssl} using SSL options: SSL_OP_TLSEXT_PADDING, SSL_OP_SAFARI_ECDHE_ECDSA_BUG, SSL_OP_DONT_INSERT_EMPTY_FRAGMENTS, SSL_OP_CRYPTOPRO_TLSEXT_BUG\n```\n\nWhich options are available is determined by the OpenSSL version. In OpenSSL 3,\neach option is a single bit `n` with the value 2<sup>n</sup>, defined via the\n`SSL_OP_BIT(n)` macro. If the OpenSSL development headers are installed, you can\nlist the options with the following shell command:\n\n```bash\n> grep -E \"# *define SSL_OP_\" /usr/include/openssl/ssl.h\n\n#define SSL_OP_BIT(n) ((uint64_t)1 << (uint64_t)n)\n#define SSL_OP_NO_EXTENDED_MASTER_SECRET SSL_OP_BIT(0)\n#define SSL_OP_CLEANSE_PLAINTEXT SSL_OP_BIT(1)\n#define SSL_OP_LEGACY_SERVER_CONNECT SSL_OP_BIT(2)\n#define SSL_OP_ENABLE_KTLS SSL_OP_BIT(3)\n#define SSL_OP_TLSEXT_PADDING SSL_OP_BIT(4)\n#define SSL_OP_SAFARI_ECDHE_ECDSA_BUG SSL_OP_BIT(6)\n#define SSL_OP_IGNORE_UNEXPECTED_EOF SSL_OP_BIT(7)\n...\n```\n\nFor example, to make the server prefer its own order of cipher suites over the\nclient's order, add `SSL_OP_CIPHER_SERVER_PREFERENCE` (bit 22) to the default\nvalue:\n\n```bash\narangod --tls.options $(( 0x80000850 | (1 << 22) )) ...\n# equivalent to:\narangod --tls.options 2151680080 ...\n```\n\nA description of the options can be found in the OpenSSL documentation:\n<https://docs.openssl.org/3.5/man3/SSL_CTX_set_options/>",
     "maxInclusive" : true,
     "maxValue" : 18446744073709551615,
     "minInclusive" : true,
@@ -10995,7 +11058,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
-    "longDescription" : "Use this option to specify the default encryption\nprotocol to be used. The default value is 9 (generic TLS), which allows the\nnegotiation of the TLS version between the client and the server, dynamically\nchoosing the highest mutually supported version of TLS.",
+    "longDescription" : "Use this option to specify the default encryption\nprotocol to be used. The default value is `9` (generic TLS), which allows the\nnegotiation of the TLS version between the client and the server, dynamically\nchoosing the highest mutually supported version of TLS.\n\nThe other values restrict the server to exactly one TLS version. For example,\nuse `--tls.protocol 6` to only accept TLS 1.3 connections.\n\nWith the default OpenSSL security level, the server only accepts TLS 1.2 and\nTLS 1.3 connections. TLS 1.0 and TLS 1.1 (including `--tls.protocol 4`) are\ninsecure and require lowering the security level with\n`--tls.cipher-list` (e.g. `HIGH:!aNULL:@SECLEVEL=0`). This is not recommended.",
     "maxInclusive" : true,
     "maxValue" : 18446744073709551615,
     "minInclusive" : true,
@@ -11025,6 +11088,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
+    "longDescription" : "If you enable this option, the server requests a\ncertificate from every client during the TLS handshake (mutual TLS). It rejects\nthe connection if the client doesn't present a certificate, or if the\ncertificate is not issued by one of the CAs in the file specified with\n`--tls.cafile`. If you don't set `--tls.cafile`, the server trusts no CA and\nrejects all clients.\n\nThe client certificate is only verified during the TLS handshake. It is not\nused for authentication, so clients still need to authenticate as usual.\n\nThe server doesn't check whether client certificates are revoked. Certificate\nrevocation lists (CRLs) in the `--tls.cafile` file are ignored. A client\ncertificate stays valid until it expires or until you remove its CA from the\nfile.\n\nFor example, you can create a CA for client certificates and a client\ncertificate issued by this CA using OpenSSL as follows:\n\n```bash\n# Create the CA certificate \"client-ca.crt\" and its private key\nopenssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \\\n  -keyout client-ca.key -out client-ca.crt -days 365 -subj \"/CN=Client CA\"\n\n# Create a private key and a certificate signing request for a client\nopenssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \\\n  -keyout client.key -out client.csr -subj \"/CN=client\"\n\n# Sign the request with the CA, creating the client certificate \"client.crt\"\nopenssl x509 -req -in client.csr -CA client-ca.crt -CAkey client-ca.key \\\n  -days 365 -out client.crt\n```\n\nStart the server with the CA certificate and require client certificates:\n\n```bash\narangod \\\n  --server.endpoint https://0.0.0.0:8529 \\\n  --tls.keyfile server.pem \\\n  --tls.cafile client-ca.crt \\\n  --tls.require-peer-certificate \\\n  ...\n```\n\nClients then need to present the client certificate and key, for example:\n\n```bash\ncurl --cacert server.crt --cert client.crt --key client.key \\\n     https://localhost:8529/_api/version\n```",
     "obsolete" : false,
     "os" : [
       "linux"
@@ -11051,7 +11115,7 @@
     "experimental" : false,
     "hidden" : false,
     "introducedIn" : null,
-    "longDescription" : "Sometimes, it is desirable to have the same server\nuse different server keys and certificates when it is contacted under different\nnames. This is what the TLS \"server name\" extension is for. See\nhttps://en.wikipedia.org/wiki/Server_Name_Indication) for details.\nfor details). With this extension, the client can choose a server name, and the\nserver can, using this information during the TLS handshake, use different\nserver keys and certificate chains.\n\nYou can specify the option multiple times. Each value must be a string in the\nformat `SERVERNAME=KEYFILENAME`. Replace `SERVERNAME` by a server name and\n`KEYFILENAME` by the file name of the key file to be used for that server name.\n\nThe format of the keyfile is identical to the one used for the `--tls.keyfile`\noption. The keyfile used by default is the one in the `--tls.keyfile` option,\nand only if there is an exact match between one server name given with\n`--tls.server-name-indication` and the one in the handshake, the server switches\nto the alternative keyfile.",
+    "longDescription" : "Sometimes, it is desirable to have the same server\nuse different server keys and certificates when it is contacted under different\nnames. This is what the TLS \"server name\" extension is for (see\n[Server Name Indication](https://en.wikipedia.org/wiki/Server_Name_Indication)\nfor details). With this extension, the client can choose a server name, and the\nserver can, using this information during the TLS handshake, use different\nserver keys and certificate chains.\n\nYou can specify the option multiple times. Each value must be a string in the\nformat `SERVERNAME=KEYFILENAME`. Replace `SERVERNAME` by a server name and\n`KEYFILENAME` by the file name of the key file to be used for that server name.\n\nThe format of the keyfile is identical to the one used for the `--tls.keyfile`\noption. The keyfile used by default is the one in the `--tls.keyfile` option,\nand only if there is an exact match between one server name given with\n`--tls.server-name-indication` and the one in the handshake, the server switches\nto the alternative keyfile. The comparison is case-sensitive, so specify the\nserver names in lowercase, like clients typically send them.\n\nThe certificate in the alternative keyfile needs to list the server name in its\nSubject Alternative Name (SAN) extension. For example, you can create a\nself-signed certificate for the server name `db.example.com` using OpenSSL as\nfollows:\n\n```bash\nopenssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \\\n  -keyout db.example.com.key -out db.example.com.crt -days 365 \\\n  -subj \"/CN=db.example.com\" \\\n  -addext \"subjectAltName=DNS:db.example.com\"\n\ncat db.example.com.crt db.example.com.key > db.example.com.pem\n```\n\nThen start the server with the following options to use this keyfile for\nclients that indicate the server name `db.example.com`, and the keyfile\n`server.pem` for all other clients:\n\n```bash\narangod \\\n  --server.endpoint https://0.0.0.0:8529 \\\n  --tls.keyfile server.pem \\\n  --tls.server-name-indication db.example.com=db.example.com.pem \\\n  ...\n```\n\nAll keyfiles need to work with the signature algorithms that the server\nallows. For example, if you restrict them to ML-DSA-87 in an OpenSSL\nconfiguration file for CNSA 2.0 compliance, the alternative keyfiles need\nML-DSA-87 keys, too. Otherwise, the TLS handshake fails for clients that\nindicate the respective server name.\n\nThe server reads the keyfiles at startup. To replace certificates without a\nrestart, overwrite the files and call `POST /_admin/server/tls` as a superuser.",
     "obsolete" : false,
     "os" : [
       "linux"
