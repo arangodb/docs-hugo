@@ -398,9 +398,10 @@ Removes a category from the corpus graph and from the knowledge graph, and
 optionally deletes its files from the File Manager. The call is synchronous.
 
 Call it when you want to remove a category and clean up everything it
-contributed. It is also how you recover a partition that was imported
-incompletely: delete the category, build it again, run the strategizer again,
-and start the knowledge graph build.
+contributed. You do not need it to recover a partition whose import stopped
+halfway. Send the same
+[`POST /v1/orchestrate`](orchestration.md#build-the-knowledge-graph) call again
+instead.
 
 ### Parameters
 
@@ -477,9 +478,8 @@ graph cleanup. If that listing is empty, the request returns `404` and cleans
 nothing, whatever removed the files. The corpus graph and knowledge graph data
 of the category is left in place.
 
-There is no recovery through the API. Only this endpoint removes knowledge
-graph records. A corpus build never does it, whatever the `incremental`
-setting. You have to remove the leftovers directly in ArangoDB.
+This endpoint cannot clean up the category afterwards. You have to remove the
+leftovers directly in ArangoDB.
 
 Let this endpoint delete the files with `delete_files=true`, or call it while
 they are still there.

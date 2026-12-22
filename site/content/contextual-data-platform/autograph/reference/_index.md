@@ -327,20 +327,31 @@ build is required.
 
 ### Adding a category to an existing corpus
 
-Follow the standard workflow, but in step 3 list **only** the new category in
-`categories` and leave `incremental` at its default of `false`. The existing
-categories are left untouched.
+Follow the standard workflow with these changes, so that the existing categories
+are left untouched:
+
+- In step 3, list **only** the new category in `categories` and leave
+  `incremental` at its default of `false`.
+- In step 5, list **only** the new category in `categories` too. Without it, the
+  strategizer also redoes the strategies of the other categories, and manual
+  edits can be lost.
 
 Use `incremental: true` only to **append documents to a category that already
-exists**. A full rebuild of an already built category is rejected with
-`REBUILD_NOT_ALLOWED`, see [Corpus Build](corpus-build.md#start-a-corpus-build).
+exists**. With `incremental: false`, a category that has data in the knowledge
+graph is rejected with `REBUILD_NOT_ALLOWED`. Before that point, the build
+deletes the corpus data and the strategies of the category and rebuilds the
+corpus data, see [Corpus Build](corpus-build.md#start-a-corpus-build).
 
 ### Rebuilding a category
 
-There is no in-place rebuild. To rebuild a category from scratch, remove it with
+A category that has data in the knowledge graph cannot be rebuilt in place. To
+rebuild it from scratch, remove it with
 [`DELETE /v1/projects/{project}/categories/{category}`](project-operations.md#delete-a-category),
-then run a corpus build, the strategizer, and an orchestration again. This is
-also the supported recovery path for a partition that imported incompletely.
+then run a corpus build, the strategizer, and an orchestration again.
+
+You do not need to rebuild the category if the import of a partition stopped
+halfway. Send the same `POST /v1/orchestrate` call again instead, see
+[Build the knowledge graph](orchestration.md#build-the-knowledge-graph).
 
 ### Document-level changes to an existing graph
 

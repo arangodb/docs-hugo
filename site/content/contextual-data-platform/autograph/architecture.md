@@ -129,15 +129,16 @@ your chosen RAG strategy.
 | `Entities` | vertex (extracted entities with embeddings) | yes | — |
 | `Communities` | vertex (entity clusters with optional embeddings) | yes | — |
 | `Relations` | edge (PART_OF, MENTIONED_IN, RELATED_TO, IN_COMMUNITY, SUB_COMMUNITY_OF) | yes | yes |
-| `SemanticUnits` | vertex (web URLs and images, optional) | if enabled | if enabled |
+| `SemanticUnits` | vertex (web URLs and images, optional) | if image extraction is on | — |
 
 {{< warning >}}
-The `SemanticUnits` collection is intended to hold semantic units extracted from
-document content (for example, citations referencing web URLs and images). While
-the orchestrator enables semantic units for FullGraphRAG partitions
-(`enable_semantic_units: true`), automatic extraction and node creation is not yet
-implemented. The collection structure exists but requires manual population or
-custom post-processing. See [Known Limitations](reference/error-handling.md#citation-handling) for details.
+**`SemanticUnits` does not hold citations yet.** AutoGraph only turns on semantic
+units (`enable_semantic_units: true`) for a FullGraphRAG partition if image
+extraction is on. The Importer then creates entries for the images in your
+documents, see [Semantic Units](importer/semantic-units.md). Citations in the
+document text are not extracted or linked automatically. You have to add them
+with your own post-processing, see
+[Known Limitations](reference/error-handling.md#citation-handling).
 {{< /warning >}}
 
 Layer 3 collections share the same `{project}_` prefix. Each document in Layer 3
@@ -216,8 +217,8 @@ whose files have no category, so the stored label is the project name alone).
 |-------|---------------|------------|
 | `rag_mode` / `strategy_type` | `FullGraphRAG` | Which RAG strategy the partition uses. |
 | `rag_partition_id` | `SG_0_a` | Links the partition to its knowledge-graph rows. |
-| `chunk_token_size` | `1200` | Target chunk size when splitting documents. |
-| `chunk_overlap_token_size` | `100` | Token overlap between consecutive chunks. |
+| `chunk_token_size` | `1200` | Target chunk size when splitting documents. FullGraphRAG only. |
+| `chunk_overlap_token_size` | `100` | Token overlap between consecutive chunks. FullGraphRAG only. |
 | `enable_chunk_embeddings` | `true` | Whether chunks get their own embeddings. |
 | `entity_types` | `[configured types]` | Entity types the extractor may produce (the per-cluster ontology; typically 8–12 types). |
 | `smart_graph_attribute` | `partition_id` | The SmartGraph sharding key. |

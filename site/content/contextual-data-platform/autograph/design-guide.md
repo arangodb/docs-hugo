@@ -99,8 +99,10 @@ called `wiki`, the category document is `module_wiki`, and the clusters are
 
 The `default` category covers every file of the project, including the files of
 named categories. Do not mix unlabeled files and named categories in one
-project: if a named category is already built, building `default` fails because
-that category is already in the corpus.
+project. If a named category has data in the Knowledge Graph, building `default`
+with `incremental: false` fails. Before that point, the build is accepted, but it
+deletes the corpus data and the strategies of the named categories, including any
+entity types you edited, and then rebuilds only the corpus data.
 
 A category is the unit of isolation:
 
@@ -172,7 +174,7 @@ cluster and writes:
 | Collection | Type | Stores | VectorRAG | FullGraphRAG |
 |------------|------|--------|-----------|--------------|
 | `Documents` | Document | The full text of each file | yes | yes |
-| `Chunks` | Document | Passages of a file, the unit that retrieval returns. Their length is set in tokens: up to 1200 tokens per chunk, with 100 tokens of overlap, by default (`chunk_token_size` and `chunk_overlap_token_size` in the `rags` document). VectorRAG always embeds them; for FullGraphRAG, chunk embeddings are a setting. | yes | yes |
+| `Chunks` | Document | Passages of a file, the unit that retrieval returns. Their length is set in tokens. The default is up to 1200 tokens per chunk with 100 tokens of overlap for FullGraphRAG, and up to 1024 tokens with 128 tokens of overlap for VectorRAG. Only the `rags` documents of FullGraphRAG clusters have the fields `chunk_token_size` and `chunk_overlap_token_size`. For VectorRAG, the Importer uses its own defaults. VectorRAG always embeds them; for FullGraphRAG, chunk embeddings are a setting. | yes | yes |
 | `Entities` | Document | Entities extracted from the chunks, with an LLM-written description | no | yes |
 | `Communities` | Document | Groups of related entities, with an LLM-written summary | no | yes |
 | `Relations` | Edge | All links between the above, with the relationship in a `type` field (`PART_OF`, `MENTIONED_IN`, `RELATED_TO`, `IN_COMMUNITY`, `SUB_COMMUNITY_OF`) | yes | yes |
@@ -183,11 +185,18 @@ that case. If you enable image extraction, a sixth collection,
 `SemanticUnits`, is added.
 
 All clusters of all categories write to the same collections. Every document in
-them has a `partition_id` field that says which cluster it came from. Clusters
-and partitions map one to one: each cluster becomes exactly one partition, and
-the partition ID is derived from the cluster key, with a suffix for its strategy. The
-partition ID is also the SmartGraph attribute of the Knowledge Graph, as the next
-section explains.
+them has a `partition_id` field that says which cluster it came from. Each cluster
+normally becomes one partition. The partition ID is derived from the cluster key,
+with a suffix for its strategy. It is also the SmartGraph attribute of the
+Knowledge Graph, as the next section explains.
+
+A cluster can end up with two partitions. If you run the RAG Strategizer again
+and it picks the other strategy for a cluster, the old strategy stays in `rags`
+next to the new one. Both can then end up in the Knowledge Graph, one as a
+partition with the suffix `_a` and one with `_b`, so the files of the cluster are
+in it twice. See
+[Start the RAG Strategizer](reference/rag-strategizer.md#start-the-rag-strategizer)
+for how to avoid this.
 
 ## How the partition ID shards the Knowledge Graph
 
@@ -378,8 +387,11 @@ question, retrieval creates an embedding for the question and returns the chunks
 whose embeddings are closest to it.
 
 From the key and the `partition_id`, you can tell that this chunk comes from
-cluster 0 of the category `devices`, that the cluster uses the FullGraphRAG
-strategy (`_a`), and that it was written by the second import of the project.
+cluster 0 of the category `devices`, that the RAG Strategizer first chose the
+FullGraphRAG strategy for the cluster (`_a`), and that it was written by the
+second import of the project. The suffix stays the same if you change the
+strategy later, so read `strategy_type` in `rags` for the current strategy.
+
 In `hospital_Relations`, the chunk has a `PART_OF` edge to its document and
 a `MENTIONED_IN` edge from each of the 17 entities that it mentions, such as
 `SENTRA 400`, `CORVANE MEDICAL`, and `INTENSIVE CARE UNIT`. The entities connect
@@ -427,18 +439,24 @@ Each kind of change rewrites a different part of the collections:
 
 | Change | What it rewrites | How |
 |--------|------------------|-----|
-| Add a category | New `modules`, `sources`, `domains`, and `corpus_relations` documents for that category only | Build only the new category, with [Corpus Build](reference/corpus-build.md) |
-| Add many files to a built category | The Corpus Graph documents of that category. The Knowledge Graph is not touched. | [Incremental build](reference/corpus-build.md#incremental-builds) |
+| Add a category | New `modules`, `sources`, `domains`, and `corpus_relations` documents for that category only | Build only the new category, with [Corpus Build](reference/corpus-build.md). Next, run the [RAG Strategizer](reference/rag-strategizer.md#start-the-rag-strategizer) with only the new category in `categories`, then [build the Knowledge Graph](reference/orchestration.md#build-the-knowledge-graph). Without `categories`, the strategizer also redoes the strategies of the other categories, and manual edits can be lost. |
+| Add many files to a built category | The Corpus Graph documents of that category. New files are not added to the Knowledge Graph yet. Files that are no longer in the File Manager are removed from both graphs. | [Incremental build](reference/corpus-build.md#incremental-builds). Then [add the new files to the Knowledge Graph](reference/corpus-build.md#add-the-new-files-to-the-knowledge-graph): run the RAG Strategizer if the build created new clusters, and call `POST /v1/orchestrate` with the `file_ids` of the added files |
 | Add, remove, or replace a few files | The affected documents in all three layers. Existing clusters and partitions stay in place at first, but after enough changes AutoGraph flags a FullGraphRAG partition as needing to be [reorganized](incremental-graph-updates/divergence-and-reorganization.md). | [Incremental Graph Updates](incremental-graph-updates/_index.md) |
 | Rebuild one category from scratch | Everything the category wrote, in all three layers | [Delete the category](reference/project-operations.md#delete-a-category), then build, strategize, and build the Knowledge Graph again |
 
 Once a category has data in the Knowledge Graph, you cannot rebuild it in place,
 because the Importer only adds to a partition and cannot remove what a rebuild
-makes outdated. A corpus build with `incremental: false` that lists an existing
+makes outdated. A corpus build with `incremental: false` that lists such a
 category is rejected with `REBUILD_NOT_ALLOWED`. Delete the category first.
 
+Before the Knowledge Graph build, the same request is accepted. It deletes the
+corpus data and the strategies of the category, including any entity types you
+edited, and then rebuilds only the corpus data. Run the RAG Strategizer again
+afterwards and repeat your edits.
+
 An incremental build of a category whose files come from the File Manager also
-removes the corpus documents of files that are no longer in the File Manager.
+removes files that are no longer in the File Manager, from the Knowledge Graph as
+well as from the Corpus Graph.
 
 ## Which call does what
 

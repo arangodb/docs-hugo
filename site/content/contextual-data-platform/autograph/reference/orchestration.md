@@ -57,18 +57,16 @@ which returns `409`.
 {{< info >}}
 **Only stale partitions are built if you omit `file_ids` or leave it empty.**
 Before any worker is started, the service works out which partitions need
-importing. A category is eligible only if it has RAG strategies and its
-partitions are not in the `{project}_kg` knowledge graph yet. Partitions that
-are already in the knowledge graph are never built again. If nothing is stale,
+importing. A category is eligible only if it has RAG strategies and at least one
+partition that is not built yet. Partitions that are already built are never
+built again. If nothing is stale,
 the request is rejected with `409` instead of starting a run that spins up
 Importer pods for nothing. On a first build the knowledge graph does not exist
 yet, so every partition counts as stale.
 
-The filter only checks whether a partition is present. A partition that was
-imported incompletely still counts as built. To build it again, delete the
-category with
-[`DELETE /v1/projects/{project}/categories/{category}`](project-operations.md#delete-a-category),
-run the strategizer again, and start the build again.
+A partition counts as built when its import has finished and been recorded. If an
+import stopped halfway, send the same call again. It imports that partition
+again and leaves the finished ones as they are.
 {{< /info >}}
 
 {{< tip >}}
@@ -327,7 +325,7 @@ not a value from an addition or a replacement, see
 | `jobs` | The details of each partition, ordered by running, pending, completed, and failed jobs. |
 | `jobs[].rag_partition_id` | The partition this job processed. |
 | `jobs[].category` | The internal encoded module of the partition, such as `myproject_legal`, and empty for a legacy corpus without modules. Do not pass it to a `categories` parameter. Use the bare labels from the [project overview](project-operations.md#get-the-project-overview) instead. |
-| `jobs[].strategy_type` | `FullGraphRAG` or `VectorRAG`. A completed VectorRAG job only creates `Documents`, `Chunks`, and `Relations`, so that partition cannot serve `LOCAL`, `GLOBAL`, or `UNIFIED` queries, see [Retrieval capability per strategy](rag-strategizer.md#retrieval-capability-per-strategy). |
+| `jobs[].strategy_type` | `FullGraphRAG` or `VectorRAG`. A completed VectorRAG job only creates `Documents`, `Chunks`, and `Relations`, so that partition can serve `UNIFIED` queries but not `LOCAL` or `GLOBAL` queries, see [Retrieval capability per strategy](rag-strategizer.md#retrieval-capability-per-strategy). |
 | `jobs[].status` | The status of this job, for example `completed` or `failed`. |
 | `jobs[].retry_count` | How many retries were made. |
 | `jobs[].error_message` | Only set if the job `status` is `failed`. |

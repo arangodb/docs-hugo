@@ -85,7 +85,7 @@ By File Manager IDs, which is deprecated:
 | `strategy.top_k` | integer | No | How many similar neighbors each document gets, which drives the number of similarity edges. The default is `7`. Values from `5` to `10` are typical. A higher value makes the graph denser and costs more work and API calls. |
 | `strategy.cluster_threshold` | integer | No | How deep the clustering goes. `1` groups documents flat, which is simpler and faster and suits very small document sets. `2` builds a hierarchy with a richer structure. The default is `2`, which suits most corpora. |
 | `strategy.custom_params` | map | No | Extra string keys and values that the service interprets, such as a graph name. Omit it unless your operator documents a key, such as `graph_name`. |
-| `incremental` | boolean | No | The build mode. `false`, the default, cleans up and rebuilds the processed categories. It is only accepted if every processed category is new to the corpus, so use it for a first build or when you only add new categories. `true` appends to the processed categories. On a File Manager category build, it also removes corpus documents that are no longer in the current File Manager listing. Use it to append to, and sync removals from, categories that already exist. |
+| `incremental` | boolean | No | The build mode. `false`, the default, deletes the corpus data and the strategies of the processed categories, including edited entity types, and rebuilds the corpus data. It is rejected if any processed category has data in the knowledge graph. Use it for a first build or when you only add new categories. `true` appends to the processed categories. On a File Manager category build, it also removes documents that are no longer in the current File Manager listing, from the corpus graph and from the knowledge graph. Use it to append to, and sync removals from, categories that already exist. |
 
 Send at most one of the selectors `categories`, `modules`, and `file_ids`. A
 request with more than one is rejected with `400`. A request with none uses the
@@ -133,10 +133,16 @@ response body is the same.
 {{< /info >}}
 
 {{< warning >}}
-**An already built category cannot be rebuilt from scratch.** A request with
-`incremental: false` that lists a category which is already in the corpus is
-rejected with `REBUILD_NOT_ALLOWED` before anything is deleted. This also
-applies to a list that mixes new and existing categories.
+**A category that has data in the knowledge graph cannot be rebuilt in place.** A
+request with `incremental: false` that lists such a category is rejected with
+`REBUILD_NOT_ALLOWED` before anything is deleted. This also applies if only some
+of the listed categories have data in the knowledge graph.
+
+**Before the knowledge graph build, the request is accepted and deletes data.**
+It deletes the corpus data and the strategies of the listed categories,
+including any entity types you edited, and then rebuilds only the corpus data.
+Run the [RAG Strategizer](rag-strategizer.md) again afterwards and repeat your
+edits.
 
 With `categories`, the rejection is synchronous and comes back as `409`. With
 the deprecated `file_ids` and import-multiple paths, the request can be
@@ -318,7 +324,7 @@ these counts.
 | `SERVICE_RESTARTED` | `failed` | The AutoGraph service restarted and the build could not be resumed. See [After a service restart](#after-a-service-restart). | Start the build again. |
 | `FPS_RECOVERY_FAILED` | `failed` | After a restart, the work that the File Parser had already done could not be used. | Start the build again. |
 | `FPS_RECOVERY_INTERRUPTED` | `failed` | After a restart, picking the build up again was interrupted. | Start the build again. The build can also resume on its own after the next restart. |
-| `REBUILD_NOT_ALLOWED` | `failed` | `incremental: false` for a category that is already built, on a path where the categories are only resolved after the request was accepted. | Use `incremental: true`, send only new categories, or delete the category and build it again. With `categories`, starting the build returns `409` instead. |
+| `REBUILD_NOT_ALLOWED` | `failed` | `incremental: false` for a category that has data in the knowledge graph, on a path where the categories are only resolved after the request was accepted. | Use `incremental: true`, send only new categories, or delete the category and build it again. With `categories`, starting the build returns `409` instead. |
 | `LLM_RATE_LIMITED` | `failed` | The embedding or chat provider throttled the service. | Retry later, or lower the embedding concurrency. |
 | `LLM_QUOTA_EXCEEDED` | `failed` | The provider quota for the key is used up. | Top up the quota or rotate the key on the secret profile. |
 | `LLM_AUTHENTICATION_FAILED` | `failed` | The provider rejected the API key. | Fix it with [`PUT .../model-config/credentials`](project-operations.md#update-the-model-configuration-credentials). |
@@ -541,7 +547,8 @@ Use an incremental build to:
 
 - Add documents to a category that has already been built.
 - Sync removals. On a File Manager category build, `incremental: true` also
-  removes corpus documents that are no longer in the File Manager listing.
+  removes documents that are no longer in the File Manager listing, from the
+  corpus graph and from the knowledge graph.
 - Reduce the build time for large corpora.
 
 Do not use one:
@@ -552,8 +559,28 @@ Do not use one:
   [incremental graph update](../incremental-graph-updates/_index.md) instead.
 
 {{< warning >}}
-A corpus build never removes knowledge graph data, whether `incremental` is
-`true` or `false`. Only
-[`DELETE /v1/projects/{project}/categories/{category}`](project-operations.md#delete-a-category)
-removes knowledge graph data.
+**An incremental build can remove knowledge graph data.** If a file of the
+category is no longer in the File Manager, a File Manager category build with
+`incremental: true` removes it from the knowledge graph as well as from the
+corpus graph. Before you start the build, check that the File Manager still has
+every file you want to keep.
+
+To remove a whole category, use
+[`DELETE /v1/projects/{project}/categories/{category}`](project-operations.md#delete-a-category).
 {{< /warning >}}
+
+### Add the new files to the knowledge graph
+
+An incremental build adds new files to the corpus graph only. Queries do not find
+them until you also add them to the knowledge graph:
+
+1. If the build created new clusters, run the
+   [RAG Strategizer](rag-strategizer.md) for the category, so that the new
+   clusters get a strategy. This also replaces the existing profiles of the
+   category, see [Start the RAG Strategizer](rag-strategizer.md#start-the-rag-strategizer).
+   If you edited entity types, repeat your edits before the next step.
+2. Call [`POST /v1/orchestrate`](orchestration.md#build-the-knowledge-graph)
+   with the File Manager IDs of the added files in `file_ids`.
+
+Do not leave out `file_ids`. A knowledge graph build without it skips partitions
+that are already built, so files that joined an existing cluster are left out.

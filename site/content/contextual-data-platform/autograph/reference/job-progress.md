@@ -439,8 +439,9 @@ For the limits of the File Parser, see [Limitations](limitations.md).
 To add a file that a corpus build skipped, fix it, upload it to its category
 again, and build the category with `incremental: true`, see
 [Incremental Builds](corpus-build.md#incremental-builds). Without
-`incremental: true`, a category that is already in the corpus is refused with
-`REBUILD_NOT_ALLOWED`.
+`incremental: true`, a category that has data in the knowledge graph is refused
+with `REBUILD_NOT_ALLOWED`. If it has none yet, its corpus data and strategies
+are deleted, and the corpus data is rebuilt.
 
 A knowledge graph build does not build a partition again once it is in the
 knowledge graph. To add a file that it skipped, fix the file, replace the

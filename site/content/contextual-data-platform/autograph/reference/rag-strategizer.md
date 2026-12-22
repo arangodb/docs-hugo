@@ -64,7 +64,7 @@ again, so that `rags` matches the current clusters.
 | `project` | string | Yes | The project name of your deployment. It has to match the project the service runs against. |
 | `complexity` | string | Yes | Sets the share of clusters that get the FullGraphRAG strategy. The others get VectorRAG. `very_low` is 0%, `low` 25%, `moderate` 50%, `high` 75%, and `very_high` 100%. If you omit it or send an unknown value, the request returns `400`. Send `very_high` if every partition has to serve entity-based queries, and `high` as a balanced default for mixed corpora. |
 | `extract_images_default` | boolean | No | If `true`, turns on the image flags (semantic units, image processing, image embeddings) on FullGraphRAG profiles only. Allowed if `complexity` is `high` or `very_high`. VectorRAG profiles always keep these flags at `false`. Defaults to `false`. Only set it to `true` if you need multimodal image extraction. |
-| `categories` | string[] | No | Bare category labels, to limit the run to these categories. Omit it or send `[]` to analyze every category. Use the bare labels from the [project overview](project-operations.md#get-the-project-overview) to run one of them again. The list is not validated up front, so the request always returns `202`. If a listed category has no matching cluster, the job ends with `status: failed` and a message that names the categories it could not match. |
+| `categories` | string[] | No | Bare category labels, to limit the run to these categories. Omit it or send `[]` to analyze every category, which also redoes existing strategies and can discard manual edits. Use the bare labels from the [project overview](project-operations.md#get-the-project-overview) to run one of them again. The list is not validated up front, so the request always returns `202`. If a listed category has no matching cluster, the job ends with `status: failed` and a message that names the categories it could not match. |
 | `max_parallel_clusters` | integer | No | How many clusters are analyzed at the same time. Each analysis can call the LLM. Defaults to `5`. Lower it to `2` or `3` if you hit LLM rate limits. |
 
 {{< warning >}}
@@ -101,8 +101,8 @@ clusters, so the whole project ends up with VectorRAG:
 | 5 | 2 FullGraphRAG, 3 VectorRAG |
 
 A VectorRAG partition has no `Entities` and no `Communities`, so it cannot serve
-`LOCAL`, `GLOBAL`, or `UNIFIED` queries. Send `very_high` if every partition has
-to support entity-based retrieval. See
+`LOCAL` or `GLOBAL` queries. It can serve `UNIFIED` queries, which search chunks.
+Send `very_high` if every partition has to support entity-based retrieval. See
 [Retrieval capability per strategy](#retrieval-capability-per-strategy).
 
 In the web interface, the split between the two strategies is the
@@ -139,13 +139,15 @@ accepted. The response body is the same.
 {{< /info >}}
 
 {{< warning >}}
-**Running the strategizer again does not overwrite existing profiles.** A
-cluster that already has a document in `rags` is reported as skipped and left
-as it is. The completion message names the skipped cluster IDs. If the strategy
-type would have changed, a warning is logged and both documents stay active.
-Clear the `rags` collection before you run the strategizer again if you need a
-clean start, or override individual clusters with
+**Running the strategizer again replaces existing profiles.** If a cluster gets
+the same strategy type again, its stored profile in `rags` is replaced,
+including `entity_types`. Any manual edits you made to the profile are lost, and
+you need to apply them again with
 [`PATCH /v1/rag-strategizer/strategy/{cluster_id}`](#update-a-cluster-strategy).
+If the strategy type changes, a warning is logged and both documents stay
+active, so the cluster can end up with two partitions in the knowledge graph.
+Clear the `rags` collection before you run the strategizer again if you
+need a clean start.
 {{< /warning >}}
 
 | Status Code | Meaning |
@@ -363,7 +365,7 @@ The request takes no body and no query parameters.
 | `strategies` | One entry per cluster strategy profile. |
 | `strategies[].cluster_id` | The cluster key, such as `cluster_legal_0`, or `cluster_0` if no category prefix applies. This is the value that [`PATCH /v1/rag-strategizer/strategy/{cluster_id}`](#update-a-cluster-strategy) takes. |
 | `strategies[].strategy_type` | `FullGraphRAG` or `VectorRAG`. It decides which query modes the partition can serve, see [Retrieval capability per strategy](#retrieval-capability-per-strategy). |
-| `strategies[].rag_partition_id` | The ID that is passed to the Importer, and the ID that [`POST /v1/graph/recluster`](../incremental-graph-updates/api-reference.md#reorganize-partitions) takes in its `partition_ids`. `POST /v1/orchestrate` does not accept it, as it scopes by `categories` and `file_ids`. The suffix `_a` stands for FullGraphRAG, `_b` for VectorRAG. |
+| `strategies[].rag_partition_id` | The ID that is passed to the Importer, and the ID that [`POST /v1/graph/recluster`](../incremental-graph-updates/api-reference.md#reorganize-partitions) takes in its `partition_ids`. `POST /v1/orchestrate` does not accept it, as it scopes by `categories` and `file_ids`. The suffix shows the strategy that the strategizer chose first, `_a` for FullGraphRAG and `_b` for VectorRAG. It does not change if you override the strategy, so read `strategy_type` for the current one. |
 | `strategies[].entity_types` | The domain-specific entity types the LLM generated for a FullGraphRAG cluster. Always empty for VectorRAG, which extracts no entities. They are passed to the Importer to constrain entity extraction, see [Per-cluster entity schema](../design-guide.md#per-cluster-entity-schema-entity_types). |
 | `strategies[].document_count` | The number of documents in the cluster. |
 | `strategies[].parameters` | All other fields that are stored with the strategy, as a map of strings to strings. It always has `rag_mode`, which matches `strategy_type`, and the `module` label if one applies. FullGraphRAG profiles also have the Importer settings shown above: `batch_size`, `enable_chunk_embeddings`, `enable_edge_embeddings`, `chunk_token_size`, `chunk_overlap_token_size`, `community_report_num_findings`, and `enable_semantic_units`. Even if `enable_semantic_units` is `true`, automatic citation extraction is not implemented yet, see [Known limitations](error-handling.md#citation-handling). If the LLM could not generate the entity types for a FullGraphRAG cluster, the field `entity_generation_error` is set and `entity_types` is empty. Booleans and numbers are stored as strings. |
@@ -497,29 +499,31 @@ curl -X PATCH \
 
 The strategy of a cluster decides what a query against that partition can
 answer. This is by design. A VectorRAG partition has no `Entities` and no
-`Communities`, and the entity-based query modes need them.
+`Communities`, which `LOCAL` and `GLOBAL` queries need. `UNIFIED` queries
+([Instant Search](../../autorag/search-methods/unified-search.md)) search chunks,
+so they work with both strategies.
 
 | Strategy | Knowledge graph contents | Query modes the partition can serve |
 |----------|--------------------------|-------------------------------------|
 | FullGraphRAG | `Documents`, `Chunks`, `Relations`, `Entities`, `Communities` | `LOCAL`, `GLOBAL`, `UNIFIED` |
-| VectorRAG | `Documents`, `Chunks`, `Relations` | None of `LOCAL`, `GLOBAL`, `UNIFIED` |
+| VectorRAG | `Documents`, `Chunks`, `Relations` | `UNIFIED` |
 
 Each partition counts on its own, not the project as a whole. A project with
-both strategies only answers entity-based queries from its FullGraphRAG
-partitions. A question whose answer is in the documents of a VectorRAG
-partition still gets no answer, because the partition cannot serve the mode.
+both strategies only answers `LOCAL` and `GLOBAL` queries from its FullGraphRAG
+partitions. If the answer to a question is in the documents of a VectorRAG
+partition, these modes do not find it, but `UNIFIED` can.
 
 {{< warning >}}
-**A project that only has VectorRAG partitions answers nothing in these modes,
-and nothing looks broken.** The corpus build reports `completed`, the knowledge
+**A project that only has VectorRAG partitions answers no `LOCAL` or `GLOBAL`
+queries, and nothing looks broken.** The corpus build reports `completed`, the knowledge
 graph build reports `failed_jobs: 0`, and the knowledge graph is reported as
 built with an entity count of `0`. Check `strategy_type_counts` in
 [`GET /v1/rag-strategizer/strategy`](#retrieve-rag-strategies). If it only has
-`VectorRAG`, no partition can serve entity-based retrieval.
+`VectorRAG`, no partition can serve these two modes. Use `UNIFIED` instead.
 
 AutoGraph does not run queries and cannot reject a query mode that does not
-fit. A query against a VectorRAG partition returns nothing found instead of an
-error.
+fit. A `LOCAL` or `GLOBAL` query against a VectorRAG partition returns nothing
+found instead of an error.
 {{< /warning >}}
 
 To make every partition support entities, send `complexity: "very_high"` to

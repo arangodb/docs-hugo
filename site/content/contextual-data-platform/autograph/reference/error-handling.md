@@ -209,9 +209,10 @@ you have to handle these citation features yourself:
 - **Citation extraction from content**: Citations inside document text
   (for example, references, footnotes, or bibliographies) are not detected
   or extracted automatically.
-- **SemanticUnits linking**: The orchestrator sets `enable_semantic_units: true`
-  for FullGraphRAG partitions, but citation nodes are not yet created or linked
-  in the `SemanticUnits` collection.
+- **SemanticUnits linking**: AutoGraph only sets `enable_semantic_units: true` for
+  FullGraphRAG partitions if image extraction is on. The Importer then creates
+  entries for images in the `SemanticUnits` collection, but citation nodes are
+  not yet created or linked.
 - **Citation validation**: No citation URL is checked for reachability, so a
   link that has gone dead is still shown. URLs that come from File Manager are
   at least checked for a usable `http` or `https` form; ones you set inline are
@@ -231,8 +232,8 @@ you have to handle these citation features yourself:
    - Creates `SemanticUnits` nodes for cited resources.
    - Links chunks and documents to their citations.
 
-A future release will add automatic citation detection and SemanticUnits
-creation.
+A future release will add automatic citation detection and the creation of
+`SemanticUnits` nodes for citations.
 
 ### VectorRAG query support
 
@@ -352,7 +353,7 @@ For the full comparison, see
   The run tried to insert document keys that already exist, that is the same
   category and the same file name. Import under a different category or file
   name, or replace the documents in place with `POST /v1/graph/update`. A full
-  rebuild of a category that already exists is rejected with
+  rebuild of a category that has data in the knowledge graph is rejected with
   `REBUILD_NOT_ALLOWED`.
 - **A client breaks after an upgrade with an unexpected status.** The
   asynchronous endpoints now return `202` instead of `200`. Accept any `2xx`.
