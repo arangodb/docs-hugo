@@ -96,9 +96,9 @@ the ID of the job, which you use to read the operation in the
 
 | Start call | ID of the job | `type` of the operation |
 |------------|---------------|-------------------------|
-| [`POST /v1/corpus/builds`](corpus-build.md#create-corpus-build) | `corpusBuildId` | `corpus_build` |
-| [`POST /v1/rag-strategizer/analyze`](rag-strategizer.md#trigger-rag-strategizer) | `strategizeJobId` | `strategize` |
-| [`POST /v1/orchestrate`](orchestration.md#trigger-orchestration) | `orchestrationId` | `orchestrate` |
+| [`POST /v1/corpus/builds`](corpus-build.md#start-a-corpus-build) | `corpusBuildId` | `corpus_build` |
+| [`POST /v1/rag-strategizer/analyze`](rag-strategizer.md#start-the-rag-strategizer) | `strategizeJobId` | `strategize` |
+| [`POST /v1/orchestrate`](orchestration.md#build-the-knowledge-graph) | `orchestrationId` | `orchestrate` |
 
 A start call is refused with `409` while a job that it conflicts with is still
 running, for example a second corpus build. When the running job is one of the
@@ -110,7 +110,7 @@ neither. See [Refused starts](error-handling.md#refused-starts).
 
 ## List operations
 
-{{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/projects/{project}/operations" >}}
+{{< endpoint "GET" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/{project}/operations" >}}
 
 {{< rbac-endpoint "autograph" "GET /v1/projects/{project}/operations" >}}
 
@@ -232,7 +232,7 @@ Each object in `operations` has these fields:
 | `waitingFor` | string | Corpus builds only, while they wait for the File Parser: `file_parser`. See [Corpus build progress](corpus-build.md#corpus-build-progress). |
 | `waitingSince` | string | With `waitingFor`: when the last file finished. |
 | `filesQueued` | integer | With `waitingFor`: the files the File Parser reports as queued and not started. Can be `0`. |
-| `cancellable` | boolean | `true` for a knowledge graph build that is `running` or `recovering` and has no cancellation request yet. Always `false` for the other two jobs. See [Cancel an orchestration](orchestration.md#cancel-an-orchestration). |
+| `cancellable` | boolean | `true` for a knowledge graph build that is `running` or `recovering` and has no cancellation request yet. Always `false` for the other two jobs. See [Cancel an orchestration](orchestration.md#cancel-a-knowledge-graph-build). |
 | `retryable` | boolean | `true` when the job ended `failed`, `partially_succeeded`, or `cancelled`, and you can start it again with the same start call. See [After a job ends](#after-a-job-ends). |
 | `error` | object | Only when `status` is `failed`: `errorCode`, `message`, and `step`, the step that failed. See [After a job ends](#after-a-job-ends). |
 | `notes` | object[] | Events of the run, oldest first, the latest 50. See [Notes](#notes). |
@@ -257,7 +257,7 @@ Each object in `operations` has these fields:
 curl -G \
   -H "Authorization: Bearer <token>" \
   -d "active=true" \
-  https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/projects/my_project/operations
+  https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/my_project/operations
 ```
 
 Read one operation with its parts and files:
@@ -266,7 +266,7 @@ Read one operation with its parts and files:
 curl -G \
   -H "Authorization: Bearer <token>" \
   -d "operationId=orch_1796299200_c4d5e6f7" \
-  https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/projects/my_project/operations
+  https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/my_project/operations
 ```
 
 ### Files
@@ -366,7 +366,7 @@ A slow job needs no action. A job that no longer reports was usually
 interrupted by a restart of the AutoGraph service, see
 [After a service restart](#after-a-service-restart). A knowledge graph build can
 also be cancelled at any time before it ends, see
-[Cancel an orchestration](orchestration.md#cancel-an-orchestration).
+[Cancel an orchestration](orchestration.md#cancel-a-knowledge-graph-build).
 
 ## After a service restart
 
@@ -392,7 +392,7 @@ the job:
 |----------|------------|
 | `succeeded` | Nothing. |
 | `partially_succeeded`, corpus build | Read the operation with `operationId` to see the skipped files in `files`, and add them as described in [Skipped files](#skipped-files). |
-| `partially_succeeded`, knowledge graph build | Read `parts` to see which parts were not built and why. If `retryable` is `true`, send the same start call again. It builds only the partitions that are not yet in the knowledge graph, see [Trigger Orchestration](orchestration.md#trigger-orchestration). |
+| `partially_succeeded`, knowledge graph build | Read `parts` to see which parts were not built and why. If `retryable` is `true`, send the same start call again. It builds only the partitions that are not yet in the knowledge graph, see [Trigger Orchestration](orchestration.md#build-the-knowledge-graph). |
 | `failed` | Read `error.errorCode`, see [Error codes](#error-codes), and fix the cause. If `retryable` is `true`, start the job again with the same start call. |
 | `cancelled` | Knowledge graph builds only. If `retryable` is `true`, start the build again with the same start call to finish it. It builds only the partitions that are not yet in the knowledge graph. |
 
@@ -439,8 +439,9 @@ For the limits of the File Parser, see [Limitations](limitations.md).
 To add a file that a corpus build skipped, fix it, upload it to its category
 again, and build the category with `incremental: true`, see
 [Incremental Builds](corpus-build.md#incremental-builds). Without
-`incremental: true`, a category that is already in the corpus is refused with
-`REBUILD_NOT_ALLOWED`.
+`incremental: true`, a category that has data in the knowledge graph is refused
+with `REBUILD_NOT_ALLOWED`. If it has none yet, its corpus data and strategies
+are deleted, and the corpus data is rebuilt.
 
 A knowledge graph build does not build a partition again once it is in the
 knowledge graph. To add a file that it skipped, fix the file, replace the
@@ -450,9 +451,9 @@ document, and build the knowledge graph for the changed document, see
 ## Job status endpoints versus operations list
 
 Each job also has its own status endpoint:
-[`GET /v1/corpus/builds/{corpus_build_id}`](corpus-build.md#monitoring-build-status),
+[`GET /v1/corpus/builds/{corpus_build_id}`](corpus-build.md#monitor-a-corpus-build),
 [`GET /v1/rag-strategizer/jobs/{strategize_job_id}`](rag-strategizer.md#monitor-a-strategizer-job),
-and [`GET /v1/orchestrate/{orchestration_id}`](orchestration.md#monitor-an-orchestration).
+and [`GET /v1/orchestrate/{orchestration_id}`](orchestration.md#monitor-a-knowledge-graph-build).
 These endpoints keep their fields. The status endpoint of a knowledge graph
 build holds only the latest run, in memory. The operations list keeps runs after
 a restart and after the next run of the same job starts. The status endpoints
