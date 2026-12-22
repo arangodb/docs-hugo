@@ -95,12 +95,12 @@ Projects are required for the following services:
 - AutoGraph
 
 Once a project exists, you can reference it in service deployments using the
-`project_name` field:
+`genai_project_name` field:
 
 ```json
 {
   "env": {
-    "project_name": "docs"
+    "genai_project_name": "docs"
   }
 }
 ```

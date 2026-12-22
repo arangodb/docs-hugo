@@ -135,7 +135,7 @@ curl -X POST https://<EXTERNAL_ENDPOINT>:8529/_platform/acp/v1/graphragimporter 
   -d '{
     "env": {
       "db_name": "your_database_name",
-      "project_name": "your_project_name",
+      "genai_project_name": "your_project_name",
       "chat_api_provider": "openai",
       "chat_api_url": "https://api.openai.com/v1",
       "embedding_api_provider": "openai",
@@ -151,7 +151,7 @@ curl -X POST https://<EXTERNAL_ENDPOINT>:8529/_platform/acp/v1/graphragimporter 
 
 Where:
 - `db_name`: Name of the ArangoDB database where the knowledge graph will be stored
-- `project_name`: Name of an existing project (see [Projects](#projects)). Used
+- `genai_project_name`: Name of an existing project (see [Projects](#projects)). Used
   as a prefix for all ArangoDB collections (for example, a project named
   `docs` creates `docs_Documents`, `docs_Chunks`, etc.)
 - `chat_api_provider`: Set to `"openai"` for the OpenAI API, or `"custom"` for
@@ -262,7 +262,7 @@ curl -X PUT https://<EXTERNAL_ENDPOINT>:8529/_platform/acp/v1/service/arangodb-g
   -d '{
     "env": {
       "db_name": "your_database_name",
-      "project_name": "your_project_name",
+      "genai_project_name": "your_project_name",
       "chat_api_provider": "openai",
       "chat_api_url": "https://api.openai.com/v1",
       "embedding_api_provider": "openai",

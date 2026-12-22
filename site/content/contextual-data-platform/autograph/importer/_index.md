@@ -187,7 +187,6 @@ it must conform to ArangoDB naming rules:
 - May only contain letters, digits, underscores (`_`), or hyphens (`-`).
 - Must not exceed 256 characters (including suffixes such as `_Documents`).
 
-If the project name is not set, the service falls back to `default_project`.
 An invalid name is not validated at startup and causes collection creation
 to fail at runtime.
 {{< /warning >}}
