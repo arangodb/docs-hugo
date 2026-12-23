@@ -38,7 +38,9 @@ Create a new Analyzer with custom configuration in the current database.
 ```js
 ---
 name: analyzerCreate
-description: ''
+description: |
+  Create an Analyzer that splits comma-separated values into tokens, with all
+  features enabled:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.save("csv", "delimiter", { "delimiter": "," }, ["frequency", "norm", "position"]);
@@ -60,7 +62,8 @@ prefixed with `_system::` to access Analyzers stored in the `_system` database.
 ```js
 ---
 name: analyzerByName
-description: ''
+description: |
+  Get the built-in `text_en` Analyzer:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.analyzer("text_en");
@@ -79,7 +82,8 @@ List all Analyzers available in the current database.
 ```js
 ---
 name: analyzerList
-description: ''
+description: |
+  List all Analyzers, including the built-in ones:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.toArray();
@@ -101,7 +105,8 @@ Delete an Analyzer from the current database.
 ```js
 ---
 name: analyzerRemove
-description: ''
+description: |
+  Remove a custom Analyzer:
 ---
 var analyzers = require("@arangodb/analyzers");
 ~analyzers.save("csv", "delimiter", { "delimiter": "," }, []);
@@ -124,7 +129,8 @@ var name = analyzer.name()
 ```js
 ---
 name: analyzerName
-description: ''
+description: |
+  Get the name of an Analyzer:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.analyzer("text_en").name();
@@ -141,7 +147,8 @@ var type = analyzer.type()
 ```js
 ---
 name: analyzerType
-description: ''
+description: |
+  Get the type of an Analyzer:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.analyzer("text_en").type();
@@ -158,7 +165,8 @@ var properties = analyzer.properties()
 ```js
 ---
 name: analyzerProperties
-description: ''
+description: |
+  Get the properties of an Analyzer:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.analyzer("text_en").properties();
@@ -175,7 +183,8 @@ var features = analyzer.features()
 ```js
 ---
 name: analyzerFeatures
-description: ''
+description: |
+  Get the features of an Analyzer:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.analyzer("text_en").features();

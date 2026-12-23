@@ -38,7 +38,9 @@ documents. In this case the next document can be accessed using the
 ```js
 ---
 name: cursorHasNext
-description: ''
+description: |
+  Iterate over a query result, fetching one document at a time as long as there
+  are more available:
 ---
 ~db._create("five");
 ~db.five.save({ name : "one" });
@@ -66,7 +68,8 @@ exhausted cursor, then `undefined` is returned.
 ```js
 ---
 name: cursorNext
-description: ''
+description: |
+  Get the next document of a query result:
 ---
 ~db._create("five");
 ~db.five.save({ name : "one" });

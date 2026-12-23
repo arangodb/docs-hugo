@@ -127,7 +127,8 @@ Returns the name of the current database as a string.
 ```js
 ---
 name: dbName
-description: ''
+description: |
+  Get the name of the current database:
 ---
 require("@arangodb").db._name();
 ```
@@ -139,7 +140,8 @@ Returns the identifier of the current database as a string.
 ```js
 ---
 name: dbId
-description: ''
+description: |
+  Get the identifier of the current database:
 ---
 require("@arangodb").db._id();
 ```
@@ -165,7 +167,8 @@ RocksDB storage engine.
 ```js
 ---
 name: dbPath
-description: ''
+description: |
+  Get the filesystem path of the current database:
 ---
 require("@arangodb").db._path();
 ```
@@ -188,7 +191,8 @@ attributes:
 ```js
 ---
 name: dbProperties
-description: ''
+description: |
+  Get the properties of the current database:
 type: cluster
 ---
 require("@arangodb").db._properties();
@@ -456,36 +460,34 @@ creation time and are not persisted:
   available at creation time and bails out otherwise. Set to `false` to disable
   this extra check.
 
-With defaults:
-
 ```js
 ---
 name: collectionDatabaseCreateSuccess
-description: ''
+description: |
+  Create a collection with the default properties:
 ---
 var coll = db._create("users");
 coll.properties();
 ~db._drop("users");
 ```
 
-With properties:
-
 ```js
 ---
 name: collectionDatabaseCreateProperties
-description: ''
+description: |
+  Create a collection with the `waitForSync` property enabled:
 ---
 var coll = db._create("users", { waitForSync: true });
 coll.properties();
 ~db._drop("users");
 ```
 
-With a key generator:
-
 ```js
 ---
 name: collectionDatabaseCreateKey
-description: ''
+description: |
+  Create a collection with a key generator that starts at `10` and increments
+  the document keys by `5`:
 ---
 var coll = db._create("users", { keyOptions: { type: "autoincrement", offset: 10, increment: 5 } });
 db.users.save({ name: "user 1" });
@@ -494,12 +496,11 @@ db.users.save({ name: "user 3" });
 ~db._drop("users");
 ```
 
-With a special key option:
-
 ```js
 ---
 name: collectionDatabaseCreateSpecialKey
-description: ''
+description: |
+  Create a collection that doesn't allow user-defined document keys:
 ---
 var coll = db._create("users", { keyOptions: { allowUserKeys: false } });
 db.users.save({ name: "user 1" });
@@ -537,7 +538,9 @@ Each array element is a [_collection_ object](collection-object.md).
 ```js
 ---
 name: collectionsDatabaseName
-description: ''
+description: |
+  List all collections of the current database, including the system
+  collections:
 ---
 ~db._create("example");
 db._collections();
@@ -563,12 +566,11 @@ Accessing collections by identifier is discouraged for end-users.
 Access collections using the collection name instead.
 {{< /warning >}}
 
-Get a collection by name:
-
 ```js
 ---
 name: collectionDatabaseNameKnown
-description: ''
+description: |
+  Get a collection by name:
 ---
 db._collection("demo");
 ```
@@ -583,12 +585,11 @@ var id = db.demo._id;
 db._collection(id);
 ```
 
-Unknown collection:
-
 ```js
 ---
 name: collectionDatabaseNameUnknown
-description: ''
+description: |
+  The result is `null` if there is no collection with the specified name:
 ---
 db._collection("unknown");
 ```
@@ -612,12 +613,11 @@ there is no such collection.
 Truncates a collection identified by `collection-identified`. No error is
 thrown if there is no such collection.
 
-Truncates a collection:
-
 ```js
 ---
 name: collectionDatabaseTruncateByObject
-description: ''
+description: |
+  Truncate a collection using a _collection_ object:
 ---
 ~db._create("example");
 var coll = db._collection("example");
@@ -628,12 +628,11 @@ coll.count();
 ~db._drop("example");
 ```
 
-Truncates a collection identified by name:
-
 ```js
 ---
 name: collectionDatabaseTruncateName
-description: ''
+description: |
+  Truncate a collection using the collection name:
 ---
 ~db._create("example");
 var coll = db._collection("example");
@@ -673,24 +672,22 @@ Collections in a cluster deployment that are prototypes for collections
 with `distributeShardsLike` parameter  cannot be dropped.
 {{< /info >}}
 
-Drops a collection:
-
 ```js
 ---
 name: collectionDatabaseDropByObject
-description: ''
+description: |
+  Drop a collection using a _collection_ object:
 ---
 ~db._create("example");
 var coll = db._collection("example");
 db._drop(coll);
 ```
 
-Drops a collection identified by name:
-
 ```js
 ---
 name: collectionDatabaseDropName
-description: ''
+description: |
+  Drop a collection using the collection name:
 ---
 ~db._create("example");
 coll = db._collection("example");
@@ -698,12 +695,11 @@ db._drop("example");
 coll;
 ```
 
-Drops a system collection
-
 ```js
 ---
 name: collectionDatabaseDropSystem
-description: ''
+description: |
+  Drop a system collection:
 ---
 ~db._create("_example", { isSystem: true });
 var coll = db._example;
@@ -803,12 +799,11 @@ with additional boolean options (see above).
 
 No revision check is performed.
 
-Create and update a document:
-
 ```js
 ---
 name: documentDocumentUpdate
-description: ''
+description: |
+  Create and update a document. Using an outdated revision raises an error:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -817,12 +812,11 @@ a3 = db._update(a1, { c : 3 }); // expectedError(ERROR_ARANGO_CONFLICT);
 ~db._drop("example");
 ```
 
-Ignore a revision mismatch when updating the document:
-
 ```js
 ---
 name: documentDocumentUpdateOverwrite
-description: ''
+description: |
+  Ignore a revision mismatch when updating the document:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -887,12 +881,11 @@ with boolean options (see above).
 
 No revision check is performed.
 
-Create and replace a document:
-
 ```js
 ---
 name: documentsDocumentReplace
-description: ''
+description: |
+  Create and replace a document. Using an outdated revision raises an error:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -901,12 +894,11 @@ a3 = db._replace(a1, { a : 3 });  // expectedError(ERROR_ARANGO_CONFLICT);
 ~db._drop("example");
 ```
 
-Ignore a revision mismatch when replacing the document:
-
 ```js
 ---
 name: documentsDocumentReplaceOverwrite
-description: ''
+description: |
+  Ignore a revision mismatch when replacing the document:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -967,12 +959,11 @@ with additional boolean options (see above).
 
 No revision check is performed.
 
-Remove a document:
-
 ```js
 ---
 name: documentsCollectionRemoveSuccess
-description: ''
+description: |
+  Remove a document. Trying to remove it again raises an error:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -982,12 +973,12 @@ db._remove(a1, {overwrite: true}); // expectedError(ERROR_ARANGO_DOCUMENT_NOT_FO
 ~db._drop("example");
 ```
 
-Remove the document in the revision `a1` with a conflict:
-
 ```js
 ---
 name: documentsCollectionRemoveConflict
-description: ''
+description: |
+  Trying to remove a document using an outdated revision raises an error, unless
+  you enable the `overwrite` option:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -998,16 +989,15 @@ db._document(a1); // expectedError(ERROR_ARANGO_DOCUMENT_NOT_FOUND)
 ~db._drop("example");
 ```
 
-Remove a document using a document identifier:
-
 ```js
 ---
 name: documentsCollectionRemoveIdentifier
-description: ''
+description: |
+  Remove a document using a document identifier:
 ---
 ~db._create("example");
 db.example.insert({ _key: "123456", a: 1 } );
-db.example.remove("example/123456");
+db._remove("example/123456");
 ~db._drop("example");
 ```
 
@@ -1031,7 +1021,8 @@ to each View type:
 ```js
 ---
 name: viewDatabaseCreate
-description: ''
+description: |
+  Create an `arangosearch` View with the default properties:
 ---
 var view = db._createView("example", "arangosearch");
 view.properties()
@@ -1044,12 +1035,11 @@ Returns all Views of the current database.
 
 Each element of the returned array is a [_view_ object](view-object.md).
 
-List all Views:
-
 ```js
 ---
 name: viewDatabaseList
-description: ''
+description: |
+  List all Views:
 ---
 ~db._createView("exampleView", "arangosearch");
 db._views();
@@ -1066,12 +1056,14 @@ or `null` if no such View exists.
 ```js
 ---
 name: viewDatabaseGet
-description: ''
+description: |
+  Get a View by its name, or access it as a property of the `db` object:
 ---
 ~db._createView("example", "arangosearch", {});
 var view = db._view("example");
 // or, alternatively
 var view = db["example"];
+view;
 ~db._dropView("example");
 ```
 
@@ -1087,22 +1079,20 @@ Accessing Views by identifier is discouraged for end-users.
 Access Views using the View name instead.
 {{< /warning >}}
 
-Get a View by name:
-
 ```js
 ---
 name: viewDatabaseNameKnown
-description: ''
+description: |
+  Get a View by name:
 ---
 db._view("demoView");
 ```
 
-Unknown View:
-
 ```js
 ---
 name: viewDatabaseNameUnknown
-description: ''
+description: |
+  The result is `null` if there is no View with the specified name:
 ---
 db._view("unknown");
 ```
@@ -1122,12 +1112,11 @@ No error is thrown if there is no such View.
 Drops a View identified by `view-identifier` with all its data.
 No error is thrown if there is no such View.
 
-Drop a view:
-
 ```js
 ---
 name: viewDatabaseDrop
-description: ''
+description: |
+  Drop a View:
 ---
 var view = db._createView("exampleView", "arangosearch");
 db._dropView("exampleView");
@@ -1232,7 +1221,8 @@ Note that this is different to the version of the database.
 ```js
 ---
 name: dbVersion
-description: ''
+description: |
+  Get the version of the server:
 ---
 require("@arangodb").db._version();
 ```
