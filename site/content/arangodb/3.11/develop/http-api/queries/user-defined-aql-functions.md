@@ -313,7 +313,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   deletes a function:
 name: RestAqlfunctionDelete
 ---
@@ -334,7 +334,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   function not found:
 name: RestAqlfunctionDeleteFails
 ---

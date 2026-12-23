@@ -60,7 +60,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Returns the available tick ranges.
 name: RestWalAccessTickRange
 ---
@@ -122,7 +122,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Returning the first available tick
 name: RestWalAccessFirstTick
 ---
@@ -356,7 +356,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   No log events available
 name: RestWalAccessTailingEmpty
 ---
@@ -373,7 +373,7 @@ logRawResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   A few log events *(One JSON document per line)*
 name: RestWalAccessTailingSome
 ---
@@ -400,7 +400,7 @@ logJsonLResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   More events than would fit into the response
 name: RestWalAccessTailingBufferLimit
 ---

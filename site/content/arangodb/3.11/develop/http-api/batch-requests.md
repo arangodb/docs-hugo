@@ -302,7 +302,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Sending a batch request with five batch parts:
 
   1. {{< endpoint "GET" "/_api/version" >}}
@@ -355,7 +355,7 @@ logPlainResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Sending a batch request, setting the boundary implicitly. The server tries
   to find the boundary at the beginning of the request body in this case.
 

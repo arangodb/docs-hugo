@@ -81,7 +81,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Returns the state of the replication logger.
 name: RestReplicationLoggerStateActive
 ---
@@ -257,7 +257,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   No log events available
 name: RestReplicationLoggerFollowEmpty
 ---
@@ -274,7 +274,7 @@ logRawResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   A few log events *(One JSON document per line)*
 name: RestReplicationLoggerFollowSome
 ---
@@ -301,7 +301,7 @@ logJsonLResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   More events than would fit into the response
 name: RestReplicationLoggerFollowBufferLimit
 ---
@@ -366,7 +366,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Returning the first available tick
 name: RestReplicationLoggerFirstTick
 ---
@@ -420,7 +420,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Returns the available tick ranges.
 name: RestReplicationLoggerTickRanges
 ---

@@ -88,7 +88,8 @@ paths:
 
 ```curl
 ---
-description: Fetching all tasks
+description: |
+  Fetching all tasks
 name: RestTasksListAll
 ---
 var url = "/_api/tasks";
@@ -188,7 +189,8 @@ paths:
 
 ```curl
 ---
-description: Fetching a single task by its id
+description: |
+  Fetching a single task by its id
 name: RestTasksListOne
 ---
 var url = "/_api/tasks";
@@ -203,7 +205,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: Trying to fetch a non-existing task
+description: |
+  Trying to fetch a non-existing task
 name: RestTasksListNonExisting
 ---
 var url = "/_api/tasks/non-existing-task";
@@ -576,7 +579,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Try to delete a non-existent task:
 name: RestTasksDeleteFail
 ---
@@ -591,7 +594,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Remove existing task:
 name: RestTasksDelete
 ---

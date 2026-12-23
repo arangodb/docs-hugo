@@ -864,7 +864,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Execute a query and extract the result in a single go
 name: RestCursorCreateCursorForLimitReturnSingle
 ---
@@ -892,7 +892,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Execute a query and extract a part of the result
 name: RestCursorCreateCursorForLimitReturn
 ---
@@ -923,7 +923,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Using the query option "fullCount"
 name: RestCursorCreateCursorOption
 ---
@@ -945,7 +945,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Enabling and disabling optimizer rules
 name: RestCursorOptimizerRules
 ---
@@ -970,7 +970,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Execute instrumented query and return result together with
   execution plan and profiling information
 name: RestCursorProfileQuery
@@ -993,7 +993,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Execute a data-modification query and retrieve the number of
   modified documents
 name: RestCursorDeleteQuery
@@ -1022,7 +1022,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Execute a data-modification query with option `ignoreErrors`
 name: RestCursorDeleteIgnore
 ---
@@ -1049,7 +1049,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   The following example appends a value to the array `arr` of the document
   with key `test` in the collection `documents`. The normal update behavior of the
   `UPDATE` operation is to replace the array attribute completely, but using the
@@ -1077,7 +1077,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   To set a memory limit for the query, the `memoryLimit` option can be passed to
   the server.
 
@@ -1105,7 +1105,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Bad query - Missing body
 name: RestCursorCreateCursorMissingBody
 ---
@@ -1120,7 +1120,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Bad query - Unknown collection
 name: RestCursorCreateCursorUnknownCollection
 ---
@@ -1140,7 +1140,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Bad query - Execute a data-modification query that attempts to remove a non-existing
   document
 name: RestCursorDeleteQueryFail
@@ -1226,7 +1226,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Valid request for next batch
 name: RestCursorPostForLimitReturnCont
 ---
@@ -1260,7 +1260,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Missing identifier
 name: RestCursorPostMissingCursorIdentifier
 ---
@@ -1275,7 +1275,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Unknown identifier
 name: RestCursorPostInvalidCursorIdentifier
 ---
@@ -1354,7 +1354,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Valid request for next batch
 name: RestCursorForLimitReturnCont
 ---
@@ -1386,7 +1386,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Missing identifier
 name: RestCursorMissingCursorIdentifier
 ---
@@ -1401,7 +1401,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Unknown identifier
 name: RestCursorInvalidCursorIdentifier
 ---
@@ -1954,7 +1954,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Valid query
 name: RestExplainValid
 ---
@@ -1977,7 +1977,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   A plan with some optimizer rules applied
 name: RestExplainOptimizerRules
 ---
@@ -2001,7 +2001,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Using some options
 name: RestExplainOptions
 ---
@@ -2032,7 +2032,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Returning all plans
 name: RestExplainAllPlans
 ---
@@ -2058,7 +2058,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   A query that produces a warning
 name: RestExplainWarning
 ---
@@ -2076,7 +2076,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Invalid query (missing bind parameter)
 name: RestExplainInvalid
 ---
@@ -2098,7 +2098,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   The data returned in the **plan** attribute of the result contains one element per AQL top-level statement
   (i.e. `FOR`, `RETURN`, `FILTER` etc.). If the query optimizer removed some unnecessary statements,
   the result might also contain less elements than there were top-level statements in the AQL query.
@@ -2168,7 +2168,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   a valid query
 name: RestQueryValid
 ---
@@ -2184,7 +2184,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   an invalid query
 name: RestQueryInvalid
 ---
@@ -2269,7 +2269,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Retrieve the list of all query optimizer rules:
 name: RestQueryRules
 ---

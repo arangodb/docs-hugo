@@ -685,7 +685,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Creating an inverted index:
 name: RestIndexCreateNewInverted
 ---

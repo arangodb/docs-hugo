@@ -763,7 +763,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Create a General Graph. This graph type does not make use of any sharding
   strategy and is useful on the single server.
 name: HttpGharialCreate
@@ -793,7 +793,7 @@ graph._drop("myGraph", true);
 
 ```curl
 ---
-description: |-
+description: |
   Create a SmartGraph. This graph uses 9 shards and
   is sharded by the "region" attribute.
 name: HttpGharialCreateSmart
@@ -830,7 +830,7 @@ graph._drop("smartGraph", true);
 
 ```curl
 ---
-description: |-
+description: |
   Create a disjoint SmartGraph. This graph uses 9 shards and
   is sharded by the "region" attribute.
   Note that as you are using a disjoint version, you can only
@@ -870,7 +870,7 @@ graph._drop("disjointSmartGraph", true);
 
 ```curl
 ---
-description: |-
+description: |
   Create a SmartGraph with a satellite node collection.
   It uses the collection "endNodes" as a satellite collection.
   This collection is cloned to all servers, all other node
@@ -911,7 +911,7 @@ graph._drop("smartGraph", true);
 
 ```curl
 ---
-description: |-
+description: |
   Create an EnterpriseGraph. This graph uses 9 shards,
   it does not make use of specific sharding attributes.
 name: HttpGharialCreateEnterprise
@@ -947,7 +947,7 @@ graph._drop("enterpriseGraph", true);
 
 ```curl
 ---
-description: |-
+description: |
   Create a SatelliteGraph. A SatelliteGraph does not use
   shards, but uses "satellite" as replicationFactor.
   Make sure to keep this graph small as it is cloned
@@ -2402,7 +2402,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   You can remove node collections that are not used in any edge definition:
 name: HttpGharialRemoveVertexCollection
 ---
@@ -2421,7 +2421,7 @@ db._drop("otherNodes");
 
 ```curl
 ---
-description: |-
+description: |
   You cannot remove node collections that are used in edge definitions:
 name: HttpGharialRemoveVertexCollectionFailed
 ---

@@ -204,7 +204,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Creating a persistent index
 name: RestIndexCreateNewPersistent
 ---
@@ -229,7 +229,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Creating a sparse persistent index
 name: RestIndexCreateSparsePersistent
 ---

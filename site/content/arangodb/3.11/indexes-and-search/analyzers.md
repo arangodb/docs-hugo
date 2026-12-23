@@ -269,7 +269,8 @@ attributes:
 ```js
 ---
 name: analyzerDelimiter1
-description: Split comma-separated text into tokens but do not split quoted fields
+description: |
+  Split comma-separated text into tokens but do not split quoted fields
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("delimiter_csv", "delimiter", {
@@ -282,7 +283,7 @@ db._query(`RETURN TOKENS('foo,bar,baz,"bar,baz"', "delimiter_csv")`).toArray();
 ```js
 ---
 name: analyzerDelimiter2
-description: >
+description: |
   Split input strings into tokens at every character sequence of hyphen-minus,
   right angled bracket, and a space
 ---

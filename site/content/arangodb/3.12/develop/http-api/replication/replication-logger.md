@@ -94,7 +94,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Returns the state of the replication logger.
 name: RestReplicationLoggerStateActive
 ---

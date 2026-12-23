@@ -199,7 +199,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Executing a transaction on a single collection
 name: RestTransactionSingle
 ---
@@ -223,7 +223,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Executing a transaction using multiple collections
 name: RestTransactionMulti
 ---
@@ -260,7 +260,7 @@ db._drop(cn2);
 
 ```curl
 ---
-description: |-
+description: |
   Aborting a transaction due to an internal error
 name: RestTransactionAbortInternal
 ---
@@ -290,7 +290,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Aborting a transaction by explicitly throwing an exception
 name: RestTransactionAbort
 ---
@@ -315,7 +315,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Referring to a non-existing collection
 name: RestTransactionNonExisting
 ---

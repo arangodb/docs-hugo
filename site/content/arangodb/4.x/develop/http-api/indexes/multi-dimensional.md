@@ -173,7 +173,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Creating a multi-dimensional index
 name: RestIndexCreateNewMdi
 ---
@@ -198,7 +198,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Creating a prefixed multi-dimensional index
 name: RestIndexCreateNewMdiPrefixed
 ---

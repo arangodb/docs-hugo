@@ -812,7 +812,7 @@ users.remove(theUser);
 
 ```curl
 ---
-description: |-
+description: |
   With the full response format:
 name: RestFetchUserDatabaseListFull
 ---

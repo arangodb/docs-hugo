@@ -196,7 +196,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Return the version information
 name: RestVersion
 ---
@@ -209,7 +209,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Return the version information with details
 name: RestVersionDetails
 ---
@@ -251,7 +251,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Return the active storage engine:
 name: RestEngine
 ---
@@ -651,7 +651,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Query support information from a single server
 name: RestAdminSupportInfo
 ---
@@ -664,7 +664,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Query support information from a cluster
 name: RestAdminSupportInfo
 type: cluster

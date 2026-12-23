@@ -136,7 +136,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Not providing a `job-id`:
 name: job_fetch_result_01
 ---
@@ -150,7 +150,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Providing a `job-id` for a non-existing job:
 name: job_fetch_result_02
 ---
@@ -164,7 +164,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Fetching the result of an HTTP GET job:
 name: job_fetch_result_03
 ---
@@ -194,7 +194,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Fetching the result of an HTTP POST job that failed:
 name: job_fetch_result_04
 ---
@@ -520,7 +520,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Deleting all jobs:
 name: job_delete_01
 ---
@@ -539,7 +539,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Deleting expired jobs:
 name: job_delete_02
 ---
@@ -568,7 +568,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Deleting the result of a specific job:
 name: job_delete_03
 ---
@@ -588,7 +588,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Deleting the result of a non-existing job:
 name: job_delete_04
 ---
@@ -739,7 +739,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Querying the status of a done job:
 name: job_getStatusById_01
 ---
@@ -759,7 +759,7 @@ logRawResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Querying the status of a pending job while a long-running job is executing:
 name: job_getStatusById_02
 ---
@@ -786,7 +786,7 @@ assert(response.code === 200);
 
 ```curl
 ---
-description: |-
+description: |
   Fetching the list of `done` jobs:
 name: job_getByType_01
 ---
@@ -805,7 +805,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Fetching the list of `pending` jobs:
 name: job_getByType_02
 ---
@@ -824,7 +824,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Fetching the list of a `pending` jobs while a long-running job is executing
   (and aborting it):
 name: job_getByType_03

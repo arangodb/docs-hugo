@@ -93,7 +93,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Creating a TTL index
 name: RestIndexCreateNewTtlIndex
 ---

@@ -172,7 +172,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Use a document identifier:
 name: RestDocumentHandlerReadDocument
 ---
@@ -192,7 +192,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Use a document identifier and an ETag:
 name: RestDocumentHandlerReadDocumentIfNoneMatch
 ---
@@ -213,7 +213,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Unknown document identifier:
 name: RestDocumentHandlerReadDocumentUnknownHandle
 ---
@@ -621,7 +621,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Create a document in a collection named `products`. Note that the
   revision identifier might or might not by equal to the auto-generated
   key.
@@ -644,7 +644,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Create a document in a collection named `products` with a collection-level
   `waitForSync` value of `false`.
 name: RestDocumentHandlerPostAccept1
@@ -666,7 +666,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Create a document in a collection with a collection-level `waitForSync`
   value of `false`, but using the `waitForSync` query parameter.
 name: RestDocumentHandlerPostWait1
@@ -688,7 +688,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Unknown collection name
 name: RestDocumentHandlerPostUnknownCollection1
 ---
@@ -706,7 +706,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Illegal document
 name: RestDocumentHandlerPostBadJson1
 ---
@@ -727,7 +727,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Use of returnNew:
 name: RestDocumentHandlerPostReturnNew
 ---
@@ -1016,7 +1016,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Using a document identifier
 name: RestDocumentHandlerUpdateDocument
 ---
@@ -1037,7 +1037,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Unknown document identifier
 name: RestDocumentHandlerUpdateDocumentUnknownHandle
 ---
@@ -1059,7 +1059,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Produce a revision conflict
 name: RestDocumentHandlerUpdateDocumentIfMatchOther
 ---
@@ -1353,7 +1353,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Patches an existing document with new content.
 name: RestDocumentHandlerPatchDocument
 ---
@@ -1386,7 +1386,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Merging attributes of an object using `mergeObjects`:
 name: RestDocumentHandlerPatchDocumentMerge
 ---
@@ -1585,7 +1585,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Using document identifier:
 name: RestDocumentHandlerDeleteDocument
 ---
@@ -1606,7 +1606,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Unknown document identifier:
 name: RestDocumentHandlerDeleteDocumentUnknownHandle
 ---
@@ -1628,7 +1628,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Revision conflict:
 name: RestDocumentHandlerDeleteDocumentIfMatchOther
 ---
@@ -1815,7 +1815,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Reading multiple documents identifier:
 name: RestDocumentHandlerReadMultiDocument
 ---
@@ -2100,7 +2100,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Insert multiple documents:
 name: RestDocumentHandlerPostMulti1
 ---
@@ -2121,7 +2121,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Use of returnNew:
 name: RestDocumentHandlerPostMulti2
 ---
@@ -2142,7 +2142,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Partially illegal documents:
 name: RestDocumentHandlerPostBadJsonMulti
 ---
@@ -2788,7 +2788,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Using document keys:
 name: RestDocumentHandlerDeleteDocumentKeyMulti
 ---
@@ -2816,7 +2816,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Using document identifiers:
 name: RestDocumentHandlerDeleteDocumentIdentifierMulti
 ---
@@ -2844,7 +2844,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Using objects with document keys:
 name: RestDocumentHandlerDeleteDocumentObjectMulti
 ---
@@ -2872,7 +2872,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Unknown documents:
 name: RestDocumentHandlerDeleteDocumentUnknownMulti
 ---
@@ -2907,7 +2907,7 @@ db._drop("other");
 
 ```curl
 ---
-description: |-
+description: |
   Check revisions:
 name: RestDocumentHandlerDeleteDocumentRevMulti
 ---
@@ -2938,7 +2938,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Revision conflict:
 name: RestDocumentHandlerDeleteDocumentRevConflictMulti
 ---

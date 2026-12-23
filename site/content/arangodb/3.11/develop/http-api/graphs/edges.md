@@ -93,7 +93,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Any direction
 name: RestEdgesReadEdgesAny
 ---
@@ -122,7 +122,7 @@ db._drop("vertices");
 
 ```curl
 ---
-description: |-
+description: |
   In edges
 name: RestEdgesReadEdgesIn
 ---
@@ -151,7 +151,7 @@ db._drop("vertices");
 
 ```curl
 ---
-description: |-
+description: |
   Out edges
 name: RestEdgesReadEdgesOut
 ---

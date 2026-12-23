@@ -642,7 +642,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Fetching the state of an inactive applier:
 name: RestReplicationApplierStateNotRunning
 ---
@@ -658,7 +658,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Fetching the state of an active applier:
 name: RestReplicationApplierStateRunning
 ---

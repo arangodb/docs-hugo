@@ -301,7 +301,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Creating a database named `example`.
 name: RestDatabaseCreate
 ---
@@ -330,7 +330,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Creating a database named `mydb` with two users, flexible sharding and
   default replication factor of 3 for collections that will be part of
   the newly created database.

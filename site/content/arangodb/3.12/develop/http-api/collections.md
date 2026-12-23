@@ -144,7 +144,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Return information about all collections:
 name: RestCollectionGetAllCollections
 ---
@@ -718,7 +718,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Using an identifier:
 name: RestCollectionGetCollectionIdentifier
 ---
@@ -737,7 +737,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Using a name:
 name: RestCollectionGetCollectionName
 ---
@@ -1141,7 +1141,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Requesting the number of documents:
 name: RestCollectionGetCollectionCount
 ---
@@ -1691,7 +1691,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Requesting the figures of a collection:
 name: RestCollectionGetCollectionFigures
 ---
@@ -2427,7 +2427,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Retrieves the list of shards:
 name: RestGetShards
 type: cluster
@@ -2446,7 +2446,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Retrieves the list of shards with the responsible servers:
 name: RestGetShardsWithDetails
 type: cluster
@@ -2893,7 +2893,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Retrieving the revision of a collection
 name: RestCollectionGetCollectionRevision
 ---
@@ -3072,7 +3072,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Retrieving the checksum of a collection:
 name: RestCollectionGetCollectionChecksum
 ---
@@ -3092,7 +3092,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Retrieving the checksum of a collection including the collection data,
   but not the revisions:
 name: RestCollectionGetCollectionChecksumNoRev
@@ -3164,7 +3164,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Retrieving the key generators for collections:
 name: RestCollectionGetKeyGenerators
 ---
@@ -4125,7 +4125,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Using an identifier:
 name: RestCollectionDeleteCollectionIdentifier
 ---
@@ -4143,7 +4143,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Using a name:
 name: RestCollectionDeleteCollectionName
 ---
@@ -4162,7 +4162,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Dropping a system collection
 name: RestCollectionDeleteCollectionSystem
 ---

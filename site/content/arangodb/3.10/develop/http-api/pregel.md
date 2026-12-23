@@ -111,7 +111,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Run the Weakly Connected Components (WCC) algorithm against a graph and store
   the results in the vertices as attribute `component`:
 name: RestPregelStartConnectedComponents
@@ -369,7 +369,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Get the execution status of a Pregel job:
 name: RestPregelStatusConnectedComponents
 ---
@@ -613,7 +613,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Get the status of all active Pregel jobs:
 name: RestPregelStatusAllConnectedComponents
 ---
@@ -687,7 +687,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Cancel a Pregel job to stop the execution or to free up the results if it was
   started with `"store": false` and is in the done state:
 name: RestPregelCancelConnectedComponents

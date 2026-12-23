@@ -82,7 +82,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Return information about all indexes
 name: RestIndexAllIndexes
 ---

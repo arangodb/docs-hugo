@@ -96,7 +96,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Creating a fulltext index
 name: RestIndexCreateNewFulltext
 ---

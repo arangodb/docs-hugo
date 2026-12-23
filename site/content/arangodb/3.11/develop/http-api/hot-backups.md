@@ -466,7 +466,7 @@ body = {
 
 ```curl
 ---
-description: |-
+description: |
   The `result` object of the body holds the `uploadId` string attribute which can
   be used to follow the upload process.
 name: RestBackupUploadBackupStarted
@@ -637,7 +637,7 @@ body = {
 
 ```curl
 ---
-description: |-
+description: |
   The `result` object of the body holds the `downloadId` string attribute which
   can be used to follow the download process.
 name: RestBackupDownloadBackupStarted

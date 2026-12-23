@@ -125,7 +125,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Creating a geo index with a location attribute
 name: RestIndexCreateGeoLocation
 ---
@@ -149,7 +149,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Creating a geo index with latitude and longitude attributes
 name: RestIndexCreateGeoLatitudeLongitude
 ---

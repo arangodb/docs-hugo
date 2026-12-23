@@ -271,7 +271,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Executing a transaction on a single collection
 name: RestTransactionBeginSingle
 ---
@@ -296,7 +296,7 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
+description: |
   Referring to a non-existing collection
 name: RestTransactionBeginNonExisting
 ---
@@ -463,7 +463,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Get transaction status
 name: RestTransactionGet
 ---
@@ -640,7 +640,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Committing a transaction:
 name: RestTransactionBeginAbort
 ---
@@ -821,7 +821,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Aborting a transaction:
 name: RestTransactionBeginCommit
 ---
@@ -910,7 +910,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Get currently running transactions
 name: RestTransactionsGet
 ---

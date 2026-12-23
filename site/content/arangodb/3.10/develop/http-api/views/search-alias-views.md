@@ -124,7 +124,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Using an identifier:
 name: RestViewGetViewIdentifierArangoSearch
 ---
@@ -140,7 +140,7 @@ db._dropView("productsView");
 
 ```curl
 ---
-description: |-
+description: |
   Using a name:
 name: RestViewGetViewNameArangoSearch
 ---
@@ -187,7 +187,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Using an identifier:
 name: RestViewGetViewPropertiesIdentifierSearchAlias
 ---
@@ -206,7 +206,7 @@ db._drop("books");
 
 ```curl
 ---
-description: |-
+description: |
   Using a name:
 name: RestViewGetViewPropertiesNameSearchAlias
 ---
@@ -249,7 +249,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Return information about all Views:
 name: RestViewGetAllViews
 ---
@@ -604,7 +604,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Using an identifier:
 name: RestViewDeleteViewIdentifierArangoSearch
 ---
@@ -618,7 +618,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Using a name:
 name: RestViewDeleteViewNameArangoSearch
 ---

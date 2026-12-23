@@ -127,7 +127,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Retrieve an Analyzer definition:
 name: RestAnalyzerGet
 ---
@@ -170,7 +170,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Retrieve all Analyzer definitions:
 name: RestAnalyzersGet
 ---
@@ -236,7 +236,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Removing without `force`:
 name: RestAnalyzerDelete
 ---
@@ -256,7 +256,7 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
+description: |
   Removing with `force`:
 name: RestAnalyzerDeleteForce
 ---

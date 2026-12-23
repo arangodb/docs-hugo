@@ -96,7 +96,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Creating a multi-dimensional index
 name: RestIndexCreateNewZkd
 ---

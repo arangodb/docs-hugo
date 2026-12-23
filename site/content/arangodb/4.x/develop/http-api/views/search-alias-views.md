@@ -615,7 +615,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Return information about all Views:
 name: RestViewGetAllViews
 ---
