@@ -10,7 +10,7 @@ description: >-
 
 ### API versioning
 
-{{< introduced-in "v3.12.15" >}}
+{{< introduced-in "v3.12.16" >}}
 
 The HTTP API has a version of its own that is independent of the ArangoDB
 version. See [HTTP API versioning](../../develop/http-api/api-versioning.md)
@@ -28,10 +28,9 @@ for details.
   `/_arango/{api-version}/openapi.json`, like `/_arango/v0/openapi.json`.
 
 - You can select the API version `v1` of the upcoming ArangoDB 4.x release with
-  the `/_arango/v1` prefix from ArangoDB v3.12.16 onward. It doesn't include the
-  endpoints that are removed in ArangoDB 4.x and has some behavior changes, like
-  HTTP `403 Forbidden` instead of `401 Unauthorized` errors if you lack access
-  to a database. See the
+  the `/_arango/v1` prefix. It doesn't include the endpoints that are removed
+  in ArangoDB 4.x and has some behavior changes, like HTTP `403 Forbidden`
+  instead of `401 Unauthorized` errors if you lack access to a database. See the
   [API changes in ArangoDB 4.x](../version-4.x/api-changes-in-4-x.md#http-api).
 
   {{< comment >}}TODO: Confirm the release that enables API v1 in 3.12{{< /comment >}}
@@ -41,22 +40,22 @@ for details.
   `deprecatedApiVersions` attribute, and the API version of the request in a
   `requestedApiVersion` attribute.
 
-- From v3.12.16 onward, API versions are identified by strings of the form
-  `vMAJOR.MINOR-BRANCH`, like `v1.0-3`. `MINOR` is the minor API version that
-  increases with compatible additions, and `BRANCH` is the major version of the
-  ArangoDB release line (`3` for ArangoDB 3.x, `4` for ArangoDB 4.x).
+- API versions are identified by strings of the form `vMAJOR.MINOR-BRANCH`,
+  like `v1.0-3`. `MINOR` is the minor API version that increases with
+  compatible additions, and `BRANCH` is the major version of the ArangoDB
+  release line (`3` for ArangoDB 3.x, `4` for ArangoDB 4.x).
 
   The `apiVersions` and `deprecatedApiVersions` attributes returned by the
-  `GET /_api/version` endpoint use this format, like `["v1.0-3", "v0.0-3"]`
-  instead of `["v0"]`. The `requestedApiVersion` attribute still only contains
-  the major API version, like `"v0"`.
+  `GET /_api/version` endpoint use this format, like `["v1.0-3", "v0.0-3"]`.
+  The `requestedApiVersion` attribute contains the major API version of the
+  `/_arango/{api-version}` prefix, like `"v0"`.
 
-- From v3.12.16 onward, you can set the new `x-arango-api-version` HTTP header
-  in requests to the API version your client code is written for, like
-  `v1.0-3`. The server rejects the request with an HTTP `400 Bad Request` error
-  and the new error number `602` (`ERROR_HTTP_API_VERSION_MISMATCH`) if it
-  cannot serve this API version, for example, because the requested minor
-  version or branch is higher than the one the server supports.
+- You can set the `x-arango-api-version` HTTP header in requests to the API
+  version your client code is written for, like `v1.0-3`. The server rejects
+  the request with an HTTP `400 Bad Request` error and the new error number
+  `602` (`ERROR_HTTP_API_VERSION_MISMATCH`) if it cannot serve this API
+  version, for example, because the requested minor version or branch is
+  higher than the one the server supports.
 
   Responses include the `x-arango-api-version` header with the API version
   that the server used for the request, like `v0.0-3`, or `experimental` for

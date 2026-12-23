@@ -104,9 +104,6 @@ paths:
                       API version you can select with the `/_arango/v{MAJOR}`
                       prefix, `MINOR` is the minor version of this API version,
                       and `BRANCH` is the major version of the ArangoDB server.
-
-                      Up to v3.12.15, the API versions are identified by the
-                      major version only, e.g. `v0`.
                     type: array
                     minItems: 1
                     uniqueItems: true
@@ -572,9 +569,6 @@ paths:
                       API version you can select with the `/_arango/v{MAJOR}`
                       prefix, `MINOR` is the minor version of this API version,
                       and `BRANCH` is the major version of the ArangoDB server.
-
-                      Up to v3.12.15, the API versions are identified by the
-                      major version only, e.g. `v0`.
                     type: array
                     minItems: 1
                     uniqueItems: true

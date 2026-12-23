@@ -60,11 +60,6 @@ ArangoDB 3.12 serves the following API versions:
 - **`experimental`**: The experimental endpoints (from v3.12.8 onward), see
   [Experimental API](#experimental-api).
 
-The full identifiers with the minor version and the branch, as well as the
-[`x-arango-api-version` header](#the-x-arango-api-version-header), are
-available from v3.12.16 onward. Earlier versions identify the API versions by
-the major version only, like `v0`.
-
 {{< comment >}}
 TODO: Confirm the release that enables API v1 and the vMAJOR.MINOR-BRANCH
 format in 3.12 (backport: arangodb branch feature-3.12/COR-1034-check-api-version-header)
@@ -400,8 +395,6 @@ returns the following attributes related to API versions:
 
 - `apiVersions`: The API versions the server supports, newest first, like
   `["v1.0-3", "v0.0-3"]`. There is at most one entry per major API version.
-  Up to v3.12.15, the API versions are identified by the major version only,
-  like `["v0"]`.
 - `deprecatedApiVersions`: The supported API versions that you should no
   longer use because they are going to be removed, in the same format as
   `apiVersions`.
