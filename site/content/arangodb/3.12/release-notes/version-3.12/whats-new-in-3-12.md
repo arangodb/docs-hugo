@@ -12,7 +12,7 @@ here.
 
 ## All Enterprise Edition features in Community Edition
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 Up to version 3.12.4, the Community Edition of ArangoDB didn't include
 certain query, performance, compliance, and security features. They used to
@@ -105,7 +105,7 @@ for details.
 
 ### ArangoSearch statistics API (experimental)
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 A new ArangoSearch statistics API has been added as an observability feature,
 allowing you to inspect the index segments that back `arangosearch` Views and
@@ -233,7 +233,7 @@ The following new metrics have been added for memory observability:
 
 ---
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The memory accounting for AQL queries has been extended to track the memory usage
 of the following:
@@ -532,7 +532,7 @@ A numeric function `RANDOM()` has been added as an alias for the existing `RAND(
 
 ---
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 The new `ENTRIES()` functions returns the top-level attributes of an object in
 pairs of attribute keys and values.
@@ -638,7 +638,7 @@ Query Statistics:
 
 ---
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 The late materialization has been further improved via two new optimizer rules:
 - `push-down-late-materialization`
@@ -735,7 +735,7 @@ Execution plan:
 
 ### Short-circuiting subquery evaluation
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 A ternary operator generally evaluates a condition to decide whether to execute
 the true branch or the false branch. For example, `count < 5 ? "few" : "many"`
@@ -820,7 +820,7 @@ Also see [Evaluation of subqueries](../../aql/fundamentals/subqueries.md#evaluat
 
 ### Index hints for traversals
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 For graph traversals, you can now specify index hints in AQL.
 
@@ -853,7 +853,7 @@ for details.
 
 ### Query logging
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 A new feature for logging metadata of past AQL queries has been added.
 
@@ -868,7 +868,7 @@ See [Query logging](../../aql/execution-and-performance/query-logging.md) for de
 
 ### Bypass edge cache for graph operations
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 The `useCache` option is now supported for graph traversals and path searches.
 
@@ -885,7 +885,7 @@ FOR v, e, p IN 1..5 OUTBOUND "nodes/123" edges
 
 ### Push limit into index optimization
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 A new `push-limit-into-index` optimizer rule has been added to better utilize
 `persistent` indexes over multiple fields when there are a subsequent `SORT` and
@@ -952,7 +952,7 @@ Indexes used:
 
 ### Array and object destructuring
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 Destructuring lets you assign array values and object attributes to one or
 multiple variables with a single `LET` operation and as part of regular `FOR`
@@ -991,7 +991,7 @@ See [Array destructuring](../../aql/operators.md#array-destructuring) and
 
 ### Improved utilization of sorting order for `COLLECT`
 
-<small>Introduced in: v3.12.3</small>
+{{< introduced-in "v3.12.3" >}}
 
 The query optimizer now automatically recognizes additional cases that allow
 using the faster sorted method for a `COLLECT` operation. For example, the
@@ -1033,7 +1033,7 @@ Execution plan:
 
 ### Fast object enumeration with `ENTRIES()`
 
-<small>Introduced in: v3.12.3</small>
+{{< introduced-in "v3.12.3" >}}
 
 A new optimization has been implemented to improve the efficiency of the
 [`ENTRIES()` function](../../aql/functions/document-object.md#entries) in AQL.
@@ -1080,7 +1080,7 @@ Execution plan:
 
 ### Improved graph path searches
 
-<small>Introduced in: v3.12.3</small>
+{{< introduced-in "v3.12.3" >}}
 
 Due to a refactoring in version 3.11, the performance of certain graph queries
 regressed while others improved. In particular shortest path queries like
@@ -1095,7 +1095,7 @@ found already.
 
 ### Cache for query execution plans (experimental)
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 An optional execution plan cache for AQL queries has been added to let you skip query
 planning and optimization when running the same queries repeatedly. This can
@@ -1166,7 +1166,7 @@ The following metrics have been added to monitor the query plan cache:
 
 ### `PUSH()` function available for aggregations
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 The `COLLECT` and `WINDOW` operations now support the `PUSH()` function in
 `AGGREGATE` expressions.
@@ -1205,7 +1205,7 @@ and the [`WINDOW` operation](../../aql/high-level-operations/window.md) for deta
 
 ### Improved index utilization for `SORT`
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 The existing `use-index-for-sort` optimizer rule has been extended to take
 advantage of persistent indexes for sorting in more cases, namely when only a
@@ -1255,7 +1255,7 @@ Optimization rules applied:
 
 ### Improved index utilization for `COLLECT`
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 When grouping data with `COLLECT` to determine distinct values, such operations
 can now benefit from persistent indexes. The new `use-index-for-collect`
@@ -1329,7 +1329,7 @@ for details.
 
 ---
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 The `use-index-for-collect` optimizer rule has been further extended.
 Queries where a `COLLECT` operation has an `AGGREGATE` clause that exclusively
@@ -1365,7 +1365,7 @@ Indexes used:
 
 ### Deduction of node collection for graph queries
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 AQL graph traversals and path searches using anonymous graphs / collection sets
 require that you declare all involved node collections upfront for cluster
@@ -1409,7 +1409,7 @@ data sources in addition to automatically deduced collections.
 
 ### Optional elevation for GeoJSON Points
 
-<small>Introduced in: v3.11.14-2, v3.12.6</small>
+{{< introduced-in "v3.11.14-2" "v3.12.6" >}}
 
 The `GEO_POINT()` function now accepts an optional third argument to create a
 GeoJSON Point with three coordinates: `[longitude, latitude, elevation]`.
@@ -1427,7 +1427,7 @@ Also see [Geo-spatial functions in AQL](../../aql/functions/geo.md).
 
 ### Batched neighbor retrieval for traversals
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 Graph traversals using depth-first search (`dfs`) or breadth-first search (`bfs`)
 now internally batch the fetching of neighbor nodes. Additionally, some unnecessary
@@ -1440,7 +1440,7 @@ and SatelliteGraphs.
 
 ### Cancellation of graph queries
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 AQL queries can now be killed during the execution of graph traversals and
 paths searches. These operations previously lacked cancellation points to stop
@@ -1448,7 +1448,7 @@ the execution quickly.
 
 ### New `searchParallelism` statistic
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 AQL queries now return an additional statistic under `extra.stats` in
 the HTTP API:
@@ -1458,7 +1458,7 @@ the HTTP API:
 
 ### Support projections when different indexes are utilized for OR conditions
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 Queries with `OR` conditions in `FILTER` operations can utilize indexes for both
 sides of the `OR`. If these are different indexes, the AQL optimizer used to
@@ -1501,7 +1501,7 @@ Execution plan:
 
 ### Utilize indexes for `ANY ==` comparisons
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 Array comparison operators like `ALL IN`, `NONE >=`, and `ANY <` can generally
 not utilize indexes. However, a new `replace-any-eq-with-in` optimizer rule has
@@ -1517,7 +1517,7 @@ utilize such an index.
 
 ### Constant folding of empty array comparisons
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 Comparisons against empty arrays always have the same outcome, and the AQL
 query optimizer can now determine it at query compile time:
@@ -1544,7 +1544,7 @@ FOR doc IN coll
 
 ### Improved filter condition optimizations
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The AQL query optimizer now performs additional simplifications when it
 normalizes the conditions of `FILTER` operations:
@@ -1562,7 +1562,7 @@ described in [Incompatible changes in ArangoDB 3.12](incompatible-changes-in-3-1
 
 ### Traversal optimization for path filters with an inline `FILTER`
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 Graph traversals can use array comparison operators to check a condition for
 all nodes or edges of a path, like `FILTER p.edges[*].weight ALL <= 10`.
@@ -1621,7 +1621,7 @@ for details.
 
 #### Native strict ranges
 
-<small>Introduced in: v3.12.3</small>
+{{< introduced-in "v3.12.3" >}}
 
 Multi-dimensional indexes no longer require post-filtering when using strict
 ranges like in the following query:
@@ -1661,7 +1661,7 @@ Indexes used:
 
 #### Extended utilization of sparse indexes
 
-<small>Introduced in: v3.12.3</small>
+{{< introduced-in "v3.12.3" >}}
 
 The `null` value is less than all other values in AQL. Therefore, range queries
 without a lower bound need to include `null` but sparse indexes do not include
@@ -1710,7 +1710,7 @@ indexes have been allowing to index and store the `_id` system attribute.
 
 ### Vector indexes
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 A new `vector` index type has been added that enables
 you to find items with similar properties by comparing vector embeddings, which
@@ -1748,7 +1748,7 @@ has been added.
 
 ---
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 Vector indexes now support filtering. You can add a single `FILTER` operation
 between `FOR` and `SORT` that is then applied during the lookup in the vector index.
@@ -1778,7 +1778,7 @@ The accompanying AQL function is the following:
 
 ---
 
-<small>Introduced in: v3.12.7</small>
+{{< introduced-in "v3.12.7" >}}
 
 Vector indexes now support `storedValues` to store additional attributes in the
 index. Unlike with other index types, this is not for covering projections with
@@ -1833,7 +1833,7 @@ FOR doc IN c OPTIONS { indexHint: ["vec_idx_1", "vec_idx_2"], forceIndexHint: tr
 
 ---
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 The AQL optimizer now prefers a vector index whose `storedValues` cover the
 `FILTER` operation of a query if there are multiple suitable vector indexes.
@@ -1864,7 +1864,7 @@ index is `"ready"` and `errorMessage` for the reason if it's not.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 Attributes you can additionally store in vector indexes using `storedValues`
 could previously only used to make the vector index filtering more efficient.
@@ -1887,7 +1887,7 @@ which cannot be disabled.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 Newly created vector indexes use a new format version for writing data into
 RocksDB as well as a new format for the vector index metadata (the trained data
@@ -1899,7 +1899,7 @@ automatically rewritten to the new format.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 A new option to let you configure how many vectors per centroid to include in
 the random sample used for training the index has been added. You can set
@@ -1915,7 +1915,7 @@ for details.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 How the sample of vectors that a vector index is trained on gets selected has
 been improved. Up to v3.12.9, the vectors that the storage engine encounters
@@ -1934,7 +1934,7 @@ for details.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The number of Voronoi cells respectively centroids of a vector index doesn't
 have to be a fixed number anymore. In addition to setting `nLists` in the
@@ -1986,7 +1986,7 @@ for details.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The `factory` string of vector indexes can now contain a `{}` placeholder in
 place of the number of centroids, like `"IVF{}_HNSW32,SQ8"`. It is substituted
@@ -2013,7 +2013,7 @@ the training fails and the index stays `"unusable"`.
 
 ---
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The memory that vector searches allocate for their results is now limited by
 the number of documents in the collection instead of the requested number of
@@ -2023,7 +2023,7 @@ memory limit of the query (`memoryLimit` query option or
 
 ---
 
-<small>Introduced in: v3.12.14</small>
+{{< introduced-in "v3.12.14" >}}
 
 Vector index operations are faster because ArangoDB now selects SIMD
 instructions at runtime: AVX2 or AVX-512 on x86-64, and NEON or SVE on
@@ -2112,7 +2112,7 @@ certain minimum size, e.g. 250 bytes.
 
 ### LZ4 compression for values in the in-memory edge cache
 
-<small>Introduced in: v3.11.2</small>
+{{< introduced-in "v3.11.2" >}}
 
 LZ4 compression of edge index cache values allows you to store more data in main
 memory than without compression, so the available memory can be used more
@@ -2150,7 +2150,7 @@ cache, but not decreased when data gets evicted from the cache.
 
 ### Limit the number of databases in a deployment
 
-<small>Introduced in: v3.10.10, v3.11.2</small>
+{{< introduced-in "v3.10.10" "v3.11.2" >}}
 
 The `--database.max-databases` startup option allows you to limit the
 number of databases that can exist in parallel in a deployment. You can use this
@@ -2182,7 +2182,7 @@ in the meantime should be removed manually.
 
 ### Cluster-internal connectivity checks
 
-<small>Introduced in: v3.11.5</small>
+{{< introduced-in "v3.11.5" >}}
 
 This feature makes Coordinators and DB-Servers in a cluster periodically send
 check requests to each other, in order to see if all nodes can connect to
@@ -2206,7 +2206,7 @@ permanent connectivity issues:
 
 ### Configurable maximum for queued log entries
 
-<small>Introduced in: v3.10.12, v3.11.5</small>
+{{< introduced-in "v3.10.12" "v3.11.5" >}}
 
 The new `--log.max-queued-entries` startup option lets you configure how many
 log entries are queued in a background thread.
@@ -2220,7 +2220,7 @@ full, log entries are written synchronously until the queue has space again.
 
 ### Configurable maximal size for cache entries
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 A new `--cache.max-cache-value-size` startup option has been added to limit the
 maximum size of individual values stored in the in-memory cache. The cache is
@@ -2234,7 +2234,7 @@ thus leaves more memory for other purposes.
 
 ### Configurable async prefetch limits
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 While [async prefetching](#parallel-execution-within-an-aql-query) is normally
 beneficial for query performance, the async prefetch operations may cause
@@ -2259,7 +2259,7 @@ AQL queries to use up all async prefetching capacity on their own.
 
 ### New server scheduler type
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 A new `--server.scheduler` startup option has been added to let you select the
 scheduler type. The scheduler currently used by ArangoDB has the value
@@ -2269,7 +2269,7 @@ should not be used in production.
 
 ### Query logging options
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 The following startup options related to the [Query logging](#query-logging)
 feature have been added:
@@ -2298,7 +2298,7 @@ feature have been added:
 
 ### Cluster management options
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 The following startup options for cluster deployments have been added:
 
@@ -2312,7 +2312,7 @@ The following startup options for cluster deployments have been added:
 
 ### Limit for shard synchronization actions
 
-<small>Introduced in: v3.11.14, v3.12.5</small>
+{{< introduced-in "v3.11.14" "v3.12.5" >}}
 
 The number of `SynchronizeShard` actions that can be scheduled internally by the
 cluster maintenance has been restricted to prevent these actions from blocking
@@ -2324,7 +2324,7 @@ how many `SynchronizeShard` actions can be queued at any given time.
 
 ### Full RocksDB compaction on upgrade
 
-<small>Introduced in: v3.12.5-2</small>
+{{< introduced-in "v3.12.5-2" >}}
 
 A new `--database.auto-upgrade-full-compaction` startup option has been added
 that you can use together with `--database.auto-upgrade` for upgrading.
@@ -2340,7 +2340,7 @@ The server process terminates with the new exit code 30
 
 ### Vector index retry backoff
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 A new `--vector-index-build-retry-backoff` startup option has been added.
 
@@ -2349,7 +2349,7 @@ The default is `60` seconds.
 
 ### Limit access token lifetime
 
-<small>Introduced in: v3.12.10-1</small>
+{{< introduced-in "v3.12.10-1" >}}
 
 The new `--auth.maximal-access-token-expiry-time` startup option lets you set
 the maximum lifetime (in seconds) that can be requested for a personal access token
@@ -2363,7 +2363,7 @@ option's value.
 
 ### External service for RBAC
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 Role-Based Access Control (RBAC) lets you manage which users can do what by
 assigning roles to them, and each role is a set of specific permissions.
@@ -2411,7 +2411,7 @@ added:
 
 ---
 
-<small>Introduced in: v3.12.15</small>
+{{< introduced-in "v3.12.15" >}}
 
 ArangoDB caches the permissions it receives from the external RBAC service.
 This reduces the number of requests to the service and thus the latency of
@@ -2452,7 +2452,7 @@ Setting any of these options has no effect and logs a warning if
 
 ### Memory limits for decompressing request bodies
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The ArangoDB server decompresses incoming request bodies that are sent with a
 `Content-Encoding: gzip`, `Content-Encoding: deflate`, or `Content-Encoding: lz4`
@@ -2471,7 +2471,7 @@ exceeding it are rejected with an HTTP `400 Bad Request` error.
 
 ---
 
-<small>Introduced in: v3.12.14</small>
+{{< introduced-in "v3.12.14" >}}
 
 A startup option to limit the global memory usage for decompressing
 request bodies has been added:
@@ -2667,7 +2667,7 @@ The following metric has been added:
 
 ### More instant Hot Backups
 
-<small>Introduced in: v3.10.10, v3.11.3</small>
+{{< introduced-in "v3.10.10" "v3.11.3" >}}
 
 Cluster deployments no longer wait for all in-progress transactions to get
 committed when a user requests a Hot Backup. The waiting could cause deadlocks
@@ -2676,7 +2676,7 @@ created immediately and commits have to wait until the backup process is done.
 
 ### In-memory edge cache startup options and metrics
 
-<small>Introduced in: v3.11.4</small>
+{{< introduced-in "v3.11.4" >}}
 
 The following startup options have been added:
 
@@ -2705,7 +2705,7 @@ The following metrics have been added:
 
 ### Observability of in-memory cache subsystem
 
-<small>Introduced in: v3.10.11, v3.11.4</small>
+{{< introduced-in "v3.10.11" "v3.11.4" >}}
 
 The following metrics have been added to improve the observability of the in-memory
 cache subsystem:
@@ -2729,7 +2729,7 @@ cache subsystem:
 
 ### Detached scheduler threads
 
-<small>Introduced in: v3.10.13, v3.11.5</small>
+{{< introduced-in "v3.10.13" "v3.11.5" >}}
 
 A scheduler thread now has the capability to detach itself from the scheduler
 if it observes the need to perform a potentially long running task, like waiting
@@ -2753,7 +2753,7 @@ The following metric as been added:
 
 ### Monitoring per collection/database/user
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 The following metrics have been introduced to track per-shard requests on
 DB-Servers:
@@ -2853,7 +2853,7 @@ of these options.
 
 ### Read-only shards metric
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 The following cluster health metric has been added:
 
@@ -2863,7 +2863,7 @@ The following cluster health metric has been added:
 
 ### Log queue overwhelm metric
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 The following metric has been added, indicating whether the log queue is
 overwhelmed:
@@ -2877,7 +2877,7 @@ default of `16384` instead of `10000` now.
 
 ### Scheduler dequeue time metrics
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 The following scheduler metrics have been added, reporting how long it takes to
 pick items from different job queues.
@@ -2891,7 +2891,7 @@ pick items from different job queues.
 
 ### Option to skip fast lock round for Stream Transactions
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 A `skipFastLockRound` option has been added to let you disable the fast lock
 round for Stream Transactions. The option defaults to `false` so that
@@ -2915,7 +2915,7 @@ for details.
 
 ### Individual log levels per log output
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 You can now configure the log level for each log topic per log output. You can
 use this feature to log verbosely to a file but print less information in the
@@ -2946,7 +2946,7 @@ at runtime.
 
 ### Lost subordinate transactions metric
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 The following metric about partially committed or aborted transactions on
 DB-Servers in a cluster has been added:
@@ -2957,7 +2957,7 @@ DB-Servers in a cluster has been added:
 
 ### Access tokens
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 A new authentication feature has been added that lets you use access tokens
 for either creating JWT session tokens or directly authenticate with an
@@ -2971,7 +2971,7 @@ documentation.
 
 ### API call recording
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 A new `/_admin/server/api-calls` endpoint has been added to let you retrieve a
 list of the most recent requests with a timestamp and the endpoint. This feature
@@ -3003,7 +3003,7 @@ for details.
 
 ### AQL query recording
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 A new `/_admin/server/aql-queries` endpoint has been added to let you retrieve a
 list of the most recent AQL queries with a timestamp and information about the
@@ -3038,7 +3038,7 @@ for details.
 
 ### Custom session token expiry
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 You can request a session token with a lifetime different from the default
 controlled by the `--server.session-timeout` startup option. To do so, specify
@@ -3054,7 +3054,7 @@ for details.
 
 ### RocksDB upgrade
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The RocksDB library has been upgraded from version 7.2.0 to 9.5.0.
 
@@ -3088,7 +3088,7 @@ The following RocksDB metrics have been added:
 
 ### `@PID@` and `@TEMP_BASE_DIR@` placeholders for startup options
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 You can use special placeholders in startup options like `--log.output` that get
 substituted as follows:
@@ -3106,7 +3106,7 @@ value of the respective environment variable.
 
 ### License management changes
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The Enterprise Edition requires a license and customers used to receive a
 license key directly. Going forward, customers receive license credentials
@@ -3127,7 +3127,7 @@ for details.
 
 ### New consolidation algorithm for inverted indexes and `arangosearch` Views
 
-<small>Introduced in: v3.12.7</small>
+{{< introduced-in "v3.12.7" >}}
 
 The `tier` consolidation policy now uses a different algorithm for merging
 and cleaning up segments. Overall, it avoids consolidating segments where the
@@ -3159,7 +3159,7 @@ For details, see:
 
 ### Deployment metadata metrics
 
-<small>Introduced in: v3.12.7</small>
+{{< introduced-in "v3.12.7" >}}
 
 The following new metrics have been added to track the global number of databases,
 collections, and shards:
@@ -3176,7 +3176,7 @@ deployment.
 
 ### Resource metrics
 
-<small>Introduced in: v3.12.7</small>
+{{< introduced-in "v3.12.7" >}}
 
 The following new metrics have been added for the CGroup version and the
 effective CPU cores and physical memory, taking limitations set on the
@@ -3193,7 +3193,7 @@ The size of the currently mounted disk is already exposed by the
 
 ### Shard monitoring and replication metrics
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 The following new metrics have been introduced to provide visibility into
 shard distribution and replication health across your cluster. You can monitor
@@ -3210,7 +3210,7 @@ and identify shards that are out of sync or not properly replicated.
 
 ### Endpoint to get public options configuration
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 A new [`/_admin/options-public` endpoint](../../develop/http-api/administration.md#get-the-public-startup-option-configuration)
 has been added to the HTTP API for retrieving a small, curated subset of the
@@ -3221,7 +3221,7 @@ endpoint to adapt their behavior to the server configuration.
 
 ### Crash dumps
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 On crash, the server can now write diagnostic data such as recent API calls and
 AQL queries, a backtrace, and system info into separate files on disk. The most
@@ -3245,7 +3245,7 @@ for details.
 
 ### New server activities API (experimental)
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 A new activities API has been added as an observability feature, allowing you to
 see which high-level processes are currently running on the server (HTTP handlers,
@@ -3300,7 +3300,7 @@ The following metrics related to activities have been added:
 
 ### Vector index metrics
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 The following new metrics have been added for better visibility of the current
 state of the vector indexes.
@@ -3314,7 +3314,7 @@ state of the vector indexes.
 
 ### HTTP status code metric
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The following new metric has been added for tracking how often particular
 HTTP status codes are used in server responses:
@@ -3325,7 +3325,7 @@ HTTP status codes are used in server responses:
 
 ### Activities of all servers (experimental)
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The [server activities API](../../develop/http-api/monitoring/activities.md)
 has been extended for cluster deployments. The new
@@ -3342,7 +3342,7 @@ light-weight process (`LWPID`) and the thread `name`.
 
 ### ArangoSearch consolidation activity (experimental)
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 The [server activities API](../../develop/http-api/monitoring/activities.md)
 now reports the background consolidation of `arangosearch` View and inverted
@@ -3356,7 +3356,7 @@ for details.
 
 ### Server health metrics
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 The following new metric has been added for monitoring what the health of the
 cluster servers is:
@@ -3367,7 +3367,7 @@ cluster servers is:
 
 ### HTTP API versioning
 
-<small>Introduced in: v3.12.15</small>
+{{< introduced-in "v3.12.15" >}}
 
 {{< comment >}}TODO: Confirm the release that enables API v1 in 3.12{{< /comment >}}
 
@@ -3395,7 +3395,7 @@ in the `--server.endpoint` startup option with all client tools.
 
 ### Server errors reported for failed connections
 
-<small>Introduced in: v3.12.12</small>
+{{< introduced-in "v3.12.12" >}}
 
 If the server rejects the initial connection of _arangodump_, _arangorestore_,
 or _arangobackup_, the tools now report the error the server returned in
@@ -3409,7 +3409,7 @@ Up to v3.12.11, the reason is dropped and only the generic message is shown.
 
 ### Automatic JWT authentication and renewal
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 If you start _arangodump_, _arangorestore_, _arangoimport_, _arangoexport_,
 _arangobench_, or _arangobackup_ with a username and password, the tools now
@@ -3545,7 +3545,7 @@ _arangodump_ operations on the server:
 
 #### Automatic retries
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 _arangodump_ retries dump requests to the server in more cases: read, write and
 connection errors. This makes the creation of dumps more likely to succeed
@@ -3602,7 +3602,7 @@ section above that includes a description of the added client tool options.
 
 #### New activities module
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 The new [`@arangodb/activities` module](../../develop/javascript-api/activities.md)
 lets you pretty-print the high-level server activities in the ArangoDB Shell:

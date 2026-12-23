@@ -179,7 +179,7 @@ During view modification the following directives apply:
 
   {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-  <small>Introduced in: v3.9.5, v3.10.2</small>
+  {{< introduced-in "v3.9.5" "v3.10.2" >}}
 
   If you enable this option, then field normalization values are always cached
   in memory. This can improve the performance of scoring and ranking queries.
@@ -220,7 +220,7 @@ cache-related options and thus recreate inverted indexes and Views. See
 
 - **primarySortCompression** (_optional_; type: `string`; default: `lz4`; _immutable_)
 
-  <small>Introduced in: v3.7.1</small>
+  {{< introduced-in "v3.7.1" >}}
 
   Defines how to compress the primary sort data (introduced in v3.7.0).
   
@@ -231,7 +231,7 @@ cache-related options and thus recreate inverted indexes and Views. See
 
   {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-  <small>Introduced in: v3.9.6, v3.10.2</small>
+  {{< introduced-in "v3.9.6" "v3.10.2" >}}
 
   If you enable this option, then the primary sort columns are always cached in
   memory. This can improve the performance of queries that utilize the
@@ -250,7 +250,7 @@ cache-related options and thus recreate inverted indexes and Views. See
 
   {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-  <small>Introduced in: v3.9.6, v3.10.2</small>
+  {{< introduced-in "v3.9.6" "v3.10.2" >}}
 
   If you enable this option, then the primary key columns are always cached in
   memory. This can improve the performance of queries that return many documents.
@@ -266,7 +266,7 @@ cache-related options and thus recreate inverted indexes and Views. See
 
 - **storedValues** (_optional_; type: `array`; default: `[]`; _immutable_)
 
-  <small>Introduced in: v3.7.1</small>
+  {{< introduced-in "v3.7.1" >}}
 
   An array of objects to describe which document attributes to store in the
   View index. It can then cover search queries, which means the data can be

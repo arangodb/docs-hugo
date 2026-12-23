@@ -515,7 +515,7 @@ corresponding `/_api/job*` and `/_api/version` endpoints.
 
 #### Batch request API
 
-<small>Removed in: v3.12.3</small>
+{{< removed-in "v3.12.3" >}}
 
 The `/_api/batch` endpoints that let you send multiple operations in a single
 HTTP request was deprecated in v3.8.0 and has now been removed.

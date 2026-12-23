@@ -1,0 +1,39 @@
+{{- /* A version remark like "Introduced in: v3.12.16 (API v1.1-3), v4.0.1 (API v1.2-4)".
+  The single place that renders version remarks in the HTML output, for the
+  introduced-in, deprecated-in and removed-in shortcodes, the x-introduced-in,
+  x-deprecated-in and x-removed-in OpenAPI extensions, and the remarks of the
+  program-options and metrics shortcodes.
+
+  Parameters:
+  - type: "introduced", "deprecated" or "removed"
+  - versions: a list of releases, each like v3.12.16, v3.11.14-1 (a hotfix), or
+    v3.12.16 (API v1.1-3) with the HTTP API version that the release includes.
+    An API version is vMAJOR.SUB-LINE, the product line suffix LINE being the
+    major version of the release, e.g. v1.1-3 for v3.x.x and v1.2-4 for v4.x.x.
+  - context: where the remark is, for error messages
+
+  The arangoproxy renders the OpenAPI extensions for the openapi*.json files
+  on its own (see AddVersionRemarks in toolchain/arangoproxy/internal/format),
+  so the HTML can be styled independently of what Swagger-UI can show. */}}
+{{- $labels := dict "introduced" "Introduced in" "deprecated" "Deprecated in" "removed" "Removed in" }}
+{{- $label := index $labels .type }}
+{{- if not $label }}
+  {{- errorf "Version remark: unknown type %q, expected introduced, deprecated or removed (%s)" .type .context }}
+{{- end }}
+{{- $versions := .versions }}
+{{- if or (not (reflect.IsSlice $versions)) (eq (len $versions) 0) }}
+  {{- errorf "Version remark: %s needs a non-empty list of releases, got %T: %v (%s)" $label $versions $versions .context }}
+{{- end }}
+{{- range $versions }}
+  {{- $match := findRESubmatch `^v(\d+)\.\d+\.\d+(?:-\d+)?(?: \(API v\d+\.\d+-(\d+)\))?$` (string .) 1 }}
+  {{- if not $match }}
+    {{- errorf "Version remark: invalid release %q in %q, expected e.g. v3.12.16 or v3.12.16 (API v1.1-3) (%s)" . $label $.context }}
+  {{- end }}
+  {{- $major := index (index $match 0) 1 }}
+  {{- $line := index (index $match 0) 2 }}
+  {{- if and $line (ne $major $line) }}
+    {{- errorf "Version remark: the product line of the API version must be the major version of the release (-%s for v%s.x.x) in %q (%s)" $major $major . $.context }}
+  {{- end }}
+{{- end -}}
+<small>{{ $label }}: {{ delimit $versions ", " }}</small>
+{{- /* trailing whitespace trimmed so that the shortcodes can be used inline */ -}}

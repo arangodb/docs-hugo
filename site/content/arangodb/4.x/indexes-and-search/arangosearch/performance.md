@@ -278,7 +278,7 @@ to `true`.
 
 ## WAND optimization
 
-<small>Introduced in: v3.12.0</small>
+{{< introduced-in "v3.12.0" >}}
 
 You can define a list of sort expressions that you intend to use in View queries
 later. You can then retrieve search results for the highest-ranking matches from
@@ -624,7 +624,7 @@ Also see [Faceted Search with ArangoSearch](faceted-search.md).
 
 ## Field normalization value caching and caching of Geo Analyzer auxiliary data
 
-<small>Introduced in: v3.9.5, v3.10.2</small>
+{{< introduced-in "v3.9.5" "v3.10.2" >}}
 
 Normalization values are computed for fields which are processed with Analyzers
 that have the [`"norm"` feature](../analyzers.md#analyzer-features) enabled.
@@ -708,7 +708,7 @@ use normalization for a good scoring behavior.
 
 ## Primary key caching
 
-<small>Introduced in: v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.9.6" "v3.10.2" >}}
 
 You can always cache the primary key columns in memory. This can improve the
 performance of queries that return many documents, making it faster to map
@@ -758,7 +758,7 @@ to `true` on View creation.
 
 ## Parallel index segment processing
 
-<small>Introduced in: v3.12.0</small>
+{{< introduced-in "v3.12.0" >}}
 
 You can speed up `SEARCH` queries against Views using the `parallelism` option
 to process index segment using multiple threads.

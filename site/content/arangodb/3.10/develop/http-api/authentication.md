@@ -271,7 +271,7 @@ curl -v -H "Authorization: bearer $(jwtgen -s <my-secret> -e 3600 -a "HS256" -c 
 
 ## Hot-reload JWT secrets
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 {{< tag "ArangoDB Enterprise Edition" >}}
 

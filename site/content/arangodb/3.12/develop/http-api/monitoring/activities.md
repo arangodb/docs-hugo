@@ -6,7 +6,7 @@ description: >-
   The HTTP interface for server activities is an observability feature that
   shows which high-level processes are currently ongoing in the database system
 ---
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 The activities API lets you observe which high-level processes are currently
 running on the server, such as HTTP request handlers, AQL queries, transactions,
@@ -120,9 +120,9 @@ paths:
                           type: integer
                           example: 370
                         threads:
+                          x-introduced-in:
+                            - v3.12.10
                           description: |
-                            <small>Introduced in: v3.12.10</small>
-
                             The threads that currently execute this activity.
                             The list is empty for activities that no thread
                             claims, like background maintenance activities.
@@ -381,12 +381,12 @@ paths:
   /_db/{database-name}/_admin/activities/all:
     get:
       operationId: getActivitiesAllServers
+      x-introduced-in:
+        - v3.12.10
       description: |
         {{</* warning */>}}
         The activities API is incomplete and thus an experimental feature.
         {{</* /warning */>}}
-
-        <small>Introduced in: v3.12.10</small>
 
         Returns the activities that are currently in progress on every server of
         a cluster deployment, grouped by server. The Coordinator you call this
@@ -579,7 +579,7 @@ only. Numbers are encoded as strings in these objects, like `"job_id": "42"`.
 
 ### AqlQuery
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 An AQL query that is currently executing.
 
@@ -612,7 +612,7 @@ following additional attributes. They mirror the internal query setup request:
 
 ### ArangoSearchConsolidation
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 A [consolidation](../../../indexes-and-search/arangosearch/architecture.md#removals-and-consolidation)
 of the index segments of an `arangosearch` View or an inverted index.
@@ -638,7 +638,7 @@ The `data` object has the following attributes:
 
 ### CreateCollections
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 The creation of one or more collections.
 
@@ -649,7 +649,7 @@ The `data` object has the following attributes:
 
 ### EnsureIndex
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 The creation of an index, as triggered by a user request.
 
@@ -664,7 +664,7 @@ The `data` object has the following attributes:
 
 ### InternalRequest
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 A request that a server sends to another server of the deployment, for instance
 a Coordinator asking a DB-Server for data.
@@ -685,7 +685,7 @@ The `data` object has the following attributes:
 
 ### Maintenance actions
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 A cluster maintenance action that a DB-Server executes to bring the local state
 in line with the plan, like creating a shard or synchronizing a follower.
@@ -734,7 +734,7 @@ The `data` object has the following attributes:
 
 ### RocksDBCompaction
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 A compaction of the underlying RocksDB storage engine.
 
@@ -750,7 +750,7 @@ The `data` object has the following attributes:
 
 ### RocksDBDump
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 A dump of collection data via the internal dump API that _arangodump_ uses,
 for the duration of the dump context.
@@ -763,7 +763,7 @@ The `data` object has the following attributes:
 
 ### RocksDBDumpNext
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The retrieval of a single batch of a running [dump](#rocksdbdump).
 
@@ -773,7 +773,7 @@ The `data` object has the following attributes:
 
 ### TransactionActivity
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 A transaction that is currently in progress.
 
@@ -795,7 +795,7 @@ The `data` object has the following attributes:
 
 ### TransactionContext
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The context a transaction runs in. It is created for every operation that needs
 a transaction, including single-document operations and the transactions that

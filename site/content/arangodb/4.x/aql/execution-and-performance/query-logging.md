@@ -6,7 +6,7 @@ description: >-
   You can optionally let ArangoDB write metadata of finished AQL queries to a
   collection for later analysis
 ---
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 For debugging query issues and to understand usage patterns, it can be helpful
 to have a persistent log of queries.

@@ -50,7 +50,7 @@ collection.ensureIndex({ type: "persistent", fields: [ "value1", "value2" ], cac
 
 ## Storing additional values in indexes
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 Persistent indexes allow you to store additional attributes in the index that
 can be used to satisfy projections of the document. They cannot be used for
@@ -95,7 +95,7 @@ checking if an index is already present or needs to be created.
 
 ## Caching of index values
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 You can optionally put an in-memory hash cache in front of persistent indexes.
 By default, persistent indexes will not have an in-memory cache. You can enable

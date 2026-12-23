@@ -1457,7 +1457,7 @@ case, then also mention the other relevant versions. For example, if a feature i
 added to v3.11.5 and v3.12.2, then write the following in the 3.12 documentation:
 
 ```markdown
-<small>Introduced in: v3.11.5, v3.12.2</small>
+{{< introduced-in "v3.11.5" "v3.12.2" >}}
 ```
 
 All later documentation versions generally use a copy of the content, therefore
@@ -1469,8 +1469,24 @@ to be consistent with the rest of the 3.11 documentation and to avoid additional
 maintenance burden:
 
 ```markdown
-<small>Introduced in: v3.11.5</small>
+{{< introduced-in "v3.11.5" >}}
 ```
+
+**HTTP API versions**
+
+If a release adds something to the HTTP API in a new API (sub-)version, state
+the API version in parentheses after the release:
+
+```markdown
+{{< introduced-in "v3.12.16 (API v1.1-3)" "v4.0.1 (API v1.2-4)" >}}
+```
+
+An API version like `v1.1-3` consists of the major version (`v1`, which can have
+breaking changes compared to `v0`), the sub-version (`.1`, which can only add
+to `v1.0`), and the product line (`-3` for ArangoDB v3.x.x, `-4` for v4.x.x).
+The product line needs to match the major version of the release. Hotfix
+releases are written like `v3.11.14-1`. The build fails for releases in any
+other format.
 
 **Remark styles**
 
@@ -1486,7 +1502,7 @@ paragraph/sentence.
   title: New feature
   ...
   ---
-  <small>Introduced in: v3.12.1</small>
+  {{< introduced-in "v3.12.1" >}}
 
   ...
   ```
@@ -1501,7 +1517,7 @@ paragraph/sentence.
 
   ### New feature section
 
-  <small>Introduced in: v3.12.1</small>
+  {{< introduced-in "v3.12.1" >}}
 
   ...
   ```
@@ -1524,15 +1540,32 @@ paragraph/sentence.
   a page, add the version remark to every copy. Readers typically jump to a
   specific endpoint rather than reading the page top to bottom.
 
-  If a version remark applies to the entire description of an option, then use
-  the following style, even if it's a single sentence:
+  If a version remark applies to an entire option, parameter, response,
+  or endpoint of an OpenAPI description, then use the `x-introduced-in`,
+  `x-deprecated-in`, or `x-removed-in` extension, a list of releases. The
+  remark is rendered at the beginning of the description, in the HTML output
+  as well as in the `openapi*.json` files (for Swagger UI), where the extension
+  is also kept for tools. Writing such a remark into the description is an
+  error.
+
+  ```yaml
+  newOption:
+    x-introduced-in:
+      - v3.11.5
+      - v3.12.2
+    description: |
+      ...
+  ```
+
+  Outside of OpenAPI descriptions, put the shortcode on a line of its own,
+  like in a list of options:
 
   ```markdown
-  newOption:
-    description: |
-      <small>Introduced in: v3.11.5, v3.12.2</small>
+  - **newOption** (string):
 
-      ...
+    {{< introduced-in "v3.11.5" "v3.12.2" >}}
+
+    ...
   ```
 
   If the version remark only applies to single sentence of a larger text, a
@@ -1569,9 +1602,16 @@ While version remarks are mostly used for newly added features, you can also
 mark deprecated features in the same manner. The same goes for removals,
 although they are rare mid release series.
 
-- `Introduced in: ...` / `(introduced in ...)`
-- `Deprecated in: ...` / `(deprecated in ...)`
-- `Removed in: ...` / `(removed in ...)`
+- `{{< introduced-in "..." >}}` / `x-introduced-in` / `(introduced in ...)`
+- `{{< deprecated-in "..." >}}` / `x-deprecated-in` / `(deprecated in ...)`
+- `{{< removed-in "..." >}}` / `x-removed-in` / `(removed in ...)`
+
+All of them render through the
+[`version-remark.html` partial](site/themes/arangodb-docs-theme/layouts/partials/version-remark.html),
+which is also used for the remarks of startup options and metrics, so that
+they look the same everywhere. The `openapi*.json` files are an exception:
+arangoproxy renders the extensions as `<small>Introduced in: ...</small>` on
+its own, so that the HTML output can be styled differently.
 
 **When to remove version remarks**
 
@@ -1643,7 +1683,7 @@ In the ArangoDB Shell but not the server-side JavaScript API:
 ```
 
 This shortcode should be placed immediately after a headline, before any version
-remarks (`<small>Introduced in: ...</small>`).
+remarks (`{{< introduced-in "..." >}}`).
 
 You can define a tooltip for each tag in the
 [`tag.html` template](site/themes/arangodb-docs-theme/layouts/shortcodes/tag.html).

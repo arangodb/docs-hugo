@@ -3023,7 +3023,7 @@ x-content-type-options: nosniff
 
 ### Get the deployment ID
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 ```openapi
 paths:
@@ -3141,9 +3141,9 @@ paths:
   /_db/{database-name}/_admin/crashes:
     get:
       operationId: listCrashDumps
+      x-introduced-in:
+        - v3.12.8
       description: |
-        <small>Introduced in: v3.12.8</small>
-
         Return the list of crash dump directory identifiers (UUIDs).
 
         When the server crashes, the crash handler writes diagnostic data into
@@ -3309,9 +3309,9 @@ paths:
   /_db/{database-name}/_admin/crashes/{crashId}:
     get:
       operationId: getCrashDump
+      x-introduced-in:
+        - v3.12.8
       description: |
-        <small>Introduced in: v3.12.8</small>
-
         Return the contents of a specific crash dump. The response includes all
         files from the crash directory (e.g. `backtrace.txt`, `system_info.txt`,
         `ApiRecording.json`, `AsyncRegistry.json`) as an object mapping filenames
@@ -3525,9 +3525,9 @@ paths:
   /_db/{database-name}/_admin/crashes/{crashId}:
     delete:
       operationId: deleteCrashDump
+      x-introduced-in:
+        - v3.12.8
       description: |
-        <small>Introduced in: v3.12.8</small>
-
         Delete a specific crash dump directory and its contents. Crash dumps are
         stored under `<database-directory>/crashes/<uuid>/`. The server keeps the
         most recent 10 crash dumps. Older ones are removed during startup.

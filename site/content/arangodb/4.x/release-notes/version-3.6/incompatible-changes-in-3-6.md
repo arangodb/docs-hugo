@@ -48,7 +48,7 @@ since v3.4.0.
 
 ## Requests statistics
 
-<small>Introduced in: v3.6.5</small>
+{{< introduced-in "v3.6.5" >}}
 
 Previous versions of ArangoDB excluded all requests made to the web interface at
 `/_admin/aardvark` from the requests statistics if the request was made for the

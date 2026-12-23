@@ -140,7 +140,7 @@ FOR app IN appointments
 
 ## Lookahead Index Hint
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 Using the lookahead index hint can increase the performance for certain use
 cases. Specifying a lookahead value greater than zero makes the index fetch

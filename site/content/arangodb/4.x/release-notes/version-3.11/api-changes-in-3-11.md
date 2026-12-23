@@ -104,7 +104,7 @@ value is an array but its elements are not strings, in which case the error
 
 #### Validation of `smartGraphAttribute` in SmartGraphs
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 The attribute defined by the `smartGraphAttribute` graph property is not allowed to be
 changed in the documents of SmartGraph vertex collections. This is now strictly enforced.
@@ -182,7 +182,7 @@ In 3.9 and 3.10, `refillIndexCaches` was experimental and limited to edge caches
 
 ---
 
-<small>Introduced in: v3.11.1</small>
+{{< introduced-in "v3.11.1" >}}
 
 When inserting multiple documents/edges at once in a cluster, the Document API
 used to let the entire request fail if any of the documents/edges failed to be
@@ -217,7 +217,7 @@ the result array for the respective documents, along with the successful ones:
 
 ---
 
-<small>Introduced in: v3.11.1</small>
+{{< introduced-in "v3.11.1" >}}
 
 Using the Document API for reading multiple documents used to return an error
 if the request body was an empty array. Example:
@@ -248,7 +248,7 @@ warning is `1240` (`ERROR_ARANGO_INCOMPLETE_READ`).
 
 ---
 
-<small>Introduced in: v3.9.11, v3.10.7</small>
+{{< introduced-in "v3.9.11" "v3.10.7" >}}
 
 In AQL graph traversals (`POST /_api/cursor` endpoint), you can restrict the
 vertex and edge collections in the traversal options like so:
@@ -285,7 +285,7 @@ Some new log messages are also logged for the `DEBUG` level.
 
 #### Disabled Foxx APIs
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 A `--foxx.enable` startup option has been added to _arangod_. It defaults to `true`.
 If the option is set to `false`, access to Foxx services is forbidden and is
@@ -294,7 +294,7 @@ Foxx services are also disabled as if `--foxx.api false` is set manually.
 
 #### Configurable whitespace in metrics
 
-<small>Introduced in: v3.10.6</small>
+{{< introduced-in "v3.10.6" >}}
 
 The output format of the `/_admin/metrics` and `/_admin/metrics/v2` endpoints
 slightly changes for metrics with labels. By default, the metric label and value
@@ -316,7 +316,7 @@ arangodb_agency_cache_callback_number{role="SINGLE"}0
 
 #### Limit to the number of databases in a deployment
 
-<small>Introduced in: v3.10.10, v3.11.2</small>
+{{< introduced-in "v3.10.10" "v3.11.2" >}}
 
 The new `--database.max-databases` startup option can cap the number of databases
 and creating databases using the `POST /_api/database` endpoint can thus now fail
@@ -342,7 +342,7 @@ HTTP protocol.
 
 ### Endpoint return value changes
 
-<small>Introduced in: v3.8.8, v3.9.4, v3.10.1</small>
+{{< introduced-in "v3.8.8" "v3.9.4" "v3.10.1" >}}
 
 Changed the encoding of revision IDs returned by the below listed HTTP APIs:
 
@@ -359,7 +359,7 @@ Changed the encoding of revision IDs returned by the below listed HTTP APIs:
 
 #### Maintenance mode for DB-Servers
 
-<small>Introduced in: v3.10.1</small>
+{{< introduced-in "v3.10.1" >}}
 
 For rolling upgrades or rolling restarts, DB-Servers can now be put into
 maintenance mode, so that no attempts are made to re-distribute the data in a
@@ -418,7 +418,7 @@ Also see the [HTTP interface for cluster maintenance](../../develop/http-api/clu
 
 #### Shard usage metrics
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 With `GET /_admin/usage-metrics` you can retrieve detailed shard usage metrics on
 DB-Servers.
@@ -515,7 +515,7 @@ The `GET /_api/query/current` endpoint can return a new value
 
 ##### Progress indication on the index generation
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 The `GET /_api/index` endpoint may now include a `progress` attribute for the
 elements in the `indexes` array. For every index that is currently being created,
@@ -541,7 +541,7 @@ preceding or trailing colon using the `POST /_api/index` endpoint.
 
 ##### Inverted indexes
 
-<small>Introduced in: v3.10.2</small>
+{{< introduced-in "v3.10.2" >}}
 
 [Inverted indexes](../../develop/http-api/indexes/inverted.md) support new
 caching options in the Enterprise Edition.
@@ -570,13 +570,13 @@ respective option.
 Views of the type `arangosearch` support new caching options in the
 Enterprise Edition.
 
-<small>Introduced in: v3.9.5, v3.10.2</small>
+{{< introduced-in "v3.9.5" "v3.10.2" >}}
 
 - A `cache` option for individual View links or fields (boolean, default: `false`).
 - A `cache` option in the definition of a `storedValues` View property
   (boolean, immutable, default: `false`).
 
-<small>Introduced in: v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.9.6" "v3.10.2" >}}
 
 - A `primarySortCache` View property (boolean, immutable, default: `false`).
 - A `primaryKeyCache` View property (boolean, immutable, default: `false`).
@@ -587,7 +587,7 @@ options, and you can change the `cache` View link/field property with the
 `PUT /_api/view/<view-name>/properties` and `PATCH /_api/view/<view-name>/properties`
 endpoints.
 
-<small>Introduced in: v3.10.3</small>
+{{< introduced-in "v3.10.3" >}}
 
 You may use a shorthand notations on `arangosearch` View creation or the
 `storedValues` option, like `["attr1", "attr2"]`, instead of using an array of
@@ -624,7 +624,7 @@ a new `totalShardsFromSystemCollections` property in the `shards` object of the
 
 #### Explain API
 
-<small>Introduced in: v3.10.4</small>
+{{< introduced-in "v3.10.4" >}}
 
 The `POST /_api/explain` endpoint for explaining AQL queries includes the
 following two new statistics in the `stats` attribute of the response now:
@@ -644,7 +644,7 @@ The following metric has been added in version 3.11:
 
 ---
 
-<small>Introduced in: v3.10.7, v3.11.1</small>
+{{< introduced-in "v3.10.7" "v3.11.1" >}}
 
 This new metric reports the number of RocksDB `.sst` files:
 
@@ -654,7 +654,7 @@ This new metric reports the number of RocksDB `.sst` files:
 
 ---
 
-<small>Introduced in: v3.10.7</small>
+{{< introduced-in "v3.10.7" >}}
 
 The metrics endpoints include the following new file descriptors metrics:
 
@@ -663,7 +663,7 @@ The metrics endpoints include the following new file descriptors metrics:
 
 ---
 
-<small>Introduced in: v3.8.9, v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.8.9" "v3.9.6" "v3.10.2" >}}
 
 The metrics endpoints include the following new traffic accounting metrics:
 
@@ -673,7 +673,7 @@ The metrics endpoints include the following new traffic accounting metrics:
 
 ---
 
-<small>Introduced in: v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.9.6" "v3.10.2" >}}
 
 The metrics endpoints include the following new edge cache (re-)filling metrics:
 
@@ -683,7 +683,7 @@ The metrics endpoints include the following new edge cache (re-)filling metrics:
 
 ---
 
-<small>Introduced in: v3.9.10, v3.10.5</small>
+{{< introduced-in "v3.9.10" "v3.10.5" >}}
 
 The following metrics for write-ahead log (WAL) file tracking have been added:
 
@@ -696,7 +696,7 @@ The following metrics for write-ahead log (WAL) file tracking have been added:
 
 ---
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 The following metric for the number of replication clients for a server has
 been added:
@@ -707,7 +707,7 @@ been added:
 
 ---
 
-<small>Introduced in: v3.9.11, v3.10.6</small>
+{{< introduced-in "v3.9.11" "v3.10.6" >}}
 
 The following metrics for diagnosing delays in cluster-internal network requests
 have been added:
@@ -721,7 +721,7 @@ have been added:
 
 ---
 
-<small>Introduced in: v3.10.7</small>
+{{< introduced-in "v3.10.7" >}}
 
 The following metric stores the peak value of the `rocksdb_cache_allocated` metric:
 
@@ -731,7 +731,7 @@ The following metric stores the peak value of the `rocksdb_cache_allocated` metr
 
 ---
 
-<small>Introduced in: v3.11.2</small>
+{{< introduced-in "v3.11.2" >}}
 
 The following metrics have been added about the LZ4 compression for values in
 the in-memory edge cache:
@@ -742,7 +742,7 @@ the in-memory edge cache:
 
 ---
 
-<small>Introduced in: v3.10.11, v3.11.4</small>
+{{< introduced-in "v3.10.11" "v3.11.4" >}}
 
 The following metrics have been added to improve the observability of in-memory
 cache subsystem:
@@ -754,7 +754,7 @@ cache subsystem:
 
 ---
 
-<small>Introduced in: v3.11.4</small>
+{{< introduced-in "v3.11.4" >}}
 
 The following metrics have been added to improve the observability of in-memory
 edge cache:
@@ -765,7 +765,7 @@ edge cache:
 
 ---
 
-<small>Introduced in: v3.11.5</small>
+{{< introduced-in "v3.11.5" >}}
 
 The following metrics have been added to monitor and detect temporary or
 permanent connectivity issues as well as how many scheduler threads are in the
@@ -777,7 +777,7 @@ detached state:
 
 #### Log level API
 
-<small>Introduced in: v3.10.2</small>
+{{< introduced-in "v3.10.2" >}}
 
 The `GET /_admin/log/level` and `PUT /_admin/log/level` endpoints support a new
 query parameter `serverId`, to forward log level get and set requests to a
@@ -787,7 +787,7 @@ authentication using usernames and passwords.
 
 #### Explain API
 
-<small>Introduced in: v3.10.4</small>
+{{< introduced-in "v3.10.4" >}}
 
 The `POST /_api/explain` endpoint for explaining AQL queries includes the
 following two new statistics in the `stats` attribute of the response now:
@@ -799,14 +799,14 @@ following two new statistics in the `stats` attribute of the response now:
 
 #### Optimizer rule descriptions
 
-<small>Introduced in: v3.10.9, v3.11.2</small>
+{{< introduced-in "v3.10.9" "v3.11.2" >}}
 
 The `GET /_api/query/rules` endpoint now includes a `description` attribute for
 every optimizer rule that briefly explains what it does.
 
 #### Adjustable Stream Transaction size
 
-<small>Introduced in: v3.11.14-4</small>
+{{< introduced-in "v3.11.14-4" >}}
 
 The previously fixed limit of 128 MiB for [Stream Transactions](../../develop/transactions/stream-transactions.md)
 can now be configured with the new `--transaction.streaming-max-transaction-size`
@@ -827,7 +827,7 @@ The endpoint is removed in ArangoDB v4.0.
 
 #### Pregel API
 
-<small>Deprecated in: v3.11.14-1</small>
+{{< deprecated-in "v3.11.14-1" >}}
 
 The `/_api/control_pregel/*` endpoints are unsupported in the 3.11 OEM LTS version
 (v3.11.14-1 and later) and removed in v3.12.0 as Pregel graph processing is no longer supported.
@@ -867,7 +867,7 @@ The error code associated with this warning is `1240`
 
 ---
 
-<small>Introduced in: v3.9.11, v3.10.7</small>
+{{< introduced-in "v3.9.11" "v3.10.7" >}}
 
 If you specify collections that don't exist in the options of AQL graph traversals
 (`vertexCollections`, `edgeCollections`), queries now fail. In previous versions,
@@ -900,7 +900,7 @@ removed in a future version.
 
 ### `@arangodb/request` certificate validation
 
-<small>Introduced in: v3.11.11</small>
+{{< introduced-in "v3.11.11" >}}
 
 The `@arangodb/request` module now supports two additional options for making
 HTTPS requests:

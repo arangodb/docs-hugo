@@ -285,7 +285,7 @@ which enable geo-spatial queries backed by View indexes:
 
 ### Stop words Analyzer
 
-<small>Introduced in: v3.8.1</small>
+{{< introduced-in "v3.8.1" >}}
 
 Added new Analyzer `"stopwords"` capable of removing specified tokens from the
 input. It can be used standalone or be combined with other Analyzers via a
@@ -728,7 +728,7 @@ For the description of a seamless upgrade path see
 
 ### Traffic accounting metrics
 
-<small>Introduced in: v3.8.9</small>
+{{< introduced-in "v3.8.9" >}}
 
 The following metrics for traffic accounting were added:
 
@@ -1025,7 +1025,7 @@ queries it executes.
 
 ### *arangorestore* option to enable revision trees
 
-<small>Introduced in: v3.8.7, v3.9.2</small>
+{{< introduced-in "v3.8.7" "v3.9.2" >}}
 
 A new `--enable-revision-trees` option has been added to _arangorestore_, which
 adds the `syncByRevision` and `usesRevisionsAsDocumentIds` attributes to the
@@ -1053,7 +1053,7 @@ Miscellaneous
 
 ### I/O heartbeat
 
-<small>Introduced in: v3.8.7, v3.9.2</small>
+{{< introduced-in "v3.8.7" "v3.9.2" >}}
 
 An I/O heartbeat has been added which checks that the underlying volume is
 writable with reasonable performance. The test is done every 15 seconds and can

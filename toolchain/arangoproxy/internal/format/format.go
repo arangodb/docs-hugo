@@ -216,7 +216,9 @@ var admonitionOpeningRE = regexp.MustCompile(`\{\{<\s*(?:` + strings.Join(admoni
 var shortcodeRE = regexp.MustCompile(`\{\{[<%].*?[>%]\}\}`)
 
 // EditDescriptions converts the admonitions of every description and summary
-// of an OpenAPI specification to Markdown, modifying the specification in place
+// of an OpenAPI specification to Markdown and adds the version remarks of the
+// x-introduced-in, x-deprecated-in, and x-removed-in extensions to the
+// descriptions, modifying the specification in place
 func (formatter OpenapiFormatter) EditDescriptions(node interface{}) {
 	switch typed := node.(type) {
 	case map[string]interface{}:
@@ -229,11 +231,49 @@ func (formatter OpenapiFormatter) EditDescriptions(node interface{}) {
 			}
 			formatter.EditDescriptions(value)
 		}
+		AddVersionRemarks(typed)
 	case []interface{}:
 		for _, value := range typed {
 			formatter.EditDescriptions(value)
 		}
 	}
+}
+
+// The OpenAPI extensions for version remarks of whole elements (operations,
+// parameters, responses, schemas) with their labels, in the order they are
+// rendered in. Each is a list of releases like "v3.12.16 (API v1.1-3)". The
+// Hugo render hook validates them and renders them for the HTML output via the
+// version-remark.html partial, which may look different.
+var versionRemarkExtensions = []struct{ key, label string }{
+	{"x-introduced-in", "Introduced in"},
+	{"x-deprecated-in", "Deprecated in"},
+	{"x-removed-in", "Removed in"},
+}
+
+// AddVersionRemarks prepends the version remarks of an OpenAPI element to its
+// description, like "<small>Introduced in: v3.12.16 (API v1.1-3)</small>", so
+// that they show in tools like Swagger UI. The extensions are kept for tools
+// that parse them. The element gets a description if it has none.
+func AddVersionRemarks(element map[string]interface{}) {
+	remarks := []string{}
+	for _, extension := range versionRemarkExtensions {
+		list, isList := element[extension.key].([]interface{})
+		if !isList || len(list) == 0 {
+			continue
+		}
+		releases := make([]string, 0, len(list))
+		for _, release := range list {
+			releases = append(releases, fmt.Sprint(release))
+		}
+		remarks = append(remarks, fmt.Sprintf("<small>%s: %s</small>", extension.label, strings.Join(releases, ", ")))
+	}
+	if len(remarks) == 0 {
+		return
+	}
+	if description, _ := element["description"].(string); description != "" {
+		remarks = append(remarks, description)
+	}
+	element["description"] = strings.Join(remarks, "\n\n")
 }
 
 // LeftoverShortcodes returns the Hugo shortcodes that remain in a specification

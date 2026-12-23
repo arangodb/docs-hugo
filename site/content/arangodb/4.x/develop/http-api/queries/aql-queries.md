@@ -533,9 +533,9 @@ paths:
                         Default: Controlled by the [`--query.cache-mode` startup option](../../../components/arangodb-server/options.md#--querycache-mode).
                       type: boolean
                     usePlanCache:
+                      x-introduced-in:
+                        - v3.12.4
                       description: |
-                        <small>Introduced in: v3.12.4</small>
-
                         Set this option to `true` to utilize a cached query plan or add the execution plan
                         of this query to the cache if it's not in the cache yet. Otherwise, the plan cache
                         is bypassed.
@@ -852,9 +852,9 @@ paths:
                               triggered by built-in AQL functions are not.
                             type: integer
                           searchParallelism:
+                            x-introduced-in:
+                              - v3.12.9
                             description: |
-                              <small>Introduced in: v3.12.9</small>
-
                               The number of threads used by ArangoSearch for this query.
                             type: integer
                           cursorsCreated:
@@ -1106,9 +1106,9 @@ paths:
                       and `profile` sub-attributes.
                     type: boolean
                   planCacheKey:
+                    x-introduced-in:
+                      - v3.12.4
                     description: |
-                      <small>Introduced in: v3.12.4</small>
-
                       The key of the plan cache entry. This attribute is only
                       present if a cached query execution plan has been used.
                     type: string
@@ -1665,9 +1665,9 @@ paths:
                               triggered by built-in AQL functions are not.
                             type: integer
                           searchParallelism:
+                            x-introduced-in:
+                              - v3.12.9
                             description: |
-                              <small>Introduced in: v3.12.9</small>
-
                               The number of threads used by ArangoSearch for this query.
                             type: integer
                           cursorsCreated:
@@ -1919,9 +1919,9 @@ paths:
                       and `profile` sub-attributes.
                     type: boolean
                   planCacheKey:
+                    x-introduced-in:
+                      - v3.12.4
                     description: |
-                      <small>Introduced in: v3.12.4</small>
-
                       The key of the plan cache entry. This attribute is only
                       present if a cached query execution plan has been used.
                     type: string
@@ -2219,9 +2219,9 @@ paths:
                               triggered by built-in AQL functions are not.
                             type: integer
                           searchParallelism:
+                            x-introduced-in:
+                              - v3.12.9
                             description: |
-                              <small>Introduced in: v3.12.9</small>
-
                               The number of threads used by ArangoSearch for this query.
                             type: integer
                           cursorsCreated:
@@ -2473,9 +2473,9 @@ paths:
                       and `profile` sub-attributes.
                     type: boolean
                   planCacheKey:
+                    x-introduced-in:
+                      - v3.12.4
                     description: |
-                      <small>Introduced in: v3.12.4</small>
-
                       The key of the plan cache entry. This attribute is only
                       present if a cached query execution plan has been used.
                     type: string
@@ -3143,9 +3143,9 @@ paths:
                         endpoint at runtime.
                       type: object
                     dataSources:
+                      x-introduced-in:
+                        - v3.12.2
                       description: |
-                        <small>Introduced in: v3.12.2</small>
-
                         The collections and Views involved in the query.
 
                         Only present if the
@@ -3191,15 +3191,15 @@ paths:
                         Whether the query uses a streaming cursor.
                       type: boolean
                     modificationQuery:
+                      x-introduced-in:
+                        - v3.12.2
                       description: |
-                        <small>Introduced in: v3.12.2</small>
-
                         Whether the query writes data (`true`) or only reads (`false`).
                       type: boolean
                     warnings:
+                      x-introduced-in:
+                        - v3.12.2
                       description: |
-                        <small>Introduced in: v3.12.2</small>
-
                         The number of query warnings that occurred.
 
                         Values other than `0` may not be observable because this information
@@ -3408,9 +3408,9 @@ paths:
                         endpoint at runtime.
                       type: object
                     dataSources:
+                      x-introduced-in:
+                        - v3.12.2
                       description: |
-                        <small>Introduced in: v3.12.2</small>
-
                         The collections and Views involved in the query.
 
                         Only present if the
@@ -3445,16 +3445,16 @@ paths:
                         Whether the query used a streaming cursor (`stream` query option).
                       type: boolean
                     modificationQuery:
+                      x-introduced-in:
+                        - v3.12.2
                       description: |
-                        <small>Introduced in: v3.12.2</small>
-
                         Whether the query created, updated, replaced, or deleted
                         any documents (`true`) or only read data (`false`).
                       type: boolean
                     warnings:
+                      x-introduced-in:
+                        - v3.12.2
                       description: |
-                        <small>Introduced in: v3.12.2</small>
-
                         The number of query warnings that occurred.
                       type: integer
                     exitCode:
@@ -3893,9 +3893,9 @@ paths:
                           items:
                             type: string
                     usePlanCache:
+                      x-introduced-in:
+                        - v3.12.4
                       description: |
-                        <small>Introduced in: v3.12.4</small>
-
                         Set this option to `true` to utilize a cached query plan or add the execution plan
                         of this query to the cache if it's not in the cache yet. Otherwise, the plan cache
                         is bypassed.

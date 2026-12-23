@@ -538,7 +538,7 @@ Also see [Faceted Search with ArangoSearch](faceted-search.md).
 
 {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-<small>Introduced in: v3.9.5, v3.10.2</small>
+{{< introduced-in "v3.9.5" "v3.10.2" >}}
 
 Normalization values are computed for fields which are processed with Analyzers
 that have the [`"norm"` feature](../analyzers.md#analyzer-features) enabled.
@@ -624,7 +624,7 @@ use normalization for a good scoring behavior.
 
 {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-<small>Introduced in: v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.9.6" "v3.10.2" >}}
 
 You can always cache the primary key columns in memory. This can improve the
 performance of queries that return many documents, making it faster to map

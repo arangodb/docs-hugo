@@ -739,7 +739,7 @@ The question mark operator can be used for nested search:
 
 ### Array destructuring
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 Array destructuring lets you assign array values to one or multiple variables
 with a single `LET` operation. You can also destructure nested arrays you loop
@@ -872,7 +872,7 @@ is a `null` value without raising an error or warning.
 
 ### Object destructuring
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 Object destructuring lets you assign object attributes to one or multiple
 variables with a single `LET` operation. You can also destructure objects as

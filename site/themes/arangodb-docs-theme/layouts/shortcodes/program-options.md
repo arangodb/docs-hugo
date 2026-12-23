@@ -49,11 +49,11 @@
 ### `--{{ $option.Name }}`
 
 {{ with $option.introducedIn }}
-<small>Introduced in: {{ delimit . ", " }}</small>
+{{ partial "version-remark.html" (dict "type" "introduced" "versions" . "context" (printf "--%s" $option.Name)) }}
 {{ end }}
 
 {{ with $option.deprecatedIn }}
-<small>Deprecated in: {{ delimit . ", " }}</small>
+{{ partial "version-remark.html" (dict "type" "deprecated" "versions" . "context" (printf "--%s" $option.Name)) }}
 {{ end }}
 
 {{- $badges := slice }}

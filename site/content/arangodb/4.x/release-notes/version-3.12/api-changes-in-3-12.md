@@ -10,7 +10,7 @@ description: >-
 
 ### API versioning
 
-<small>Introduced in: v3.12.15</small>
+{{< introduced-in "v3.12.15" >}}
 
 The HTTP API has a version of its own that is independent of the ArangoDB
 version. See [HTTP API versioning](../../develop/http-api/api-versioning.md)
@@ -152,7 +152,7 @@ both were set in the request.
 
 #### Validation of `smartGraphAttribute` in SmartGraphs
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 The attribute defined by the `smartGraphAttribute` graph property is not allowed to be
 changed in the documents of SmartGraph node collections. This is now strictly enforced.
@@ -200,7 +200,7 @@ The bind parameters necessary to run this query are:
 
 #### Limit to the number of databases in a deployment
 
-<small>Introduced in: v3.10.10, v3.11.2</small>
+{{< introduced-in "v3.10.10" "v3.11.2" >}}
 
 The new `--database.max-databases` startup option can cap the number of databases
 and creating databases using the `POST /_api/database` endpoint can thus now fail
@@ -258,7 +258,7 @@ The unused error `ERROR_OUT_OF_MEMORY_MMAP` with the number `12` has been remove
 
 #### `mmap` log topic removed
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 The `mmap` log topic for logging information related to memory mapping has been
 unused since v3.12.0 and has now been removed. The `/_admin/log/level` endpoints
@@ -267,7 +267,7 @@ for this topic are ignored.
 
 #### Permission checks for Stream Transactions in cluster
 
-<small>Introduced in: v3.12.10-1</small>
+{{< introduced-in "v3.12.10-1" >}}
 
 Operations that you execute as part of a
 [Stream Transaction](../../develop/http-api/transactions/stream-transactions.md)
@@ -299,7 +299,7 @@ Stream Transactions as well as AQL queries are unaffected, too.
 
 #### Access token lifetime
 
-<small>Introduced in: v3.12.10-1</small>
+{{< introduced-in "v3.12.10-1" >}}
 
 When requesting a personal access token via the
 [`POST /_api/token/{user}` endpoint](../../develop/http-api/authentication.md#access-tokens),
@@ -310,7 +310,7 @@ startup option. The default is `604800` (1 week).
 
 #### Refactored authorization system
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 The authorization system has been refactored to support
 [Role-Based Access Control (RBAC)](whats-new-in-3-12.md#external-service-for-rbac).
@@ -379,7 +379,7 @@ onward, it fails with an HTTP `403 Forbidden` error as described above.
 
 #### Validation of vector index factory strings
 
-<small>Introduced in: v3.12.12</small>
+{{< introduced-in "v3.12.12" >}}
 
 The optional `factory` string of
 [vector indexes](../../indexes-and-search/indexing/working-with-indexes/vector-indexes.md#vector-index-properties)
@@ -407,7 +407,7 @@ set it explicitly in this case. Alternatively, use the `{}` placeholder as in
 
 #### Sessions of deactivated user accounts
 
-<small>Introduced in: v3.12.12</small>
+{{< introduced-in "v3.12.12" >}}
 
 If you deactivate a user account by setting `active` to `false` using the
 [User Management API](../../develop/http-api/users.md), the
@@ -418,7 +418,7 @@ authenticate with such a token fail with an HTTP `401 Unauthorized` error.
 
 #### Listing the accessible databases without database access
 
-<small>Introduced in: v3.12.12</small>
+{{< introduced-in "v3.12.12" >}}
 
 The [`GET /_db/{database-name}/_api/database/user` endpoint](../../develop/http-api/databases.md#list-the-accessible-databases)
 no longer requires access to the database you specify in the URL. Any
@@ -439,7 +439,7 @@ This endpoint has never required access to the database you specify in the URL.
 
 #### Per-user scoping of the query tracking API
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 Listing and killing AQL queries is now limited to the queries of the user account
 you authenticate with. Previously, any user account with at least `ro` access
@@ -469,7 +469,7 @@ still requires a superuser JWT in the `_system` database.
 
 #### Permission checks for the query tracking properties
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 Changing the query tracking properties of a database via the
 [`PUT /_api/query/properties` endpoint](../../develop/http-api/queries/aql-queries.md#update-the-aql-query-tracking-configuration)
@@ -491,7 +491,7 @@ the request fails with an HTTP `403 Forbidden` error.
 
 #### Permission checks for reading index definitions
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 Reading index definitions via the
 [`GET /_api/index` endpoint](../../develop/http-api/indexes/_index.md#list-all-indexes-of-a-collection)
@@ -508,7 +508,7 @@ fails with an HTTP `403 Forbidden` error.
 
 #### Maximum lifetime of replication batches
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The `ttl` of replication batches that you set when you
 [create a batch](../../develop/http-api/replication/replication-dump.md#create-a-new-dump-batch)
@@ -519,7 +519,7 @@ files from being released.
 
 #### Escaped label values in metrics
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The [Metrics API](../../develop/http-api/monitoring/metrics.md) now escapes
 backslashes, double quotes, and line feeds in label values as `\\`, `\"`, and
@@ -541,7 +541,7 @@ invalid metrics output.
 
 #### Storage engine statistics API
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 The [`GET /_api/engine/stats` endpoint](../../develop/http-api/administration.md#get-the-storage-engine-statistics)
 previously returned hard-to-read strings under `columnFamilies.*.dbstats`:
@@ -628,7 +628,7 @@ and [Monitoring per collection/database/user](../version-3.12/whats-new-in-3-12.
 
 #### Reset log levels
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 A new `DELETE /_admin/log/level` endpoint has been added that lets you reset the
 log level settings to the values they had at server startup. This is useful for
@@ -641,7 +641,7 @@ for details.
 
 #### Query plan cache API
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 Two endpoints have been added to let you list the entries and clear the cache
 for AQL execution plans. Query plan caching works on a per-database basis.
@@ -654,7 +654,7 @@ for details.
 
 #### API call recording
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 A new `/_admin/server/api-calls` endpoint has been added to let you retrieve a
 list of the most recent requests with a timestamp and the endpoint. This feature
@@ -665,7 +665,7 @@ for details.
 
 #### AQL query recording
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 A new `/_admin/server/aql-queries` endpoint has been added to let you retrieve a
 list of the most recent AQL queries with a timestamp and information about the
@@ -676,7 +676,7 @@ for details.
 
 #### Access tokens
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 New endpoints have been added to let you manage access tokens.
 
@@ -692,7 +692,7 @@ for related API changes.
 
 #### Deployment ID
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 Licenses are now bound to specific deployments. Each deployment has a unique
 identifier that you can retrieve via a new
@@ -701,7 +701,7 @@ in the HTTP API.
 
 #### Get public options configuration
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 A new [`/_admin/options-public` endpoint](../../develop/http-api/administration.md#get-the-public-startup-option-configuration)
 has been added for retrieving a small, curated subset of the configured server
@@ -709,7 +709,7 @@ startup options that are safe to expose to any authenticated user.
 
 #### Crash dump management
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 New endpoints for viewing and managing crash dumps have been added to the HTTP API:
 
@@ -723,7 +723,7 @@ for details.
 
 #### Activities API (experimental)
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 A new activities API has been added as an observability feature.
 See the [HTTP interface for server activities](../../develop/http-api/monitoring/activities.md)
@@ -731,7 +731,7 @@ for details.
 
 #### Activities of all servers (experimental)
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 A new `GET /_arango/experimental/_admin/activities/all` endpoint has been added.
 You can call it on a Coordinator to get the activities of every server of a
@@ -743,7 +743,7 @@ for details.
 
 #### ArangoSearch statistics API (experimental)
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 A new ArangoSearch statistics API has been added as an observability feature
 for inspecting the index segments of `arangosearch` Views and inverted indexes.
@@ -755,7 +755,7 @@ with the write load.
 
 ---
 
-<small>Introduced in: v3.12.12</small>
+{{< introduced-in "v3.12.12" >}}
 
 The endpoint reports the statistics of **all** ArangoSearch data stores of the
 database. The statistics are now returned in an `indexes` array, with the number
@@ -784,7 +784,7 @@ for details.
 
 ##### Changed consolidation defaults for `arangosearch` Views
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The default values for consolidating `arangosearch` Views have been changed.
 By consolidating less often and with more data, less file descriptors are used.
@@ -798,7 +798,7 @@ By consolidating less often and with more data, less file descriptors are used.
 
 ##### Added and removed consolidation options for `arangosearch` Views
 
-<small>Introduced in: v3.12.7</small>
+{{< introduced-in "v3.12.7" >}}
 
 The following options for consolidating `arangosearch` Views have been removed
 and are now ignored when specified in a request:
@@ -864,7 +864,7 @@ Two new statistics are included in the response when you execute an AQL query:
 
 ##### `searchParallelism` statistic
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 The cursor API now returns an additional statistic under `extra.stats`:
 
@@ -873,7 +873,7 @@ The cursor API now returns an additional statistic under `extra.stats`:
 
 #### Query API
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 The endpoints for the lists of currently running queries and slow queries
 (`/_api/query/current` and `/_api/query/slow`) now include the following
@@ -884,7 +884,7 @@ attributes:
 
 #### Query plan cache attributes
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 The following endpoints related to AQL queries support a new `usePlanCache`
 query option in the `options` object:
@@ -938,7 +938,7 @@ for details.
 
 ##### Progress indication on the index generation
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 The `GET /_api/index` endpoint may now include a `progress` attribute for the
 elements in the `indexes` array. For every index that is currently being created,
@@ -953,7 +953,7 @@ curl "http://localhost:8529/_api/index?collection=myCollection&withHidden=true"
 
 ##### Vector indexes
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 A new `vector` index type has been added.
 See [HTTP interface for vector indexes](../../develop/http-api/indexes/vector.md)
@@ -961,7 +961,7 @@ for details.
 
 ---
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 Vector indexes now have two new attributes in success responses:
 - `trainingState` (string): Possible values:
@@ -989,7 +989,7 @@ index is `"ready"` and `errorMessage` for the reason if it's not.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 A new option to let you configure how many vectors per centroid to include in
 the random sample used for training the index has been added. You can set
@@ -1000,7 +1000,7 @@ is used instead.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The `nLists` attribute of the `params` object is optional now and it accepts an
 object with a scaling specification in addition to a number. The scaling
@@ -1032,7 +1032,7 @@ placeholder.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The `GET /_api/index?collection=<collection-name>&withHidden=true` endpoint now
 reports per-shard details for vector indexes in a `shards` attribute. The keys
@@ -1051,7 +1051,7 @@ least-progressed state across all shards.
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 Creating a vector index with `inBackground` set to `false` blocks until the
 index training has finished. If the training fails permanently, for example,
@@ -1085,7 +1085,7 @@ for details.
 
 ##### Changed consolidation defaults for inverted indexes
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The default values for consolidating inverted indexes have been changed.
 By consolidating less often and with more data, less file descriptors are used.
@@ -1099,7 +1099,7 @@ By consolidating less often and with more data, less file descriptors are used.
 
 ##### Added and removed consolidation options for inverted indexes
 
-<small>Introduced in: v3.12.7</small>
+{{< introduced-in "v3.12.7" >}}
 
 The following options for consolidating inverted indexes have been removed
 and are now ignored when specified in a request:
@@ -1118,7 +1118,7 @@ The following new options have been added:
 
 #### Optimizer rule descriptions
 
-<small>Introduced in: v3.10.9, v3.11.2</small>
+{{< introduced-in "v3.10.9" "v3.11.2" >}}
 
 The `GET /_api/query/rules` endpoint now includes a `description` attribute for
 every optimizer rule that briefly explains what it does.
@@ -1162,7 +1162,7 @@ The following new metrics for improved memory observability have been added:
 
 ---
 
-<small>Introduced in: v3.11.2</small>
+{{< introduced-in "v3.11.2" >}}
 
 The following metrics have been added about the LZ4 compression for values in
 the in-memory edge cache:
@@ -1173,7 +1173,7 @@ the in-memory edge cache:
 
 ---
 
-<small>Introduced in: v3.10.11, v3.11.4</small>
+{{< introduced-in "v3.10.11" "v3.11.4" >}}
 
 The following metrics have been added to improve the observability of in-memory
 cache subsystem:
@@ -1185,7 +1185,7 @@ cache subsystem:
 
 ---
 
-<small>Introduced in: v3.11.4</small>
+{{< introduced-in "v3.11.4" >}}
 
 The following metrics have been added to improve the observability of in-memory
 edge cache:
@@ -1196,7 +1196,7 @@ edge cache:
 
 ---
 
-<small>Introduced in: v3.11.5</small>
+{{< introduced-in "v3.11.5" >}}
 
 The following metrics have been added to monitor and detect temporary or
 permanent connectivity issues as well as how many scheduler threads are in the
@@ -1208,7 +1208,7 @@ detached state:
 
 ---
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 The following metrics have been introduced to track per-shard requests on
 DB-Servers:
@@ -1220,7 +1220,7 @@ DB-Servers:
 
 ---
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 The following metrics have been added for observability:
 
@@ -1233,7 +1233,7 @@ The following metrics have been added for observability:
 
 ---
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 The following metric about partially committed or aborted transactions on
 DB-Servers in a cluster has been added:
@@ -1242,7 +1242,7 @@ DB-Servers in a cluster has been added:
 
 ---
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 A metric has been added for the time spent on API call recording:
 
@@ -1250,7 +1250,7 @@ A metric has been added for the time spent on API call recording:
 
 ---
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 A metric has been added for the time spent on AQL query recording, along with
 multiple RocksDB metrics:
@@ -1264,7 +1264,7 @@ multiple RocksDB metrics:
 
 ---
 
-<small>Introduced in: v3.12.7</small>
+{{< introduced-in "v3.12.7" >}}
 
 The following new metrics have been added to track the global number of databases,
 collections, and shards, as well as the CGroup version and effective CPU cores
@@ -1279,7 +1279,7 @@ and physical memory:
 
 ---
 
-<small>Introduced in: v3.12.8</small>
+{{< introduced-in "v3.12.8" >}}
 
 The following new metrics have been introduced to provide visibility into
 shard distribution and replication health across your cluster:
@@ -1298,7 +1298,7 @@ activities feature:
 
 ---
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 The following new metrics have been added for better visibility of the current
 state of the vector indexes:
@@ -1310,7 +1310,7 @@ state of the vector indexes:
 
 ---
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The following new metric has been added for tracking how often particular
 HTTP status codes are used in server responses:
@@ -1319,7 +1319,7 @@ HTTP status codes are used in server responses:
 
 ---
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 The following new metrics have been added for monitoring how long requests to
 the Role-Based Access Control (RBAC) service take and what the health of the
@@ -1330,7 +1330,7 @@ cluster servers is:
 
 #### Stream Transactions API
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 A `skipFastLockRound` option has been added to the `POST /_api/transaction/begin`
 endpoint that lets you disable the fast lock round for Stream Transactions.
@@ -1341,7 +1341,7 @@ for details.
 
 #### Log API
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 The `GET /_admin/log/level` and `PUT /_admin/log/level` endpoints have been
 extended with a `withAppenders` query option to let you query and set log level
@@ -1397,7 +1397,7 @@ but not add new outputs at runtime.
 
 #### Authentication with access tokens
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 The newly added access tokens can be used for either creating JWT session tokens
 or directly authenticate with an access token instead of a password.
@@ -1428,7 +1428,7 @@ Note that it is recommended to use access tokens for creating
 
 #### Custom expiry time for session tokens
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The `POST /_open/auth` endpoint accepts a new optional `expiryTime` attribute
 in the request body to request a session token with a lifetime (in seconds)
@@ -1445,7 +1445,7 @@ for details.
 
 ##### Threads of an activity
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The activity objects returned by the
 `GET /_arango/experimental/_admin/activities` endpoint have a new `threads`
@@ -1456,7 +1456,7 @@ maintenance activities.
 
 ##### ArangoSearch consolidation activities
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 The `GET /_arango/experimental/_admin/activities` endpoint now also reports the
 background consolidation of `arangosearch` View and inverted index data.
@@ -1498,7 +1498,7 @@ graph processing is no longer supported. The `arangodb_pregel_*` metrics and the
 
 #### Batch request API
 
-<small>Removed in: v3.12.3</small>
+{{< removed-in "v3.12.3" >}}
 
 The `/_api/batch` endpoints that let you send multiple operations in a single
 HTTP request was deprecated in v3.8.0 and has now been removed.
@@ -1509,7 +1509,7 @@ that can insert, update, replace, or remove arrays of documents.
 
 #### Obsolete replication APIs
 
-<small>Removed in: v3.12.10</small>
+{{< removed-in "v3.12.10" >}}
 
 The following endpoints related to replication functionality that is no longer
 used have been removed:
@@ -1583,7 +1583,7 @@ The `db._createTransaction()` method for starting Stream Transactions is unaffec
 
 ### `@arangodb/request` certificate validation
 
-<small>Introduced in: v3.11.11, v3.12.2</small>
+{{< introduced-in "v3.11.11" "v3.12.2" >}}
 
 The `@arangodb/request` module now supports two additional options for making
 HTTPS requests:
@@ -1596,7 +1596,7 @@ HTTPS requests:
 
 ### Stream Transactions API
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 A `skipFastLockRound` option has been added to the `db._createTransaction()`
 method that lets you disable the fast lock round for Stream Transactions.
@@ -1607,7 +1607,7 @@ for details.
 
 ### Query plan cache module
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 The new `@arangodb/aql/plan-cache` module lets you list the entries (`.toArray()`)
 and clear (`.clear()`) the AQL execution plan cache in the JavaScript API.
@@ -1617,7 +1617,7 @@ for details.
 
 ### Stricter JavaScript security defaults
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 Up to v3.12.8, the default access for server-side JavaScript code like Foxx,
 user-defined AQL functions (UDFs), and JavaScript Transactions was to **allow**
@@ -1648,7 +1648,7 @@ Up to v3.12.9, file access is exclusively controlled by
 
 ### JavaScript files denylist
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 A `--javascript.files-denylist` startup option has been added to complement the
 existing `--javascript.files-allowlist`. It lets you forbid access to specific

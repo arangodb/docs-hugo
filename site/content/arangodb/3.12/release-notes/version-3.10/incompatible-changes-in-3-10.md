@@ -129,7 +129,7 @@ See [Legacy Polygons](../../indexes-and-search/indexing/working-with-indexes/geo
 
 ---
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 Analyzers of the `geojson` type have a new `legacy` property.
 The default is `false`.
@@ -162,7 +162,7 @@ This maximum recursion depth is hard-coded in _arangod_ and all client tools.
 
 ## Validation of `smartGraphAttribute` in SmartGraphs
 
-<small>Introduced in: v3.10.13</small>
+{{< introduced-in "v3.10.13" >}}
 
 The attribute defined by the `smartGraphAttribute` graph property is not allowed to be
 changed in the documents of SmartGraph vertex collections. This is now strictly enforced.
@@ -171,7 +171,7 @@ for details and instructions on how to repair affected attributes.
 
 ## Validation of traversal collection restrictions
 
-<small>Introduced in: v3.9.11, v3.10.7</small>
+{{< introduced-in "v3.9.11" "v3.10.7" >}}
 
 In AQL graph traversals, you can restrict the vertex and edge collections in the
 traversal options like so:
@@ -202,7 +202,7 @@ HTTP status `400 Bad Request`).
 
 ## Exit code adjustments
 
-<small>Introduced in: v3.10.13</small>
+{{< introduced-in "v3.10.13" >}}
 
 For some fatal errors like a required database upgrade or a failed version check,
 _arangod_ set the generic exit code of `1`. It now returns a different, more
@@ -333,7 +333,7 @@ The `/_api/gharial` endpoints for named graphs have changed:
 
 ### Encoding of revision IDs
 
-<small>Introduced in: v3.8.8, v3.9.4, v3.10.1</small>
+{{< introduced-in "v3.8.8" "v3.9.4" "v3.10.1" >}}
 
 - `GET /_api/collection/<collection-name>/revision`: The revision ID was
   previously returned as numeric value, and now it is returned as

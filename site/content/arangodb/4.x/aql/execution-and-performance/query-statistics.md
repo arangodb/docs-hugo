@@ -58,7 +58,7 @@ The meaning of the statistics attributes is as follows:
   triggered by built-in AQL functions are not.
 - **searchParallelism** (integer):
 
-  <small>Introduced in: v3.12.9</small>
+  {{< introduced-in "v3.12.9" >}}
 
   The number of threads used by ArangoSearch for this query.
 - **cursorsCreated** (integer):

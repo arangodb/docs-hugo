@@ -219,7 +219,7 @@ Starting with version 3.10, `maxProjections` can be used in
 
 ### `useCache`
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 You can disable in-memory caches that you may have enabled for persistent indexes
 on a case-by-case basis. This is useful for queries that access indexes with

@@ -6,7 +6,7 @@ description: >-
   You can configure collections to generate document attributes when documents
   are created or modified, using an AQL expression
 ---
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 If you want to add default values to new documents, maintain auxiliary
 attributes for search queries, or similar, you can set these attributes manually

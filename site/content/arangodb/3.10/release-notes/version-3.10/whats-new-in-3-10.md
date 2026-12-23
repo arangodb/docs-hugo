@@ -309,7 +309,7 @@ enumeration node, if using just scoring for a sort operation.
 
 [`arangosearch` Views](../../indexes-and-search/arangosearch/arangosearch-views-reference.md) support new caching options.
 
-<small>Introduced in: v3.9.5, v3.10.2</small>
+{{< introduced-in "v3.9.5" "v3.10.2" >}}
 
 - You can enable the new `cache` option for individual View links or fields
   to always cache field normalization values in memory. This can improve the
@@ -325,7 +325,7 @@ enumeration node, if using just scoring for a sort operation.
 
 ---
 
-<small>Introduced in: v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.9.6" "v3.10.2" >}}
 
 - You can enable the new `primarySortCache` View property to always cache the
   primary sort columns in memory. This can improve the performance of queries
@@ -340,7 +340,7 @@ enumeration node, if using just scoring for a sort operation.
 [Inverted indexes](../../develop/http-api/indexes/inverted.md) also support similar new caching
 options.
 
-<small>Introduced in: v3.10.2</small>
+{{< introduced-in "v3.10.2" >}}
 
 - A new `cache` option for inverted indexes as the default or for specific
   `fields` to always cache field normalization values and Geo Analyzer auxiliary
@@ -394,7 +394,7 @@ links/indexes are going to fail with error "collection/view is out of sync"
 
 ### Disable user-defined AQL functions
 
-<small>Introduced in: v3.10.4</small>
+{{< introduced-in "v3.10.4" >}}
 
 The new `--javascript.user-defined-functions` startup option lets you disable
 user-defined AQL functions so that no user-defined JavaScript code of
@@ -491,7 +491,7 @@ See [Analyzers](../../indexes-and-search/analyzers.md#nearest_neighbors) for det
 
 ### `geo_s2` Analyzer (Enterprise Edition)
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 This new Analyzer lets you index GeoJSON data with inverted indexes or Views
 similar to the existing `geojson` Analyzer, but it internally uses a format for
@@ -706,7 +706,7 @@ Query Statistics:
 
 ### Number of cluster requests in profiling output
 
-<small>Introduced in: v3.9.5, v3.10.2</small>
+{{< introduced-in "v3.9.5" "v3.10.2" >}}
 
 The query profiling output in the web interface and _arangosh_ now shows the
 number of HTTP requests for queries that you run against cluster deployments in
@@ -875,7 +875,7 @@ AQL functions changed in 3.10:
 
 ### Edge cache refilling (experimental)
 
-<small>Introduced in: v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.9.6" "v3.10.2" >}}
 
 A new feature to automatically refill the in-memory edge cache is available.
 When edges are added, modified, or removed, these changes are tracked and a
@@ -929,7 +929,7 @@ Also see:
 
 ### Extended query explain statistics
 
-<small>Introduced in: v3.10.4</small>
+{{< introduced-in "v3.10.4" >}}
 
 The query explain result now includes the peak memory usage and execution time.
 This helps finding queries that use a lot of memory or take long to build the
@@ -1191,7 +1191,7 @@ The following new options are available to control the
 
 ### AQL query logging
 
-<small>Introduced in: v3.9.5, v3.10.2</small>
+{{< introduced-in "v3.9.5" "v3.10.2" >}}
 
 There are three new startup options to configure how AQL queries are logged:
 
@@ -1204,13 +1204,13 @@ There are three new startup options to configure how AQL queries are logged:
 
 ### ArangoSearch column cache limit
 
-<small>Introduced in: v3.9.5, v3.10.2</small>
+{{< introduced-in "v3.9.5" "v3.10.2" >}}
 
 The new `--arangosearch.columns-cache-limit` startup option lets you control how
 much memory (in bytes) the [ArangoSearch column cache](#arangosearch-column-cache-enterprise-edition)
 is allowed to use.
 
-<small>Introduced in: v3.10.6</small>
+{{< introduced-in "v3.10.6" >}}
 
 You can reduce the memory usage of the column cache in cluster deployments by
 only using the cache for leader shards with the new
@@ -1219,7 +1219,7 @@ It is disabled by default, which means followers also maintain a column cache.
 
 ### Cluster supervision options
 
-<small>Introduced in: v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.9.6" "v3.10.2" >}}
 
 The following new options allow you to delay supervision actions for a
 configurable amount of time. This is desirable in case DB-Servers are restarted
@@ -1233,7 +1233,7 @@ without causing any data imbalance:
 - `--agency.supervision-delay-failed-follower`:
   The delay in supervision, before a FailedFollower job is executed (in seconds).
 
-<small>Introduced in: v3.9.7, v3.10.2</small>
+{{< introduced-in "v3.9.7" "v3.10.2" >}}
 
 A `--agency.supervision-failed-leader-adds-follower` startup option has been
 added with a default of `true` (behavior as before). If you set this option to
@@ -1245,7 +1245,7 @@ failed, an `AddFollower` job is created anyway eventually, as governed by the
 
 ### Edge cache refill options
 
-<small>Introduced in: v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.9.6" "v3.10.2" >}}
 
 - `--rocksdb.auto-refill-index-caches-on-modify`: Whether to automatically
   (re-)fill in-memory edge cache entries on insert/update/replace operations
@@ -1260,7 +1260,7 @@ failed, an `AddFollower` job is created anyway eventually, as governed by the
 
 ---
 
-<small>Introduced in: v3.9.10, v3.10.5</small>
+{{< introduced-in "v3.9.10" "v3.10.5" >}}
 
 - `--rocksdb.auto-refill-index-caches-on-followers`: Control whether automatic
   refilling of in-memory caches should happen on followers or only leaders.
@@ -1268,7 +1268,7 @@ failed, an `AddFollower` job is created anyway eventually, as governed by the
 
 ### RocksDB Bloom filter option
 
-<small>Introduced in: v3.10.3</small>
+{{< introduced-in "v3.10.3" >}}
 
 A new `--rocksdb.bloom-filter-bits-per-key` startup option has been added to
 configure the number of bits to use per key in a Bloom filter.
@@ -1278,7 +1278,7 @@ hard-coded value.
 
 ### Option to disable Foxx
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 A `--foxx.enable` startup option has been added to let you configure whether
 access to user-defined Foxx services is possible for the instance. It defaults
@@ -1297,7 +1297,7 @@ Also see [Server security options](../../operations/security/security-options.md
 
 ### RocksDB auto-flushing
 
-<small>Introduced in: v3.9.10, v3.10.5</small>
+{{< introduced-in "v3.9.10" "v3.10.5" >}}
 
 A new feature for automatically flushing RocksDB Write-Ahead Log (WAL) files and
 in-memory column family data has been added.
@@ -1320,7 +1320,7 @@ You can configure the feature via the following new startup options:
 
 ### Configurable whitespace in metrics
 
-<small>Introduced in: v3.10.6</small>
+{{< introduced-in "v3.10.6" >}}
 
 The output format of the metrics API slightly changed in v3.10.0. It no longer
 had a space between the label and the value for metrics with labels. Example:
@@ -1340,7 +1340,7 @@ arangodb_agency_cache_callback_number{role="SINGLE"} 0
 
 ### Configurable interval when counting open file descriptors
 
-<small>Introduced in: v3.10.7</small>
+{{< introduced-in "v3.10.7" >}}
 
 The `--server.count-descriptors-interval` startup option can be used to specify
 the update interval in milliseconds when counting the number of open file
@@ -1353,7 +1353,7 @@ reports a value of `0`.
 
 ### Configurable limit of collections per query
 
-<small>Introduced in: v3.10.7</small>
+{{< introduced-in "v3.10.7" >}}
 
 The `--query.max-collections-per-query` startup option allows you to adjust the
 previously fixed limit for the maximum number of collections/shards per AQL query.
@@ -1362,7 +1362,7 @@ collections/shards in older versions.
 
 ### Custom arguments to rclone
 
-<small>Introduced in: v3.9.11, v3.10.7</small>
+{{< introduced-in "v3.9.11" "v3.10.7" >}}
 
 The `--rclone.argument` startup option can be used to prepend custom arguments
 to rclone. For example, you can enable debug logging to a separate file on
@@ -1374,7 +1374,7 @@ arangod --rclone.argument "--log-level=DEBUG" --rclone.argument "--log-file=rclo
 
 ### Limit the number of databases in a deployment
 
-<small>Introduced in: v3.10.10</small>
+{{< introduced-in "v3.10.10" >}}
 
 The `--database.max-databases` startup option allows you to limit the
 number of databases that can exist in parallel in a deployment. You can use this
@@ -1387,7 +1387,7 @@ unlimited, so an arbitrary amount of databases can be created.
 
 ### Configurable maximum for queued log entries
 
-<small>Introduced in: v3.10.12</small>
+{{< introduced-in "v3.10.12" >}}
 
 The new `--log.max-queued-entries` startup option lets you configure how many
 log entries are queued in a background thread.
@@ -1401,7 +1401,7 @@ full, log entries are written synchronously until the queue has space again.
 
 ### Monitoring per collection/database/user
 
-<small>Introduced in: v3.10.13</small>
+{{< introduced-in "v3.10.13" >}}
 
 The following metrics have been introduced to track per-shard requests on
 DB-Servers:
@@ -1490,7 +1490,7 @@ The caching subsystem now provides the following 3 additional metrics:
 
 ### Observability of in-memory cache subsystem
 
-<small>Introduced in: v3.10.11</small>
+{{< introduced-in "v3.10.11" >}}
 
 The following metrics have been added to improve the observability of in-memory
 cache subsystem:
@@ -1533,7 +1533,7 @@ larger write operations, has now been fully removed.
 
 ### Traffic accounting metrics
 
-<small>Introduced in: v3.8.9, v3.9.6, v3.10.2</small>
+{{< introduced-in "v3.8.9" "v3.9.6" "v3.10.2" >}}
 
 The following metrics for traffic accounting have been added:
 
@@ -1545,7 +1545,7 @@ The following metrics for traffic accounting have been added:
 
 ### Configurable `CACHE_OBLIVIOUS` option for jemalloc
 
-<small>Introduced in: v3.9.7, v3.10.3</small>
+{{< introduced-in "v3.9.7" "v3.10.3" >}}
 
 The jemalloc memory allocator supports an option to toggle cache-oblivious large
 allocation alignment. It is enabled by default up to v3.10.3, but disabled from
@@ -1561,7 +1561,7 @@ for details.
 
 ### WAL file tracking metrics
 
-<small>Introduced in: v3.9.10, v3.10.5</small>
+{{< introduced-in "v3.9.10" "v3.10.5" >}}
 
 The following metrics for write-ahead log (WAL) file tracking have been added:
 
@@ -1574,7 +1574,7 @@ The following metrics for write-ahead log (WAL) file tracking have been added:
 
 ### Number of replication clients metric
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 The following metric for the number of replication clients for a server has
 been added:
@@ -1585,7 +1585,7 @@ been added:
 
 ### Reduced memory usage of in-memory edge indexes
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 The memory usage of in-memory edge index caches is reduced if most of the edges 
 in an index refer to a single or mostly the same collection.
@@ -1612,7 +1612,7 @@ in-memory only and are not persisted on disk.
 
 ### Sending delay metrics for internal requests
 
-<small>Introduced in: v3.9.11, v3.10.6</small>
+{{< introduced-in "v3.9.11" "v3.10.6" >}}
 
 The following metrics for diagnosing delays in cluster-internal network requests
 have been added:
@@ -1626,7 +1626,7 @@ have been added:
 
 ### Peak memory metric for in-memory caches 
 
-<small>Introduced in: v3.10.7</small>
+{{< introduced-in "v3.10.7" >}}
 
 This new metric stores the peak value of the `rocksdb_cache_allocated` metric:
 
@@ -1636,7 +1636,7 @@ This new metric stores the peak value of the `rocksdb_cache_allocated` metric:
 
 ### Number of SST files metric
 
-<small>Introduced in: v3.10.7</small>
+{{< introduced-in "v3.10.7" >}}
 
 This new metric reports the number of RocksDB `.sst` files:
 
@@ -1646,7 +1646,7 @@ This new metric reports the number of RocksDB `.sst` files:
 
 ### File descriptor limit metric
 
-<small>Introduced in: v3.10.7</small>
+{{< introduced-in "v3.10.7" >}}
 
 The following system metrics have been added:
 
@@ -1657,7 +1657,7 @@ The following system metrics have been added:
 
 ### Memory usage of connection and request statistics
 
-<small>Introduced in: v3.10.12</small>
+{{< introduced-in "v3.10.12" >}}
 
 The following metrics have been added:
 
@@ -1676,7 +1676,7 @@ allocated for connection and request statistics.
 
 ### More instant Hot Backups
 
-<small>Introduced in: v3.10.10</small>
+{{< introduced-in "v3.10.10" >}}
 
 Cluster deployments no longer wait for all in-progress transactions to get
 committed when a user requests a Hot Backup. The waiting could cause deadlocks
@@ -1685,7 +1685,7 @@ created immediately and commits have to wait until the backup process is done.
 
 ### Detached scheduler threads
 
-<small>Introduced in: v3.10.13</small>
+{{< introduced-in "v3.10.13" >}}
 
 A scheduler thread now has the capability to detach itself from the scheduler
 if it observes the need to perform a potentially long running task, like waiting
@@ -1774,7 +1774,7 @@ through command line options, and examples.
 
 #### Improved dump performance (experimental)
 
-<small>Introduced in: v3.10.8</small>
+{{< introduced-in "v3.10.8" >}}
 
 _arangodump_ has experimental extended parallelization capabilities
 to work not only at the collection level, but also at the shard level.
