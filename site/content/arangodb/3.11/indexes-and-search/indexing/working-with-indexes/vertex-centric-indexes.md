@@ -51,14 +51,12 @@ and is created like any other index of this type. However, in the list
 of fields used to create the index over, you need to use either `_from` or `_to`
 as the first field.
 
-For example, if you want to create a vertex-centric index on the `type` attribute
-that supports traversing in the `OUTBOUND` direction, you would create the index
-in the following way:
-
 ```js
 ---
 name: ensureVertexCentricIndex
-description: ''
+description: |
+  Create a vertex-centric index over the `_from` and `type` attributes to
+  support traversals in the `OUTBOUND` direction that filter by `type`:
 ---
 ~db._createEdgeCollection("edgeCollection");
 db.edgeCollection.ensureIndex({ type: "persistent", fields: [ "_from", "type" ] });

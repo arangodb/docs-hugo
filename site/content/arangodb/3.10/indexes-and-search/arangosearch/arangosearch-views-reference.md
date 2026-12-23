@@ -25,12 +25,12 @@ introduction to Views and how to search them.
 
 ## Create `arangosearch` Views using the JavaScript API
 
-The following example shows how you can create an `arangosearch` View in _arangosh_:
-
 ```js
 ---
 name: viewArangoSearchCreate
-description: ''
+description: |
+  Create an `arangosearch` View called `products` that indexes the `title`
+  attribute of the `books` collection with the `text_en` Analyzer:
 ---
 var coll = db._create("books");
 db._createView("products", "arangosearch", { links: { books: { fields: { title: { analyzers: ["text_en"] } } } } });

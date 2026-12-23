@@ -211,36 +211,36 @@ array:
 In case that the index was successfully created, an object with the index
 details, including the index-identifier, is returned.
 
-Create a geo index for an array attribute:
-
 ```js
 ---
 name: geoIndexCreateForArrayAttribute1
-description: ''
+description: |
+  Create a geo index over the `loc` attribute that stores coordinate pairs as
+  arrays:
 ---
 ~db._create("geo");
 db.geo.ensureIndex({ type: "geo", fields: [ "loc" ] });
 ~db._drop("geo");
 ```
 
-Create a geo index for an array attribute:
-
 ```js
 ---
 name: geoIndexCreateForArrayAttribute2
-description: ''
+description: |
+  Create a geo index over the separate `location.latitude` and
+  `location.longitude` attributes:
 ---
 ~db._create("geo2");
 db.geo2.ensureIndex({ type: "geo", fields: [ "location.latitude", "location.longitude" ] });
 ~db._drop("geo2");
 ```
 
-Use a geo index with the AQL `SORT` operation:
-
 ```js
 ---
 name: geoIndexSortOptimization
-description: ''
+description: |
+  Use a geo index with the AQL `SORT` operation to get the five documents
+  closest to a point:
 ---
 ~db._create("geoSort");
 var idx = db.geoSort.ensureIndex({ type: "geo", fields: [ "latitude", "longitude" ] });
@@ -255,12 +255,12 @@ db._query(query).toArray();
 ~db._drop("geoSort");
 ```
 
-Use a geo index with the AQL `FILTER` operation:
-
 ```js
 ---
 name: geoIndexFilterOptimization
-description: ''
+description: |
+  Use a geo index with the AQL `FILTER` operation to get the documents within
+  2000 meters of a point:
 ---
 ~db._create("geoFilter");
 var idx = db.geoFilter.ensureIndex({ type: "geo", fields: [ "latitude", "longitude" ] });

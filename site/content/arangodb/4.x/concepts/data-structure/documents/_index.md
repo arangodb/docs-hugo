@@ -279,10 +279,13 @@ in the **Queries** section.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_create_documents
-description: ''
+description: |
+  Create a single document, then multiple documents at once in the collection
+  called `coll`:
 ---
 ~db._create("coll");
 var coll = db._collection("coll");
@@ -481,10 +484,13 @@ in the **Queries** section.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_get_documents
-description: ''
+description: |
+  Get a single document by its key, then multiple documents at once from the
+  collection called `coll`:
 ---
 ~db._create("coll");
 var coll = db._collection("coll");
@@ -640,10 +646,13 @@ in the **Queries** section.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_update_documents
-description: ''
+description: |
+  Add a `logo` attribute to a document and return the new version, then add a
+  `val` attribute to multiple documents at once:
 ---
 ~db._create("coll");
 var coll = db._collection("coll");
@@ -824,10 +833,13 @@ in the **Queries** section.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_replace_documents
-description: ''
+description: |
+  Replace the content of a document with a `logo` attribute and return the new
+  version, then replace multiple documents at once:
 ---
 ~db._create("coll");
 var coll = db._collection("coll");
@@ -1009,10 +1021,13 @@ in the **Queries** section.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_delete_documents
-description: ''
+description: |
+  Remove a single document by its key, then multiple documents at once from the
+  collection called `coll`:
 ---
 ~db._create("coll");
 var coll = db._collection("coll");

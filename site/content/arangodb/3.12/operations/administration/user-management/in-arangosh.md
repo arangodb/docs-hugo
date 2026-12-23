@@ -142,12 +142,11 @@ specified name.
 to grant the access rights for one or more databases using
 [grantDatabase](#grant-database).
 
-*Examples*
-
 ```js
 ---
 name: USER_02_saveUser
-description: ''
+description: |
+  Create a user called `my-user`:
 ---
 ~addIgnoreUser("my-user");
 require('@arangodb/users').save('my-user', 'my-secret-password');
@@ -210,12 +209,11 @@ database.
 
 **Note**: this function will not work from within the web interface
 
-*Examples*
-
 ```js
 ---
 name: USER_03_replaceUser
-description: ''
+description: |
+  Replace the user called `my-user`, setting a different password:
 ---
 require("@arangodb/users").replace("my-user", "my-changed-password");
 ```
@@ -238,12 +236,11 @@ This method will fail if either the user name or the passwords are not specified
 or given in a wrong format, or if the specified user cannot be found in the
 database.
 
-*Examples*
-
 ```js
 ---
 name: USER_04_updateUser
-description: ''
+description: |
+  Change the password of the user called `my-user`:
 ---
 require("@arangodb/users").update("my-user", "my-secret-password");
 ```
@@ -259,12 +256,11 @@ is valid.
 Each call to this function is penalized by the server sleeping a random
 amount of time.
 
-*Examples*
-
 ```js
 ---
 name: USER_05_isValidUser
-description: ''
+description: |
+  Check whether the password is valid for the user called `my-user`:
 ---
 require("@arangodb/users").isValid("my-user", "my-secret-password");
 ```
@@ -280,12 +276,11 @@ the database.
 
 This method will fail if the user cannot be found in the database.
 
-*Examples*
-
 ```js
 ---
 name: USER_07_removeUser
-description: ''
+description: |
+  Remove the user called `my-user`:
 ---
 require("@arangodb/users").remove("my-user");
 ~assert(!require("@arangodb/users").exists("my-user"));
@@ -302,12 +297,11 @@ The user name must be specified in *user*.
 
 This method will fail if the user cannot be found in the database.
 
-*Examples*
-
 ```js
 ---
 name: USER_04_documentUser
-description: ''
+description: |
+  Get the user called `my-user`:
 ---
 require("@arangodb/users").document("my-user");
 ```
@@ -318,12 +312,11 @@ require("@arangodb/users").document("my-user");
 
 Fetches all existing ArangoDB users from the database.
 
-*Examples*
-
 ```js
 ---
 name: USER_06_AllUsers
-description: ''
+description: |
+  Get all users:
 ---
 require("@arangodb/users").all();
 ```
@@ -338,12 +331,11 @@ All user authentication data is loaded by the server once on startup only and is
 cached after that. When users get added or deleted, a cache flush is done
 automatically, and this can be performed by a call to this method.
 
-*Examples*
-
 ```js
 ---
 name: USER_03_reloadUser
-description: ''
+description: |
+  Reload the user authentication data:
 ---
 require("@arangodb/users").reload();
 ```
@@ -359,12 +351,12 @@ the collection name.
 
 This method will fail if the user cannot be found in the database.
 
-*Examples*
-
 ```js
 ---
 name: USER_05_permission
-description: ''
+description: |
+  Get the access levels of the user called `my-user` to the `testdb` database
+  and its `_graphs` collection:
 ---
 ~require("@arangodb/users").grantDatabase("my-user", "testdb");
 const users = require("@arangodb/users");

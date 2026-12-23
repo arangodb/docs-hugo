@@ -329,12 +329,13 @@ instance, or adjusted at runtime via an API call. Examples:
 To list the configuration options of a running `arangod` instance, you can
 connect with an [ArangoShell](../../components/tools/arangodb-shell/_index.md) and invoke a
 [Transaction](../../develop/transactions/_index.md) by calling `db._executeTransaction()`
-and providing a JavaScript function to retrieve the server options:
+and providing a JavaScript function to retrieve the server options.
 
 ```js
 ---
 name: listCurrentConfigOpts
-description: ''
+description: |
+  Get the configuration options of the server:
 ---
 db._executeTransaction({ collections: {}, action: function() {return require("internal").options(); } })
 ```

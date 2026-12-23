@@ -66,12 +66,14 @@ VelocyStream | Unix             | `vst+unix`
 ## Using *arangosh*
 
 To change the current database after the connection has been made, you
-can use the `db._useDatabase()` command in _arangosh_:
+can use the `db._useDatabase()` command in _arangosh_.
 
 ```js
 ---
 name: shellUseDB
-description: ''
+description: |
+  Create a database called `myapp`, switch to it and back to the `_system`
+  database, and then drop it:
 ---
 db._createDatabase("myapp");
 db._useDatabase("myapp");

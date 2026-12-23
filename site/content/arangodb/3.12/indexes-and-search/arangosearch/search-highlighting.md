@@ -60,12 +60,14 @@ A collection called `food` with the following documents:
 If you want to use an `arangosearch` View,
 create a `text` Analyzer in _arangosh_ to tokenize text, like the built-in
 `text_en` Analyzer, but additionally set the `offset` feature, enabling
-search highlighting:
+search highlighting.
 
 ```js
 ---
 name: analyzerTextOffset
-description: ''
+description: |
+  Create a `text` Analyzer called `text_en_offset` with the `offset` feature
+  enabled:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.save("text_en_offset", "text", { locale: "en", stopwords: [] }, ["frequency", "position", "offset"]);
@@ -138,10 +140,13 @@ to dynamically get the respective value.
 {{< tabs "view-definition">}}
 
 {{< tab "`search-alias` View" >}}
+
 ```js
 ---
 name: searchHighlighting_2
-description: ''
+description: |
+  Search the `description.en` attribute using a `search-alias` View and get the
+  matching parts of the text with their offsets:
 ---
 var coll = db._create("food");
 var docs = db.food.save([
@@ -173,10 +178,13 @@ db._query(`FOR doc IN food_view
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
+
 ```js
 ---
 name: searchHighlighting_1
-description: ''
+description: |
+  Search the `description.en` attribute using an `arangosearch` View and get the
+  matching parts of the text with their offsets:
 ---
 var coll = db._create("food");
 var docs = db.food.save([

@@ -675,8 +675,11 @@ search expressions are equivalent:
 ```aql
 PHRASE(doc.text, "lorem ipsum", "text_en")
 PHRASE(doc.text, "lorem", 0, "ipsum", "text_en")
-PHRASE(doc.text, "ipsum", -1, "lorem", "text_en")
+PHRASE(doc.text, "ipsum", -2, "lorem", "text_en")
 ```
+
+Do not use a `skipTokens` value of `-1`. The second token then replaces the first
+one, and the search only looks for the second token.
 
 #### Example: Using `PHRASE()` with an array of tokens
 

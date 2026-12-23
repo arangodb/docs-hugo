@@ -86,12 +86,11 @@ For more details, see:
 
 ### Create a View
 
-Create a View with default properties:
-
 ```js
 ---
 name: viewUsage_01
-description: ''
+description: |
+  Create a View with default properties:
 ---
 ~db._create("colA");
 ~db._create("colB");
@@ -103,12 +102,11 @@ view = db._createView("myView", "arangosearch", {});
 
 ### Get a View
 
-Get the View called `myView` by its name:
-
 ```js
 ---
 name: viewUsage_02
-description: ''
+description: |
+  Get the View called `myView` by its name:
 ---
 view = db._view("myView");
 ```
@@ -118,7 +116,8 @@ view = db._view("myView");
 ```js
 ---
 name: viewUsage_03
-description: ''
+description: |
+  Get the properties of the View called `myView`:
 ---
 view.properties();
 ```
@@ -128,39 +127,37 @@ view.properties();
 ```js
 ---
 name: viewUsage_04
-description: ''
+description: |
+  Set the `cleanupIntervalStep` property of the View called `myView`:
 ---
 view.properties({cleanupIntervalStep: 12});
 ```
 
 ### Add and remove links from a View
 
-Link a collection to a View:
-
 ```js
 ---
 name: viewUsage_05
-description: ''
+description: |
+  Link the `colA` collection to the View:
 ---
 view.properties({links: {colA: {includeAllFields: true}}});
 ```
 
-Add another link to the View:
-
 ```js
 ---
 name: viewUsage_06
-description: ''
+description: |
+  Add a link for the `colB` collection to the View:
 ---
 view.properties({links: {colB: {fields: {text: {}}}}});
 ```
 
-Remove the first link again:
-
 ```js
 ---
 name: viewUsage_07
-description: ''
+description: |
+  Remove the link for the `colA` collection again:
 ---
 view.properties({links: {colA: null}});
 ```
@@ -170,7 +167,8 @@ view.properties({links: {colA: null}});
 ```js
 ---
 name: viewUsage_08
-description: ''
+description: |
+  Drop the View called `myView`:
 ---
 ~removeIgnoreCollection("colA");
 ~removeIgnoreCollection("colB");
