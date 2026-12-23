@@ -8,11 +8,14 @@
   Markdown either way are shared by both formats (shortcodes/<name>.md), or
   have a template per format (<name>.html.md and <name>.markdown.md). Code
   blocks are not rendered, so the output of examples is added from the saved
-  responses, and links are resolved to the Markdown copies.
+  responses, openapi blocks are published as separate OpenAPI files, and
+  links are resolved to the Markdown copies.
 */ -}}
 {{- $md := .RenderShortcodes | string -}}
 {{- $md = partial "llms/cleanup.txt" $md -}}
 {{- $md = partial "llms/examples.txt" (dict "page" . "markdown" $md) -}}
+{{- $hasOpenAPI := strings.Contains $md "```openapi" -}}
+{{- $md = partial "llms/openapi.txt" (dict "page" . "markdown" $md) -}}
 {{- $md = partial "llms/links.txt" (dict "page" . "markdown" $md) -}}
 
 {{- $parts := slice (printf "# %s" (partial "llms/plain.txt" .Title)) -}}
@@ -23,10 +26,10 @@
 {{- /* The endpoint paths in openapi blocks leave out the API version prefix
        on purpose, as a description can apply to several API versions. Point
        this out for versions that document API versioning. */ -}}
-{{- if and (strings.HasPrefix .File.Path "arangodb/") (strings.Contains $md "```openapi") -}}
+{{- if and (strings.HasPrefix .File.Path "arangodb/") $hasOpenAPI -}}
   {{- $version := index (split .File.Path "/") 1 -}}
   {{- with site.GetPage (printf "/arangodb/%s/develop/http-api/api-versioning" $version) -}}
-    {{- $parts = $parts | append (printf "> The endpoint paths in the `openapi` blocks leave out the API version prefix `/_arango/{api-version}`. See [%s](%s) for how to select an API version." .Title (partial "llms/md-url.txt" .)) -}}
+    {{- $parts = $parts | append (printf "> The endpoints are described in separate OpenAPI files. Their paths leave out the API version prefix `/_arango/{api-version}`, the `servers` of the files include it. See [%s](%s) for how to select an API version." .Title (partial "llms/md-url.txt" .)) -}}
   {{- end -}}
 {{- end -}}
 {{- with partial "llms/reference-index.txt" . }}{{ $parts = $parts | append . }}{{ end -}}

@@ -1,62 +1,12 @@
 {{- $page := .Page }}
-{{- $pageVersion := .Page.Store.Get "versionShort" }}
-{{- if and (not $pageVersion) (strings.HasPrefix .Page.RelPermalink "/arangodb/") }}
-  {{- $pageVersion = (partialCached "version-short.html" .Page.RelPermalink .Page.RelPermalink) }}
-{{- end }}
 {{- $title := .Page.Store.Get "currentHeadline" }}
 {{- $endpoint := printf "%s/openapi" site.Params.arangoproxyUrl }}
-{{- $service := "arangodb" }}
-{{- $apiVersions := slice }}
-{{- $body := "" }}
-
-{{- $matches := findRESubmatch `(?ms)^---\r?\n(.*?)^---\r?\n(.*)$` .Inner 2 }}
-{{- if $matches }}
-  {{- $frontmatter := index (index $matches 0) 1 | transform.Unmarshal }}
-  {{- $body = index (index $matches 0) 2 }}
-  {{- $service = $frontmatter.service | default $service }}
-  {{- $apiVersions = $frontmatter.apiVersions }}
-  {{- if eq $service "arangodb" }}
-    {{- if or (not $apiVersions) (not (reflect.IsSlice $apiVersions)) (eq (len $apiVersions) 0) }}
-      {{- errorf "OpenAPI front matter: service is %s but apiVersions is missing, not an array, or empty (got %T: %v)" $service $apiVersions $apiVersions }}
-    {{- end }}
-  {{- end }}
-{{- else }}
-  {{- $body = .Inner }}
-  {{- /* $service defaults to "arangodb", apiVersions to the allowedAPIVersions
-    of the ArangoDB version in versions.yaml except for experimental */}}
-  {{- if eq $service "arangodb" }}
-    {{- $versionData := where (index hugo.Data.versions "/arangodb/") "name" $pageVersion }}
-    {{- if $versionData }}
-      {{- $apiVersions = complement (slice "experimental") (index $versionData 0).allowedAPIVersions }}
-    {{- end }}
-    {{- if not $apiVersions }}
-      {{- errorf "OpenAPI front matter: No default apiVersions for ArangoDB page version %q, set allowedAPIVersions for this version in versions.yaml" $pageVersion }}
-    {{- end }}
-  {{- end }}
-{{- end }}
-
-{{- $linkMap := dict }}
-{{- range $match := findRESubmatch `\[([^\]]+)\]\((.*?)\)` $body }}
-  {{- $url := index $match 2 }}
-  {{- $isRemote := ne (urls.Parse $url).Scheme "" }}
-  {{- if not $isRemote }}
-    {{- /* RelRef leaves fragment-only refs untouched, so resolve them against the current page */}}
-    {{- $absPath := "" }}
-    {{- if strings.HasPrefix $url "#" }}
-      {{- $absPath = printf "%s%s" $page.RelPermalink $url }}
-    {{- else }}
-      {{- $absPath = urls.RelRef $page $url }}
-    {{- end }}
-    {{- $absPathUnaliased := replaceRE "^/arangodb/(?:stable|devel)/" (printf "/arangodb/%s/" $pageVersion) $absPath 1 }}
-    {{- $absUrl := printf "https://docs.arango.ai%s" $absPathUnaliased }}
-    {{- $newLink := printf "[%s](%s)" (index $match 1) $absUrl }}
-    {{- $linkMap = merge $linkMap (dict (index $match 0) $newLink) }}
-  {{- end }}
-{{- end }}
-{{- $innerAbsLinks := $body }}
-{{- range $old, $new := $linkMap }}
-  {{- $innerAbsLinks = replace $innerAbsLinks $old $new }}
-{{- end }}
+{{- $block := partial "openapi/block.html" (dict "page" .Page "inner" .Inner) }}
+{{- $service := $block.service }}
+{{- $apiVersions := $block.apiVersions }}
+{{- $pageVersion := $block.pageVersion }}
+{{- $body := $block.body }}
+{{- $innerAbsLinks := $block.bodyAbsLinks }}
 
 {{- /* The aliased version trees (e.g. /arangodb/stable/ for 3.12) are the same files mounted
        twice, so they would submit every spec a second time under the same Page-Version. Submit
