@@ -19,12 +19,14 @@ how to use bind parameters, counting, statistics and cursors.
 You can execute queries with the `_query()` method of the `db` object. 
 This runs the specified query in the context of the currently
 selected database and returns the query results in a cursor.
-You can print the results of the cursor using its `toArray()` method:
+You can print the results of the cursor using its `toArray()` method.
 
 ```js
 ---
 name: 01_workWithAQL_all
-description: ''
+description: |
+  Create a collection with a document, then run a query that returns the
+  document key:
 ---
 ~addIgnoreCollection("mycollection")
 var coll = db._create("mycollection")
@@ -37,12 +39,13 @@ db._query('FOR my IN mycollection RETURN my._key').toArray()
 `db._query(<queryString>, <bindVars>) → cursor`
 
 To pass bind parameters into a query, you can specify a second argument when
-calling the `_query()` method:
+calling the `_query()` method.
 
 ```js
 ---
 name: 02_workWithAQL_bindValues
-description: ''
+description: |
+  Pass the collection name and a document key as bind parameters:
 ---
 db._query('FOR c IN @@collection FILTER c._key == @key RETURN c._key', {
   '@collection': 'mycollection', 
@@ -57,23 +60,21 @@ db._query('FOR c IN @@collection FILTER c._key == @key RETURN c._key', {
 It is also possible to use ES6 template strings for generating AQL queries. There is
 a template string generator function named `aql`. 
 
-The following example demonstrates what the template string function generates:
-
 ```js
 ---
 name: 02_workWithAQL_aqlTemplateString
-description: ''
+description: |
+  Show what the template string function generates:
 ---
 var key = 'testKey';
 aql`FOR c IN mycollection FILTER c._key == ${key} RETURN c._key`
 ```
 
-The next example directly uses the generated result to execute a query:
-
 ```js
 ---
 name: 02_workWithAQL_aqlQuery
-description: ''
+description: |
+  Use the generated result directly to execute a query:
 ---
 var key = 'testKey';
 db._query(
@@ -82,12 +83,13 @@ db._query(
 ```
 
 Arbitrary JavaScript expressions can be used in queries that are generated with the
-`aql` template string generator. Collection objects are handled automatically:
+`aql` template string generator. Collection objects are handled automatically.
 
 ```js
 ---
 name: 02_workWithAQL_aqlCollectionQuery
-description: ''
+description: |
+  Use a collection object in a query:
 ---
 var key = 'testKey';
 db._query(aql`FOR doc IN ${ db.mycollection } RETURN doc`).toArray();
@@ -129,12 +131,13 @@ than passing raw query strings to `db._query()` directly.
 
 `cursor.getExtra() → queryInfo`
 
-It is always possible to retrieve statistics for a query with the `getExtra()` method:
+It is always possible to retrieve statistics for a query with the `getExtra()` method.
 
 ```js
 ---
 name: 03_workWithAQL_getExtra
-description: ''
+description: |
+  Get the statistics of a query that inserts 100 documents:
 ---
 db._query(`
   FOR i IN 1..100
@@ -187,7 +190,9 @@ You can also count the number of results on the client side, for example, using
 ```js
 ---
 name: 02_workWithAQL_count
-description: ''
+description: |
+  Get the number of results calculated on the server side, then count the
+  results on the client side:
 ---
 var cursor = db._query(
   'FOR i IN 1..42 RETURN i',
@@ -208,7 +213,8 @@ default value is used. A `batchSize` value of `0` is disallowed.
 ```js
 ---
 name: 02_workWithAQL_batchSize
-description: ''
+description: |
+  Retrieve three results with a batch size of `2`:
 ---
 db._query(
   'FOR i IN 1..3 RETURN i',
@@ -231,7 +237,8 @@ value is used (default: 30 seconds).
 ```js
 ---
 name: 02_workWithAQL_ttl
-description: ''
+description: |
+  Retrieve 20 results in batches with a time-to-live of five seconds:
 ---
 db._query(
   'FOR i IN 1..20 RETURN i',
@@ -283,7 +290,8 @@ effectively a memory limit per query per shard.
 ```js
 ---
 name: 02_workWithAQL_memoryLimit
-description: ''
+description: |
+  Set a limit of 100,000 bytes, which the query exceeds:
 ---
 db._query(
   'FOR i IN 1..100000 SORT i RETURN i',
@@ -337,7 +345,9 @@ for the query. If you set it to `true`, the query cache is checked a cached resu
 ```js
 ---
 name: 02_workWithAQL_cache
-description: ''
+description: |
+  Set the query cache mode to `demand`, then add a query result to the cache,
+  retrieve it from the cache, and bypass the cache:
 ---
 var resultCache = require("@arangodb/aql/cache");
 resultCache.properties({ mode: "demand" });
@@ -591,22 +601,22 @@ When the maximal time is reached, the query is stopped.
 The `_query()` method is a shorthand for creating an `ArangoStatement` object,
 executing it and iterating over the resulting cursor. If more control over the
 result set iteration is needed, it is recommended to first create an
-`ArangoStatement` object as follows:
+`ArangoStatement` object.
 
 ```js
 ---
 name: 04_workWithAQL_statements1
-description: ''
+description: |
+  Create a statement for a query:
 ---
 stmt = db._createStatement( { "query": "FOR i IN [ 1, 2 ] RETURN i * 2" } );
 ```
 
-To execute the query, use the `execute()` method of the _statement_ object:
-
 ```js
 ---
 name: 05_workWithAQL_statements2
-description: ''
+description: |
+  Execute the query using the `execute()` method of the _statement_ object:
 ---
 ~var stmt = db._createStatement( { "query": "FOR i IN [ 1, 2 ] RETURN i * 2" } );
 cursor = stmt.execute();
@@ -693,7 +703,8 @@ set without iterating over it yourself.
 ```js
 ---
 name: 05_workWithAQL_statements3
-description: ''
+description: |
+  Get all results of the cursor at once:
 ---
 ~var stmt = db._createStatement( { "query": "FOR i IN [ 1, 2 ] RETURN i * 2" } );
 ~var cursor = stmt.execute();
@@ -701,12 +712,13 @@ cursor.toArray();
 ```
 
 Cursors can also be used to iterate over the result set document-by-document.
-To do so, use the `hasNext()` and `next()` methods of the cursor:
+To do so, use the `hasNext()` and `next()` methods of the cursor.
 
 ```js
 ---
 name: 05_workWithAQL_statements4
-description: ''
+description: |
+  Print the results one by one:
 ---
 ~var stmt = db._createStatement( { "query": "FOR i IN [ 1, 2 ] RETURN i * 2" } );
 ~var c = stmt.execute();
@@ -725,12 +737,13 @@ backwards iteration or random access to elements in a cursor.
 ### ArangoStatement parameters binding
 
 To execute an AQL query using bind parameters, you need to create a statement first
-and then bind the parameters to it before execution:
+and then bind the parameters to it before execution.
 
 ```js
 ---
 name: 05_workWithAQL_statements5
-description: ''
+description: |
+  Bind the values of two parameters and execute the query:
 ---
 var stmt = db._createStatement( { "query": "FOR i IN [ @one, @two ] RETURN i * 2" } );
 stmt.bind("one", 1);
@@ -738,12 +751,13 @@ stmt.bind("two", 2);
 cursor = stmt.execute();
 ```
 
-The cursor results can then be dumped or iterated over as usual, e.g.:
+The cursor results can then be dumped or iterated over as usual.
 
 ```js
 ---
 name: 05_workWithAQL_statements6
-description: ''
+description: |
+  Get all results of the cursor at once:
 ---
 ~var stmt = db._createStatement( { "query": "FOR i IN [ @one, @two ] RETURN i * 2" } );
 ~stmt.bind("one", 1);
@@ -752,12 +766,11 @@ description: ''
 cursor.toArray();
 ```
 
-or
-
 ```js
 ---
 name: 05_workWithAQL_statements7
-description: ''
+description: |
+  Iterate over the results of the cursor:
 ---
 ~var stmt = db._createStatement( { "query": "FOR i IN [ @one, @two ] RETURN i * 2" } );
 ~stmt.bind("one", 1);
@@ -769,12 +782,13 @@ while (cursor.hasNext()) {
 ```
 
 Please note that bind parameters can also be passed into the `_createStatement()`
-method directly, making it a bit more convenient:
+method directly, making it a bit more convenient.
 
 ```js
 ---
 name: 05_workWithAQL_statements8
-description: ''
+description: |
+  Create a statement and pass the bind parameters directly:
 ---
 stmt = db._createStatement({ 
   "query": "FOR i IN [ @one, @two ] RETURN i * 2", 
@@ -789,25 +803,25 @@ stmt = db._createStatement({
 
 Cursors also optionally provide the total number of results. By default, they do not. 
 To make the server return the total number of results, you may set the `count` attribute to 
-`true` when creating a statement:
+`true` when creating a statement.
 
 ```js
 ---
 name: 05_workWithAQL_statements9
-description: ''
+description: |
+  Create a statement with the `count` attribute enabled:
 ---
 stmt = db._createStatement( {
   "query": "FOR i IN [ 1, 2, 3, 4 ] RETURN i",
   "count": true } );
 ```
 
-After executing this query, you can use the `count` method of the cursor to get the 
-number of total results from the result set:
-
 ```js
 ---
 name: 05_workWithAQL_statements10
-description: ''
+description: |
+  Execute the query and get the total number of results using the `count()`
+  method of the cursor:
 ---
 ~var stmt = db._createStatement( { "query": "FOR i IN [ 1, 2, 3, 4 ] RETURN i", "count": true } );
 var cursor = stmt.execute();
@@ -836,25 +850,25 @@ a client.
 Cursors can also optionally provide statistics of the internal execution phases. By default, they do not. 
 To get to know how long parsing, optimization, instantiation and execution took,
 make the server return that by setting the `profile` attribute to
-`true` when creating a statement:
+`true` when creating a statement.
 
 ```js
 ---
 name: 06_workWithAQL_statements11
-description: ''
+description: |
+  Create a statement with the `profile` option enabled:
 ---
 stmt = db._createStatement({
   query: "FOR i IN [ 1, 2, 3, 4 ] RETURN i",
   options: {"profile": true}});
 ```
 
-After executing this query, you can use the `getExtra()` method of the cursor to get the 
-produced statistics:
-
 ```js
 ---
 name: 06_workWithAQL_statements12
-description: ''
+description: |
+  Execute the query and get the produced statistics using the `getExtra()`
+  method of the cursor:
 ---
 ~var stmt = db._createStatement( { "query": "FOR i IN [ 1, 2, 3, 4 ] RETURN i", options: {"profile": true}} );
 var cursor = stmt.execute();
@@ -869,7 +883,8 @@ query syntactically, without actually executing it.
 ```js
 ---
 name: 06_workWithAQL_statements13
-description: ''
+description: |
+  Parse a query without executing it:
 ---
 db._parse( "FOR i IN [ 1, 2 ] RETURN i" );
 ```

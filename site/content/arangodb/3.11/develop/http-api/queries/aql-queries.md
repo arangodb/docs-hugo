@@ -3582,7 +3582,7 @@ paths:
             If the query is valid, the server will respond with *HTTP 200* and
             return the optimal execution plan in the `plan` attribute of the response.
             If option `allPlans` was set in the request, an array of plans will be returned
-            in the `allPlans` attribute instead.
+            in the `plans` attribute instead.
         '400':
           description: |
             The request is malformed or the query contains a parse error.
@@ -3661,7 +3661,7 @@ body = {
     maxNumberOfPlans : 2,
     allPlans : true,
     optimizer : {
-      rules: [ "-all", "+use-index-for-sort", "+use-index-range" ]
+      rules: [ "-all", "+use-index-for-sort", "+use-indexes" ]
     }
   }
 };

@@ -187,12 +187,13 @@ For more details about this array operator, see
 #### Array spread syntax
 
 You can insert the elements of another array into an array literal using the
-[spread syntax](../operators.md#array-spread-syntax) `...`:
+[spread syntax](../operators.md#array-spread-syntax) `...`.
 
 ```aql
 ---
 name: aqlArraySpread_1
-description: ''
+description: |
+  Insert the elements of an array between other elements:
 ---
 LET nums = [2, 3]
 RETURN [1, ...nums, 4]
@@ -345,12 +346,13 @@ For more details about these object operators, see
 #### Object spread syntax
 
 You can copy the attributes of another object into an object literal using the
-[spread syntax](../operators.md#object-spread-syntax) `...`:
+[spread syntax](../operators.md#object-spread-syntax) `...`.
 
 ```aql
 ---
 name: aqlObjectSpread_1
-description: ''
+description: |
+  Copy the attributes of an object and overwrite one of them:
 ---
 LET defaults = { color: "red", size: "M" }
 RETURN { ...defaults, size: "L" }

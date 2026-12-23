@@ -272,7 +272,9 @@ thus 2020-01-31T**23**:00:00Z is 2020-02-01 midnight in Germany and
 ```aql
 ---
 name: aqlDateGroupingLocalTime_1
-description: ''
+description: |
+  Group activities by day in the `Europe/Berlin` timezone, and calculate the
+  total hours and the revenue of each day:
 bindVars: 
   {
     "activities": [

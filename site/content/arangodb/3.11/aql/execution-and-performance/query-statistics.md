@@ -7,12 +7,13 @@ description: >-
   the execution
 ---
 Execution statistics can be retrieved by calling `getExtra()` on the cursor.
-The statistics are returned in the return value's `stats` attribute:
+The statistics are returned in the return value's `stats` attribute.
 
 ```js
 ---
 name: 06_workWithAQL_statementsExtra
-description: ''
+description: |
+  Get the execution statistics of two queries that insert documents:
 ---
 db._query(`
   FOR i IN 1..@count

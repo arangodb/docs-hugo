@@ -30,12 +30,13 @@ The `explain` method of `ArangoStatement` as shown in the next chapters creates 
 You can work on the output programmatically, or use this handsome tool that we created
 to generate a more human readable representation.
 
-You may use it like this: (we disable syntax highlighting here)
-
 ```js
 ---
 name: AQLEXP_01_axplainer
-description: ''
+description: |
+  Explain a query that filters and sorts by an indexed attribute. The
+  `{ colors: false }` option disables the syntax highlighting and is typically
+  not needed:
 ---
 ~addIgnoreCollection("test")
 ~db._drop("test");
@@ -48,13 +49,12 @@ explain("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value", {colors
 
 ### Execution plans in detail
 
-Let's have a look at the raw json output of the same execution plan
-using the `explain` method of `ArangoStatement`:
-
 ```js
 ---
 name: AQLEXP_01_explainCreate
-description: ''
+description: |
+  Get the raw JSON output of the same execution plan using the `explain()`
+  method of `ArangoStatement`:
 ---
 var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
 stmt.explain();
@@ -70,12 +70,13 @@ In general, an execution plan can be considered to be a pipeline of processing s
 Each processing step is carried out by a so-called *execution node*
 
 The `nodes` attribute of the `explain` result contains these *execution nodes* in
-the *execution plan*. The output is still very verbose, so here's a shorted form of it:
+the *execution plan*.
 
 ```js
 ---
 name: AQLEXP_02_explainOverview
-description: ''
+description: |
+  Get a shortened form of the output with only the types of the execution nodes:
 ---
 ~var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
 stmt.explain().plan.nodes.map(function (node) { return node.type; });
@@ -119,13 +120,13 @@ picked in the `IndexNode`. As the index values are iterated over in sorted order
 anyway, the extra `SortNode` would have been redundant and was removed.
 
 Additionally, the optimizer has done more work to generate an execution plan that
-avoids as much expensive operations as possible. Here is the list of optimizer rules
-that were applied to the plan:
+avoids as much expensive operations as possible.
 
 ```js
 ---
 name: AQLEXP_03_explainRules
-description: ''
+description: |
+  Get the list of optimizer rules that were applied to the plan:
 ---
 ~var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
 stmt.explain().plan.rules;
@@ -161,12 +162,13 @@ Also see the full list of [optimizer rules](#optimizer-rules) below.
 #### Collections used in a query
 
 The list of collections used in a plan (and query) is contained in the `collections`
-attribute of a plan:
+attribute of a plan.
 
 ```js
 ---
 name: AQLEXP_04_explainCollections
-description: ''
+description: |
+  Get the list of collections from the plan:
 ---
 ~var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
 stmt.explain().plan.collections
@@ -192,15 +194,14 @@ Cost values do not have any unit.
 ### Retrieving all execution plans
 
 To retrieve not just the optimal plan but a list of all plans the optimizer has
-generated, set the option `allPlans` to `true`:
-
-This returns a list of all plans in the `plans` attribute instead of in the
-`plan` attribute:
+generated, set the option `allPlans` to `true`.
 
 ```js
 ---
 name: AQLEXP_05_explainAllPlans
-description: ''
+description: |
+  Get a list of all plans in the `plans` attribute instead of the optimal plan
+  in the `plan` attribute:
 ---
 ~var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
 stmt.explain({ allPlans: true });
@@ -210,14 +211,13 @@ stmt.explain({ allPlans: true });
 
 To retrieve the plan which closely matches your query, you may turn off most
 optimization rules (i.e. cluster rules cannot be disabled if you're running
-the explain on a cluster Coordinator) set the option `rules` to `-all`:
-
-This returns an unoptimized plan in the `plan`:
+the explain on a cluster Coordinator) set the option `rules` to `-all`.
 
 ```js
 ---
 name: AQLEXP_06_explainUnoptimizedPlans
-description: ''
+description: |
+  Get the unoptimized plan in the `plan` attribute:
 ---
 ~var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
 stmt.explain({ optimizer: { rules: [ "-all" ] } });
@@ -228,42 +228,44 @@ calculation as `1 + 1`)
 
 ## Turning specific optimizer rules off
 
-Optimizer rules can also be turned on or off individually, using the `rules` attribute.
+Optimizer rules can also be enabled or disabled individually, using the `rules` attribute.
 This can be used to enable or disable one or multiple rules. Rules that shall be enabled
 need to be prefixed with a `+`, rules to be disabled should be prefixed with a `-`. The
 pseudo-rule `all` matches all rules.
 
-Rules specified in `rules` are evaluated from left to right, so the following works to
-turn on just the one specific rule:
+Rules specified in `rules` are evaluated from left to right.
 
 ```js
 ---
 name: AQLEXP_07_explainSingleRulePlans
-description: ''
+description: |
+  Disable all rules, then enable a single rule:
 ---
 ~var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
-stmt.explain({ optimizer: { rules: [ "-all", "+use-index-range" ] } });
+stmt.explain({ optimizer: { rules: [ "-all", "+use-indexes" ] } });
 ```
 
-By default, all rules are turned on. To turn off just a few specific rules, use something
-like this:
+By default, all rules are enabled.
 
 ```js
 ---
 name: AQLEXP_08_explainDisableSingleRulePlans
-description: ''
+description: |
+  Disable just the rules that make use of the index, so that the plan contains a
+  full collection scan and a `SortNode`:
 ---
 ~var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
-stmt.explain({ optimizer: { rules: [ "-use-index-range", "-use-index-for-sort" ] } });
+stmt.explain({ optimizer: { rules: [
+  "-use-indexes", "-use-index-for-sort", "-reduce-extraction-to-projection"
+] } });
 ```
-
-The maximum number of plans created by the optimizer can also be limited using the
-`maxNumberOfPlans` attribute:
 
 ```js
 ---
 name: AQLEXP_09_explainMaxNumberOfPlans
-description: ''
+description: |
+  Limit the number of plans that the optimizer creates using the
+  `maxNumberOfPlans` attribute:
 ---
 ~var stmt = db._createStatement("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
 stmt.explain({ maxNumberOfPlans: 1 });
@@ -284,12 +286,13 @@ The following attributes are returned in the `stats` attribute:
 ## Warnings
 
 For some queries, the optimizer may produce warnings. These are returned in
-the `warnings` attribute of the `explain` result:
+the `warnings` attribute of the `explain` result.
 
 ```js
 ---
 name: AQLEXP_10_explainWarn
-description: ''
+description: |
+  Get the warning for a query that divides by zero:
 ---
 var stmt = db._createStatement("FOR i IN 1..10 RETURN 1 / 0")
 stmt.explain().warnings;

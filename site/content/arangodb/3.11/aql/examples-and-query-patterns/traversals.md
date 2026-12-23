@@ -15,7 +15,8 @@ We use the [City Graph](../../graphs/example-graphs.md#city-graph) and its geo i
 ```js
 ---
 name: COMBINING_GRAPH_01_create_graph
-description: ''
+description: |
+  Load the example graph:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 examples.loadGraph("routeplanner");
@@ -28,7 +29,8 @@ We won't find **Paris** since its in the `frenchCity` collection.
 ```aql
 ---
 name: COMBINING_GRAPH_02_show_geo
-description: ''
+description: |
+  Find the German cities within 400 km of **Bonn**:
 dataset: routeplanner
 bindVars: 
   {
@@ -41,12 +43,11 @@ FOR startCity IN germanCity
     RETURN startCity._key
 ```
 
-Let's revalidate that the geo indexes are actually used:
-
 ```aql
 ---
 name: COMBINING_GRAPH_03_explain_geo
-description: ''
+description: |
+  Explain the query to verify that the geo index is actually used:
 dataset: routeplanner
 explain: true
 bindVars: 
@@ -60,12 +61,12 @@ FOR startCity IN germanCity
     RETURN startCity._key
 ```
 
-And now combine this with a graph traversal:
-
 ```aql
 ---
 name: COMBINING_GRAPH_04_combine
-description: ''
+description: |
+  Combine the geo query with a graph traversal, using the matching cities as
+  start vertices:
 dataset: routeplanner
 bindVars: 
   {
@@ -83,12 +84,12 @@ FOR startCity IN germanCity
 The geo index query returns us `startCity` (**Cologne** and **Hamburg**) which we then use as starting point for our graph traversal.
 For simplicity we only return their direct neighbours. We format the return result so we can see from which `startCity` the traversal came.
 
-Alternatively we could use a `LET` statement with a subquery to group the traversals by their `startCity` efficiently:
-
 ```aql
 ---
 name: COMBINING_GRAPH_05_combine_let
-description: ''
+description: |
+  Use a `LET` statement with a subquery to group the traversals by their
+  `startCity` efficiently:
 dataset: routeplanner
 bindVars: 
   {
@@ -105,12 +106,11 @@ FOR startCity IN germanCity
       RETURN {startCity: startCity._key, connectedCities: oneCity}
 ```
 
-Finally, we clean up again:
-
 ```js
 ---
 name: COMBINING_GRAPH_06_cleanup
-description: ''
+description: |
+  Clean up by removing the example graph:
 ---
 ~var examples = require("@arangodb/graph-examples/example-graph");
 ~var g = examples.loadGraph("routeplanner");

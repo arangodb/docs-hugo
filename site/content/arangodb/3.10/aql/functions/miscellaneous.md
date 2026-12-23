@@ -158,7 +158,7 @@ Return the name of the current user.
 
 The current user is the user account name that was specified in the
 *Authorization* HTTP header of the request. It will only be populated if
-authentication on the server is turned on, and if the query was executed inside
+authentication on the server is enabled, and if the query was executed inside
 a request context. Otherwise, the return value of this function will be *null*.
 
 - returns **userName** (string\|null): the current user name, or *null* if

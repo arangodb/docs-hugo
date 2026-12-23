@@ -30,12 +30,12 @@ for details.
 
 Assuming we got a collection named `coll` and insert 10000 documents
 via `db._query("FOR i IN 0..9999 INSERT { value: i } INTO coll")`.
-Then a simple query filtering for `value < 10` will return 10 results:
 
 ```js
 ---
 name: 01_workWithAQL_profileQuerySimple
-description: ''
+description: |
+  Profile a simple query that filters for `value < 10` and returns 10 results:
 ---
 ~db._drop("coll");
 ~db._create('coll');
@@ -83,7 +83,8 @@ db.coll.ensureIndex({type:"persistent", fields:["value"]});
 ```js
 ---
 name: 02_workWithAQL_profileQuerySimpleIndex
-description: ''
+description: |
+  Profile the same query with a persistent index over the `value` attribute:
 ---
 ~db.coll.ensureIndex({type:"persistent", fields:["value"]});
 db._profileQuery(`
@@ -100,12 +101,11 @@ we no longer need to look at all documents.
 
 ## Example: AQL with Subquery
 
-Let us consider a query containing a subquery:
-
 ```js
 ---
 name: 03_workWithAQL_profileQuerySubquery
-description: ''
+description: |
+  Profile a query that contains a subquery, with the optimizer rules disabled:
 ---
 ~db.coll.ensureIndex({type:"persistent", fields:["value"]});
 db._profileQuery(`
@@ -132,12 +132,12 @@ Let us try a more advanced query, using a [COLLECT](../high-level-operations/col
 statement. Assume we have a user collection with each document having a city,
 a username and an age attribute.
 
-The following query gets us all age groups in buckets (0-9, 10-19, 20-29, ...):
-
 ```js
 ---
 name: 04_workWithAQL_profileQueryAggregation
-description: ''
+description: |
+  Get all age groups in buckets (0-9, 10-19, 20-29, ...), with the lowest and
+  highest age and the number of users of each group:
 ---
 ~db._create('myusers');
 ~["berlin", "paris", "cologne", "munich", "london"].forEach((c) => { ["peter", "david", "simon", "lars"].forEach( n => db.myusers.insert({ city : c, name : n, age: Math.floor(Math.random() * 75) }) ) });
