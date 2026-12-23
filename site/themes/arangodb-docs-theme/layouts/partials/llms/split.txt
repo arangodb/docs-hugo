@@ -7,8 +7,8 @@
   of its items. The data file is published as well, for agents that process
   the data with tools.
 
-  The limit leaves room for the rest of the page within the ~100,000
-  characters that agents read of a page.
+  Splitting starts at 80% of the length limit (limit.txt), to leave room for
+  the rest of the page. The build fails if a section file exceeds the limit.
 
   Context: dict
     "page": the page
@@ -20,7 +20,7 @@
     "noun": what the items are, e.g. "options"
   Returns: the Markdown
 */ -}}
-{{- $limit := 80000 -}}
+{{- $limit := partial "llms/limit.txt" -}}
 {{- $page := .page -}}
 {{- $level := .level -}}
 {{- $full := slice -}}
@@ -28,7 +28,7 @@
   {{- $full = $full | append (printf "%s %s\n\n%s" $level .name (strings.TrimSpace .markdown)) -}}
 {{- end -}}
 {{- $result := delimit $full "\n\n" -}}
-{{- if gt (len $result) $limit -}}
+{{- if gt (strings.RuneCount $result) (int (mul $limit 0.8)) -}}
   {{- /* Next to the page of the version, also for the aliased version trees */ -}}
   {{- $pageVersion := $page.Store.Get "versionShort" -}}
   {{- if not $pageVersion -}}
@@ -43,6 +43,9 @@
   {{- range .sections -}}
     {{- $file := printf "%s/%s.md" $dir (urlize .name) -}}
     {{- $content := printf "# %s: %s\n\n> Part of %s.\n\n%s\n" $page.Title .name $pageLink (strings.TrimSpace .markdown) -}}
+    {{- if gt (strings.RuneCount $content) $limit -}}
+      {{- errorf "llms: The section %q of %s is too long for agents even in a separate file (%d characters, limit %d)" .name $page.File.Path (strings.RuneCount $content) $limit -}}
+    {{- end -}}
     {{- $url := (resources.FromString $file $content).Permalink -}}
     {{- $parts = $parts | append (printf "%s %s\n\n%d %s, described in [%s.md](%s):\n\n%s" $level .name (len .items) $.noun (urlize .name) $url (partial "llms/reference-table.txt" (dict "kind" $.kind "items" .items))) -}}
   {{- end -}}

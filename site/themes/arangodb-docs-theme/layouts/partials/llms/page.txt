@@ -32,10 +32,24 @@
     {{- $parts = $parts | append (printf "> The endpoints are described in separate OpenAPI files. Their paths leave out the API version prefix `/_arango/{api-version}`, the `servers` of the files include it. See [%s](%s) for how to select an API version." .Title (partial "llms/md-url.txt" .)) -}}
   {{- end -}}
 {{- end -}}
-{{- with strings.TrimSpace $md }}{{ $parts = $parts | append . }}{{ end -}}
+{{- $tail := slice -}}
 {{- with .Pages -}}
   {{- $list := slice -}}
   {{- range . }}{{ $list = $list | append (partial "llms/entry.txt" .) }}{{ end -}}
-  {{- $parts = $parts | append "## Pages in this section" (delimit $list "\n") -}}
+  {{- $tail = slice "## Pages in this section" (delimit $list "\n") -}}
 {{- end -}}
-{{- return printf "%s\n" (delimit $parts "\n\n") -}}
+
+{{- /* Pages that are too long for agents get their largest sections moved to
+       separate files, and the build fails if that isn't enough */ -}}
+{{- $limit := partial "llms/limit.txt" -}}
+{{- $md = strings.TrimSpace $md -}}
+{{- $rest := strings.RuneCount (printf "%s\n" (delimit ($parts | append $tail | append "") "\n\n")) -}}
+{{- if gt (add $rest (strings.RuneCount $md)) $limit -}}
+  {{- $md = partial "llms/sections.txt" (dict "page" . "markdown" $md "budget" (sub $limit $rest)) -}}
+{{- end -}}
+{{- with $md }}{{ $parts = $parts | append . }}{{ end -}}
+{{- $result := printf "%s\n" (delimit ($parts | append $tail) "\n\n") -}}
+{{- if gt (strings.RuneCount $result) $limit -}}
+  {{- errorf "llms: The Markdown copy of %s is too long for agents (%d characters, limit %d)" .File.Path (strings.RuneCount $result) $limit -}}
+{{- end -}}
+{{- return $result -}}

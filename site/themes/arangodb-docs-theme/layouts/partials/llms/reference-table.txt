@@ -9,7 +9,7 @@
 {{- $rows := slice -}}
 {{- if eq .kind "metrics" -}}
   {{- range sort .items "name" -}}
-    {{- $rows = $rows | append (printf "| `%s` | %s | %s | %s |" .name .type (.unit | default "") (partial "llms-cell" .help)) -}}
+    {{- $rows = $rows | append (printf "| `%s` | %s | %s | %s |" .name .type (.unit | default "") (replace (partial "llms/cell.txt" .help) "|" `\|`)) -}}
   {{- end -}}
   {{- $rows = slice "| Metric | Type | Unit | Description |" "|:--|:--|:--|:--|" | append $rows -}}
 {{- else -}}
@@ -25,20 +25,9 @@
         {{- $default = printf "`%s`" $default -}}
       {{- end -}}
     {{- end -}}
-    {{- $rows = $rows | append (printf "| `--%s` | %s | %s | %s |" $option.Name $option.type $default (partial "llms-cell" $option.description)) -}}
+    {{- $rows = $rows | append (printf "| `--%s` | %s | %s | %s |" $option.Name $option.type $default (replace (partial "llms/cell.txt" $option.description) "|" `\|`)) -}}
   {{- end -}}
   {{- $rows = slice "| Option | Type | Default | Description |" "|:--|:--|:--|:--|" | append $rows -}}
 {{- end -}}
 {{- return delimit $rows "\n" -}}
 
-{{- /* The first sentence of the first paragraph, on one line, for a table cell */ -}}
-{{- define "_partials/llms-cell" -}}
-  {{- $text := index (split (strings.TrimSpace (string .)) "\n\n") 0 -}}
-  {{- $text = replaceRE `\s+` " " $text -}}
-  {{- /* End at a period that ends a sentence, not at "e.g." or a version */ -}}
-  {{- with findRESubmatch `^(.*?[a-z0-9)\x60\]][.!?])\s+[A-Z]` $text 1 -}}
-    {{- $text = index (index . 0) 1 -}}
-  {{- end -}}
-  {{- if gt (len $text) 200 }}{{ $text = printf "%s..." (substr $text 0 200) }}{{ end -}}
-  {{- return replace $text "|" `\|` -}}
-{{- end -}}

@@ -1,0 +1,8 @@
+{{- /* The maximum length in characters of the files for LLMs and agents (the
+       Markdown copies of pages, files split off from them, OpenAPI files, and
+       llms.txt indexes). Agents and their fetch tools commonly read about
+       100,000 characters of a document and silently drop the rest, so longer
+       content is split up, and the build fails if a file still exceeds the
+       limit. The raw data files of long references are exempt, they are for
+       processing with tools. */ -}}
+{{- return 100000 -}}

@@ -74,6 +74,10 @@
          the order and the block scalars */ -}}
   {{- $header := printf "openapi: 3.1.0\n%s%s" (transform.Remarshal "yaml" (dict "info" $info)) (transform.Remarshal "yaml" (dict "servers" $servers)) -}}
   {{- $content := printf "%s%s\n" $header (strings.TrimRight "\n" $block.bodyAbsLinks) -}}
+  {{- $limit := partial "llms/limit.txt" -}}
+  {{- if gt (strings.RuneCount $content) $limit -}}
+    {{- errorf "llms: The OpenAPI file %s is too long for agents (%d characters, limit %d)" $file (strings.RuneCount $content) $limit -}}
+  {{- end -}}
   {{- $url := (resources.FromString $file $content).Permalink -}}
   {{- $md = replace $md $codeBlock (printf "OpenAPI description of `%s %s`: [%s.yaml](%s)" $method $path $operationId $url) -}}
 {{- end -}}
