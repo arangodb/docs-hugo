@@ -1,0 +1,44 @@
+{{- /*
+  Compact table of startup options or metrics for the Markdown copies of
+  pages, with one row per item and the first sentence of its description.
+
+  Context: dict "kind" ("options" or "metrics"), "items" (the options, with
+  their name in "Name", or the metrics, from the data files)
+  Returns: the Markdown table
+*/ -}}
+{{- $rows := slice -}}
+{{- if eq .kind "metrics" -}}
+  {{- range sort .items "name" -}}
+    {{- $rows = $rows | append (printf "| `%s` | %s | %s | %s |" .name .type (.unit | default "") (partial "llms-cell" .help)) -}}
+  {{- end -}}
+  {{- $rows = slice "| Metric | Type | Unit | Description |" "|:--|:--|:--|:--|" | append $rows -}}
+{{- else -}}
+  {{- range sort .items "Name" -}}
+    {{- $option := . -}}
+    {{- $default := "" -}}
+    {{- if and (ne $option.category "command") (ne $option.default "") (ne $option.default slice) (ne $option.default nil) -}}
+      {{- if $option.dynamic -}}
+        {{- $default = "dynamic" -}}
+      {{- else -}}
+        {{- $default = string (index (slice | append $option.default) 0) -}}
+        {{- if gt (len $default) 40 }}{{ $default = printf "%s..." (substr $default 0 40) }}{{ end -}}
+        {{- $default = printf "`%s`" $default -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $rows = $rows | append (printf "| `--%s` | %s | %s | %s |" $option.Name $option.type $default (partial "llms-cell" $option.description)) -}}
+  {{- end -}}
+  {{- $rows = slice "| Option | Type | Default | Description |" "|:--|:--|:--|:--|" | append $rows -}}
+{{- end -}}
+{{- return delimit $rows "\n" -}}
+
+{{- /* The first sentence of the first paragraph, on one line, for a table cell */ -}}
+{{- define "_partials/llms-cell" -}}
+  {{- $text := index (split (strings.TrimSpace (string .)) "\n\n") 0 -}}
+  {{- $text = replaceRE `\s+` " " $text -}}
+  {{- /* End at a period that ends a sentence, not at "e.g." or a version */ -}}
+  {{- with findRESubmatch `^(.*?[a-z0-9)\x60\]][.!?])\s+[A-Z]` $text 1 -}}
+    {{- $text = index (index . 0) 1 -}}
+  {{- end -}}
+  {{- if gt (len $text) 200 }}{{ $text = printf "%s..." (substr $text 0 200) }}{{ end -}}
+  {{- return replace $text "|" `\|` -}}
+{{- end -}}

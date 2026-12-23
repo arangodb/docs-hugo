@@ -32,7 +32,6 @@
     {{- $parts = $parts | append (printf "> The endpoints are described in separate OpenAPI files. Their paths leave out the API version prefix `/_arango/{api-version}`, the `servers` of the files include it. See [%s](%s) for how to select an API version." .Title (partial "llms/md-url.txt" .)) -}}
   {{- end -}}
 {{- end -}}
-{{- with partial "llms/reference-index.txt" . }}{{ $parts = $parts | append . }}{{ end -}}
 {{- with strings.TrimSpace $md }}{{ $parts = $parts | append . }}{{ end -}}
 {{- with .Pages -}}
   {{- $list := slice -}}

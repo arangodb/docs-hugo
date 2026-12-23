@@ -1,6 +1,6 @@
 {{- /* Markdown copy of program-options.html.md, without HTML labels, small
-       text and details boxes */ -}}
-{{- $context := . }}
+       text and details boxes. Long lists of options are split into a file
+       per section (see partials/llms/split.txt). */ -}}
 {{- $program := .Get "name" }}
 {{- $pageVersion := .Page.Store.Get "versionShort" }}
 {{- if not $pageVersion }}
@@ -30,22 +30,21 @@
     {{- $optionsMap = merge $optionsMap (dict ($option.section | default "General") $section) }}
   {{- end }}
 
-  {{- $section := index $optionsMap "General" }}
-  {{- if gt ($section | len) 0 }}
-    {{- template "render-section-markdown" (dict "name" "General" "section" $section "context" $context "pageVersion" $pageVersion) }}
+  {{- $sections := slice }}
+  {{- with index $optionsMap "General" }}
+    {{- $sections = $sections | append (dict "name" "General" "items" . "markdown" (partial "llms/option-section.txt" (dict "section" . "pageVersion" $pageVersion))) }}
   {{- end }}
-
   {{- range $name, $section := $optionsMap }}
     {{- if ne $name "General" }}
-      {{- template "render-section-markdown" (dict "name" $name "section" $section "context" $context "pageVersion" $pageVersion) }}
+      {{- $sections = $sections | append (dict "name" $name "items" $section "markdown" (partial "llms/option-section.txt" (dict "section" $section "pageVersion" $pageVersion))) }}
     {{- end }}
   {{- end }}
+{{- partial "llms/split.txt" (dict "page" $.Page "kind" "options" "level" "##" "sections" $sections "data" $options "dataName" (printf "%s.json" $program) "noun" "options") }}
 {{- end }}
 
-{{- define "render-section-markdown" }}
+{{- define "_partials/llms/option-section.txt" }}
 {{- $pageVersion := .pageVersion }}
-## {{ .name }}
-{{ range $option := .section }}
+{{- range $option := .section }}
 
 ### `--{{ $option.Name }}`
 {{- with $option.introducedIn }}
@@ -116,4 +115,4 @@ Details:
 {{ strings.TrimSpace . }}
 {{- end }}
 {{ end }}
-{{ end }}
+{{- end }}

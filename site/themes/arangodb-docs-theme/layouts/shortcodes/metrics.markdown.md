@@ -1,6 +1,6 @@
 {{- /* Markdown copy of metrics.html.md, without HTML line breaks and small
-       text */ -}}
-{{- $componentMap := dict "single" "Single Servers" "dbserver" "DB-Servers" "coordinator" "Coordinators" "agent" "Agents" }}
+       text. Long lists of metrics are split into a file per category (see
+       partials/llms/split.txt). */ -}}
 {{- $pageVersion := .Page.Store.Get "versionShort" }}
 {{- if not $pageVersion }}
   {{- $pageVersion = (partialCached "version-short.html" .Page.RelPermalink .Page.RelPermalink) }}
@@ -12,10 +12,15 @@
   {{- $metricsFromCategory := index ($metricGroups.Get "metrics") $metric.category | default slice }}
   {{- $metricGroups.SetInMap "metrics" $metric.category ($metricsFromCategory | append $metric) }}
 {{- end }}
+{{- $sections := slice }}
 {{- range $category, $metricGroup := $metricGroups.Get "metrics" }}
+  {{- $sections = $sections | append (dict "name" $category "items" $metricGroup "markdown" (partial "llms/metric-section.txt" $metricGroup)) }}
+{{- end }}
+{{- partial "llms/split.txt" (dict "page" .Page "kind" "metrics" "level" "###" "sections" $sections "data" $allMetricsFile "dataName" "allMetrics.json" "noun" "metrics") }}
 
-### {{ $category }}
-{{ range $metric := $metricGroup }}
+{{- define "_partials/llms/metric-section.txt" }}
+{{- $componentMap := dict "single" "Single Servers" "dbserver" "DB-Servers" "coordinator" "Coordinators" "agent" "Agents" }}
+{{- range $metric := . }}
 
 #### {{ strings.TrimRight " ." (replaceRE "[\\s]*?[\\r\\n]+" " " $metric.help) }}
 
@@ -60,4 +65,4 @@ Renamed from: `{{ . }}`
 {{ strings.TrimSpace . }}
 {{- end }}
 {{ end -}}
-{{ end -}}
+{{- end }}
