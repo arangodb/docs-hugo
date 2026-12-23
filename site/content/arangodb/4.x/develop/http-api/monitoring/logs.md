@@ -588,7 +588,7 @@ paths:
 
 ## Reset the server log levels
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 ```openapi
 paths:

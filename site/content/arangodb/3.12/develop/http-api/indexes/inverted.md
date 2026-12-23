@@ -149,9 +149,9 @@ paths:
                           Default: the value defined by the top-level `trackListPositions` option.
                         type: boolean
                       cache:
+                        x-introduced-in:
+                          - v3.10.2
                         description: |
-                          <small>Introduced in: v3.10.2</small>
-
                           Enable this option to always cache the field normalization values in memory
                           for this specific field. This can improve the performance of scoring and
                           ranking queries. Otherwise, these values are memory-mapped and it is up to the
@@ -227,9 +227,9 @@ paths:
                                 Default: the value defined by the top-level `searchField` option.
                               type: boolean
                             cache:
+                              x-introduced-in:
+                                - v3.10.2
                               description: |
-                                <small>Introduced in: v3.10.2</small>
-
                                 Enable this option to always cache the field normalization values in memory
                                 for this specific nested field. This can improve the performance of scoring and
                                 ranking queries. Otherwise, these values are memory-mapped and it is up to the
@@ -275,9 +275,9 @@ paths:
                   type: boolean
                   default: false
                 cache:
+                  x-introduced-in:
+                    - v3.10.2
                   description: |
-                    <small>Introduced in: v3.10.2</small>
-
                     Enable this option to always cache the field normalization values in memory
                     for all fields by default. This can improve the performance of scoring and
                     ranking queries. Otherwise, these values are memory-mapped and it is up to the
@@ -348,9 +348,9 @@ paths:
                         enum: [lz4, none]
                         default: lz4
                       cache:
+                        x-introduced-in:
+                          - v3.10.2
                         description: |
-                          <small>Introduced in: v3.10.2</small>
-
                           Enable this option to always cache stored values in memory. This can improve the
                           query performance if stored values are involved. Otherwise, these values are
                           memory-mapped and it is up to the operating system to load them from disk into
@@ -404,9 +404,9 @@ paths:
                       enum: [lz4, none]
                       default: lz4
                     cache:
+                      x-introduced-in:
+                        - v3.10.2
                       description: |
-                        <small>Introduced in: v3.10.2</small>
-
                         Enable this option to always cache the primary sort columns in memory. This can
                         improve the performance of queries that utilize the primary sort order.
                         Otherwise, these values are memory-mapped and it is up to the operating system
@@ -421,9 +421,9 @@ paths:
                       type: boolean
                       default: false
                 primaryKeyCache:
+                  x-introduced-in:
+                    - v3.10.2
                   description: |
-                    <small>Introduced in: v3.10.2</small>
-
                     Enable this option to always cache the primary key column in memory. This can
                     improve the performance of queries that return many documents. Otherwise, these
                     values are memory-mapped and it is up to the operating system to load them from
@@ -438,9 +438,9 @@ paths:
                   type: boolean
                   default: false
                 optimizeTopK:
+                  x-introduced-in:
+                    - v3.12.0
                   description: |
-                    <small>Introduced in: v3.12.0</small>
-
                     This option only applies if you use the inverted index in a `search-alias` Views.
 
                     An array of strings defining sort expressions that you want to optimize.
@@ -582,9 +582,9 @@ paths:
                       type: string
                       default: tier
                     segmentsBytesFloor:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         Defines the value (in bytes) to treat all smaller segments as equal for
                         consolidation selection.
                       type: integer
@@ -595,32 +595,32 @@ paths:
                       type: integer
                       default: 8589934592
                     segmentsMax:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         The maximum number of segments that are evaluated as candidates for
                         consolidation.
                       type: integer
                       default: 200
                     segmentsMin:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         The minimum number of segments that are evaluated as candidates for
                         consolidation.
                       type: integer
                       default: 50
                     minScore:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         Filter out consolidation candidates with a score less than this.
                       type: integer
                       default: 0
                     maxSkewThreshold:
+                      x-introduced-in:
+                        - v3.12.7
                       description: |
-                        <small>Introduced in: v3.12.7</small>
-
                         The skew describes how much segment files vary in file size. It is a number
                         between `0.0` and `1.0` and is calculated by dividing the largest file size
                         of a set of segment files by the total size. For example, the skew of a
@@ -647,9 +647,9 @@ paths:
                       maximum: 1.0
                       default: 0.4
                     minDeletionRatio:
+                      x-introduced-in:
+                        - v3.12.7
                       description: |
-                        <small>Introduced in: v3.12.7</small>
-
                         The `minDeletionRatio` represents the minimum required deletion ratio
                         in one or more segments to perform a cleanup of those segments.
                         It is a number between `0.0` and `1.0`.

@@ -218,7 +218,7 @@ During view modification the following directives apply:
 
   {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-  <small>Introduced in: v3.9.5, v3.10.2</small>
+  {{< introduced-in "v3.9.5" "v3.10.2" >}}
 
   If you enable this option, then field normalization values are always cached
   in memory. This can improve the performance of scoring and ranking queries.
@@ -261,7 +261,7 @@ During view modification the following directives apply:
 
   {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-  <small>Introduced in: v3.9.6, v3.10.2</small>
+  {{< introduced-in "v3.9.6" "v3.10.2" >}}
 
   If you enable this option, then the primary sort columns are always cached in
   memory. This can improve the performance of queries that utilize the
@@ -280,7 +280,7 @@ During view modification the following directives apply:
 
   {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-  <small>Introduced in: v3.9.6, v3.10.2</small>
+  {{< introduced-in "v3.9.6" "v3.10.2" >}}
 
   If you enable this option, then the primary key columns are always cached in
   memory. This can improve the performance of queries that return many documents.

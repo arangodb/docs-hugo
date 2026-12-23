@@ -453,7 +453,7 @@ to DB-Servers or Agency instances.
 
 ## Respond to liveliness probes
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 By default, the HTTP interface of an _arangod_ instance is opened late
 during the startup sequence. The instance responds with HTTP 503

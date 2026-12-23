@@ -393,7 +393,7 @@ Ensure edge uniqueness (string):
 
 #### `edgeCollections`
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 Restrict edge collections the traversal may visit (string\|array).
 
@@ -406,7 +406,7 @@ If omitted or an empty array is specified, then there are no restrictions.
 
 #### `vertexCollections`
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 Restrict vertex collections the traversal may visit (string\|array).
 

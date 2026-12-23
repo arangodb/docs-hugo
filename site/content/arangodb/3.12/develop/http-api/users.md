@@ -95,7 +95,8 @@ paths:
         '401':
           description: |
             The user account you authenticate with has the `none` access level
-            for the specified database, the credentials are wrong, or the user
+            for the specified database (with API `v1`, you get an HTTP `403`
+            error instead), the credentials are wrong, or the user
             account is inactive.
         '403':
           description: |
@@ -517,7 +518,8 @@ paths:
         '401':
           description: |
             The user account you authenticate with has the `none` access level
-            for the specified database, the credentials are wrong, or the user
+            for the specified database (with API `v1`, you get an HTTP `403`
+            error instead), the credentials are wrong, or the user
             account is inactive.
         '403':
           description: |
@@ -622,6 +624,7 @@ paths:
           description: |
             The user account you authenticate with lacks `rw` access to the
             `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
       tags:
@@ -728,6 +731,7 @@ paths:
           description: |
             The user account you authenticate with lacks `rw` access to the
             `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
       tags:
@@ -1008,6 +1012,7 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
         '404':
@@ -1112,6 +1117,7 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
       tags:
@@ -1200,6 +1206,7 @@ paths:
           description: |
             You specified a different user than the one you authenticated with,
             and your user account lacks `rw` access to the `_system` database.
+
             Also returned if RBAC is enabled and access levels are therefore
             not used.
       tags:

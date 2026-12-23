@@ -6,7 +6,7 @@ description: >-
   List the AQL execution plans that are in the cache as well as clear the cache
   with the HTTP interface
 ---
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 To cache execution plans for AQL queries as well as to utilize cached plans,
 set the `usePlanCache` query option to `true` when issuing a query. See

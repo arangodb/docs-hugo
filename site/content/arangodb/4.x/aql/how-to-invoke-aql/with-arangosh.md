@@ -465,7 +465,7 @@ The value is specified in seconds. The default value is `0.0` (no timeout).
 
 #### `maxDNFConditionMembers`
 
-<small>Introduced in: v3.11.0</small>
+{{< introduced-in "v3.11.0" >}}
 
 A threshold for the maximum number of `OR` sub-nodes in the internal
 representation of an AQL `FILTER` condition.
@@ -510,7 +510,7 @@ commit is performed automatically.
 
 #### `spillOverThresholdMemoryUsage`
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 This option allows queries to store intermediate and final results temporarily
 on disk if the amount of memory used (in bytes) exceeds the specified value.
@@ -533,7 +533,7 @@ the entire query result in RAM, use a streaming query (see the
 
 #### `spillOverThresholdNumRows`
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
   
 This option allows queries to store intermediate and final results temporarily
 on disk if the number of rows produced by the query exceeds the specified value.
@@ -559,7 +559,7 @@ the entire query result in RAM, use a streaming query (see the
 
 #### `allowDirtyReads`
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 If you set this option to `true` and execute the query against a cluster
 deployment, then the Coordinator is allowed to read from any shard replica and

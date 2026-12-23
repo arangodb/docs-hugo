@@ -35,7 +35,7 @@
 {{ $metric.description }}
 
 {{ with $metric.introducedIn }}
-<small>Introduced in: v{{ . }}</small>
+{{ partial "version-remark.html" (dict "type" "introduced" "versions" (slice (printf "v%v" .)) "context" $metric.name) }}
 {{ end }}
 
 {{ with $metric.renamedFrom }}

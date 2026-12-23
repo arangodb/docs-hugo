@@ -93,7 +93,7 @@ graph path search. If you specify unknown options, query warnings are raised.
 
 #### `useCache`
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 Whether to use the in-memory cache for edges. The default is `true`.
 

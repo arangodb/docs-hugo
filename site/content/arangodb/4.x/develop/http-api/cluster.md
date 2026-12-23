@@ -1599,7 +1599,7 @@ paths:
 
 ### Reserve globally unique IDs
 
-<small>Introduced in: v3.12.5-3</small>
+{{< introduced-in "v3.12.5-3" >}}
 
 ```openapi
 paths:

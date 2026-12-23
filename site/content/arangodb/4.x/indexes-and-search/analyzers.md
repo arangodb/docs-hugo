@@ -1107,7 +1107,7 @@ db._query(`LET str = 'Test\twith An_EMAIL-address+123@example.org\n蝴蝶。\u20
 
 ### `wildcard`
 
-<small>Introduced in: v3.12.0</small>
+{{< introduced-in "v3.12.0" >}}
 
 An Analyzer that creates _n_-grams to enable fast partial matching for wildcard
 queries if you have large string values, especially if you want to search for
@@ -1185,7 +1185,7 @@ db._query(`RETURN TOKENS("The quick brown Foxx", "wildcard_3")`).toArray();
 
 ### `minhash`
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 An Analyzer that computes so called MinHash signatures using a
 locality-sensitive hash function. It applies an Analyzer of your choice before
@@ -1226,7 +1226,7 @@ db._query(`
 
 ### `classification`
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 {{< warning >}}
 This feature is experimental and under active development.
@@ -1284,7 +1284,7 @@ db._query(`LET str = "Which baking dish is best to bake a banana bread ?"
 
 ### `nearest_neighbors`
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 {{< warning >}}
 This feature is experimental and under active development.
@@ -1460,7 +1460,7 @@ db._query(`LET point = GEO_POINT(6.93, 50.94)
 
 ### `geo_s2`
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 An Analyzer capable of breaking up a GeoJSON object or coordinate array in
 `[longitude, latitude]` order into a set of indexable tokens for further usage

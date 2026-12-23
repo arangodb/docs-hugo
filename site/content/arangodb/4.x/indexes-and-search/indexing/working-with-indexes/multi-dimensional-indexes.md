@@ -213,7 +213,7 @@ for details.
 
 ## Storing additional values in indexes
 
-<small>Introduced in: v3.12.0</small>
+{{< introduced-in "v3.12.0" >}}
 
 Multi-dimensional indexes allow you to store additional attributes in the index
 that can be used to satisfy projections of the document. They cannot be used for
@@ -268,7 +268,7 @@ The maximum number of attributes that you can use in `storedValues` is 32.
 
 ## Lookahead Index Hint
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 Using the lookahead index hint can increase the performance for certain use
 cases. Specifying a lookahead value greater than zero makes the index fetch

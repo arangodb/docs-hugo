@@ -80,7 +80,7 @@ new syntax.
 
 Views of the type `arangosearch` support new caching options.
 
-<small>Introduced in: v3.9.5</small>
+{{< introduced-in "v3.9.5" >}}
 
 - You can enable the new `cache` option for individual View links or fields
   to always cache field normalization values in memory. This can improve the
@@ -96,7 +96,7 @@ Views of the type `arangosearch` support new caching options.
 
 ---
 
-<small>Introduced in: v3.9.6</small>
+{{< introduced-in "v3.9.6" >}}
 
 - You can enable the new `primarySortCache` View property to always cache the
   primary sort columns in memory. This can improve the performance of queries
@@ -415,7 +415,7 @@ with error `1524` ("too much nesting or too many objects") during setup.
 
 ### `disableIndex` hint
 
-<small>Introduced in: v3.9.1</small>
+{{< introduced-in "v3.9.1" >}}
 
 In some rare cases, an AQL query can be executed faster if it ignores indexes.
 You can force the optimizer not use an index for any given `FOR`
@@ -431,7 +431,7 @@ See the [`FOR` Operation Options](../../aql/high-level-operations/for.md#disable
 
 ### `maxProjections` hint
 
-<small>Introduced in: v3.9.1</small>
+{{< introduced-in "v3.9.1" >}}
 
 If an AQL query accesses 5 or fewer attributes of a collection in a `FOR` loop,
 the query optimizer changes the strategy for retrieving the data from the
@@ -468,7 +468,7 @@ obtain the responsible shard for any document in a collection by specifying its 
 
 ### Improved query explanation for index scans
 
-<small>Introduced in: v3.9.3</small>
+{{< introduced-in "v3.9.3" >}}
 
 The AQL query explainer now displays `index scan + document lookup` comments for
 queries that use an index for filtering, but need to fetch more document data
@@ -494,7 +494,7 @@ there are document lookups needed. Covering index queries are still labeled
 
 ### Number of cluster requests in profiling output
 
-<small>Introduced in: v3.9.5</small>
+{{< introduced-in "v3.9.5" >}}
 
 The query profiling output in the web interface and _arangosh_ now shows the
 number of HTTP `Requests` for queries that you run against cluster deployments
@@ -533,7 +533,7 @@ Query Statistics:
 
 ### Edge cache refilling (experimental)
 
-<small>Introduced in: v3.9.6</small>
+{{< introduced-in "v3.9.6" >}}
 
 A new feature to automatically refill the in-memory edge cache is available.
 When edges are added, modified, or removed, these changes are tracked and a
@@ -665,7 +665,7 @@ Also see [Database names](../../concepts/data-structure/databases.md#database-na
 
 ### ICU Language
 
-<small>Introduced in: v3.9.1</small>
+{{< introduced-in "v3.9.1" >}}
 
 A new server startup option for setting the language was added. The new
 `--icu-language` option will replace the existing `--default-language` option,
@@ -724,7 +724,7 @@ topic will adjust the log level for **all existing log topics**. For example,
 
 ### Cluster option for shard synchronization timeout
 
-<small>Introduced in: v3.9.2</small>
+{{< introduced-in "v3.9.2" >}}
 
 A `--cluster.shard-synchronization-attempt-timeout` startup option has been
 added, letting you limit the amount of time to spend in shard synchronization
@@ -740,7 +740,7 @@ counts the number of timed-out shard synchronization attempts.
 
 ### RocksDB range delete operations in cluster
 
-<small>Introduced in: v3.9.3</small>
+{{< introduced-in "v3.9.3" >}}
 
 The new `--rocksdb.use-range-delete-in-wal` startup option controls whether the
 collection truncate operation in a cluster can use RangeDelete operations in
@@ -762,7 +762,7 @@ truncate method may still be used.
 
 ### RocksDB periodic compaction TTL
 
-<small>Introduced in: v3.9.3</small>
+{{< introduced-in "v3.9.3" >}}
 
 A `--rocksdb.periodic-compaction-ttl` startup option has been added to control
 the time-to-live (in seconds) for periodic compaction of .sst files in RocksDB,
@@ -773,7 +773,7 @@ avoid periodic auto-compaction.
 
 ### Option for file copying method on Linux
 
-<small>Introduced in: v3.9.4</small>
+{{< introduced-in "v3.9.4" >}}
 
 A Linux-specific `--use-splice-syscall` startup option has been added to control
 whether the Linux-specific `splice()` syscall should be used for copying file
@@ -785,7 +785,7 @@ for details.
 
 ### AQL query logging
 
-<small>Introduced in: v3.9.5</small>
+{{< introduced-in "v3.9.5" >}}
 
 There are three new startup options to configure how AQL queries are logged:
 
@@ -798,7 +798,7 @@ There are three new startup options to configure how AQL queries are logged:
 
 ### ArangoSearch column cache limit
 
-<small>Introduced in: v3.9.5</small>
+{{< introduced-in "v3.9.5" >}}
 
 The new `--arangosearch.columns-cache-limit` startup option lets you control how
 much memory (in bytes) the [ArangoSearch column cache](#arangosearch-column-cache-enterprise-edition)
@@ -806,7 +806,7 @@ is allowed to use.
 
 ### Cluster supervision options
 
-<small>Introduced in: v3.9.6</small>
+{{< introduced-in "v3.9.6" >}}
 
 The following new options allow you to delay supervision actions for a
 configurable amount of time. This is desirable in case DB-Servers are restarted
@@ -820,7 +820,7 @@ without causing any data imbalance:
 - `--agency.supervision-delay-failed-follower`:
   The delay in supervision, before a FailedFollower job is executed (in seconds).
 
-<small>Introduced in: v3.9.7</small>
+{{< introduced-in "v3.9.7" >}}
 
 A `--agency.supervision-failed-leader-adds-follower` startup option has been
 added with a default of `true` (behavior as before). If you set this option to
@@ -832,7 +832,7 @@ failed, an `AddFollower` job is created anyway eventually, as governed by the
 
 ### Edge cache refill options
 
-<small>Introduced in: v3.9.6</small>
+{{< introduced-in "v3.9.6" >}}
 
 - `--rocksdb.auto-refill-index-caches-on-modify`: Whether to automatically
   (re-)fill in-memory edge cache entries on insert/update/replace operations
@@ -847,7 +847,7 @@ failed, an `AddFollower` job is created anyway eventually, as governed by the
 
 ---
 
-<small>Introduced in: v3.9.10</small>
+{{< introduced-in "v3.9.10" >}}
 
 - `--rocksdb.auto-refill-index-caches-on-followers`: Control whether automatic
   refilling of in-memory caches should happen on followers or only leaders.
@@ -855,7 +855,7 @@ failed, an `AddFollower` job is created anyway eventually, as governed by the
 
 ### RocksDB auto-flushing
 
-<small>Introduced in: v3.9.10</small>
+{{< introduced-in "v3.9.10" >}}
 
 A new feature for automatically flushing RocksDB Write-Ahead Log (WAL) files and
 in-memory column family data has been added.
@@ -878,7 +878,7 @@ You can configure the feature via the following new startup options:
 
 ### Custom arguments to rclone
 
-<small>Introduced in: v3.9.11</small>
+{{< introduced-in "v3.9.11" >}}
 
 The `--rclone.argument` startup option can be used to prepend custom arguments
 to rclone. For example, you can enable debug logging to a separate file on
@@ -999,7 +999,7 @@ Recommended alternatives are the Active Failover deployment option and the OneSh
 
 ### Traffic accounting metrics
 
-<small>Introduced in: v3.8.9, v3.9.6</small>
+{{< introduced-in "v3.8.9" "v3.9.6" >}}
 
 The following metrics for traffic accounting have been added:
 
@@ -1011,7 +1011,7 @@ The following metrics for traffic accounting have been added:
 
 ### I/O heartbeat
 
-<small>Introduced in: v3.8.7, v3.9.2</small>
+{{< introduced-in "v3.8.7" "v3.9.2" >}}
 
 An I/O heartbeat has been added which checks that the underlying volume is
 writable with reasonable performance. The test is done every 15 seconds and can
@@ -1030,7 +1030,7 @@ option is set to `true` (which is the default).
 
 ### Lock stripes option for RocksDB transactions
 
-<small>Introduced in: v3.9.2</small>
+{{< introduced-in "v3.9.2" >}}
 
 The new `--rocksdb.transaction-lock-stripes` option controls the number of lock
 stripes to use for RocksDB's transaction lock manager. Higher values can be used
@@ -1041,7 +1041,7 @@ value of `16` if the number of cores is lower.
 
 ### Configurable `CACHE_OBLIVIOUS` option for jemalloc
 
-<small>Introduced in: v3.9.7</small>
+{{< introduced-in "v3.9.7" >}}
 
 The jemalloc memory allocator supports an option to toggle cache-oblivious large
 allocation alignment. It is enabled by default, but disabling it helps to save
@@ -1056,7 +1056,7 @@ for details.
 
 ### WAL file tracking metrics
 
-<small>Introduced in: v3.9.10</small>
+{{< introduced-in "v3.9.10" >}}
 
 The following metrics for write-ahead log (WAL) file tracking have been added:
 
@@ -1069,7 +1069,7 @@ The following metrics for write-ahead log (WAL) file tracking have been added:
 
 ### Sending delay metrics for internal requests
 
-<small>Introduced in: v3.9.11</small>
+{{< introduced-in "v3.9.11" >}}
 
 The following metrics for diagnosing delays in cluster-internal network requests
 have been added:
@@ -1214,7 +1214,7 @@ the behavior of having one Coordinator and one endpoint.
 
 ---
 
-<small>Introduced in: v3.8.7, v3.9.2</small>
+{{< introduced-in "v3.8.7" "v3.9.2" >}}
 
 A new `--enable-revision-trees` option has been added to _arangorestore_, which
 adds the `syncByRevision` and `usesRevisionsAsDocumentIds` attributes to the

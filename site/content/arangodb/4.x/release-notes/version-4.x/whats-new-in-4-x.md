@@ -340,7 +340,7 @@ See [Indexing basics](../../indexes-and-search/indexing/basics.md) for details.
 
 ### Upgrading vector indexes
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 Newly created vector indexes use a new format version for writing data into
 RocksDB as well as a new format for the vector index metadata (the trained data

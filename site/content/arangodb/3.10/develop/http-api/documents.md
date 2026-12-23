@@ -2539,7 +2539,7 @@ db._drop(cn);
 
 {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 In an ArangoDB cluster, all reads and writes are performed via
 the shard leaders. Shard replicas replicate all operations, but are

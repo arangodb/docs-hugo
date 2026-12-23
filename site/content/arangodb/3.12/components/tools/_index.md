@@ -103,7 +103,7 @@ passwords, tokens, and secrets this way, you can:
 
 #### Automatic JWT renewal
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 JWT session tokens are only valid for a limited time. The server issues them
 via the `POST /_open/auth` endpoint, for example, when the tools log in with a

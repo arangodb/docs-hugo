@@ -443,7 +443,7 @@ These endpoints will generally not work well with load-balancers.
 
 ## Overload control
 
-<small>Introduced in: v3.9.0</small>
+{{< introduced-in "v3.9.0" >}}
 
 _arangod_ returns an `x-arango-queue-time-seconds` HTTP
 header with all responses. This header contains the most recent request
@@ -489,7 +489,7 @@ to DB-Servers or Agency instances.
 
 ## Respond to liveliness probes
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 By default, the HTTP REST interface of an _arangod_ instance is opened late
 during the startup sequence. The instance responds with HTTP 503

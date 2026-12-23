@@ -48,6 +48,11 @@ well (from v3.12.16 onward), so that you can test your client code against the
 API of ArangoDB 4.x before you upgrade. ArangoDB 3.12 also serves the legacy
 API version `v0`, which is its default. ArangoDB 4.x doesn't support `v0`.
 
+{{< comment >}}
+TODO: Confirm the release that enables API v1 and the vMAJOR.MINOR-BRANCH
+format in 3.12 (backport: arangodb branch feature-3.12/COR-1034-check-api-version-header)
+{{< /comment >}}
+
 ## Compatibility guarantees
 
 ### No breaking changes within a major API version
