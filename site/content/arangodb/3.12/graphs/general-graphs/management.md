@@ -29,13 +29,14 @@ the correct list.
 ```js
 ---
 name: generalGraphEdgeDefinitionsSimple
-description: ''
+description: |
+  Create a list with two edge definitions:
 ---
 var graph_module = require("@arangodb/general-graph");
 var directed_relation = graph_module._relation("lives_in", "user", "city");
 var undirected_relation = graph_module._relation("knows", "user", "user");
-var edgedefinitions = graph_module._edgeDefinitions(directed_relation, undirected_relation);
-edgedefinitions;
+var edge_definitions = graph_module._edgeDefinitions(directed_relation, undirected_relation);
+edge_definitions;
 ```
 
 ### Extend the List
@@ -55,14 +56,15 @@ this function can be used to add more definitions to the initial list.
 ```js
 ---
 name: generalGraphEdgeDefinitionsExtend
-description: ''
+description: |
+  Create a list with one edge definition, then add another one to it:
 ---
 var graph_module = require("@arangodb/general-graph");
 var directed_relation = graph_module._relation("lives_in", "user", "city");
 var undirected_relation = graph_module._relation("knows", "user", "user");
-var edgedefinitions = graph_module._edgeDefinitions(directed_relation);
-graph_module._extendEdgeDefinitions(edgedefinitions, undirected_relation);
-edgedefinitions;
+var edge_definitions = graph_module._edgeDefinitions(directed_relation);
+graph_module._extendEdgeDefinitions(edge_definitions, undirected_relation);
+edge_definitions;
 ```
 
 ### Relation
@@ -90,23 +92,21 @@ of document collections holding the target nodes. Relations are only allowed
 in the direction from any collection in `fromVertexCollections` to any
 collection in `toVertexCollections`.
 
-A relation from one node collection to another:
-
 ```js
 ---
 name: generalGraphRelationDefinitionSingle
-description: ''
+description: |
+  Define a relation from one node collection to another:
 ---
 var graph_module = require("@arangodb/general-graph");
 graph_module._relation("has_bought", "Customer", "Product");
 ```
 
-A relation from multiple node collections to multiple others:
-
 ```js
 ---
 name: generalGraphRelationDefinitionSave
-description: ''
+description: |
+  Define a relation from multiple node collections to multiple others:
 ---
 var graph_module = require("@arangodb/general-graph");
 graph_module._relation("has_bought", ["Customer", "Company"], ["Groceries", "Electronics"]);
@@ -142,40 +142,37 @@ are not used in any edge definition. These collections are referred to as
 orphan collections within this chapter. All collections used within the
 creation process are created if they do not exist.
 
-Create an empty graph, edge definitions can be added at runtime:
-
 ```js
 ---
 name: generalGraphCreateGraphNoData
-description: ''
+description: |
+  Create an empty graph. You can add edge definitions later:
 ---
 var graph_module = require("@arangodb/general-graph");
 graph = graph_module._create("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
 
-Create a graph using an edge collection `edges` and a single
-node collection `nodes`:
-
 ```js
 ---
 name: generalGraphCreateGraphSingle
-description: ''
+description: |
+  Create a graph using an edge collection `edges` and a single node collection
+  `nodes`:
 ---
 ~db._drop("edges");
 ~db._drop("nodes");
 var graph_module = require("@arangodb/general-graph");
-var edgeDefinitions = [ { collection: "edges", "from": [ "nodes" ], "to" : [ "nodes" ] } ];
-graph = graph_module._create("myGraph", edgeDefinitions);
+var edge_definitions = [ { collection: "edges", "from": [ "nodes" ], "to" : [ "nodes" ] } ];
+graph = graph_module._create("myGraph", edge_definitions);
 ~graph_module._drop("myGraph", true);
 ```
-
-Create a graph with edge definitions and orphan collections:
 
 ```js
 ---
 name: generalGraphCreateGraph2
-description: ''
+description: |
+  Create a graph with an edge definition and an orphan collection:
 ---
 var graph_module = require("@arangodb/general-graph");
 graph = graph_module._create("myGraph", [
@@ -186,20 +183,19 @@ graph = graph_module._create("myGraph", [
 
 ### Complete Example to Create a Graph
 
-Example call:
-
 ```js
 ---
 name: general_graph_create_graph_example1
-description: ''
+description: |
+  Create a list of edge definitions step by step, then create a graph with it:
 ---
 var graph_module = require("@arangodb/general-graph");
-var edgeDefinitions = graph_module._edgeDefinitions();
-graph_module._extendEdgeDefinitions(edgeDefinitions, graph_module._relation("friend_of", "Customer", "Customer"));
-graph_module._extendEdgeDefinitions(edgeDefinitions, graph_module._relation(
+var edge_definitions = graph_module._edgeDefinitions();
+graph_module._extendEdgeDefinitions(edge_definitions, graph_module._relation("friend_of", "Customer", "Customer"));
+graph_module._extendEdgeDefinitions(edge_definitions, graph_module._relation(
   "has_bought", ["Customer", "Company"], ["Groceries", "Electronics"])
 );
-graph_module._create("myStore", edgeDefinitions);
+graph_module._create("myStore", edge_definitions);
 ~graph_module._drop("myStore");
 ~db._drop("Electronics");
 ~db._drop("Customer");
@@ -209,19 +205,18 @@ graph_module._create("myStore", edgeDefinitions);
 ~db._drop("friend_of");
 ```
 
-Alternative call:
-
 ```js
 ---
 name: general_graph_create_graph_example2
-description: ''
+description: |
+  Alternatively, create the list of edge definitions with a single call:
 ---
 var graph_module = require("@arangodb/general-graph");
-var edgeDefinitions = graph_module._edgeDefinitions(
+var edge_definitions = graph_module._edgeDefinitions(
   graph_module._relation("friend_of", ["Customer"], ["Customer"]),
   graph_module._relation("has_bought", ["Customer", "Company"], ["Groceries", "Electronics"])
 );
-graph_module._create("myStore", edgeDefinitions);
+graph_module._create("myStore", edge_definitions);
 ~graph_module._drop("myStore");
 ~db._drop("Electronics");
 ~db._drop("Customer");
@@ -243,12 +238,11 @@ Lists all graph definitions stored in this database:
 
 `graph_module._listObjects()`
 
-List the graph names:
-
 ```js
 ---
 name: generalGraphList
-description: ''
+description: |
+  List the graph names:
 ---
 var graph_module = require("@arangodb/general-graph");
 ~graph_module._create("myGraph");
@@ -258,12 +252,11 @@ graph_module._list();
 ~graph_module._drop("myStore");
 ```
 
-List the graph definitions:
-
 ```js
 ---
 name: generalGraphListObjects
-description: ''
+description: |
+  List the graph definitions:
 ---
 var graph_module = require("@arangodb/general-graph");
 ~graph_module._create("myGraph", [ { collection: "edges", "from": [ "nodes" ], "to" : [ "nodes" ] } ]);
@@ -285,10 +278,11 @@ Get a graph by its name:
 ```js
 ---
 name: generalGraphLoadGraph
-description: ''
+description: |
+  Get the `social` graph:
 ---
 ~var examples = require("@arangodb/graph-examples/example-graph");
-~var g1 = examples.loadGraph("social");
+~examples.loadGraph("social");
 var graph_module = require("@arangodb/general-graph");
 graph = graph_module._graph("social");
 ~examples.dropGraph("social");
@@ -309,15 +303,14 @@ This can drop all collections contained in the graph as long as they are not
 used within other graphs. To drop the collections only belonging to this graph,
 the optional parameter `drop-collections` has to be set to `true`.
 
-Drop a graph and keep collections:
-
 ```js
 ---
 name: generalGraphDropGraphKeep
-description: ''
+description: |
+  Drop a graph but keep its collections:
 ---
 ~var examples = require("@arangodb/graph-examples/example-graph");
-~var g1 = examples.loadGraph("social");
+~examples.loadGraph("social");
 var graph_module = require("@arangodb/general-graph");
 graph_module._graph("social");
 graph_module._drop("social");
@@ -330,15 +323,14 @@ db._collection("relation");
 ~examples.dropGraph("social");
 ```
 
-Drop a graph and its collections:
-
 ```js
 ---
 name: generalGraphDropGraphDropCollections
-description: ''
+description: |
+  Drop a graph and its collections:
 ---
 ~var examples = require("@arangodb/graph-examples/example-graph");
-~var g1 = examples.loadGraph("social");
+~examples.loadGraph("social");
 var graph_module = require("@arangodb/general-graph");
 graph_module._graph("social");
 graph_module._drop("social", true);
@@ -372,13 +364,14 @@ graph with different `from` and/or `to` collections an error is thrown.
 ```js
 ---
 name: general_graph__extendEdgeDefinitions
-description: ''
+description: |
+  Create a graph with one edge definition, then add another one:
 ---
 var graph_module = require("@arangodb/general-graph")
-var ed1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
-var ed2 = graph_module._relation("myEC2", ["myVC1"], ["myVC3"]);
-var graph = graph_module._create("myGraph", [ed1]);
-graph._extendEdgeDefinitions(ed2);
+var relation1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
+var relation2 = graph_module._relation("myEC2", ["myVC1"], ["myVC3"]);
+var graph = graph_module._create("myGraph", [relation1]);
+graph._extendEdgeDefinitions(relation2);
 graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
@@ -406,13 +399,15 @@ definition are modified, too.
 ```js
 ---
 name: general_graph__editEdgeDefinition
-description: ''
+description: |
+  Change the node collections of an edge definition. The `myVC1` collection
+  becomes an orphan collection:
 ---
 var graph_module = require("@arangodb/general-graph")
-var original = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
-var modified = graph_module._relation("myEC1", ["myVC2"], ["myVC3"]);
-var graph = graph_module._create("myGraph", [original]);
-graph._editEdgeDefinitions(modified);
+var original_relation = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
+var modified_relation = graph_module._relation("myEC1", ["myVC2"], ["myVC3"]);
+var graph = graph_module._create("myGraph", [original_relation]);
+graph._editEdgeDefinitions(modified_relation);
 graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
@@ -432,17 +427,16 @@ Deletes a relation definition defined by the edge collection of a graph. If the
 collections defined in the edge definition (`collection`, `from`, `to`) are not used
 in another edge definition of the graph, they are moved to the orphanage.
 
-Remove an edge definition but keep the edge collection:
-
 ```js
 ---
 name: general_graph__deleteEdgeDefinitionNoDrop
-description: ''
+description: |
+  Remove an edge definition but keep the edge collection:
 ---
 var graph_module = require("@arangodb/general-graph")
-var ed1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
-var ed2 = graph_module._relation("myEC2", ["myVC1"], ["myVC3"]);
-var graph = graph_module._create("myGraph", [ed1, ed2]);
+var relation1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
+var relation2 = graph_module._relation("myEC2", ["myVC1"], ["myVC3"]);
+var graph = graph_module._create("myGraph", [relation1, relation2]);
 graph._deleteEdgeDefinition("myEC1");
 graph = graph_module._graph("myGraph");
 db._collection("myEC1");
@@ -450,17 +444,16 @@ db._collection("myEC1");
 ~graph_module._drop("myGraph", true);
 ```
 
-Remove an edge definition and drop the edge collection:
-
 ```js
 ---
 name: general_graph__deleteEdgeDefinitionWithDrop
-description: ''
+description: |
+  Remove an edge definition and drop the edge collection:
 ---
 var graph_module = require("@arangodb/general-graph")
-var ed1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
-var ed2 = graph_module._relation("myEC2", ["myVC1"], ["myVC3"]);
-var graph = graph_module._create("myGraph", [ed1, ed2]);
+var relation1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
+var relation2 = graph_module._relation("myEC2", ["myVC1"], ["myVC3"]);
+var graph = graph_module._create("myGraph", [relation1, relation2]);
 graph._deleteEdgeDefinition("myEC1", true);
 graph = graph_module._graph("myGraph");
 db._collection("myEC1");
@@ -496,14 +489,14 @@ definition of the graph, an error is thrown.
 ```js
 ---
 name: general_graph__addVertexCollection
-description: ''
+description: |
+  Add a node collection to the graph as an orphan collection:
 ---
 var graph_module = require("@arangodb/general-graph");
-var ed1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
-var graph = graph_module._create("myGraph", [ed1]);
+var relation = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
+var graph = graph_module._create("myGraph", [relation]);
 graph._addVertexCollection("myVC3", true);
 graph = graph_module._graph("myGraph");
-~db._drop("myVC3");
 ~graph_module._drop("myGraph", true);
 ```
 
@@ -519,11 +512,12 @@ edge definition.
 ```js
 ---
 name: general_graph__orphanCollections
-description: ''
+description: |
+  Get the names of the orphan collections:
 ---
 var graph_module = require("@arangodb/general-graph")
-var ed1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
-var graph = graph_module._create("myGraph", [ed1]);
+var relation = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
+var graph = graph_module._create("myGraph", [relation]);
 graph._addVertexCollection("myVC3", true);
 graph._orphanCollections();
 ~graph_module._drop("myGraph", true);
@@ -548,11 +542,12 @@ Optionally the collection can be deleted, if it is not used in any other graph.
 ```js
 ---
 name: general_graph__removeVertexCollections
-description: ''
+description: |
+  Remove one of two orphan collections from the graph:
 ---
 var graph_module = require("@arangodb/general-graph")
-var ed1 = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
-var graph = graph_module._create("myGraph", [ed1]);
+var relation = graph_module._relation("myEC1", ["myVC1"], ["myVC2"]);
+var graph = graph_module._create("myGraph", [relation]);
 graph._addVertexCollection("myVC3", true);
 graph._addVertexCollection("myVC4", true);
 graph._orphanCollections();
@@ -578,7 +573,8 @@ Create a new node in `vertexCollectionName`:
 ```js
 ---
 name: generalGraphVertexCollectionSave
-description: ''
+description: |
+  Create a node and return it:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -602,7 +598,8 @@ Replaces the data of a node in collection `vertexCollectionName`:
 ```js
 ---
 name: generalGraphVertexCollectionReplace
-description: ''
+description: |
+  Replace a node and return the old and new version:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -627,7 +624,8 @@ Updates the data of a node in collection `vertexCollectionName`.
 ```js
 ---
 name: generalGraphVertexCollectionUpdate
-description: ''
+description: |
+  Update an attribute of a node and return the old and new version:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -651,7 +649,8 @@ incoming and outgoing edges of the node.
 ```js
 ---
 name: generalGraphVertexCollectionRemove
-description: ''
+description: |
+  Remove a node, checking whether it exists before and after the removal:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -681,7 +680,8 @@ Creates an edge from node `data._from` to node `data._to` in collection
 ```js
 ---
 name: generalGraphEdgeCollectionSave1
-description: ''
+description: |
+  Create an edge between two nodes and return it:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -698,7 +698,9 @@ of the graph, the edge is not stored.
 ```js
 ---
 name: generalGraphEdgeCollectionSave2
-description: ''
+description: |
+  Trying to create an edge that doesn't conform to the edge definitions raises
+  an error:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -726,7 +728,8 @@ Note that `_from` and `_to` are mandatory.
 ```js
 ---
 name: generalGraphEdgeCollectionReplace
-description: ''
+description: |
+  Replace an edge and return the old and new version:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -753,7 +756,8 @@ Updates the data of an edge in collection `edgeCollectionName`.
 ```js
 ---
 name: generalGraphEdgeCollectionUpdate
-description: ''
+description: |
+  Update an attribute of an edge and return the old and new version:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -779,7 +783,8 @@ that directly reference this edge like a node are removed, too.
 ```js
 ---
 name: generalGraphEdgeCollectionRemove
-description: ''
+description: |
+  Remove an edge, checking whether it exists before and after the removal:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");

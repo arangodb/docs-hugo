@@ -49,47 +49,44 @@ available, checked against the collection properties. The process will fail if o
 of them already exists, unless they have the correct sharding already. All newly
 created collections will immediately be dropped again in the failure case.
 
-Create a graph without relations. Edge definitions can be added later:
-
 ```js
 ---
 name: satelliteGraphManagementCreate1
-description: ''
+description: |
+  Create a graph without relations. You can add edge definitions later:
 type: cluster
 ---
-var satelliteGraphModule = require("@arangodb/satellite-graph");
-var graph = satelliteGraphModule._create("satelliteGraph");
-satelliteGraphModule._graph("satelliteGraph");
-~satelliteGraphModule._drop("satelliteGraph", true);
+var graph_module = require("@arangodb/satellite-graph");
+var graph = graph_module._create("satelliteGraph");
+graph_module._graph("satelliteGraph");
+~graph_module._drop("satelliteGraph", true);
 ```
-
-Create a graph using an edge collection `edges` and a single node collection
-`nodes` as relation:
 
 ```js
 ---
 name: satelliteGraphManagementCreate2
-description: ''
+description: |
+  Create a graph using an edge collection `edges` and a single node collection
+  `nodes`:
 type: cluster
 ---
 var graph_module = require("@arangodb/satellite-graph");
-var edgeDefinitions = [ graph_module._relation("edges", "nodes", "nodes") ];
-var graph = graph_module._create("myGraph", edgeDefinitions);
+var edge_definitions = [ graph_module._relation("edges", "nodes", "nodes") ];
+var graph = graph_module._create("myGraph", edge_definitions);
 graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
 
-Create a graph with edge definitions and orphan collections:
-
 ```js
 ---
 name: satelliteGraphManagementCreate3
-description: ''
+description: |
+  Create a graph with an edge definition and an orphan collection:
 type: cluster
 ---
 var graph_module = require("@arangodb/satellite-graph");
-var edgeDefinitions = [ graph_module._relation("myRelation", ["male", "female"], ["male", "female"]) ];
-var graph = graph_module._create("myGraph", edgeDefinitions, ["sessions"]);
+var edge_definitions = [ graph_module._relation("myRelation", ["male", "female"], ["male", "female"]) ];
+var graph = graph_module._create("myGraph", edge_definitions, ["sessions"]);
 graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
@@ -124,13 +121,12 @@ attribute set to the name of the
 This collection cannot be dropped as long as other collections follow its sharding
 (i.e. they need to be dropped first).
 
-Create an SatelliteGraph but add an orphan collection later on, so that it cannot
-become the initial collection, then list the orphan collections of the SatelliteGraph:
-
 ```js
 ---
 name: satelliteGraphManagementModify1
-description: ''
+description: |
+  Create a SatelliteGraph but add an orphan collection later on, so that it
+  cannot become the prototype collection, then list the orphan collections:
 type: cluster
 ---
 var graph_module = require("@arangodb/satellite-graph");
@@ -143,12 +139,11 @@ graph._orphanCollections();
 ~graph_module._drop("myGraph", true);
 ```
 
-Remove the orphan collection from the SatelliteGraph and drop the collection:
-
 ```js
 ---
 name: satelliteGraphManagementModify2
-description: ''
+description: |
+  Remove the orphan collection from the graph and drop the collection:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/satellite-graph");
@@ -160,12 +155,12 @@ graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
 
-Attempting to remove a non-orphan collection results in an error:
-
 ```js
 ---
 name: satelliteGraphManagementModify3
-description: ''
+description: |
+  Trying to remove a node collection that is not an orphan collection raises an
+  error:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/satellite-graph");
@@ -175,13 +170,12 @@ graph._removeVertexCollection("nodes"); // expectedError(ERROR_GRAPH_NOT_IN_ORPH
 ~graph_module._drop("myGraph", true);
 ```
 
-You cannot drop the prototype collection (`nodes`) as long as it defines the
-sharding for other collections (`edges`).
-
 ```js
 ---
 name: satelliteGraphManagementModify4
-description: ''
+description: |
+  Trying to drop the prototype collection (`nodes`) raises an error as long as
+  it defines the sharding for other collections (`edges`):
 type: cluster
 ---
 var graph_module = require("@arangodb/satellite-graph");
@@ -203,7 +197,9 @@ drop collections that you might have removed from the graph beforehand.
 ```js
 ---
 name: satelliteGraphManagementModify5
-description: ''
+description: |
+  Remove the collections from the graph definition before dropping the graph,
+  then drop the collections manually:
 type: cluster
 ---
 var graph_module = require("@arangodb/satellite-graph");
@@ -231,12 +227,12 @@ Delete an edge definition from the graph:
   If true the collection will be dropped if it is not used in any other graph.
   Default: false.
 
-Create a SatelliteGraph, then delete the edge definition and drop the edge collection:
-
 ```js
 ---
 name: satelliteGraphManagementModify6
-description: ''
+description: |
+  Create a SatelliteGraph, then delete the edge definition and drop the edge
+  collection:
 type: cluster
 ---
 var graph_module = require("@arangodb/satellite-graph");
@@ -247,13 +243,12 @@ graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
 
-It is allowed to remove the node collection `nodes` if it is not used in
-any relation (i.e. after the deletion of the edge definition):
-
 ```js
 ---
 name: satelliteGraphManagementModify7
-description: ''
+description: |
+  Remove the node collection `nodes` after deleting the edge definition that
+  uses it:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/satellite-graph");
@@ -280,12 +275,11 @@ Remove a SatelliteGraph:
 - `dropCollections` (bool, _optional_):
   Define if collections should be dropped. Default: false.
 
-Delete a SatelliteGraph and drop its collections:
-
 ```js
 ---
 name: satelliteGraphManagementRemove1
-description: ''
+description: |
+  Delete a SatelliteGraph and drop its collections:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/satellite-graph");
@@ -305,7 +299,9 @@ collections first.
 ```js
 ---
 name: satelliteGraphManagementRemove2
-description: ''
+description: |
+  Trying to drop the graph with its collections raises an error, because the
+  `other` collection that was removed from the graph still exists:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/satellite-graph");

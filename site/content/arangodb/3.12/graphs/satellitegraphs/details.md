@@ -29,18 +29,19 @@ only covers a part of it, then you can do so.
 
 ### Create a graph
 
-To create a SatelliteGraph in _arangosh_, use the `satellite-graph` module:
+To create a SatelliteGraph in _arangosh_, use the `satellite-graph` module.
 
 ```js
 ---
 name: satelliteGraphCreate1
-description: ''
+description: |
+  Create an empty SatelliteGraph:
 type: cluster
 ---
-var satelliteGraphModule = require("@arangodb/satellite-graph");
-var graph = satelliteGraphModule._create("satelliteGraph");
-graph = satelliteGraphModule._graph("satelliteGraph");
-~satelliteGraphModule._drop("satelliteGraph", true);
+var graph_module = require("@arangodb/satellite-graph");
+var graph = graph_module._create("satelliteGraph");
+graph = graph_module._graph("satelliteGraph");
+~graph_module._drop("satelliteGraph", true);
 ```
 
 In contrast to General Graphs and SmartGraphs, you do not need to take care of
@@ -49,19 +50,20 @@ the sharding and replication properties. The properties `distributeShardsLike`,
 
 ### Add node collections
 
-Adding node collections is analogous to General Graphs:
+Adding node collections is analogous to General Graphs.
 
 ```js
 ---
 name: satelliteGraphCreate2
-description: ''
+description: |
+  Create a SatelliteGraph and add a node collection to it:
 type: cluster
 ---
-~var satelliteGraphModule = require("@arangodb/satellite-graph");
-var graph = satelliteGraphModule._create("satelliteGraph");
+~var graph_module = require("@arangodb/satellite-graph");
+var graph = graph_module._create("satelliteGraph");
 graph._addVertexCollection("aNodeCollection");
-graph = satelliteGraphModule._graph("satelliteGraph");
-~satelliteGraphModule._drop("satelliteGraph", true);
+graph = graph_module._graph("satelliteGraph");
+~graph_module._drop("satelliteGraph", true);
 ```
 
 If the collection `"aNodeCollection"` doesn't exist yet, then the
@@ -79,15 +81,16 @@ if they don't exist already.
 ```js
 ---
 name: satelliteGraphCreate3
-description: ''
+description: |
+  Create a SatelliteGraph and add an edge definition to it:
 type: cluster
 ---
-~var satelliteGraphModule = require("@arangodb/satellite-graph");
-var graph = satelliteGraphModule._create("satelliteGraph");
-var relation = satelliteGraphModule._relation("isFriend", ["person"], ["person"]);
+~var graph_module = require("@arangodb/satellite-graph");
+var graph = graph_module._create("satelliteGraph");
+var relation = graph_module._relation("isFriend", ["person"], ["person"]);
 graph._extendEdgeDefinitions(relation);
-graph = satelliteGraphModule._graph("satelliteGraph");
-~satelliteGraphModule._drop("satelliteGraph", true);
+graph = graph_module._graph("satelliteGraph");
+~graph_module._drop("satelliteGraph", true);
 ```
 
 Existing edge collections can be added, but they require the
@@ -110,55 +113,50 @@ of these properties.
 
 ### Prototype collection examples
 
-Creating an empty SatelliteGraph: No prototype collection is present.
-
 ```js
 ---
 name: satelliteGraphPrototype1
-description: ''
+description: |
+  Create an empty SatelliteGraph. There is no prototype collection:
 type: cluster
 ---
-var satelliteGraphModule = require("@arangodb/satellite-graph");
-var graph = satelliteGraphModule._create("satelliteGraph");
+var graph_module = require("@arangodb/satellite-graph");
+var graph = graph_module._create("satelliteGraph");
 graph;
-~satelliteGraphModule._drop("satelliteGraph", true);
+~graph_module._drop("satelliteGraph", true);
 ```
-
-Creating an empty SatelliteGraph, then adding a document (node) collection.
-This leads to the creation of a prototype collection `"myPrototypeColl"`
-(assuming that no collection with this name existed before):
 
 ```js
 ---
 name: satelliteGraphPrototype2
-description: ''
+description: |
+  Create an empty SatelliteGraph, then add a node collection. The
+  `myPrototypeColl` collection becomes the prototype collection (assuming that
+  no collection with this name existed before):
 type: cluster
 ---
-var satelliteGraphModule = require("@arangodb/satellite-graph");
-var graph = satelliteGraphModule._create("satelliteGraph");
+var graph_module = require("@arangodb/satellite-graph");
+var graph = graph_module._create("satelliteGraph");
 graph._addVertexCollection("myPrototypeColl");
-graph = satelliteGraphModule._graph("satelliteGraph");
-~satelliteGraphModule._drop("satelliteGraph", true);
+graph = graph_module._graph("satelliteGraph");
+~graph_module._drop("satelliteGraph", true);
 ```
-
-Creating an empty SatelliteGraph, then adding an edge definition.
-This will select the collection `"person"` as prototype collection, as it is
-the only document (node) collection. If you supply more than one document
-collection, then one of the collections will be chosen arbitrarily as
-prototype collection.
 
 ```js
 ---
 name: satelliteGraphPrototype3
-description: ''
+description: |
+  Create an empty SatelliteGraph, then add an edge definition. The `person`
+  collection becomes the prototype collection because it is the only node
+  collection. If there is more than one, an arbitrary one is chosen:
 type: cluster
 ---
-var satelliteGraphModule = require("@arangodb/satellite-graph");
-var graph = satelliteGraphModule._create("satelliteGraph");
-var relation = satelliteGraphModule._relation("isFriend", ["person"], ["person"]);
+var graph_module = require("@arangodb/satellite-graph");
+var graph = graph_module._create("satelliteGraph");
+var relation = graph_module._relation("isFriend", ["person"], ["person"]);
 graph._extendEdgeDefinitions(relation);
-graph = satelliteGraphModule._graph("satelliteGraph");
-~satelliteGraphModule._drop("satelliteGraph", true);
+graph = graph_module._graph("satelliteGraph");
+~graph_module._drop("satelliteGraph", true);
 ```
 
 The prototype collection can and also is automatically selected during the
@@ -182,59 +180,63 @@ and a SatelliteGraph traversal query:
    ```js
    ---
    name: satelliteGraphGeneralGraph1
-   description: ''
+   description: |
+     Create a General Graph, a SatelliteGraph, and a collection with eight shards:
    type: cluster
    ---
-   var graphModule = require("@arangodb/general-graph");
-   var satelliteGraphModule = require("@arangodb/satellite-graph");
-   graphModule._create("normalGraph", [ graphModule._relation("edges", "nodes", "nodes") ], [], {});
-   satelliteGraphModule._create("satelliteGraph", [ satelliteGraphModule._relation("satEdges", "satNodes", "satNodes") ], [], {});
+   var general_graph_module = require("@arangodb/general-graph");
+   var satellite_graph_module = require("@arangodb/satellite-graph");
+   general_graph_module._create("normalGraph", [ general_graph_module._relation("edges", "nodes", "nodes") ], [], {});
+   satellite_graph_module._create("satelliteGraph", [ satellite_graph_module._relation("satEdges", "satNodes", "satNodes") ], [], {});
    db._create("collection", {numberOfShards: 8});
    ~db._drop("collection");
-   ~satelliteGraphModule._drop("satelliteGraph", true);
-   ~graphModule._drop("normalGraph", true);
+   ~satellite_graph_module._drop("satelliteGraph", true);
+   ~general_graph_module._drop("normalGraph", true);
    ```
 
-2. Let us analyze a query involving a traversal:
+2. Let us analyze a query involving a traversal.
 
    ```js
    ---
    name: satelliteGraphGeneralGraph2
-   description: ''
+   description: |
+     Explain a query that traverses the General Graph for every document of the
+     collection:
    type: cluster
    ---
-   ~var graphModule = require("@arangodb/general-graph");
-   ~var satelliteGraphModule = require("@arangodb/satellite-graph");
-   ~graphModule._create("normalGraph", [ graphModule._relation("edges", "nodes", "nodes") ], [], {});
-   ~satelliteGraphModule._create("satelliteGraph", [ satelliteGraphModule._relation("satEdges", "satNodes", "satNodes") ], [], {});
+   ~var general_graph_module = require("@arangodb/general-graph");
+   ~var satellite_graph_module = require("@arangodb/satellite-graph");
+   ~general_graph_module._create("normalGraph", [ general_graph_module._relation("edges", "nodes", "nodes") ], [], {});
+   ~satellite_graph_module._create("satelliteGraph", [ satellite_graph_module._relation("satEdges", "satNodes", "satNodes") ], [], {});
    ~db._create("collection", {numberOfShards: 8});
    db._explain(`FOR doc in collection FOR v,e,p IN OUTBOUND "nodes/start" GRAPH "normalGraph" RETURN [doc,v,e,p]`, {}, {colors: false});
    ~db._drop("collection");
-   ~satelliteGraphModule._drop("satelliteGraph", true);
-   ~graphModule._drop("normalGraph", true);
+   ~satellite_graph_module._drop("satelliteGraph", true);
+   ~general_graph_module._drop("normalGraph", true);
    ```
 
    You can see that the `TraversalNode` is executed on a Coordinator, and only
    the `EnumerateCollectionNode` is executed on DB-Servers. This happens for
    each of the 8 shards in `collection`.
 
-3. Let us now have a look at the same query using a SatelliteGraph:
+3. Let us now have a look at the same query using a SatelliteGraph.
 
    ```js
    ---
    name: satelliteGraphGeneralGraph3
-   description: ''
+   description: |
+     Explain the same query but traverse the SatelliteGraph:
    type: cluster
    ---
-   ~var graphModule = require("@arangodb/general-graph");
-   ~var satelliteGraphModule = require("@arangodb/satellite-graph");
-   ~graphModule._create("normalGraph", [ graphModule._relation("edges", "nodes", "nodes") ], [], {});
-   ~satelliteGraphModule._create("satelliteGraph", [ satelliteGraphModule._relation("satEdges", "satNodes", "satNodes") ], [], {});
+   ~var general_graph_module = require("@arangodb/general-graph");
+   ~var satellite_graph_module = require("@arangodb/satellite-graph");
+   ~general_graph_module._create("normalGraph", [ general_graph_module._relation("edges", "nodes", "nodes") ], [], {});
+   ~satellite_graph_module._create("satelliteGraph", [ satellite_graph_module._relation("satEdges", "satNodes", "satNodes") ], [], {});
    ~db._create("collection", {numberOfShards: 8});
    db._explain(`FOR doc in collection FOR v,e,p IN OUTBOUND "nodes/start" GRAPH "satelliteGraph" RETURN [doc,v,e,p]`, {}, {colors: false});
    ~db._drop("collection");
-   ~satelliteGraphModule._drop("satelliteGraph", true);
-   ~graphModule._drop("normalGraph", true);
+   ~satellite_graph_module._drop("satelliteGraph", true);
+   ~general_graph_module._drop("normalGraph", true);
    ```
 
    Note that now the `TraversalNode` is executed on each DB-Server, leading to a

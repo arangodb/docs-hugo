@@ -39,16 +39,14 @@ They have the following directed relations:
 - *Eve* knows *Alice*
 - *Eve* knows *Bob*
 
-Example of how to create the graph, inspect its nodes and edges, and delete
-it again:
-
 ```js
 ---
 name: graph_create_knows_sample
-description: ''
+description: |
+  Create the graph, inspect its nodes and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("knows_graph");
+var graph = examples.loadGraph("knows_graph");
 db.persons.toArray()
 db.knows.toArray();
 examples.dropGraph("knows_graph");
@@ -75,10 +73,11 @@ all its paths.
 ```js
 ---
 name: graph_create_traversal_sample
-description: ''
+description: |
+  Create the graph, inspect its nodes and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("traversalGraph");
+var graph = examples.loadGraph("traversalGraph");
 db.circles.toArray();
 db.edges.toArray();
 examples.dropGraph("traversalGraph");
@@ -127,10 +126,11 @@ See the [k Shortest Paths page](../aql/graph-queries/k-shortest-paths.md) for qu
 ```js
 ---
 name: graph_create_kshortestpaths_sample
-description: ''
+description: |
+  Create the graph, inspect its nodes and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("kShortestPathsGraph");
+var graph = examples.loadGraph("kShortestPathsGraph");
 db.places.toArray();
 db.connections.toArray();
 examples.dropGraph("kShortestPathsGraph");
@@ -152,16 +152,14 @@ get the shortest path *A* - *B* - *C* or *A* - *D* - *C*. With the
 [All Shortest Paths](../aql/graph-queries/all-shortest-paths.md) algorithm, both
 shortest paths are returned.
 
-Example of how to create the graph, inspect its nodes and edges, and delete
-it again:
-
 ```js
 ---
 name: graph_create_mps_sample
-description: ''
+description: |
+  Create the graph, inspect its nodes and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("mps_graph");
+var graph = examples.loadGraph("mps_graph");
 db.mps_verts.toArray();
 db.mps_edges.toArray();
 examples.dropGraph("mps_graph");
@@ -186,14 +184,16 @@ an anonymous graph (node and edge collections only) using the name
 ```js
 ---
 name: graph_create_world_sample
-description: ''
+description: |
+  Create the named graph, inspect its nodes and edges, and delete it again. Then
+  create and delete the anonymous graph:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("worldCountry");
+var graph = examples.loadGraph("worldCountry");
 db.worldVertices.toArray();
 db.worldEdges.toArray();
 examples.dropGraph("worldCountry");
-var g = examples.loadGraph("worldCountryUnManaged");
+var graph = examples.loadGraph("worldCountryUnManaged");
 examples.dropGraph("worldCountryUnManaged");
 ```
 
@@ -205,13 +205,11 @@ The edges are their connections and stored in the `relation` edge collection.
 
 {{< embed-svg "social-graph" >}}
 
-Example of how to create the graph, inspect its nodes and edges, and delete
-it again:
-
 ```js
 ---
 name: graph_create_social_sample
-description: ''
+description: |
+  Create the graph, inspect its nodes and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -231,16 +229,14 @@ interconnections in several edge collections (`frenchHighway`, `germanHighway`,
 
 {{< embed-svg "city-graph" >}}
 
-Example of how to create the graph, inspect its edges and nodes, and delete
-it again:
-
 ```js
 ---
 name: graph_create_cities_sample
-description: ''
+description: |
+  Create the graph, inspect its nodes and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("routeplanner");
+var graph = examples.loadGraph("routeplanner");
 db.frenchCity.toArray();
 db.germanCity.toArray();
 db.germanHighway.toArray();
@@ -260,10 +256,11 @@ Components (WCC).
 ```js
 ---
 name: graph_create_connectedcomponentsgraph_sample
-description: ''
+description: |
+  Create the graph, inspect its nodes and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("connectedComponentsGraph");
+var graph = examples.loadGraph("connectedComponentsGraph");
 db.components.toArray();
 db.connections.toArray();
 examples.dropGraph("connectedComponentsGraph");

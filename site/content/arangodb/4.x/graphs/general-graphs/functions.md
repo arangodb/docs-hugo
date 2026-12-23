@@ -38,12 +38,13 @@ Returns the node defined with the attribute `_from` of the edge with `edgeId` as
 ```js
 ---
 name: generalGraphGetFromVertex
-description: ''
+description: |
+  Get the source node of an arbitrary edge:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
-var any = require("@arangodb").db.relation.any();
-graph._fromVertex("relation/" + any._key);
+var random_edge = require("@arangodb").db.relation.any();
+graph._fromVertex("relation/" + random_edge._key);
 ~examples.dropGraph("social");
 ```
 
@@ -58,12 +59,13 @@ Returns the node defined with the attribute `_to` of the edge with `edgeId` as i
 ```js
 ---
 name: generalGraphGetToVertex
-description: ''
+description: |
+  Get the target node of an arbitrary edge:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
-var any = require("@arangodb").db.relation.any();
-graph._toVertex("relation/" + any._key);
+var random_edge = require("@arangodb").db.relation.any();
+graph._toVertex("relation/" + random_edge._key);
 ~examples.dropGraph("social");
 ```
 
@@ -91,12 +93,11 @@ Hence, the default call has a complexity of `O(n * m)`;
   - `minDepth`: Defines the minimal number of intermediate steps to neighbors (default is 1).
   - `maxDepth`: Defines the maximal number of intermediate steps to neighbors (default is 1).
 
-A route planner example, all neighbors of capitals.
-
 ```js
 ---
 name: generalGraphModuleNeighbors1
-description: ''
+description: |
+  Get all neighbors of the capitals:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -104,12 +105,11 @@ graph._neighbors({isCapital : true});
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, all outbound neighbors of Hamburg.
-
 ```js
 ---
 name: generalGraphModuleNeighbors2
-description: ''
+description: |
+  Get all outbound neighbors of Hamburg up to a depth of `2`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -132,12 +132,11 @@ defined by the parameters vertexExamples, *m* the average amount of neighbors an
 maximal depths.
 Hence the default call would have a complexity of **O(n\*m)**;
 
-A route planner example, all common neighbors of capitals.
-
 ```js
 ---
 name: generalGraphModuleCommonNeighbors1
-description: ''
+description: |
+  Get all common neighbors of the capitals:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -145,13 +144,12 @@ graph._commonNeighbors({isCapital : true}, {isCapital : true});
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, all common outbound neighbors of Hamburg with any other location
-which have a maximal depth of 2 :
-
 ```js
 ---
 name: generalGraphModuleCommonNeighbors2
-description: ''
+description: |
+  Get all common outbound neighbors of Hamburg and any other location, up to a
+  depth of `2`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -171,12 +169,11 @@ Get the amount of common neighbors of the nodes defined by the examples.
 
 Similar to [_commonNeighbors](#_commonneighbors) but returns count instead of the elements.
 
-A route planner example, all common neighbors of capitals.
-
 ```js
 ---
 name: generalGraphModuleCommonNeighborsAmount1
-description: ''
+description: |
+  Get the number of common neighbors of the capitals:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -186,13 +183,12 @@ graph._countCommonNeighbors(example, example, options, options);
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, all common outbound neighbors of Hamburg with any other location
-which have a maximal depth of 2 :
-
 ```js
 ---
 name: generalGraphModuleCommonNeighborsAmount2
-description: ''
+description: |
+  Get the number of common outbound neighbors of Hamburg and any other location,
+  up to a depth of `2`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -217,18 +213,13 @@ defined by the parameters vertexExamples.
 
 - `vertex2Examples` (optional): Filter the set of nodes compared to, see [Definition of examples](#definition-of-examples)
 - options (optional) An object defining further options. Can have the following values:
-  - `vertex1CollectionRestriction` : One or a list of node-collection names that should be
-    searched for source nodes.
-  - `vertex2CollectionRestriction` : One or a list of node-collection names that should be
-    searched for compare nodes.
   - `ignoreProperties` : One or a list of attribute names of a document that should be ignored.
-
-A route planner example, all locations with the same properties:
 
 ```js
 ---
 name: generalGraphModuleProperties1
-description: ''
+description: |
+  Get all locations that have properties in common with other locations:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -236,12 +227,11 @@ graph._commonProperties({}, {});
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, all cities which share same properties except for population.
-
 ```js
 ---
 name: generalGraphModuleProperties2
-description: ''
+description: |
+  Get all locations that have properties in common, ignoring the `population`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -258,12 +248,11 @@ Get the amount of nodes of the graph that share common properties.
 Similar to [_commonProperties](#_commonproperties) but returns count instead of
 the objects.
 
-A route planner example, all locations with the same properties:
-
 ```js
 ---
 name: generalGraphModuleAmountProperties1
-description: ''
+description: |
+  Get the number of locations each location has properties in common with:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -271,20 +260,17 @@ graph._countCommonProperties({}, {});
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, all German cities which share same properties except for population.
-
 ```js
 ---
 name: generalGraphModuleAmountProperties2
-description: ''
+description: |
+  Get the number of German cities each German city has properties in common
+  with, ignoring the `population`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._countCommonProperties({}, {}, {
-  vertex1CollectionRestriction: 'germanCity',
-  vertex2CollectionRestriction: 'germanCity',
-  ignoreProperties: 'population'
-});
+var german_cities = ['germanCity/Berlin', 'germanCity/Cologne', 'germanCity/Hamburg'];
+graph._countCommonProperties(german_cities, german_cities, { ignoreProperties: 'population' });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -309,30 +295,28 @@ the graph and *m* the average amount of connected edges;
   - `maxLength` (optional): Defines the maximal length a path must
      have to be returned (default is 10).
 
-Return all paths of the graph "social":
-
 ```js
 ---
 name: generalGraphModulePaths1
-description: ''
+description: |
+  Get all paths of the `social` graph:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("social");
-g._paths();
+var graph = examples.loadGraph("social");
+graph._paths();
 ~examples.dropGraph("social");
 ```
-
-Return all inbound paths of the graph "social" with a maximal
-length of 1 and a minimal length of 2:
 
 ```js
 ---
 name: generalGraphModulePaths2
-description: ''
+description: |
+  Get all inbound paths of the `social` graph with a minimal length of `1` and a
+  maximal length of `2`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("social");
-g._paths({ direction: 'inbound', minLength: 1, maxLength: 2 });
+var graph = examples.loadGraph("social");
+graph._paths({ direction: 'inbound', minLength: 1, maxLength: 2 });
 ~examples.dropGraph("social");
 ```
 
@@ -355,52 +339,41 @@ representing the length.
 - `options` (optional): An object containing options, see below:
   - `direction`: The direction of the edges as a string.
     Possible values are `"outbound"`, `"inbound"`, and `"any"` (default).
-  - `edgeCollectionRestriction`: One or multiple edge
-    collection names. Only edges from these collections will be considered for the path.
-  - `startVertexCollectionRestriction`: One or multiple node
-    collection names. Only nodes from these collections will be considered as
-    start node of a path.
-  - `endVertexCollectionRestriction`: One or multiple node
-    collection names. Only nodes from these collections will be considered as
-    end node of a path.
   - `weight`: The name of the attribute of
     the edges containing the length as a string.
   - `defaultWeight`: Only used with the option `weight`.
     If an edge does not have the attribute named as defined in option `weight` this default
     is used as length.
-    If no default is supplied the default would be positive Infinity so the path could
-    not be calculated.
-
-A route planner example, shortest path from all german to all french cities:
+    You need to set this option for `weight` to have an effect. Otherwise, every edge
+    counts as `1`.
 
 ```js
 ---
 name: generalGraphModuleShortestPaths1
-description: ''
+description: |
+  Get the shortest paths from all German to all French cities, using the
+  `distance` attribute as the weight:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("routeplanner");
-g._shortestPath({}, {}, {
-  weight: 'distance',
-  endVertexCollectionRestriction: 'frenchCity',
-  startVertexCollectionRestriction: 'germanCity'
-});
+var graph = examples.loadGraph("routeplanner");
+var german_cities = ['germanCity/Berlin', 'germanCity/Cologne', 'germanCity/Hamburg'];
+var french_cities = ['frenchCity/Lyon', 'frenchCity/Paris'];
+graph._shortestPath(german_cities, french_cities, { weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, shortest path from Hamburg and Cologne to Lyon:
 
 ```js
 ---
 name: generalGraphModuleShortestPaths2
-description: ''
+description: |
+  Get the shortest paths from Hamburg and Cologne to Lyon:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("routeplanner");
-g._shortestPath([
+var graph = examples.loadGraph("routeplanner");
+graph._shortestPath([
   {_id: 'germanCity/Cologne'},
-  {_id: 'germanCity/Munich'}
-], 'frenchCity/Lyon', { weight: 'distance' });
+  {_id: 'germanCity/Hamburg'}
+], 'frenchCity/Lyon', { weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -413,36 +386,32 @@ The _distanceTo function returns all paths and there distance within a graph.
 This function is a wrapper of [graph._shortestPath](#_shortestpath).
 It does not return the actual path but only the distance between two nodes.
 
-A route planner example, shortest distance from all german to all french cities:
-
 ```js
 ---
 name: generalGraphModuleDistanceTo1
-description: ''
+description: |
+  Get the shortest distances from all German to all French cities:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("routeplanner");
-g._distanceTo({}, {}, {
-  weight: 'distance',
-  endVertexCollectionRestriction: 'frenchCity',
-  startVertexCollectionRestriction: 'germanCity'
-});
+var graph = examples.loadGraph("routeplanner");
+var german_cities = ['germanCity/Berlin', 'germanCity/Cologne', 'germanCity/Hamburg'];
+var french_cities = ['frenchCity/Lyon', 'frenchCity/Paris'];
+graph._distanceTo(german_cities, french_cities, { weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, shortest distance from Hamburg and Cologne to Lyon:
 
 ```js
 ---
 name: generalGraphModuleDistanceTo2
-description: ''
+description: |
+  Get the shortest distances from Hamburg and Cologne to Lyon:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("routeplanner");
-g._distanceTo([
+var graph = examples.loadGraph("routeplanner");
+graph._distanceTo([
   {_id: 'germanCity/Cologne'},
-  {_id: 'germanCity/Munich'}
-], 'frenchCity/Lyon', { weight: 'distance' });
+  {_id: 'germanCity/Hamburg'}
+], 'frenchCity/Lyon', { weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -460,25 +429,18 @@ example as parameter for vertexExample.
 - `vertexExample` (optional): Filter the nodes, see [Definition of examples](#definition-of-examples)
 - `options` (optional): An object defining further options. Can have the following values:
   - `direction`: The direction of the edges. Possible values are `"outbound"`, `"inbound"`, and `"any"` (default).
-  - `edgeCollectionRestriction` : One or a list of edge-collection names that should be
-    considered to be on the path.
-  - `startVertexCollectionRestriction` : One or a list of node-collection names that should be
-    considered for source nodes.
-  - `endVertexCollectionRestriction` : One or a list of node-collection names that should be
-    considered for target nodes.
   - `weight`: The name of the attribute of the edges containing the weight.
   - `defaultWeight`: Only used with the option `weight`.
     If an edge does not have the attribute named as defined in option `weight` this default
     is used as weight.
-    If no default is supplied the default would be positive infinity so the path and
-    hence the eccentricity cannot be calculated.
-
-A route planner example, the absolute eccentricity of all locations.
+    You need to set this option for `weight` to have an effect. Otherwise, every edge
+    counts as `1`.
 
 ```js
 ---
 name: generalGraphModuleAbsEccentricity1
-description: ''
+description: |
+  Get the absolute eccentricity of all locations. Every edge counts as `1`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -486,35 +448,28 @@ graph._absoluteEccentricity({});
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, the absolute eccentricity of all locations.
-This considers the actual distances.
-
 ```js
 ---
 name: generalGraphModuleAbsEccentricity2
-description: ''
+description: |
+  Get the absolute eccentricity of all locations based on the actual distances:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._absoluteEccentricity({}, { weight: 'distance' });
+graph._absoluteEccentricity({}, { weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, the absolute eccentricity of all cities regarding only
-outbound paths.
 
 ```js
 ---
 name: generalGraphModuleAbsEccentricity3
-description: ''
+description: |
+  Get the absolute eccentricity of all locations based on the actual distances,
+  only considering outbound paths:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._absoluteEccentricity({}, {
-  startVertexCollectionRestriction: 'germanCity',
-  direction: 'outbound',
-  weight: 'distance'
-});
+graph._absoluteEccentricity({}, { direction: 'outbound', weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -524,16 +479,15 @@ Get the normalized
 [eccentricity](http://en.wikipedia.org/wiki/Distance_%28graph_theory%29)
 of the nodes defined by the examples.
 
-`graph._eccentricity(vertexExample, options)`
+`graph._eccentricity(options)`
 
 Similar to [_absoluteEccentricity](#_absoluteeccentricity) but returns a normalized result.
-
-A route planner example, the eccentricity of all locations.
 
 ```js
 ---
 name: generalGraphModuleEccentricity2
-description: ''
+description: |
+  Get the normalized eccentricity of all locations. Every edge counts as `1`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -541,16 +495,16 @@ graph._eccentricity();
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, the weighted eccentricity.
-
 ```js
 ---
 name: generalGraphModuleEccentricity3
-description: ''
+description: |
+  Get the normalized eccentricity of all locations based on the actual
+  distances:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._eccentricity({ weight: 'distance' });
+graph._eccentricity({ weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -568,25 +522,18 @@ example as parameter for `vertexExample`.
 - `vertexExample` (optional): Filter the nodes, see [Definition of examples](#definition-of-examples)
 - options (optional) An object defining further options. Can have the following values:
   - `direction`: The direction of the edges. Possible values are `"outbound"`, `"inbound"`, and `"any"` (default).
-  - `edgeCollectionRestriction` : One or a list of edge-collection names that should be
-    considered to be on the path.
-  - `startVertexCollectionRestriction` : One or a list of node-collection names that should be
-    considered for source nodes.
-  - `endVertexCollectionRestriction` : One or a list of node-collection names that should be
-    considered for target nodes.
   - `weight`: The name of the attribute of the edges containing the weight.
   - `defaultWeight`: Only used with the option `weight`.
     If an edge does not have the attribute named as defined in option `weight` this default
     is used as weight.
-    If no default is supplied the default would be positive infinity so the path and
-    hence the closeness cannot be calculated.
-
-A route planner example, the absolute closeness of all locations.
+    You need to set this option for `weight` to have an effect. Otherwise, every edge
+    counts as `1`.
 
 ```js
 ---
 name: generalGraphModuleAbsCloseness1
-description: ''
+description: |
+  Get the absolute closeness of all locations. Every edge counts as `1`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -594,35 +541,29 @@ graph._absoluteCloseness({});
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, the absolute closeness of all locations.
-This considers the actual distances.
-
 ```js
 ---
 name: generalGraphModuleAbsCloseness2
-description: ''
+description: |
+  Get the absolute closeness of all locations based on the actual distances:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._absoluteCloseness({}, { weight: 'distance' });
+graph._absoluteCloseness({}, { weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, the absolute closeness of all German Cities regarding only
-outbound paths.
 
 ```js
 ---
 name: generalGraphModuleAbsCloseness3
-description: ''
+description: |
+  Get the absolute closeness of all German cities based on the actual distances,
+  only considering outbound paths:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._absoluteCloseness({}, {
-  startVertexCollectionRestriction: 'germanCity',
-  direction: 'outbound',
-  weight: 'distance'
-});
+var german_cities = ['germanCity/Berlin', 'germanCity/Cologne', 'germanCity/Hamburg'];
+graph._absoluteCloseness(german_cities, { direction: 'outbound', weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -636,12 +577,11 @@ of graphs nodes.
 
 Similar to [_absoluteCloseness](#_absolutecloseness) but returns a normalized value.
 
-A route planner example, the normalized closeness of all locations.
-
 ```js
 ---
 name: generalGraphModuleCloseness1
-description: ''
+description: |
+  Get the normalized closeness of all locations. Every edge counts as `1`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -649,31 +589,28 @@ graph._closeness();
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, the closeness of all locations.
-This considers the actual distances.
-
 ```js
 ---
 name: generalGraphModuleCloseness2
-description: ''
+description: |
+  Get the normalized closeness of all locations based on the actual distances:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._closeness({ weight: 'distance' });
+graph._closeness({ weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, the closeness of all cities regarding only
-outbound paths.
 
 ```js
 ---
 name: generalGraphModuleCloseness3
-description: ''
+description: |
+  Get the normalized closeness of all locations based on the actual distances,
+  only considering outbound paths:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._closeness({ direction: 'outbound', weight: 'distance' });
+graph._closeness({ direction: 'outbound', weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -692,15 +629,15 @@ of all nodes in the graph.
   - `defaultWeight`: Only used with the option `weight`.
     If an edge does not have the attribute named as defined in option `weight` this default
     is used as weight.
-    If no default is supplied the default would be positive infinity so the path and
-    hence the betweenness cannot be calculated.
-
-A route planner example, the absolute betweenness of all locations.
+    You need to set this option for `weight` to have an effect. Otherwise, every edge
+    counts as `1`.
 
 ```js
 ---
 name: generalGraphModuleAbsBetweenness1
-description: ''
+description: |
+  Get the absolute betweenness of all locations. It is always `0` because every
+  edge counts as `1` and all locations are directly connected:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -708,31 +645,29 @@ graph._absoluteBetweenness({});
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, the absolute betweenness of all locations.
-This considers the actual distances.
-
 ```js
 ---
 name: generalGraphModuleAbsBetweenness2
-description: ''
+description: |
+  Get the absolute betweenness of all locations based on the actual distances.
+  The shortest path between Hamburg and Lyon goes through Cologne:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._absoluteBetweenness({ weight: 'distance' });
+graph._absoluteBetweenness({}, { weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, the absolute betweenness of all cities regarding only
-outbound paths.
 
 ```js
 ---
 name: generalGraphModuleAbsBetweenness3
-description: ''
+description: |
+  Get the absolute betweenness of all locations based on the actual distances,
+  only considering outbound paths:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._absoluteBetweenness({ direction: 'outbound', weight: 'distance' });
+graph._absoluteBetweenness({}, { direction: 'outbound', weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -746,12 +681,11 @@ of graphs nodes.
 
 Similar to [_absoluteBetweenness](#_absolutebetweenness) but returns normalized values.
 
-A route planner example, the betweenness of all locations.
-
 ```js
 ---
 name: generalGraphModuleBetweenness1
-description: ''
+description: |
+  Get the normalized betweenness of all locations. Every edge counts as `1`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -759,31 +693,28 @@ graph._betweenness();
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, the betweenness of all locations.
-This considers the actual distances.
-
 ```js
 ---
 name: generalGraphModuleBetweenness2
-description: ''
+description: |
+  Get the normalized betweenness of all locations based on the actual distances:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._betweenness({ weight: 'distance' });
+graph._betweenness({ weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, the betweenness of all cities regarding only
-outbound paths.
 
 ```js
 ---
 name: generalGraphModuleBetweenness3
-description: ''
+description: |
+  Get the normalized betweenness of all locations based on the actual distances,
+  only considering outbound paths:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._betweenness({ direction: 'outbound', weight: 'distance' });
+graph._betweenness({ direction: 'outbound', weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -799,15 +730,14 @@ of a graph.
   - `defaultWeight`: Only used with the option `weight`.
     If an edge does not have the attribute named as defined in option `weight` this default
     is used as weight.
-    If no default is supplied the default would be positive infinity so the path and
-    hence the radius cannot be calculated.
-
-A route planner example, the radius of the graph.
+    You need to set this option for `weight` to have an effect. Otherwise, every edge
+    counts as `1`.
 
 ```js
 ---
 name: generalGraphModuleRadius1
-description: ''
+description: |
+  Get the radius of the graph. Every edge counts as `1`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -815,31 +745,28 @@ graph._radius();
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, the radius of the graph.
-This considers the actual distances.
-
 ```js
 ---
 name: generalGraphModuleRadius2
-description: ''
+description: |
+  Get the radius of the graph based on the actual distances:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._radius({ weight: 'distance' });
+graph._radius({ weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, the radius of the graph regarding only
-outbound paths.
 
 ```js
 ---
 name: generalGraphModuleRadius3
-description: ''
+description: |
+  Get the radius of the graph based on the actual distances, only considering
+  outbound paths:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._radius({ direction: 'outbound', weight: 'distance' });
+graph._radius({ direction: 'outbound', weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
 
@@ -849,7 +776,7 @@ Get the
 [diameter](http://en.wikipedia.org/wiki/Eccentricity_%28graph_theory%29)
 of a graph.
 
-`graph._diameter(graphName, options)`
+`graph._diameter(options)`
 
 - `options` (optional): An object defining further options. Can have the following values:
   - `direction`: The direction of the edges. Possible values are `"outbound"`, `"inbound"`, and `"any"` (default).
@@ -857,15 +784,14 @@ of a graph.
   - `defaultWeight`: Only used with the option `weight`.
     If an edge does not have the attribute named as defined in option `weight` this default
     is used as weight.
-    If no default is supplied the default would be positive infinity so the path and
-    hence the radius cannot be calculated.
-
-A route planner example, the diameter of the graph.
+    You need to set this option for `weight` to have an effect. Otherwise, every edge
+    counts as `1`.
 
 ```js
 ---
 name: generalGraphModuleDiameter1
-description: ''
+description: |
+  Get the diameter of the graph. Every edge counts as `1`:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
@@ -873,30 +799,27 @@ graph._diameter();
 ~examples.dropGraph("routeplanner");
 ```
 
-A route planner example, the diameter of the graph.
-This considers the actual distances.
-
 ```js
 ---
 name: generalGraphModuleDiameter2
-description: ''
+description: |
+  Get the diameter of the graph based on the actual distances:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._diameter({ weight: 'distance' });
+graph._diameter({ weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```
-
-A route planner example, the diameter of the graph regarding only
-outbound paths.
 
 ```js
 ---
 name: generalGraphModuleDiameter3
-description: ''
+description: |
+  Get the diameter of the graph based on the actual distances, only considering
+  outbound paths:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("routeplanner");
-graph._diameter({ direction: 'outbound', weight: 'distance' });
+graph._diameter({ direction: 'outbound', weight: 'distance', defaultWeight: 1 });
 ~examples.dropGraph("routeplanner");
 ```

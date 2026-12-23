@@ -82,12 +82,11 @@ The process fails if one of them already exists, unless they have the
 correct sharding already. All newly created collections are immediately
 be dropped again in the failure case.
 
-Create a graph without relations. Edge definitions can be added later:
-
 ```js
 ---
 name: smartGraphCreate1
-description: ''
+description: |
+  Create a graph without relations. You can add edge definitions later:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
@@ -96,33 +95,31 @@ graph;
 ~graph_module._drop("myGraph", true);
 ```
 
-Create a graph using an edge collection `edges` and a single vertex collection
-`vertices` as relation:
-
 ```js
 ---
 name: smartGraphCreate2
-description: ''
+description: |
+  Create a graph using an edge collection `edges` and a single vertex collection
+  `vertices`:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
-var edgeDefinitions = [ graph_module._relation("edges", "vertices", "vertices") ];
-var graph = graph_module._create("myGraph", edgeDefinitions, [], {smartGraphAttribute: "region", numberOfShards: 9});
+var edge_definitions = [ graph_module._relation("edges", "vertices", "vertices") ];
+var graph = graph_module._create("myGraph", edge_definitions, [], {smartGraphAttribute: "region", numberOfShards: 9});
 graph;
 ~graph_module._drop("myGraph", true);
 ```
 
-Create a graph with edge definitions and orphan collections:
-
 ```js
 ---
 name: smartGraphCreate3
-description: ''
+description: |
+  Create a graph with an edge definition and an orphan collection:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
-var edgeDefinitions = [ graph_module._relation("myRelation", ["male", "female"], ["male", "female"]) ];
-var graph = graph_module._create("myGraph", edgeDefinitions, ["sessions"], {smartGraphAttribute: "region", numberOfShards: 9});
+var edge_definitions = [ graph_module._relation("myRelation", ["male", "female"], ["male", "female"]) ];
+var graph = graph_module._create("myGraph", edge_definitions, ["sessions"], {smartGraphAttribute: "region", numberOfShards: 9});
 graph;
 ~graph_module._drop("myGraph", true);
 ```
@@ -158,12 +155,11 @@ within the graph. Every other collection has its `distributeShardsLike` attribut
 name of the initial collection. This collection cannot be dropped as long as
 other collections follow its sharding (i.e. they need to be dropped first).
 
-Create a SmartGraph and list its orphan collections:
-
 ```js
 ---
 name: smartGraphModify1
-description: ''
+description: |
+  Create a SmartGraph with an orphan collection and list the orphan collections:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
@@ -173,12 +169,11 @@ graph._orphanCollections();
 ~graph_module._drop("myGraph", true);
 ```
 
-Remove the orphan collection from the SmartGraph and drop the collection:
-
 ```js
 ---
 name: smartGraphModify2
-description: ''
+description: |
+  Remove the orphan collection from the graph and drop the collection:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/smart-graph");
@@ -189,12 +184,12 @@ graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
 
-Attempting to remove a non-orphan collection results in an error:
-
 ```js
 ---
 name: smartGraphModify3
-description: ''
+description: |
+  Trying to remove a vertex collection that is not an orphan collection raises
+  an error:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/smart-graph");
@@ -204,13 +199,12 @@ graph._removeVertexCollection("vertices"); // expectedError(ERROR_GRAPH_NOT_IN_O
 ~graph_module._drop("myGraph", true);
 ```
 
-You cannot drop the initial collection (`vertices`) as long as it defines the
-sharding for other collections (`edges`).
-
 ```js
 ---
 name: smartGraphModify4
-description: ''
+description: |
+  Trying to drop the initial collection (`vertices`) raises an error as long as
+  it defines the sharding for other collections (`edges`):
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
@@ -232,7 +226,9 @@ drop collections that you might have removed from the graph beforehand.
 ```js
 ---
 name: smartGraphModify5
-description: ''
+description: |
+  Remove the collections from the graph definition before dropping the graph,
+  then drop the collections manually:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
@@ -260,12 +256,12 @@ Delete an edge definition from the graph:
   If `true`, the collection is dropped if it is not used in any other graph.
   Default: `false`.
 
-Create a SmartGraph, then delete the edge definition and drop the edge collection:
-
 ```js
 ---
 name: smartGraphModify6
-description: ''
+description: |
+  Create a SmartGraph, then delete the edge definition and drop the edge
+  collection:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
@@ -276,13 +272,12 @@ graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
 
-It is allowed to remove the vertex collection `vertices` if it is not used in
-any relation (i.e. after the deletion of the edge definition):
-
 ```js
 ---
 name: smartGraphModify7
-description: ''
+description: |
+  Remove the vertex collection `vertices` after deleting the edge definition
+  that uses it:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/smart-graph");
@@ -309,12 +304,11 @@ Remove a SmartGraph:
 - `dropCollections` (bool, _optional_):
   Define if collections should be dropped. Default: false.
 
-Delete a SmartGraph and drop its collections:
-
 ```js
 ---
 name: smartGraphRemove1
-description: ''
+description: |
+  Delete a SmartGraph and drop its collections:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/smart-graph");
@@ -333,7 +327,9 @@ collections first.
 ```js
 ---
 name: smartGraphRemove2
-description: ''
+description: |
+  Trying to drop the graph with its collections raises an error, because the
+  `other` collection that was removed from the graph still exists:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/smart-graph");
