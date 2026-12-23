@@ -1,0 +1,12 @@
+{{- /* Path of the Markdown copy of a page, e.g. /arangodb/4.x/aql/fundamentals.md,
+       or "" if it has none. Sections are published as /path/index.md, but
+       their copy is linked as /path.md like for pages, which a rewrite in
+       _redirects (home.redirects) and the Link header of the edge function
+       (netlify/edge-functions/markdown.ts) use as well. The home page keeps
+       /index.md. */ -}}
+{{- $path := "" -}}
+{{- with .OutputFormats.Get "markdown" -}}
+  {{- $path = .RelPermalink -}}
+  {{- if $.IsSection }}{{ $path = printf "%s.md" (strings.TrimSuffix "/" $.RelPermalink) }}{{ end -}}
+{{- end -}}
+{{- return $path -}}
