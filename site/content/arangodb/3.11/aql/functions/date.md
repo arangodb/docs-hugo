@@ -417,7 +417,8 @@ RETURN DATE_SECOND(1234567890)
 ```aql
 ---
 name: datemilsec1
-description: ''
+description: |
+  Extract the milliseconds from a date time string:
 ---
 RETURN DATE_MILLISECOND("2020-08-29T16:30:05.123")
 ```
@@ -1250,12 +1251,14 @@ You can't mix both types, numbers and strings, in a single attribute however.
 You can use [persistent indexes](../../indexes-and-search/indexing/working-with-indexes/persistent-indexes.md) with both date types.
 When choosing string representations, you can work with string comparisons (less than,
 greater than etc.) to express time ranges in your queries while still utilizing
-persistent indexes:
+persistent indexes.
 
 ```js
 ---
 name: working_with_date_time
-description: ''
+description: |
+  Compare date time strings to find the documents with a timestamp between two
+  points in time, excluding the start and the end:
 ---
 db._create("exampleTime");
 var timestamps = [

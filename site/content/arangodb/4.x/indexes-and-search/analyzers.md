@@ -1174,6 +1174,8 @@ attributes:
   greater or equal to `1`. The signature size defines the probabilistic error
   (`err = rsqrt(numHashes)`). For an error amount that does not exceed 5%
   (`0.05`), use a size of `1 / (0.05 * 0.05) = 400`.
+  If there are fewer distinct tokens than `numHashes`, then the signature only has
+  as many hashes as there are distinct tokens.
 
 Create a `minhash` Analyzers:
 

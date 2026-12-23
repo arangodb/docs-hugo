@@ -240,7 +240,8 @@ also not raise warnings.
 ```aql
 ---
 name: FUNCTION_DOCUMENT_1
-description: ''
+description: |
+  Look up a document by its document identifier:
 dataset: knows_graph
 ---
 RETURN DOCUMENT( persons, "persons/alice" )
@@ -249,7 +250,8 @@ RETURN DOCUMENT( persons, "persons/alice" )
 ```aql
 ---
 name: FUNCTION_DOCUMENT_2
-description: ''
+description: |
+  Look up a document by its document key:
 dataset: knows_graph
 ---
 RETURN DOCUMENT( persons, "alice" )
@@ -258,7 +260,8 @@ RETURN DOCUMENT( persons, "alice" )
 ```aql
 ---
 name: FUNCTION_DOCUMENT_3
-description: ''
+description: |
+  Look up multiple documents by their document identifiers:
 dataset: knows_graph
 ---
 RETURN DOCUMENT( persons, [ "persons/alice", "persons/bob" ] )
@@ -267,7 +270,8 @@ RETURN DOCUMENT( persons, [ "persons/alice", "persons/bob" ] )
 ```aql
 ---
 name: FUNCTION_DOCUMENT_4
-description: ''
+description: |
+  Look up multiple documents by their document keys:
 dataset: knows_graph
 ---
 RETURN DOCUMENT( persons, [ "alice", "bob" ] )
@@ -276,7 +280,8 @@ RETURN DOCUMENT( persons, [ "alice", "bob" ] )
 ```aql
 ---
 name: FUNCTION_DOCUMENT_5
-description: ''
+description: |
+  Use bind variables for the collection and the document key:
 dataset: knows_graph
 bindVars: 
   {
@@ -290,7 +295,8 @@ RETURN DOCUMENT( @@coll, @key )
 ```aql
 ---
 name: FUNCTION_DOCUMENT_6
-description: ''
+description: |
+  Use bind variables for the collection and an array of document keys:
 dataset: knows_graph
 bindVars: 
   {
@@ -314,7 +320,8 @@ The function can also be used with a single `id` parameter as follows:
 ```aql
 ---
 name: FUNCTION_DOCUMENT_7
-description: ''
+description: |
+  Look up a document by its document identifier:
 dataset: knows_graph
 ---
 RETURN DOCUMENT("persons/alice")
@@ -323,7 +330,8 @@ RETURN DOCUMENT("persons/alice")
 ```aql
 ---
 name: FUNCTION_DOCUMENT_8
-description: ''
+description: |
+  Look up multiple documents by their document identifiers:
 dataset: knows_graph
 ---
 RETURN DOCUMENT( [ "persons/alice", "persons/bob" ] )
@@ -332,7 +340,8 @@ RETURN DOCUMENT( [ "persons/alice", "persons/bob" ] )
 ```aql
 ---
 name: FUNCTION_DOCUMENT_9
-description: ''
+description: |
+  Use a bind variable for the document identifier:
 dataset: knows_graph
 bindVars: 
   {
@@ -345,7 +354,8 @@ RETURN DOCUMENT( @key )
 ```aql
 ---
 name: FUNCTION_DOCUMENT_10
-description: ''
+description: |
+  Use a bind variable for an array of document identifiers:
 dataset: knows_graph
 bindVars: 
   {
@@ -358,7 +368,9 @@ RETURN DOCUMENT( @keys )
 ```aql
 ---
 name: FUNCTION_DOCUMENT_11
-description: ''
+description: |
+  Assemble the document identifier from the collection name and a document key
+  that is provided as a bind variable:
 dataset: knows_graph
 bindVars: 
   {
@@ -399,7 +411,8 @@ Return the shard in a collection that contains the specified shard keys.
 ```aql
 ---
 name: shard_id1
-description: ''
+description: |
+  Get the shard that is responsible for the specified shard key values:
 type: cluster
 dataset: observationsSampleDataset
 ---
@@ -443,14 +456,17 @@ The result can be used to approximate the Jaccard similarity of sets.
   greater or equal to `1`. The signature size defines the probabilistic error
   (`err = rsqrt(numHashes)`). For an error amount that does not exceed 5%
   (`0.05`), use a size of `1 / (0.05 * 0.05) = 400`.
+  If there are fewer distinct values than `numHashes`, then the signature only has
+  as many hashes as there are distinct values.
 - returns **hashes** (array): an array of strings with the encoded hash values
 
 ```aql
 ---
 name: aqlMinHash
-description: ''
+description: |
+  Calculate a MinHash signature with five hashes for an array of eight strings:
 ---
-RETURN MINHASH(["foo", "bar", "baz"], 5)
+RETURN MINHASH(["foo", "bar", "baz", "qux", "quux", "corge", "grault", "garply"], 5)
 ```
 
 ### MINHASH_COUNT()
@@ -467,7 +483,8 @@ specified error amount.
 ```aql
 ---
 name: aqlMinHashCount
-description: ''
+description: |
+  Get the number of hashes that is required to not exceed an error of 5%:
 ---
 RETURN MINHASH_COUNT(0.05)
 ```
@@ -485,7 +502,8 @@ Calculate the error amount based on the number of hashes (MinHash signature size
 ```aql
 ---
 name: aqlMinHashError
-description: ''
+description: |
+  Get the probabilistic error to expect with 400 hashes:
 ---
 RETURN MINHASH_ERROR(400)
 ```
@@ -596,7 +614,9 @@ ArangoSearch counterpart which can use the View index.
 ```aql
 ---
 name: aqlMiscInRange_1
-description: ''
+description: |
+  Check whether a number is in a range that includes both the lower and the
+  upper boundary:
 ---
 LET value = 4
 RETURN IN_RANGE(value, 3, 5, true, true)
@@ -608,7 +628,9 @@ RETURN IN_RANGE(value, 3, 5, true, true)
 ```aql
 ---
 name: aqlMiscInRange_2
-description: ''
+description: |
+  Check multiple numbers against a range that excludes the lower boundary but
+  includes the upper boundary:
 ---
 FOR value IN 2..6
   RETURN { value, in_range: IN_RANGE(value, 3, 5, false, true) }
@@ -620,7 +642,8 @@ FOR value IN 2..6
 ```aql
 ---
 name: aqlMiscInRange_3
-description: ''
+description: |
+  Use a range of strings to find values that start with the prefix `fo`:
 ---
 LET coll = [
   { text: "fennel" },

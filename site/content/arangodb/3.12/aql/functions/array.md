@@ -47,7 +47,8 @@ it in an array (unless it is an array itself). You may also use [`PUSH()`](#push
 ```aql
 ---
 name: aqlArrayAppend_1
-description: ''
+description: |
+  Add all elements of one array to the end of another array:
 ---
 RETURN APPEND([ 1, 2, 3 ], [ 5, 6, 9 ])
 ```
@@ -55,7 +56,9 @@ RETURN APPEND([ 1, 2, 3 ], [ 5, 6, 9 ])
 ```aql
 ---
 name: aqlArrayAppend_2
-description: ''
+description: |
+  Only add elements that the first array doesn't contain yet, by setting the
+  third argument to `true`:
 ---
 RETURN APPEND([ 1, 2, 3 ], [ 3, 4, 5, 2, 9 ], true)
 ```
@@ -80,7 +83,8 @@ Get the number of distinct elements in an array.
 ```aql
 ---
 name: aqlArrayCountDistinct_1
-description: ''
+description: |
+  Count the distinct elements of an array without duplicates:
 ---
 RETURN COUNT_DISTINCT([ 1, 2, 3 ])
 ```
@@ -88,7 +92,9 @@ RETURN COUNT_DISTINCT([ 1, 2, 3 ])
 ```aql
 ---
 name: aqlArrayCountDistinct_2
-description: ''
+description: |
+  Count the distinct elements of an array with duplicates. Repeated values are
+  only counted once:
 ---
 RETURN COUNT_DISTINCT([ "yes", "no", "yes", "sauron", "no", "yes" ])
 ```
@@ -110,7 +116,8 @@ Get the first element of an array. It is the same as `anyArray[0]`.
 ```aql
 ---
 name: aqlArrayFirst_1
-description: ''
+description: |
+  Get the first element of an array:
 ---
 RETURN FIRST([ 1, 2, 3 ])
 ```
@@ -118,7 +125,8 @@ RETURN FIRST([ 1, 2, 3 ])
 ```aql
 ---
 name: aqlArrayFirst_2
-description: ''
+description: |
+  The result is `null` if the array is empty:
 ---
 RETURN FIRST([])
 ```
@@ -140,17 +148,18 @@ Also see [array contraction](../operators.md#array-contraction).
 ```aql
 ---
 name: aqlArrayFlatten_1
-description: ''
+description: |
+  Flatten an array by one level, which is the default. The array at the third
+  level is preserved:
 ---
 RETURN FLATTEN( [ 1, 2, [ 3, 4 ], 5, [ 6, 7 ], [ 8, [ 9, 10 ] ] ] )
 ```
 
-To fully flatten the example array, use a *depth* of 2:
-
 ```aql
 ---
 name: aqlArrayFlatten_2
-description: ''
+description: |
+  To fully flatten the example array, use a *depth* of 2:
 ---
 RETURN FLATTEN( [ 1, 2, [ 3, 4 ], 5, [ 6, 7 ], [ 8, [ 9, 10 ] ] ], 2 )
 ```
@@ -171,7 +180,8 @@ The input arrays can have different amounts of elements.
 ```aql
 ---
 name: aqlArrayInterleave_1
-description: ''
+description: |
+  Alternate between the elements of three arrays of the same length:
 ---
 RETURN INTERLEAVE( [1, 1, 1], [2, 2, 2], [3, 3, 3] )
 ```
@@ -179,7 +189,9 @@ RETURN INTERLEAVE( [1, 1, 1], [2, 2, 2], [3, 3, 3] )
 ```aql
 ---
 name: aqlArrayInterleave_2
-description: ''
+description: |
+  If the arrays have different lengths, the function continues with the
+  remaining arrays once an array has no more elements:
 ---
 RETURN INTERLEAVE( [ 1 ], [2, 2], [3, 3, 3] )
 ```
@@ -187,7 +199,8 @@ RETURN INTERLEAVE( [ 1 ], [2, 2], [3, 3, 3] )
 ```aql
 ---
 name: aqlArrayInterleave_3
-description: ''
+description: |
+  Combine the nodes and edges of each path in the order of the traversal:
 dataset: kShortestPathsGraph
 ---
 FOR v, e, p IN 1..3 OUTBOUND 'places/Toronto' GRAPH 'kShortestPathsGraph'
@@ -212,7 +225,8 @@ Other set operations are [`UNION()`](#union), [`MINUS()`](#minus) and
 ```aql
 ---
 name: aqlArrayIntersection_1
-description: ''
+description: |
+  Get the elements that all three arrays have in common:
 ---
 RETURN INTERSECTION( [1,2,3,4,5], [2,3,4,5,6], [3,4,5,6,7] )
 ```
@@ -220,7 +234,8 @@ RETURN INTERSECTION( [1,2,3,4,5], [2,3,4,5,6], [3,4,5,6,7] )
 ```aql
 ---
 name: aqlArrayIntersection_2
-description: ''
+description: |
+  The result is an empty array if there are no common elements:
 ---
 RETURN INTERSECTION( [2,4,6], [8,10,12], [14,16,18] )
 ```
@@ -249,7 +264,8 @@ COUNT(a) == 0 && COUNT(b) == 0
 ```aql
 ---
 name: aqlArrayJaccard_1
-description: ''
+description: |
+  Two of the six distinct elements occur in both arrays:
 ---
 RETURN JACCARD( [1,2,3,4], [3,4,5,6] )
 ```
@@ -257,7 +273,9 @@ RETURN JACCARD( [1,2,3,4], [3,4,5,6] )
 ```aql
 ---
 name: aqlArrayJaccard_2
-description: ''
+description: |
+  Duplicates have no influence on the result. Two of the four distinct elements
+  occur in both arrays:
 ---
 RETURN JACCARD( [1,1,2,2,2,3], [2,2,3,4] )
 ```
@@ -265,7 +283,8 @@ RETURN JACCARD( [1,1,2,2,2,3], [2,2,3,4] )
 ```aql
 ---
 name: aqlArrayJaccard_3
-description: ''
+description: |
+  The similarity is `0` if only one of the arrays is empty:
 ---
 RETURN JACCARD( [1,2,3], [] )
 ```
@@ -273,7 +292,8 @@ RETURN JACCARD( [1,2,3], [] )
 ```aql
 ---
 name: aqlArrayJaccard_4
-description: ''
+description: |
+  Two empty arrays are considered to be identical:
 ---
 RETURN JACCARD( [], [] )
 ```
@@ -291,7 +311,8 @@ Get the last element of an array. It is the same as `anyArray[-1]`.
 ```aql
 ---
 name: aqlArrayLast_1
-description: ''
+description: |
+  Get the last element of an array:
 ---
 RETURN LAST( [1,2,3,4,5] )
 ```
@@ -322,7 +343,9 @@ collection and the [character length](string.md#length) of a string.
 ```aql
 ---
 name: aqlArrayLength_1
-description: ''
+description: |
+  Get the number of characters of a string. The avocado emoji is a single
+  Unicode character:
 ---
 RETURN LENGTH( "🥑" )
 ```
@@ -330,7 +353,8 @@ RETURN LENGTH( "🥑" )
 ```aql
 ---
 name: aqlArrayLength_2
-description: ''
+description: |
+  Get the number of characters that represent a number:
 ---
 RETURN LENGTH( 1234 )
 ```
@@ -338,7 +362,8 @@ RETURN LENGTH( 1234 )
 ```aql
 ---
 name: aqlArrayLength_3
-description: ''
+description: |
+  Get the number of elements of an array:
 ---
 RETURN LENGTH( [1,2,3,4,5,6,7] )
 ```
@@ -346,7 +371,8 @@ RETURN LENGTH( [1,2,3,4,5,6,7] )
 ```aql
 ---
 name: aqlArrayLength_4
-description: ''
+description: |
+  The length of `false` is `0`:
 ---
 RETURN LENGTH( false )
 ```
@@ -354,7 +380,9 @@ RETURN LENGTH( false )
 ```aql
 ---
 name: aqlArrayLength_5
-description: ''
+description: |
+  Get the number of attributes of an object. Only top-level attributes are
+  counted:
 ---
 RETURN LENGTH( {a:1, b:2, c:3, d:4, e:{f:5,g:6}} )
 ```
@@ -377,7 +405,9 @@ and [`OUTERSECTION()`](#outersection).
 ```aql
 ---
 name: aqlArrayMinus_1
-description: ''
+description: |
+  Get the elements of the first array that neither the second nor the third
+  array contains:
 ---
 RETURN MINUS( [1,2,3,4], [3,4,5,6], [5,6,7,8] )
 ```
@@ -398,7 +428,9 @@ for positive positions, but does not support negative positions.
 ```aql
 ---
 name: aqlArrayNth_1
-description: ''
+description: |
+  Get the third element of an array, which is at position `2` because positions
+  start at `0`:
 ---
 RETURN NTH( [ "foo", "bar", "baz" ], 2 )
 ```
@@ -406,7 +438,8 @@ RETURN NTH( [ "foo", "bar", "baz" ], 2 )
 ```aql
 ---
 name: aqlArrayNth_2
-description: ''
+description: |
+  The result is `null` if the position is beyond the end of the array:
 ---
 RETURN NTH( [ "foo", "bar", "baz" ], 3 )
 ```
@@ -414,7 +447,8 @@ RETURN NTH( [ "foo", "bar", "baz" ], 3 )
 ```aql
 ---
 name: aqlArrayNth_3
-description: ''
+description: |
+  Negative positions are not supported and return `null`:
 ---
 RETURN NTH( [ "foo", "bar", "baz" ], -1 )
 ```
@@ -436,7 +470,8 @@ Other set operations are [`UNION()`](#union), [`MINUS()`](#minus) and
 ```aql
 ---
 name: aqlArrayOutersection_1
-description: ''
+description: |
+  Get the elements that occur in only one of the three arrays:
 ---
 RETURN OUTERSECTION( [ 1, 2, 3 ], [ 2, 3, 4 ], [ 3, 4, 5 ] )
 ```
@@ -458,7 +493,8 @@ To remove an element at an arbitrary position, see [`REMOVE_NTH()`](#remove_nth)
 ```aql
 ---
 name: aqlArrayPop_1
-description: ''
+description: |
+  Remove the last element of an array:
 ---
 RETURN POP( [ 1, 2, 3, 4 ] )
 ```
@@ -466,7 +502,8 @@ RETURN POP( [ 1, 2, 3, 4 ] )
 ```aql
 ---
 name: aqlArrayPop_2
-description: ''
+description: |
+  Removing the only element results in an empty array:
 ---
 RETURN POP( [ 1 ] )
 ```
@@ -492,36 +529,32 @@ the [`IN` operator](../operators.md#comparison-operators), for example,
 To determine if or at which position a string occurs in another string, see the
 [`CONTAINS()` string function](string.md#contains).
 
-Test whether a value is contained in an array:
-
 ```aql
 ---
 name: aqlArrayPosition_1
-description: ''
+description: |
+  Test whether a value is contained in an array:
 ---
 RETURN POSITION( [2,4,6,8], 4 )
 ```
 
-Return the position of the match, i.e. the array index, or `-1` if the value is
-not contained in the array:
-
 ```aql
 ---
 name: aqlArrayPosition_2
-description: ''
+description: |
+  Return the position of the match, i.e. the array index, or `-1` if the value
+  is not contained in the array:
 ---
 RETURN POSITION( [2,4,6,8], 4, true )
 ```
 
-If you want to search a list of objects, you can use the
-[array expansion operator `[*]`](../operators.md#array-expansion).
-For example, you can get an attribute from each object using the operator, and
-then determine the array index of the first match using the `POSITION()` function:
-
 ```aql
 ---
 name: aqlArrayPosition_3
-description: ''
+description: |
+  Search a list of objects by using the [array expansion operator
+  `[*]`](../operators.md#array-expansion) to get an attribute from each object,
+  and return the array index of the first match:
 ---
 LET arr = [ { value: "foo" }, { value: "bar" }, { value: "baz" }, { value: "bay"} ]
 RETURN POSITION(arr[*].value, "baz", true)
@@ -555,7 +588,8 @@ removed. To make an array unique, use the [`UNIQUE()`](#unique) function.
 ```aql
 ---
 name: aqlArrayPush_1
-description: ''
+description: |
+  Add an element to the end of an array:
 ---
 RETURN PUSH([ 1, 2, 3 ], 4)
 ```
@@ -563,7 +597,9 @@ RETURN PUSH([ 1, 2, 3 ], 4)
 ```aql
 ---
 name: aqlArrayPush_2
-description: ''
+description: |
+  With the *unique* flag enabled, the value is not added because the array
+  already contains it. The existing duplicates remain:
 ---
 RETURN PUSH([ 1, 2, 2, 3 ], 2, true)
 ```
@@ -586,7 +622,8 @@ To remove the last element, see [`POP()`](#pop).
 ```aql
 ---
 name: aqlArrayRemoveNth_1
-description: ''
+description: |
+  Remove the second element of an array:
 ---
 RETURN REMOVE_NTH( [ "a", "b", "c", "d", "e" ], 1 )
 ```
@@ -594,7 +631,8 @@ RETURN REMOVE_NTH( [ "a", "b", "c", "d", "e" ], 1 )
 ```aql
 ---
 name: aqlArrayRemoveNth_2
-description: ''
+description: |
+  Use a negative position to remove the second to last element:
 ---
 RETURN REMOVE_NTH( [ "a", "b", "c", "d", "e" ], -2 )
 ```
@@ -626,7 +664,8 @@ It is allowed to specify a position beyond the upper array boundary:
 ```aql
 ---
 name: aqlArrayReplaceNth_1
-description: ''
+description: |
+  Replace the second element of an array:
 ---
 RETURN REPLACE_NTH( [ "a", "b", "c" ], 1 , "z")
 ```
@@ -634,7 +673,8 @@ RETURN REPLACE_NTH( [ "a", "b", "c" ], 1 , "z")
 ```aql
 ---
 name: aqlArrayReplaceNth_2
-description: ''
+description: |
+  The value is appended if the position is equal to the array length:
 ---
 RETURN REPLACE_NTH( [ "a", "b", "c" ], 3 , "z")
 ```
@@ -642,7 +682,9 @@ RETURN REPLACE_NTH( [ "a", "b", "c" ], 3 , "z")
 ```aql
 ---
 name: aqlArrayReplaceNth_4
-description: ''
+description: |
+  If the position is even higher, the gap is filled with the padding value
+  (`"y"`):
 ---
 RETURN REPLACE_NTH( [ "a", "b", "c" ], 6, "z", "y" )
 ```
@@ -650,7 +692,8 @@ RETURN REPLACE_NTH( [ "a", "b", "c" ], 6, "z", "y" )
 ```aql
 ---
 name: aqlArrayReplaceNth_5
-description: ''
+description: |
+  Use a negative position to replace the last element:
 ---
 RETURN REPLACE_NTH( [ "a", "b", "c" ], -1, "z" )
 ```
@@ -658,17 +701,19 @@ RETURN REPLACE_NTH( [ "a", "b", "c" ], -1, "z" )
 ```aql
 ---
 name: aqlArrayReplaceNth_6
-description: ''
+description: |
+  The first element is replaced if a negative position is beyond the start of
+  the array:
 ---
 RETURN REPLACE_NTH( [ "a", "b", "c" ], -9, "z" )
 ```
 
-Trying to access out of bounds, without providing a padding value will result in an error:
-
 ```js
 ---
 name: aqlArrayReplaceNth_3
-description: ''
+description: |
+  Trying to access a position that is out of bounds without providing a padding
+  value raises an error:
 ---
 db._query('RETURN REPLACE_NTH( [ "a", "b", "c" ], 6 , "z")'); // expectedError(ERROR_QUERY_FUNCTION_ARGUMENT_TYPE_MISMATCH)
 ```
@@ -688,7 +733,8 @@ to the number of removals.
 ```aql
 ---
 name: aqlArrayRemoveValue_1
-description: ''
+description: |
+  Remove all occurrences of a value:
 ---
 RETURN REMOVE_VALUE( [ "a", "b", "b", "a", "c" ], "a" )
 ```
@@ -696,7 +742,9 @@ RETURN REMOVE_VALUE( [ "a", "b", "b", "a", "c" ], "a" )
 ```aql
 ---
 name: aqlArrayRemoveValue_2
-description: ''
+description: |
+  Remove only the first occurrence of a value by limiting the number of removals
+  to `1`:
 ---
 RETURN REMOVE_VALUE( [ "a", "b", "b", "a", "c" ], "a", 1 )
 ```
@@ -715,7 +763,8 @@ Remove all occurrences of any of the *values* from *anyArray*.
 ```aql
 ---
 name: aqlArrayRemoveValues_1
-description: ''
+description: |
+  Remove all occurrences of multiple values:
 ---
 RETURN REMOVE_VALUES( [ "a", "a", "b", "c", "d", "e", "f" ], [ "a", "f", "d" ] )
 ```
@@ -733,7 +782,8 @@ Return an array with its elements reversed.
 ```aql
 ---
 name: aqlArrayReverse_1
-description: ''
+description: |
+  Reverse the order of the elements of an array:
 ---
 RETURN REVERSE ( [2,4,6,8,10] )
 ```
@@ -755,7 +805,8 @@ To remove an element at an arbitrary position, see [`REMOVE_NTH()`](#remove_nth)
 ```aql
 ---
 name: aqlArrayShift_1
-description: ''
+description: |
+  Remove the first element of an array:
 ---
 RETURN SHIFT( [ 1, 2, 3, 4 ] )
 ```
@@ -763,7 +814,8 @@ RETURN SHIFT( [ 1, 2, 3, 4 ] )
 ```aql
 ---
 name: aqlArrayShift_2
-description: ''
+description: |
+  Removing the only element results in an empty array:
 ---
 RETURN SHIFT( [ 1 ] )
 ```
@@ -785,7 +837,8 @@ Extract a slice of *anyArray*.
 ```aql
 ---
 name: aqlArraySlice_1
-description: ''
+description: |
+  Get the first element as an array:
 ---
 RETURN SLICE( [ 1, 2, 3, 4, 5 ], 0, 1 )
 ```
@@ -793,7 +846,8 @@ RETURN SLICE( [ 1, 2, 3, 4, 5 ], 0, 1 )
 ```aql
 ---
 name: aqlArraySlice_2
-description: ''
+description: |
+  Get two elements, starting at the second element:
 ---
 RETURN SLICE( [ 1, 2, 3, 4, 5 ], 1, 2 )
 ```
@@ -801,7 +855,8 @@ RETURN SLICE( [ 1, 2, 3, 4, 5 ], 1, 2 )
 ```aql
 ---
 name: aqlArraySlice_3
-description: ''
+description: |
+  Get all elements from the fourth element on:
 ---
 RETURN SLICE( [ 1, 2, 3, 4, 5 ], 3 )
 ```
@@ -809,7 +864,8 @@ RETURN SLICE( [ 1, 2, 3, 4, 5 ], 3 )
 ```aql
 ---
 name: aqlArraySlice_4
-description: ''
+description: |
+  Get the elements from the second element on, leaving out the last element:
 ---
 RETURN SLICE( [ 1, 2, 3, 4, 5 ], 1, -1 )
 ```
@@ -817,7 +873,8 @@ RETURN SLICE( [ 1, 2, 3, 4, 5 ], 1, -1 )
 ```aql
 ---
 name: aqlArraySlice_5
-description: ''
+description: |
+  Get all but the last two elements:
 ---
 RETURN SLICE( [ 1, 2, 3, 4, 5 ], 0, -2 )
 ```
@@ -825,7 +882,8 @@ RETURN SLICE( [ 1, 2, 3, 4, 5 ], 0, -2 )
 ```aql
 ---
 name: aqlArraySlice_6
-description: ''
+description: |
+  Get two elements, starting at the third to last element:
 ---
 RETURN SLICE( [ 1, 2, 3, 4, 5 ], -3, 2 )
 ```
@@ -843,7 +901,8 @@ order for AQL value types.
 ```aql
 ---
 name: aqlArraySorted_1
-description: ''
+description: |
+  Sort the numbers of an array:
 ---
 RETURN SORTED( [ 8,4,2,10,6 ] )
 ```
@@ -863,7 +922,8 @@ be made unique.
 ```aql
 ---
 name: aqlArraySortedUnique_1
-description: ''
+description: |
+  Sort the numbers of an array and remove duplicates:
 ---
 RETURN SORTED_UNIQUE( [ 8,4,2,10,6,2,8,6,4 ] )
 ```
@@ -885,7 +945,8 @@ and [`OUTERSECTION()`](#outersection).
 ```aql
 ---
 name: aqlArrayUnion_1
-description: ''
+description: |
+  Combine two arrays. Values that occur in both arrays are repeated:
 ---
 RETURN UNION(
     [ 1, 2, 3 ],
@@ -894,13 +955,14 @@ RETURN UNION(
 ```
 
 Note: No duplicates will be removed. In order to remove duplicates, please use
-either [`UNION_DISTINCT()`](#union_distinct) or apply [`UNIQUE()`](#unique) on the
-result of `UNION()`:
+either [`UNION_DISTINCT()`](#union_distinct) (preferred because it is faster)
+or apply [`UNIQUE()`](#unique) on the result of `UNION()`.
 
 ```aql
 ---
 name: aqlArrayUnion_2
-description: ''
+description: |
+  Remove the duplicates by applying `UNIQUE()` on the result:
 ---
 RETURN UNIQUE(
     UNION(
@@ -924,7 +986,8 @@ Combine all given arrays into a single array, keeping each value only once.
 ```aql
 ---
 name: aqlArrayUnionDistinct_1
-description: ''
+description: |
+  Combine two arrays without repeating the values that occur in both arrays:
 ---
 RETURN UNION_DISTINCT(
     [ 1, 2, 3 ],
@@ -945,7 +1008,8 @@ function will use the comparison order.
 ```aql
 ---
 name: aqlArrayUnique_1
-description: ''
+description: |
+  Remove the duplicates of an array:
 ---
 RETURN UNIQUE( [ 1,2,2,3,3,3,4,4,4,4,5,5,5,5,5 ] )
 ```
@@ -973,7 +1037,8 @@ removed. To make an array unique, use the [`UNIQUE()`](#unique) function.
 ```aql
 ---
 name: aqlArrayUnshift_1
-description: ''
+description: |
+  Add an element to the start of an array:
 ---
 RETURN UNSHIFT( [ 1, 2, 3 ], 4 )
 ```
@@ -981,7 +1046,9 @@ RETURN UNSHIFT( [ 1, 2, 3 ], 4 )
 ```aql
 ---
 name: aqlArrayUnshift_2
-description: ''
+description: |
+  With the *unique* flag enabled, the value is not added because the array
+  already contains it:
 ---
 RETURN UNSHIFT( [ 1, 2, 3 ], 2, true )
 ```

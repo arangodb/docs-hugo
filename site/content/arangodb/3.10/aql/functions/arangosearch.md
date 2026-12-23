@@ -1343,12 +1343,11 @@ _n_-grams for search highlighting purposes.
     You may need to account for characters encoded using multiple bytes.
     {{< /warning >}}
 
-Search a View and get the offset information for the matches:
-
 ```js
 ---
 name: aqlOffsetInfo
-description: ''
+description: |
+  Search a View and get the offset information for the matches:
 ---
 ~db._create("food");
 ~db.food.save({ name: "avocado", description: { en: "The avocado is a medium-sized, evergreen tree, native to the Americas." } });
