@@ -101,8 +101,8 @@ db._createView("food_view", "search-alias", { indexes: [ { collection: "food", i
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("food_view", "arangosearch", {
   "links": {
     "food": {
       "fields": {
@@ -118,7 +118,7 @@ db._createView("food_view", "search-alias", { indexes: [ { collection: "food", i
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 
