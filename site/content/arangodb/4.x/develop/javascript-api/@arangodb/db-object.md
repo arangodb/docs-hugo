@@ -540,18 +540,6 @@ db._collections();
 Returns the collection with the specified name as a [_collection_ object](collection-object.md),
 or `null` if no such collection exists.
 
----
-
-`db._collection(collection-identifier)`
-
-Returns the collection with the given identifier as a [_collection_ object](collection-object.md),
-or `null` if no such collection exists.
-
-{{< warning >}}
-Accessing collections by identifier is discouraged for end-users.
-Access collections using the collection name instead.
-{{< /warning >}}
-
 **Examples**
 
 Get a collection by name:
@@ -562,13 +550,6 @@ name: collectionDatabaseNameKnown
 description: ''
 ---
 db._collection("demo");
-```
-
-Get a collection by identifier:
-
-```
-arangosh> db._collection(123456);
-[ArangoCollection 123456, "demo" (type document, status loaded)]
 ```
 
 Unknown collection:
@@ -586,19 +567,10 @@ db._collection("unknown");
 Truncates a `collection`, removing all documents but keeping all its
 index definitions and other settings.
 
----
-
 `db._truncate(collection-name)`
 
 Truncates a collection named `collection-name`. No error is thrown if
 there is no such collection.
-
----
-
-`db._truncate(collection-identifier)`
-
-Truncates a collection identified by `collection-identified`. No error is
-thrown if there is no such collection.
 
 **Examples**
 
@@ -638,20 +610,13 @@ coll.count();
 
 Drops a collection and all its indexes and data.
 
-You need to specify the name or ID of the collection. You cannot pass a
+You need to specify the name of the collection. You cannot pass a
 _collection_ object.
 
 `db._drop(collection-name)`
 
 Drops a collection named `collection-name` and all its indexes. No error
 is thrown if there is no such collection.
-
----
-
-`db._drop(collection-identifier)`
-
-Drops a collection identified by `collection-identifier` with all its
-indexes and data. No error is thrown if there is no such collection.
 
 ---
 
@@ -1081,18 +1046,6 @@ var view = db["example"];
 ~db._dropView("example");
 ```
 
----
-
-`db._view(view-identifier)`
-
-Returns the View with the given identifier as a [_view_ object](view-object.md),
-or `null` if no such View exists.
-
-{{< warning >}}
-Accessing Views by identifier is discouraged for end-users.
-Access Views using the View name instead.
-{{< /warning >}}
-
 **Examples**
 
 Get a View by name:
@@ -1121,13 +1074,6 @@ db._view("unknown");
 
 Drops a view named `name` and all its data.
 
-No error is thrown if there is no such View.
-
----
-
-`db._dropView(view-identifier)`
-
-Drops a View identified by `view-identifier` with all its data.
 No error is thrown if there is no such View.
 
 **Examples**

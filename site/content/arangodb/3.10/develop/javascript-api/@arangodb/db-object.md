@@ -587,11 +587,14 @@ description: ''
 db._collection("demo");
 ```
 
-Get a collection by identifier:
-
-```
-arangosh> db._collection(123456);
-[ArangoCollection 123456, "demo" (type document, status loaded)]
+```js
+---
+name: collectionDatabaseIdentifierKnown
+description: |
+  Get a collection by identifier:
+---
+var id = db.demo._id;
+db._collection(id);
 ```
 
 Unknown collection:

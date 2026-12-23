@@ -874,6 +874,13 @@ For more details, see [API changes in ArangoDB 4.x](api-changes-in-4-x.md#javasc
 
 The `db` object no longer has a `_path` method. It always returned `"none"`.
 
+### Collections and Views need to be referenced by name
+
+The `_collection()`, `_truncate()`, `_drop()`, `_view()`, and `_dropView()`
+methods of the `db` object no longer support identifiers for referencing
+collections and Views. Use their names instead, like `db._collection("coll")` or
+`db._view("myView")`.
+
 ### Collection methods removed
 
 The following methods have been removed from
