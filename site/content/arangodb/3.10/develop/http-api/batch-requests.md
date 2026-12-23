@@ -300,7 +300,7 @@ paths:
 ```curl
 ---
 description: |
-  Sending a batch request with five batch parts:
+  Send a batch request with five batch parts:
 
   - GET /_api/version
   - DELETE /_api/collection/products
@@ -312,7 +312,7 @@ description: |
   `Content-Type` HTTP header.
 
   The server response is formatted for readability. The `↩` character denotes
-  the original line breaks.
+  the original line breaks:
 name: RestBatchMultipartHeader
 ---
 var parts = [
@@ -353,11 +353,11 @@ logPlainResponse(response);
 ```curl
 ---
 description: |
-  Sending a batch request, setting the boundary implicitly. The server tries
+  Send a batch request, setting the boundary implicitly. The server tries
   to find the boundary at the beginning of the request body in this case.
 
   The server response is formatted for readability. The `↩` character denotes
-  the original line breaks.
+  the original line breaks:
 name: RestBatchImplicitBoundary
 ---
 var parts = [

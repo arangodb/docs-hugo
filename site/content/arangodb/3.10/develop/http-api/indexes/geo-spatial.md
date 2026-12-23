@@ -112,7 +112,7 @@ paths:
 ```curl
 ---
 description: |
-  Creating a geo index with a location attribute
+  Create a geo index over a single attribute that contains the location:
 name: RestIndexCreateGeoLocation
 ---
 var cn = "products";
@@ -136,7 +136,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Creating a geo index with latitude and longitude attributes
+  Create a geo index over separate attributes for the latitude and longitude:
 name: RestIndexCreateGeoLatitudeLongitude
 ---
 var cn = "products";

@@ -1102,7 +1102,7 @@ paths:
 ```curl
 ---
 description: |
-  Delete an access tokens of the `root` user:
+  Delete an access token of the `root` user:
 name: RestAccessTokenDelete
 ---
 var url = "/_api/token/root";

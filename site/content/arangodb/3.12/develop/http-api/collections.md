@@ -145,7 +145,7 @@ paths:
 ```curl
 ---
 description: |
-  Return information about all collections:
+  Get information about all collections:
 name: RestCollectionGetAllCollections
 ---
 var url = "/_api/collection";
@@ -719,7 +719,7 @@ paths:
 ```curl
 ---
 description: |
-  Using an identifier:
+  Get the properties of a collection using its identifier:
 name: RestCollectionGetCollectionIdentifier
 ---
 var cn = "products";
@@ -738,7 +738,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Using a name:
+  Get the properties of a collection using its name:
 name: RestCollectionGetCollectionName
 ---
 var cn = "products";
@@ -1142,7 +1142,7 @@ paths:
 ```curl
 ---
 description: |
-  Requesting the number of documents:
+  Get the number of documents in a collection:
 name: RestCollectionGetCollectionCount
 ---
 var cn = "products";
@@ -1692,7 +1692,7 @@ paths:
 ```curl
 ---
 description: |
-  Requesting the figures of a collection:
+  Get the statistics of a collection:
 name: RestCollectionGetCollectionFigures
 ---
 var cn = "products";
@@ -2428,7 +2428,7 @@ paths:
 ```curl
 ---
 description: |
-  Retrieves the list of shards:
+  Get the list of shards:
 name: RestGetShards
 type: cluster
 ---
@@ -2447,7 +2447,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Retrieves the list of shards with the responsible servers:
+  Get the list of shards with the responsible servers:
 name: RestGetShardsWithDetails
 type: cluster
 ---
@@ -2894,7 +2894,7 @@ paths:
 ```curl
 ---
 description: |
-  Retrieving the revision of a collection
+  Get the revision of a collection:
 name: RestCollectionGetCollectionRevision
 ---
 var cn = "products";
@@ -3073,7 +3073,7 @@ paths:
 ```curl
 ---
 description: |
-  Retrieving the checksum of a collection:
+  Get the checksum of a collection:
 name: RestCollectionGetCollectionChecksum
 ---
 var cn = "products";
@@ -3093,8 +3093,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Retrieving the checksum of a collection including the collection data,
-  but not the revisions:
+  Get the checksum of a collection including the collection data, but not the
+  revisions:
 name: RestCollectionGetCollectionChecksumNoRev
 ---
 var cn = "products";
@@ -3165,7 +3165,7 @@ paths:
 ```curl
 ---
 description: |
-  Retrieving the key generators for collections:
+  Get the available key generators for collections:
 name: RestCollectionGetKeyGenerators
 ---
 var url = "/_api/key-generators"
@@ -4126,7 +4126,7 @@ paths:
 ```curl
 ---
 description: |
-  Using an identifier:
+  Drop a collection using its identifier:
 name: RestCollectionDeleteCollectionIdentifier
 ---
 var cn = "products1";
@@ -4144,7 +4144,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Using a name:
+  Drop a collection using its name:
 name: RestCollectionDeleteCollectionName
 ---
 var cn = "products1";
@@ -4163,7 +4163,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Dropping a system collection
+  Drop a system collection using the `isSystem` query parameter:
 name: RestCollectionDeleteCollectionSystem
 ---
 var cn = "_example";

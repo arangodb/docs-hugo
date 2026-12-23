@@ -302,7 +302,8 @@ paths:
 ```curl
 ---
 description: |
-  Creating a database named `example`.
+  Create a database called `example`. New collections use flexible sharding and
+  a replication factor of `3` by default:
 name: RestDatabaseCreate
 ---
 var url = "/_api/database";
@@ -331,9 +332,8 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Creating a database named `mydb` with two users, flexible sharding and
-  default replication factor of 3 for collections that will be part of
-  the newly created database.
+  Create a database called `mydb` with an active user `admin` and an inactive
+  user `tester`:
 name: RestDatabaseCreateUsers
 ---
 var url = "/_api/database";

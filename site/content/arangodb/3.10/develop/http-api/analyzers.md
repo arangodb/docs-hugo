@@ -128,7 +128,7 @@ paths:
 ```curl
 ---
 description: |
-  Retrieve an Analyzer definition:
+  Get an Analyzer definition:
 name: RestAnalyzerGet
 ---
 var analyzers = require("@arangodb/analyzers");
@@ -171,7 +171,7 @@ paths:
 ```curl
 ---
 description: |
-  Retrieve all Analyzer definitions:
+  Get all Analyzer definitions:
 name: RestAnalyzersGet
 ---
 // retrieval
@@ -237,7 +237,7 @@ paths:
 ```curl
 ---
 description: |
-  Removing without `force`:
+  Delete an Analyzer that is not in use:
 name: RestAnalyzerDelete
 ---
 var analyzers = require("@arangodb/analyzers");
@@ -257,7 +257,8 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Removing with `force`:
+  Delete an Analyzer that is used by a View. This fails with `force=false` but
+  works with `force=true`:
 name: RestAnalyzerDeleteForce
 ---
 var analyzers = require("@arangodb/analyzers");

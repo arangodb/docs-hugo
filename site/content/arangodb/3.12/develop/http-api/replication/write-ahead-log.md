@@ -75,7 +75,7 @@ paths:
 ```curl
 ---
 description: |
-  Returns the available tick ranges.
+  Get the available tick range:
 name: RestWalAccessTickRange
 ---
 var url = "/_api/wal/range";
@@ -143,7 +143,7 @@ paths:
 ```curl
 ---
 description: |
-  Returning the first available tick
+  Get the last available tick:
 name: RestWalAccessFirstTick
 ---
 var url = "/_api/wal/lastTick";
@@ -383,7 +383,7 @@ paths:
 ```curl
 ---
 description: |
-  No log events available
+  The response is empty if there are no log events available:
 name: RestWalAccessTailingEmpty
 ---
 var re = require("@arangodb/replication");
@@ -400,7 +400,7 @@ logRawResponse(response);
 ```curl
 ---
 description: |
-  A few log events *(One JSON document per line)*
+  Get a few log events. There is one JSON document per line:
 name: RestWalAccessTailingSome
 ---
 var re = require("@arangodb/replication");
@@ -427,7 +427,8 @@ logJsonLResponse(response);
 ```curl
 ---
 description: |
-  More events than would fit into the response
+  Limit the response size with the `chunkSize` query parameter so that not all
+  of the log events fit into the response:
 name: RestWalAccessTailingBufferLimit
 ---
 var re = require("@arangodb/replication");

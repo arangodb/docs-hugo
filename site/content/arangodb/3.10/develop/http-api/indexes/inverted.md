@@ -615,7 +615,7 @@ paths:
 ```curl
 ---
 description: |
-  Creating an inverted index:
+  Create an inverted index:
 name: RestIndexCreateNewInverted
 ---
 var cn = "products";

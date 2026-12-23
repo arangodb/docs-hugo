@@ -453,7 +453,7 @@ paths:
 ```curl
 ---
 description: |
-  Return the version information
+  Get the version information:
 name: RestVersion
 ---
 var response = logCurlRequest('GET', '/_api/version');
@@ -466,7 +466,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Return the version information with details
+  Get the version information including details:
 name: RestVersionDetails
 ---
 var response = logCurlRequest('GET', '/_api/version?details=true');
@@ -630,7 +630,7 @@ paths:
 ```curl
 ---
 description: |
-  Return the active storage engine:
+  Get the active storage engine:
 name: RestEngine
 ---
 var response = logCurlRequest('GET', '/_api/engine');
@@ -1206,7 +1206,7 @@ paths:
 ```curl
 ---
 description: |
-  Query support information from a single server
+  Get the support information of a single server:
 name: RestAdminSupportInfo
 ---
 var url = "/_db/_system/_admin/support-info";
@@ -1219,7 +1219,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Query support information from a cluster
+  Get the support information of a cluster:
 name: RestAdminSupportInfoCluster
 type: cluster
 ---

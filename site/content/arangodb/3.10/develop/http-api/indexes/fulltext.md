@@ -86,7 +86,7 @@ paths:
 ```curl
 ---
 description: |
-  Creating a fulltext index
+  Create a fulltext index:
 name: RestIndexCreateNewFulltext
 ---
 var cn = "products";

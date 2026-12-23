@@ -131,7 +131,7 @@ paths:
 ---
 name: HttpListQueryPlanCache
 description: |
-  Retrieve the entries stored in the AQL query plan cache of the current database:
+  Get the entries stored in the AQL query plan cache of the current database:
 ---
 db._create("coll");
 for (let i = 0; i < 3; i++) {

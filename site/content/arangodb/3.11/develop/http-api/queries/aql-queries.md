@@ -362,6 +362,9 @@ paths:
                     no memory limit, but the [`--query.global-memory-limit` startup option](../../../components/arangodb-server/options.md#--queryglobal-memory-limit)
                     may still limit it.
 
+                    In cluster deployments, the memory accounting is done per server, so the
+                    limit is effectively a limit per query per server.
+
                     Default: You can configure a default per-query memory limit with the
                     [`--query.memory-limit` startup option](../../../components/arangodb-server/options.md#--querymemory-limit). You can only increase
                     this default memory limit if `--query.memory-limit-override`
@@ -1090,7 +1093,8 @@ paths:
 ```curl
 ---
 description: |
-  Execute a query and extract the result in a single go
+  Execute a query and get the entire result at once because it fits into the
+  first batch:
 name: RestCursorCreateCursorForLimitReturnSingle
 ---
 var cn = "products";
@@ -1118,7 +1122,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Execute a query and extract a part of the result
+  Execute a query and get the first batch of the result. The `hasMore` attribute
+  is `true` because there are more results:
 name: RestCursorCreateCursorForLimitReturn
 ---
 var cn = "products";
@@ -1149,7 +1154,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Using the query option "fullCount"
+  Use the `fullCount` query option to get the number of results without the
+  `LIMIT` operation in addition:
 name: RestCursorCreateCursorOption
 ---
 var url = "/_api/cursor";
@@ -1171,7 +1177,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Enabling and disabling optimizer rules
+  Disable all optimizer rules except for `remove-unnecessary-filters`:
 name: RestCursorOptimizerRules
 ---
 var url = "/_api/cursor";
@@ -1196,8 +1202,8 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Execute instrumented query and return result together with
-  execution plan and profiling information
+  Execute a query and return the execution plan and profiling information
+  together with the result:
 name: RestCursorProfileQuery
 ---
 var url = "/_api/cursor";
@@ -1219,8 +1225,8 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Execute a data-modification query and retrieve the number of
-  modified documents
+  Execute a data-modification query. The `writesExecuted` statistic is the
+  number of modified documents:
 name: RestCursorDeleteQuery
 ---
 var cn = "products";
@@ -1248,7 +1254,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Execute a data-modification query with option `ignoreErrors`
+  Execute a data-modification query with the `ignoreErrors` option enabled. The
+  `writesIgnored` statistic is the number of ignored errors:
 name: RestCursorDeleteIgnore
 ---
 var cn = "products";
@@ -1303,19 +1310,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  To set a memory limit for the query, the `memoryLimit` option can be passed to
-  the server.
-
-  The memory limit specifies the maximum number of bytes that the query is
-  allowed to use. When a single AQL query reaches the specified limit value,
-  the query is aborted with a *resource limit exceeded* exception. In a
-  cluster, the memory accounting is done per server, so the limit value is
-  effectively a memory limit per query per server.
-
-  If no memory limit is specified, then the server default value (controlled by
-  startup option `--query.memory-limit`) is used for restricting the maximum amount
-  of memory the query can use. A memory limit value of `0` means that the maximum
-  amount of memory for the query is not restricted.
+  Set a memory limit for a query. It is aborted with an error because it would
+  use more memory than allowed:
 name: RestCursorMemoryLimit
 ---
 var url = "/_api/cursor";
@@ -1331,7 +1327,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Bad query - Missing body
+  A missing request body raises an error:
 name: RestCursorCreateCursorMissingBody
 ---
 var url = "/_api/cursor";
@@ -1346,7 +1342,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Bad query - Unknown collection
+  Using a collection that doesn't exist in a query raises an error:
 name: RestCursorCreateCursorUnknownCollection
 ---
 var url = "/_api/cursor";
@@ -1366,8 +1362,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Bad query - Execute a data-modification query that attempts to remove a non-existing
-  document
+  Trying to remove a document that doesn't exist raises an error:
 name: RestCursorDeleteQueryFail
 ---
 var cn = "products";
@@ -1779,7 +1774,7 @@ paths:
 ```curl
 ---
 description: |
-  Valid request for next batch
+  Create a cursor and get the next batch of the result:
 name: RestCursorPostForLimitReturnCont
 ---
 var url = "/_api/cursor";
@@ -1811,7 +1806,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Missing identifier
+  A missing cursor identifier raises an error, because the request is treated as
+  an attempt to execute a query:
 name: RestCursorPostMissingCursorIdentifier
 ---
 var url = "/_api/cursor";
@@ -1826,7 +1822,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Unknown identifier
+  An unknown cursor identifier raises an error:
 name: RestCursorPostInvalidCursorIdentifier
 ---
 var url = "/_api/cursor/123123";
@@ -1912,7 +1908,7 @@ paths:
 ```curl
 ---
 description: |
-  Valid request for next batch
+  Create a cursor and get the next batch of the result:
 name: RestCursorForLimitReturnCont
 ---
 var url = "/_api/cursor";
@@ -1944,7 +1940,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Missing identifier
+  A missing cursor identifier raises an error:
 name: RestCursorMissingCursorIdentifier
 ---
 var url = "/_api/cursor";
@@ -1959,7 +1955,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Unknown identifier
+  An unknown cursor identifier raises an error:
 name: RestCursorInvalidCursorIdentifier
 ---
 var url = "/_api/cursor/123123";
@@ -2423,7 +2419,8 @@ paths:
 ```curl
 ---
 description: |
-  Request the second batch (again):
+  Create a cursor with the `allowRetry` option enabled, get the second batch,
+  and request the same batch again:
 name: RestCursorPostBatch
 ---
 var url = "/_api/cursor";
@@ -3601,7 +3598,7 @@ paths:
 ```curl
 ---
 description: |
-  Valid query
+  Explain a simple query:
 name: RestExplainValid
 ---
 var url = "/_api/explain";
@@ -3624,7 +3621,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  A plan with some optimizer rules applied
+  Explain a query that the optimizer improves. The applied optimizer rules are
+  listed in the `rules` attribute:
 name: RestExplainOptimizerRules
 ---
 var url = "/_api/explain";
@@ -3648,7 +3646,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Using some options
+  Limit the number of plans and disable all optimizer rules except for
+  `use-index-for-sort` and `use-indexes`:
 name: RestExplainOptions
 ---
 var url = "/_api/explain";
@@ -3679,7 +3678,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Returning all plans
+  Return all plans the optimizer created instead of only the optimal one:
 name: RestExplainAllPlans
 ---
 var url = "/_api/explain";
@@ -3688,7 +3687,7 @@ db._drop(cn);
 db._create(cn);
 db.products.ensureIndex({ type: "persistent", fields: ["id"] });
 body = {
-  query : "FOR p IN products FILTER p.id == 25 RETURN p",
+  query : "FOR p1 IN products FOR p2 IN products FILTER p1.id == p2.id RETURN [p1, p2]",
   options: {
     allPlans: true
   }
@@ -3705,7 +3704,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  A query that produces a warning
+  Explain a query that produces a warning:
 name: RestExplainWarning
 ---
 var url = "/_api/explain";
@@ -3723,7 +3722,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Invalid query (missing bind parameter)
+  A missing bind parameter raises an error:
 name: RestExplainInvalid
 ---
 var url = "/_api/explain";
@@ -3745,12 +3744,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  The data returned in the **plan** attribute of the result contains one element per AQL top-level statement
-  (i.e. `FOR`, `RETURN`, `FILTER` etc.). If the query optimizer removed some unnecessary statements,
-  the result might also contain less elements than there were top-level statements in the AQL query.
-
-  The following example shows a query with a non-sensible filter condition that
-  the optimizer has removed so that there are less top-level statements.
+  Explain a query with a filter condition that is never true. The optimizer
+  replaces the filter with a `NoResultsNode`:
 name: RestExplainEmpty
 ---
 var url = "/_api/explain";
@@ -3825,7 +3820,7 @@ paths:
 ```curl
 ---
 description: |
-  a valid query
+  Parse a valid query:
 name: RestQueryValid
 ---
 var url = "/_api/query";
@@ -3841,7 +3836,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  an invalid query
+  Trying to parse a query with a syntax error raises an error:
 name: RestQueryInvalid
 ---
 var url = "/_api/query";
@@ -3937,7 +3932,7 @@ paths:
 ```curl
 ---
 description: |
-  Retrieve the list of all query optimizer rules:
+  Get the list of all query optimizer rules:
 name: RestQueryRules
 ---
 var url = "/_api/query/rules";

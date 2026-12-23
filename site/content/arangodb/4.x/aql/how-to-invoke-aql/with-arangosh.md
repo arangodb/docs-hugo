@@ -673,7 +673,7 @@ name: executeQueryBatchSize
 description: |
   Use an AQL query to get all documents and set a batch size.
   The server returns at most this many results in one roundtrip.
-  Manually iterate the returned cursor to get all documents.
+  Manually iterate the returned cursor to get all documents:
 ---
 ~db._create("users");
 ~db.users.save({ name: "Gerhard" });

@@ -500,8 +500,8 @@ body = {
 ```curl
 ---
 description: |
-  The `result` object of the body holds the `uploadId` string attribute which can
-  be used to follow the upload process.
+  Check the progress of an upload using the `uploadId` returned when starting
+  it:
 name: RestBackupUploadBackupStarted
 ---
 try {
@@ -678,8 +678,8 @@ body = {
 ```curl
 ---
 description: |
-  The `result` object of the body holds the `downloadId` string attribute which
-  can be used to follow the download process.
+  Check the progress of a download using the `downloadId` returned when starting
+  it:
 name: RestBackupDownloadBackupStarted
 ---
 var hotbackup = require("@arangodb/hotbackup");

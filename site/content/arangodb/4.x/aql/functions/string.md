@@ -1346,7 +1346,7 @@ name: aqlRegexSplit_1
 description: |
   Split a string at line breaks of the LF, CRLF, and CR styles. The `\r\n`
   alternative has to come first, or the halves of a CRLF match separately and
-  leave an empty element between them. The `\R` shorthand matches all three.
+  leave an empty element between them. The `\R` shorthand matches all three:
 ---
 RETURN REGEX_SPLIT("This is a line (LF).\nThis is another line (CRLF).\r\nThis again is a line (CR).\rThe last line.", "\r\n|\r|\n")
 ```

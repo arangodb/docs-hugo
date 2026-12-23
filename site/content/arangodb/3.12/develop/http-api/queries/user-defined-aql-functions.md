@@ -348,7 +348,7 @@ paths:
 ```curl
 ---
 description: |
-  deletes a function:
+  Delete a user-defined function:
 name: RestAqlfunctionDelete
 ---
 var url = "/_api/aqlfunction/square::x::y";
@@ -369,7 +369,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  function not found:
+  Trying to delete a user-defined function that doesn't exist raises an error:
 name: RestAqlfunctionDeleteFails
 ---
 var url = "/_api/aqlfunction/myfunction::x::y";

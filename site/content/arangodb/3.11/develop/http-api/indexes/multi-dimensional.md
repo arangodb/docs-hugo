@@ -97,7 +97,7 @@ paths:
 ```curl
 ---
 description: |
-  Creating a multi-dimensional index
+  Create a multi-dimensional index:
 name: RestIndexCreateNewZkd
 ---
 var cn = "intervals";

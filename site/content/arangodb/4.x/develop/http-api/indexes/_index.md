@@ -113,7 +113,7 @@ paths:
 ```curl
 ---
 description: |
-  Return information about all indexes
+  Get the descriptions of all indexes of a collection:
 name: RestIndexAllIndexes
 ---
 var cn = "products";

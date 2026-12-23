@@ -318,7 +318,7 @@ paths:
 ```curl
 ---
 description: |
-  Using an identifier:
+  Get the basic information about a View using its identifier:
 name: RestViewGetViewIdentifierArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -334,7 +334,7 @@ db._dropView("productsView");
 ```curl
 ---
 description: |
-  Using a name:
+  Get the basic information about a View using its name:
 name: RestViewGetViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -492,7 +492,7 @@ paths:
 ```curl
 ---
 description: |
-  Using an identifier:
+  Get the properties of a `search-alias` View using its identifier:
 name: RestViewGetViewPropertiesIdentifierSearchAlias
 ---
 var coll = db._create("books");
@@ -511,7 +511,7 @@ db._drop("books");
 ```curl
 ---
 description: |
-  Using a name:
+  Get the properties of a `search-alias` View using its name:
 name: RestViewGetViewPropertiesNameSearchAlias
 ---
 var coll = db._create("books");
@@ -609,7 +609,7 @@ paths:
 ```curl
 ---
 description: |
-  Return information about all Views:
+  Get information about all Views:
 name: RestViewGetAllViews
 ---
 var viewSearchAlias = db._createView("productsView", "search-alias");
@@ -1308,7 +1308,7 @@ paths:
 ```curl
 ---
 description: |
-  Using an identifier:
+  Delete a View using its identifier:
 name: RestViewDeleteViewIdentifierArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -1322,7 +1322,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Using a name:
+  Delete a View using its name:
 name: RestViewDeleteViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");

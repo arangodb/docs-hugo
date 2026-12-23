@@ -94,7 +94,7 @@ paths:
 ```curl
 ---
 description: |
-  Returns the state of the replication logger.
+  Get the state of the replication logger:
 name: RestReplicationLoggerStateActive
 ---
 var re = require("@arangodb/replication");
@@ -279,7 +279,7 @@ paths:
 ```curl
 ---
 description: |
-  No log events available
+  The response is empty if there are no log events available:
 name: RestReplicationLoggerFollowEmpty
 ---
 var re = require("@arangodb/replication");
@@ -296,7 +296,7 @@ logRawResponse(response);
 ```curl
 ---
 description: |
-  A few log events *(One JSON document per line)*
+  Get a few log events. There is one JSON document per line:
 name: RestReplicationLoggerFollowSome
 ---
 var re = require("@arangodb/replication");
@@ -323,7 +323,8 @@ logJsonLResponse(response);
 ```curl
 ---
 description: |
-  More events than would fit into the response
+  Limit the response size with the `chunkSize` query parameter so that not all
+  of the log events fit into the response:
 name: RestReplicationLoggerFollowBufferLimit
 ---
 var re = require("@arangodb/replication");
@@ -397,7 +398,7 @@ paths:
 ```curl
 ---
 description: |
-  Returning the first available tick
+  Get the first available tick:
 name: RestReplicationLoggerFirstTick
 ---
 var url = "/_api/replication/logger-first-tick";
@@ -460,7 +461,7 @@ paths:
 ```curl
 ---
 description: |
-  Returns the available tick ranges.
+  Get the available tick ranges:
 name: RestReplicationLoggerTickRanges
 ---
 var url = "/_api/replication/logger-tick-ranges";

@@ -103,7 +103,7 @@ paths:
 ```curl
 ---
 description: |
-  Any direction
+  Get the edges connected to the node `nodes/1` in any direction:
 name: RestEdgesReadEdgesAny
 ---
 var db = require("@arangodb").db;
@@ -132,7 +132,7 @@ db._drop("nodes");
 ```curl
 ---
 description: |
-  In edges
+  Get the inbound edges of the node `nodes/1`:
 name: RestEdgesReadEdgesIn
 ---
 var db = require("@arangodb").db;
@@ -161,7 +161,7 @@ db._drop("nodes");
 ```curl
 ---
 description: |
-  Out edges
+  Get the outbound edges of the node `nodes/1`:
 name: RestEdgesReadEdgesOut
 ---
 var db = require("@arangodb").db;

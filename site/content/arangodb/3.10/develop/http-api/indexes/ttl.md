@@ -85,7 +85,8 @@ paths:
 ```curl
 ---
 description: |
-  Creating a TTL index
+  Create a TTL index that lets documents expire one hour after the time stored
+  in the `createdAt` attribute:
 name: RestIndexCreateNewTtlIndex
 ---
 var cn = "sessions";

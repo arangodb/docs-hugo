@@ -178,7 +178,7 @@ paths:
 ```curl
 ---
 description: |
-  Creating a persistent index
+  Create a persistent index over two attributes:
 name: RestIndexCreateNewPersistent
 ---
 var cn = "products";
@@ -203,7 +203,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Creating a sparse persistent index
+  Create a sparse persistent index:
 name: RestIndexCreateSparsePersistent
 ---
 var cn = "products";

@@ -182,7 +182,7 @@ paths:
 ```curl
 ---
 description: |
-  Use a document identifier:
+  Get a document using its identifier:
 name: RestDocumentHandlerReadDocument
 ---
 var cn = "products";
@@ -202,7 +202,9 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Use a document identifier and an ETag:
+  Get a document only if its revision differs from the one in the
+  `If-None-Match` header. The status code is `304` because the revision is the
+  same:
 name: RestDocumentHandlerReadDocumentIfNoneMatch
 ---
 var cn = "products";
@@ -223,7 +225,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Unknown document identifier:
+  Trying to get a document that doesn't exist raises an error:
 name: RestDocumentHandlerReadDocumentUnknownHandle
 ---
 var cn = "products";
@@ -673,9 +675,8 @@ paths:
 ```curl
 ---
 description: |
-  Create a document in a collection named `products`. Note that the
-  revision identifier might or might not by equal to the auto-generated
-  key.
+  Create a document in a collection that has the `waitForSync` option enabled.
+  The status code is `201`:
 name: RestDocumentHandlerPostCreate1
 ---
 var cn = "products";
@@ -696,8 +697,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Create a document in a collection named `products` with a collection-level
-  `waitForSync` value of `false`.
+  Create a document in a collection that has the `waitForSync` option disabled.
+  The status code is `202`:
 name: RestDocumentHandlerPostAccept1
 ---
 var cn = "products";
@@ -718,8 +719,9 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Create a document in a collection with a collection-level `waitForSync`
-  value of `false`, but using the `waitForSync` query parameter.
+  Create a document in a collection that has the `waitForSync` option disabled,
+  but enable it for this request with the query parameter. The status code is
+  `201`:
 name: RestDocumentHandlerPostWait1
 ---
 var cn = "products";
@@ -740,7 +742,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Unknown collection name
+  Trying to create a document in a collection that doesn't exist raises an
+  error:
 name: RestDocumentHandlerPostUnknownCollection1
 ---
 var cn = "products";
@@ -758,7 +761,7 @@ logJsonResponse(response);
 ```curl
 ---
 description: |
-  Illegal document
+  Trying to create a document from invalid JSON raises an error:
 name: RestDocumentHandlerPostBadJson1
 ---
 var cn = "products";
@@ -779,7 +782,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Use of returnNew:
+  Create a document and return it with the `returnNew` query parameter:
 name: RestDocumentHandlerPostReturnNew
 ---
 var cn = "products";
@@ -1104,7 +1107,7 @@ paths:
 ```curl
 ---
 description: |
-  Using a document identifier
+  Replace a document using its identifier:
 name: RestDocumentHandlerUpdateDocument
 ---
 var cn = "products";
@@ -1125,7 +1128,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Unknown document identifier
+  Trying to replace a document that doesn't exist raises an error:
 name: RestDocumentHandlerUpdateDocumentUnknownHandle
 ---
 var cn = "products";
@@ -1147,7 +1150,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Produce a revision conflict
+  Trying to replace a document raises an error if the revision in the `If-Match`
+  header doesn't match the current revision:
 name: RestDocumentHandlerUpdateDocumentIfMatchOther
 ---
 var cn = "products";
@@ -1477,7 +1481,8 @@ paths:
 ```curl
 ---
 description: |
-  Patches an existing document with new content.
+  Add attributes to a document, then remove one with `keepNull=false` and add a
+  nested attribute:
 name: RestDocumentHandlerPatchDocument
 ---
 var cn = "products";
@@ -1510,7 +1515,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Merging attributes of an object using `mergeObjects`:
+  Merge the attributes of an object with `mergeObjects=true`, then replace the
+  entire object with `mergeObjects=false`:
 name: RestDocumentHandlerPatchDocumentMerge
 ---
 var cn = "products";
@@ -1720,7 +1726,7 @@ paths:
 ```curl
 ---
 description: |
-  Using document identifier:
+  Remove a document using its identifier:
 name: RestDocumentHandlerDeleteDocument
 ---
 var cn = "products";
@@ -1741,7 +1747,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Unknown document identifier:
+  Trying to remove a document that doesn't exist raises an error:
 name: RestDocumentHandlerDeleteDocumentUnknownHandle
 ---
 var cn = "products";
@@ -1763,7 +1769,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Revision conflict:
+  Trying to remove a document raises an error if the revision in the `If-Match`
+  header doesn't match the current revision:
 name: RestDocumentHandlerDeleteDocumentIfMatchOther
 ---
 var cn = "products";
@@ -1962,7 +1969,7 @@ paths:
 ```curl
 ---
 description: |
-  Reading multiple documents identifier:
+  Get multiple documents using a document key and an object with a document key:
 name: RestDocumentHandlerReadMultiDocument
 ---
 var cn = "products";
@@ -2280,7 +2287,7 @@ paths:
 ```curl
 ---
 description: |
-  Insert multiple documents:
+  Create multiple documents:
 name: RestDocumentHandlerPostMulti1
 ---
 var cn = "products";
@@ -2301,7 +2308,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Use of returnNew:
+  Create multiple documents and return them with the `returnNew` query
+  parameter:
 name: RestDocumentHandlerPostMulti2
 ---
 var cn = "products";
@@ -2322,7 +2330,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Partially illegal documents:
+  Try to create multiple documents of which one has an invalid document key. The
+  response has an error for this document but the other one is created:
 name: RestDocumentHandlerPostBadJsonMulti
 ---
 var cn = "products";
@@ -3051,7 +3060,7 @@ paths:
 ```curl
 ---
 description: |
-  Using document keys:
+  Remove multiple documents using document keys:
 name: RestDocumentHandlerDeleteDocumentKeyMulti
 ---
 var assertEqual = require("jsunity").jsUnity.assertions.assertEqual;
@@ -3079,7 +3088,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Using document identifiers:
+  Remove multiple documents using document identifiers:
 name: RestDocumentHandlerDeleteDocumentIdentifierMulti
 ---
 var assertEqual = require("jsunity").jsUnity.assertions.assertEqual;
@@ -3107,7 +3116,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Using objects with document keys:
+  Remove multiple documents using objects with document keys:
 name: RestDocumentHandlerDeleteDocumentObjectMulti
 ---
 var assertEqual = require("jsunity").jsUnity.assertions.assertEqual;
@@ -3135,7 +3144,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Unknown documents:
+  Try to remove multiple documents that don't exist. The response has an error
+  for each of them:
 name: RestDocumentHandlerDeleteDocumentUnknownMulti
 ---
 var cn = "products";
@@ -3170,7 +3180,8 @@ db._drop("other");
 ```curl
 ---
 description: |
-  Check revisions:
+  Remove multiple documents only if their revisions match, using
+  `ignoreRevs=false`:
 name: RestDocumentHandlerDeleteDocumentRevMulti
 ---
 var assertEqual = require("jsunity").jsUnity.assertions.assertEqual;
@@ -3201,7 +3212,8 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Revision conflict:
+  Try to remove multiple documents using revisions that don't match. The
+  response has an error for each of them:
 name: RestDocumentHandlerDeleteDocumentRevConflictMulti
 ---
 var cn = "products";

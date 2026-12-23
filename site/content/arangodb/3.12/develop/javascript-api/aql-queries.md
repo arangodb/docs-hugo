@@ -31,8 +31,8 @@ queries.properties({slowStreamingQueryThreshold: 1});
 ---
 name: QUERY_02_listQueries
 description: |
-  The example code starts a query in a non-blocking fashion before calling
-  `queries.current()` so that it returns something.
+  Get the list of currently running queries. The example starts a query in a
+  non-blocking fashion first so that there is one:
 ---
 ~var queries = require("@arangodb/aql/queries");
 var theQuery = "FOR sleepLong IN 1..5 LET sleepLonger = SLEEP(1) RETURN sleepLong";

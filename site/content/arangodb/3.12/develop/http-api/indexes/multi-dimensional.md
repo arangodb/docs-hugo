@@ -174,7 +174,7 @@ paths:
 ```curl
 ---
 description: |
-  Creating a multi-dimensional index
+  Create a multi-dimensional index:
 name: RestIndexCreateNewMdi
 ---
 var cn = "intervals";
@@ -199,7 +199,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Creating a prefixed multi-dimensional index
+  Create a prefixed multi-dimensional index:
 name: RestIndexCreateNewMdiPrefixed
 ---
 var cn = "intervals";

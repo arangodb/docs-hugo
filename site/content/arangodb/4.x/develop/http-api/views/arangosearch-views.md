@@ -897,7 +897,7 @@ paths:
 ```curl
 ---
 description: |
-  Get the basic information about a View:
+  Get the basic information about a View using its name:
 name: RestViewGetViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -1289,7 +1289,7 @@ paths:
 ```curl
 ---
 description: |
-  Get the properties of an `arangosearch` View including its links:
+  Get the properties of an `arangosearch` View using its name:
 name: RestViewGetViewPropertiesNameArangoSearch
 ---
 var coll = db._create("books");
@@ -1397,7 +1397,7 @@ paths:
 ```curl
 ---
 description: |
-  Return information about all Views:
+  Get information about all Views:
 name: RestViewGetAllViews
 ---
 var viewSearchAlias = db._createView("productsView", "search-alias");
@@ -1958,7 +1958,7 @@ name: RestViewPutPropertiesArangoSearch
 description: |
   Replace the properties of an `arangosearch` View including any links with new
   properties. All mutable properties that are not specified are reset to their
-  default values.
+  default values:
 ---
 db._create("users");
 db._create("products");
@@ -2536,7 +2536,7 @@ name: RestViewPatchPropertiesArangoSearch
 description: |
   Update the properties of an `arangosearch` View, only changing one setting
   and removing a link. All other mutable properties that are not specified
-  keep their current values.
+  keep their current values:
 ---
 var coll = db._create("users");
 var coll = db._create("products");
@@ -3141,7 +3141,7 @@ paths:
 ```curl
 ---
 description: |
-  Delete a View:
+  Delete a View using its name:
 name: RestViewDeleteViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");

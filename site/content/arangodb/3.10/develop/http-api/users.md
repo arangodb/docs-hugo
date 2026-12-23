@@ -813,7 +813,8 @@ users.remove(theUser);
 ```curl
 ---
 description: |
-  With the full response format:
+  List the databases and collections including the access levels, using the full
+  response format:
 name: RestFetchUserDatabaseListFull
 ---
 var users = require("@arangodb/users");

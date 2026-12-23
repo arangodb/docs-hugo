@@ -81,7 +81,7 @@ paths:
 ```curl
 ---
 description: |
-  Any direction
+  Get the edges connected to the vertex `vertices/1` in any direction:
 name: RestEdgesReadEdgesAny
 ---
 var db = require("@arangodb").db;
@@ -110,7 +110,7 @@ db._drop("vertices");
 ```curl
 ---
 description: |
-  In edges
+  Get the inbound edges of the vertex `vertices/1`:
 name: RestEdgesReadEdgesIn
 ---
 var db = require("@arangodb").db;
@@ -139,7 +139,7 @@ db._drop("vertices");
 ```curl
 ---
 description: |
-  Out edges
+  Get the outbound edges of the vertex `vertices/1`:
 name: RestEdgesReadEdgesOut
 ---
 var db = require("@arangodb").db;

@@ -122,7 +122,7 @@ paths:
 ---
 name: HttpListQueryResultsCache
 description: |
-  Retrieve the entries stored in the AQL query results cache of the current database:
+  Get the entries stored in the AQL query results cache of the current database:
 ---
 var resultsCache = require("@arangodb/aql/cache");
 resultsCache.properties({ mode: "demand" }); 
@@ -302,7 +302,7 @@ paths:
 ---
 name: HttpGetQueryResultsCacheProperties
 description: |
-  Retrieve the global configuration of the AQL query results cache:
+  Get the global configuration of the AQL query results cache:
 ---
 var resultsCache = require("@arangodb/aql/cache");
 resultsCache.properties({ mode: "demand" }); 
