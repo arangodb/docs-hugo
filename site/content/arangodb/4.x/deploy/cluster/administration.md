@@ -203,7 +203,7 @@ Rebalancing might occur, amongst other scenarios, when:
 
 A _shard_ can be moved from a _DB-Server_ to another, and the entire shard distribution
 can be rebalanced using the corresponding buttons in the web interface.
-<!-- TODO: New link / description -->
+{{< comment >}} TODO: New link / description {{< /comment >}}
 
 You can also do any of the following by using the API:
 - Calculate the current cluster imbalance.

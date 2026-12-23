@@ -256,7 +256,7 @@ Resolves the given file name relative to the current service.
 
 Returns the absolute file path.
 
-<!-- registerType
+{{< comment >}} registerType
 
 `module.context.registerType(type, def): void`
 
@@ -274,7 +274,7 @@ TODO
 
 TODO
 
--->
+{{< /comment >}}
 
 ## use
 

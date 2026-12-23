@@ -17,7 +17,7 @@ more common way of communicating with the server is via a database
 A driver abstracts the complexity of the API away by providing a simple
 interface for your programming language or environment and handling things like
 authentication, connection pooling, asynchronous requests, and multi-part replies
-in the background. You can also use ArangoDB's web interface, <!-- TODO: new link/description -->
+in the background. You can also use ArangoDB's web interface, {{< comment >}} TODO: new link/description {{< /comment >}}
 the [arangosh](../../components/tools/arangodb-shell/_index.md) shell, or other tools.
 
 The API documentation is relevant for you in the following cases:

@@ -23,7 +23,7 @@ The JavaScript API is also available in the ArangoDB Shell client tool:
 - [arangosh](../../components/tools/arangodb-shell/_index.md)
 
 It communicates with the server via the HTTP API.
-<!-- TODO (DOC-139): There are some differences to the server-side API. -->
+{{< comment >}} TODO (DOC-139): There are some differences to the server-side API. {{< /comment >}}
 
 {{< tip >}}
 The JavaScript API cannot be used in browsers, Node.js, or other JavaScript

@@ -207,7 +207,7 @@ they had to be executed on Coordinators where all server-side JavaScript code
 was run. This caused them to perform poorly when a lot of data was involved
 that had to be transferred between cluster nodes.
 
-<!-- TODO: Hygenic macros for some use cases (once supported) -->
+{{< comment >}} TODO: Hygenic macros for some use cases (once supported) {{< /comment >}}
 
 The following startup option is now obsolete:
 

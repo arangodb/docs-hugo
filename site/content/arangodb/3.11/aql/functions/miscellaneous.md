@@ -613,8 +613,6 @@ RETURN IN_RANGE(value, 3, 5, true, true)
 */
 ```
 
-<!-- separator -->
-
 ```aql
 ---
 name: aqlMiscInRange_2
@@ -626,8 +624,6 @@ FOR value IN 2..6
      RETURN { value, in_range: value > 3 AND value <= 5 }
   */
 ```
-
-<!-- separator -->
 
 ```aql
 ---

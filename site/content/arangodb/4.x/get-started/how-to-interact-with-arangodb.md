@@ -15,7 +15,7 @@ drivers, and the server's HTTP API.
 ### Web Interface
 
 The easiest way to get started with ArangoDB is to use the
-web interface. <!-- TODO: new link/description -->
+web interface. {{< comment >}} TODO: new link/description {{< /comment >}}
 
 The web interface lets you perform all essential actions like creating
 collections, viewing documents, and running queries. You can also view graphs
@@ -99,7 +99,7 @@ you to create instantaneous and consistent [hot backups](../operations/backup-an
 of the data and structural information stored in ArangoDB, without interrupting
 the database operations. It can be used for all ArangoDB deployment modes.
 
-<!--
+{{< comment >}}
 ## How to Import Data
 
 
@@ -131,4 +131,4 @@ Pro tip: when defining objects, if the desired attribute key and the variable
 to use for the attribute value are the same, you can use a shorthand notation:
 `{ sumOfAges }` instead of `{ sumOfAges: sumOfAges }`.
 
--->
+{{< /comment >}}

@@ -70,7 +70,7 @@ aliases:
   single servers for automatic failover.
 
 - [**Automatic Failover Cluster**](../deploy/cluster/_index.md#automatic-failover):
-  If a node goes down, another node takes over to avoid any downtime. <!-- TODO: Can we say that? -->
+  If a node goes down, another node takes over to avoid any downtime. {{< comment >}} TODO: Can we say that? {{< /comment >}}
 
 {{% comment %}}
   TODO: - **Master/Master Conflict Resolution**: What does this refer to? How does it work? MVCC?
@@ -94,7 +94,7 @@ aliases:
 
 - [**Query Optimizer**](../aql/execution-and-performance/query-optimization.md):
   Cost-based query optimizer that takes index selectivity estimates into account.
-  <!-- TODO: Explain, batching?, lazy evaluation (stream)? -->
+  {{< comment >}} TODO: Explain, batching?, lazy evaluation (stream)? {{< /comment >}}
 
 - [**Query Profiling**](../aql/execution-and-performance/query-profiling.md):
   Show detailed runtime information for AQL queries.
@@ -107,7 +107,7 @@ aliases:
 - **Graph Relations**:
   Edges can connect vertex and even edge documents to express complex m:n
   relations with any depth, creating graphs and hyper-graphs.
-  <!-- TODO: does this refer to the data model, graph traversals, or something else? -->
+  {{< comment >}} TODO: does this refer to the data model, graph traversals, or something else? {{< /comment >}}
 
 - [**Relational Joins**](../aql/examples-and-query-patterns/joins.md):
   Joins similar to those in relational database systems can be leveraged to
@@ -178,7 +178,7 @@ aliases:
   Using cluster deployments, single-document operations are fully ACID, too.
   Multi-document queries in a cluster are not ACID, except for collections with
   a single shard. Multi-collection queries require the OneShard
-  feature of the Enterprise Edition to be ACID. <!-- TODO: can we put it like this? -->
+  feature of the Enterprise Edition to be ACID. {{< comment >}} TODO: can we put it like this? {{< /comment >}}
 
 ## Performance
 
@@ -200,7 +200,7 @@ aliases:
 
 - [**Geo-spatial Indexes**](../indexes-and-search/indexing/basics.md#geo-index):
   Accelerated geo-spatial queries for locations and GeoJSON objects, based on
-  the S2 library. <!-- TODO: list supported queries? Centroid-limitations? -->
+  the S2 library. {{< comment >}} TODO: list supported queries? Centroid-limitations? {{< /comment >}}
   Support for composable, distance-based geo-queries ("geo cursors").
 
 {{% comment %}} Experimental feature
@@ -216,7 +216,7 @@ aliases:
   Late document materialization to only fetch the relevant documents from
   SORT/LIMIT queries. Early pruning of non-matching documents in full
   collection scans. Inlining of certain subqueries to improve execution time.
-  <!-- TODO, move to Querying? -->
+  {{< comment >}} TODO, move to Querying? {{< /comment >}}
 
 ## Extensibility
 

@@ -63,7 +63,7 @@ for preconditions have to be supplied embedded in the individual documents
 given. Multiple document operations are restricted to a single collection
 (document collection or edge collection).
 
-<!-- TODO: The spec has been changed long ago and payloads are allowed, but there is still a lot of incompatible software -->
+{{< comment >}} TODO: The spec has been changed long ago and payloads are allowed, but there is still a lot of incompatible software {{< /comment >}}
 Note that the `GET`, `HEAD` and `DELETE` HTTP operations generally do
 not allow to pass a message body. Thus, they cannot be used to perform
 multiple document operations in one request. However, there are alternative

@@ -103,7 +103,7 @@ identical to previous versions of ArangoDB.
 - `indexes.count`: The total number of indexes defined for the
   collection, including the pre-defined indexes (e.g. primary index).
 - `indexes.size`: The total memory allocated for indexes in bytes.
-<!-- TODO: describe RocksDB figures -->
+{{< comment >}} TODO: describe RocksDB figures {{< /comment >}}
 - `documentsSize`
 - `cacheInUse`
 - `cacheSize`

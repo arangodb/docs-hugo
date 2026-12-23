@@ -1135,7 +1135,8 @@ The build fails with an error if an invalid `titleSize` (anything other than
 #### Comments
 
 If you want to place a remark in the source files that should not end up in the
-generated output, you can use a comment as follows:
+generated output, you can use a comment as follows (the theme's own shortcode,
+Hugo's embedded one is deprecated):
 
 ```markdown
 {{< comment >}}
@@ -1351,6 +1352,7 @@ The following shortcodes also exist but are rarely used:
 
 - Do not write TODOs right into the content and avoid using
   `<!-- HTML comments -->`. Use `{{< comment >}}...{{< /comment >}}` instead.
+  HTML comments end up in the HTML source.
 
 ### Permission wording
 

@@ -38,4 +38,4 @@ Please note that the above procedure is meant for _Single Instance_.
 If you use an _ArangoDB Cluster_, you should disable and enable authentication
 in the `arangod.conf` file of each node. Changes to a configuration file that
 the _Cluster_ nodes don't use have no effect in this case.
-<!-- TODO: Conflicting statement, does it refer to Starter deployments?  -->
+{{< comment >}} TODO: Conflicting statement, does it refer to Starter deployments?  {{< /comment >}}

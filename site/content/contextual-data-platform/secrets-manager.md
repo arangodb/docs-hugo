@@ -40,7 +40,7 @@ covers all secrets or none of them. See
 [Role-based access control](access-control/rbac.md#ai-services-roles-in-detail).
 
 Each service that runs in the Contextual Data Platform can access the secrets via a
-sidecar container for metadata that runs in the pod of the service. <!-- TODO: Does it need to be enabled via a configuration? -->
+sidecar container for metadata that runs in the pod of the service. {{< comment >}} TODO: Does it need to be enabled via a configuration? {{< /comment >}}
 
 ## Web interface
 

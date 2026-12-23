@@ -15,7 +15,7 @@ purposes.
   with `<name>` substituted by the name of an example graph listed below.
 
 You can visually explore the created graphs in the
-Graph viewer of the web interface. <!-- TODO: new link/description -->
+Graph viewer of the web interface. {{< comment >}} TODO: new link/description {{< /comment >}}
 
 You can take a look at the script that creates the example graphs on
 [GitHub](https://github.com/arangodb/arangodb/blob/devel/js/common/modules/%40arangodb/graph-examples/example-graph.js)
