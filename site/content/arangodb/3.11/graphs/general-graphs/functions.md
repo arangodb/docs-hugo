@@ -4,6 +4,8 @@ menuTitle: Functions
 weight: 10
 description: >-
   Utility functions available for named graphs
+# Undocumented because they lack tests: _edges(), _vertices(),
+# _getEdgeCollectionByName(), _getVertexCollectionByName()
 ---
 This chapter describes [various functions on a graph](../_index.md).
 A lot of these accept a vertex (or edge) example as parameter as defined in the next section.
@@ -24,6 +26,21 @@ These *examples* can have the following values:
   Only results having these attributes are matched.
 - A *list* containing example *objects* and/or *strings*.
   All results matching at least one of the elements in the list are returned.
+
+## Get the collections of a graph
+
+### Get the edge collections
+
+`graph._edgeCollections()`
+
+Returns an array with the collection objects of all edge collections of the graph.
+
+### Get the vertex collections
+
+`graph._vertexCollections()`
+
+Returns an array with the collection objects of all vertex collections of the graph,
+including the orphan collections.
 
 ## Get vertices from edges
 
@@ -515,6 +532,8 @@ Get the
 of the vertices defined by the examples.
 
 `graph._absoluteCloseness(vertexExample, options)`
+
+You can also call this function as `graph._farness(vertexExample, options)`.
 
 The function accepts an id, an example, a list of examples or even an empty
 example as parameter for `vertexExample`.
