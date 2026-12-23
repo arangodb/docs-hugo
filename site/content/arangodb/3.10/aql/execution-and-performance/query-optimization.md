@@ -477,24 +477,6 @@ Some rules exist multiple times with number suffixes like `-2`,
 (e.g. `remove-unnecessary-calculations-2`). This is due to the same rule being
 applied multiple times at different optimization stages.
 
-{{% comment %}} Execute code but exclude its output from rendering
-
-```js
----
-name: 00_dumpOptimizerRules
-description: ''
-type: cluster
----
-var url = "/_api/query/rules";
-var rules = internal.arango.GET(url);
-assert(Array.isArray(rules));
-assert(rules.some(e => e.flags && e.flags.clusterOnly));
-var outfile = "Documentation/optimizer-rules.json";
-assert(fs.write(outfile, JSON.stringify(rules, undefined, 2)));
-```
-
-{{% /comment %}}
-
 {{% optimizer-rules %}}
 
 ### Additional optimizations applied

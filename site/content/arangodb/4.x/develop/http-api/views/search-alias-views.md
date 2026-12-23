@@ -334,6 +334,9 @@ paths:
 
 **Examples**
 
+<!-- The following example is also in arangosearch-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. -->
+
 ```curl
 ---
 description: ''
@@ -610,6 +613,9 @@ paths:
 ```
 
 **Examples**
+
+<!-- The following example is also in arangosearch-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. -->
 
 ```curl
 ---
@@ -1203,6 +1209,9 @@ paths:
 
 **Examples**
 
+<!-- The following example is also in arangosearch-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. -->
+
 ```curl
 ---
 description: ''
@@ -1379,6 +1388,9 @@ paths:
 ```
 
 **Examples**
+
+<!-- The following example is also in arangosearch-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. -->
 
 ```curl
 ---

@@ -337,6 +337,9 @@ paths:
 
 **Examples**
 
+<!-- The following examples are also in search-alias-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. -->
+
 ```curl
 ---
 description: |-
@@ -460,6 +463,9 @@ paths:
 ```
 
 **Examples**
+
+<!-- The following example is also in search-alias-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. -->
 
 ```curl
 ---
@@ -851,6 +857,9 @@ paths:
 
 **Examples**
 
+<!-- The following example is also in search-alias-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. -->
+
 ```curl
 ---
 description: ''
@@ -900,6 +909,9 @@ paths:
 ```
 
 **Examples**
+
+<!-- The following examples are also in search-alias-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. -->
 
 ```curl
 ---
