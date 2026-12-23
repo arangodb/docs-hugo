@@ -1497,7 +1497,7 @@ paths:
             then the document is only returned if it has the same revision value.
             Otherwise a precondition failed error is returned.
           schema:
-            type: string
+            type: boolean
         - name: x-arango-allow-dirty-read
           in: header
           required: false
