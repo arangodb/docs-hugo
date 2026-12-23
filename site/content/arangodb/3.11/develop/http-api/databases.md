@@ -100,8 +100,6 @@ paths:
         - Databases
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -160,8 +158,6 @@ paths:
         - Databases
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -201,8 +197,6 @@ paths:
       tags:
         - Databases
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -344,8 +338,6 @@ paths:
         - Databases
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -452,8 +444,6 @@ paths:
       tags:
         - Databases
 ```
-
-**Examples**
 
 ```curl
 ---

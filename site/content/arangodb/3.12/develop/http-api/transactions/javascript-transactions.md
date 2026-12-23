@@ -197,8 +197,6 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-

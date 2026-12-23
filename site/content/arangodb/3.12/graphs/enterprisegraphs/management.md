@@ -64,8 +64,6 @@ The process fails if one of them already exists, unless they have the
 correct sharding already. All newly created collections are immediately
 dropped again in the failure case.
 
-**Examples**
-
 Create a graph without relations. Edge definitions can be added later:
 
 ```js
@@ -141,8 +139,6 @@ However, there is one special case: the first node collection added to the graph
 within the graph. Every other collection has its `distributeShardsLike` attribute set to the
 name of the initial collection. This collection cannot be dropped as long as
 other collections follow its sharding (i.e. they need to be dropped first).
-
-**Examples**
 
 Create an EnterpriseGraph but add an orphan collection later on, so that it cannot
 become the initial collection, then list the orphan collections of the EnterpriseGraph:
@@ -251,8 +247,6 @@ Delete an edge definition from the graph:
   If `true`, the collection is dropped if it is not used in any other graph.
   Default: `false`.
 
-**Examples**
-
 Create an EnterpriseGraph, then delete the edge definition and drop the edge collection:
 
 ```js
@@ -301,8 +295,6 @@ Remove a SmartGraph:
   Name of the Graph.
 - `dropCollections` (bool, _optional_):
   Define if collections should be dropped. Default: `false`.
-
-**Examples**
 
 Delete an EnterpriseGraph and drop its collections:
 

@@ -1343,8 +1343,6 @@ _n_-grams for search highlighting purposes.
     You may need to account for characters encoded using multiple bytes.
     {{< /warning >}}
 
-**Examples**
-
 Search a View and get the offset information for the matches:
 
 ```js

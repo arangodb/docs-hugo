@@ -227,8 +227,6 @@ Return the weekday number of `date`.
   - `5` – Friday
   - `6` – Saturday
 
-**Examples**
-
 ```aql
 ---
 name: datedyofwk1
@@ -255,8 +253,6 @@ Return the year of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **year** (number): the year part of `date` as a number
-
-**Examples**
 
 ```aql
 ---
@@ -285,8 +281,6 @@ Return the month of `date`.
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **month** (number): the month part of `date` as a number
 
-**Examples**
-
 ```aql
 ---
 name: datemn1
@@ -313,8 +307,6 @@ Return the day of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **day** (number): the day part of `date` as a number
-
-**Examples**
 
 ```aql
 ---
@@ -343,8 +335,6 @@ Return the hour of `date`.
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **hour** (number): the hour part of `date` as a number
 
-**Examples**
-
 ```aql
 ---
 name: datehr1
@@ -371,8 +361,6 @@ Return the minute of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **minute** (number): the minute part of `date` as a number
-
-**Examples**
 
 ```aql
 ---
@@ -401,8 +389,6 @@ Return the second of `date`.
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **second** (number): the seconds part of `date` as a number
 
-**Examples**
-
 ```aql
 ---
 name: datesec1
@@ -427,8 +413,6 @@ RETURN DATE_SECOND(1234567890)
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **millisecond** (number): the milliseconds part of `date` as a number
-
-**Examples**
 
 ```aql
 ---
@@ -456,8 +440,6 @@ Return the day of year of `date`.
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **dayOfYear** (number): the day of year number of `date`.
   The return values range from 1 to 365, or 366 in a leap year respectively.
-
-**Examples**
 
 ```aql
 ---
@@ -490,8 +472,6 @@ Return the week number in the year of `date` according to ISO 8601.
   the next year, and the first days in January may be part of the previous year's
   last week.
 
-**Examples**
-
 ```aql
 ---
 name: dateisofwk1
@@ -518,8 +498,6 @@ Return whether `date` is in a leap year.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **leapYear** (bool): `true` if `date` is in a leap year, `false` otherwise
-
-**Examples**
 
 ```aql
 ---
@@ -552,8 +530,6 @@ Return which quarter `date` belongs to.
   - `3` – July, August, September
   - `4` – October, November, December
 
-**Examples**
-
 ```aql
 ---
 name: dateqtr1
@@ -571,8 +547,6 @@ Return the number of days in the month of `date`.
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **daysInMonth** (number): the number of days in `date`'s month (28..31)
-
-**Examples**
 
 ```aql
 ---

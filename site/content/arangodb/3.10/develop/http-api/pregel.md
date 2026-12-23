@@ -109,8 +109,6 @@ paths:
         - Pregel
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -369,8 +367,6 @@ paths:
         - Pregel
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -615,8 +611,6 @@ paths:
         - Pregel
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -690,8 +684,6 @@ paths:
       tags:
         - Pregel
 ```
-
-**Examples**
 
 ```curl
 ---

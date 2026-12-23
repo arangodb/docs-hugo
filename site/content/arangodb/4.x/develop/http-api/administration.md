@@ -464,8 +464,6 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -625,8 +623,6 @@ paths:
       tags:
         - Administration
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -1016,8 +1012,6 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -1131,8 +1125,6 @@ paths:
       tags:
         - Administration
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -1925,8 +1917,6 @@ paths:
       tags:
         - Administration
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -3018,8 +3008,6 @@ paths:
       tags:
         - Administration
 ```
-
-**Examples**
 
 ```curl
 ---

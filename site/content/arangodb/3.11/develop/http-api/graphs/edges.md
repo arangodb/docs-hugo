@@ -91,8 +91,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-

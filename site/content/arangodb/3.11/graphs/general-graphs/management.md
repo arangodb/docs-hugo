@@ -26,8 +26,6 @@ The list of edge definitions of a graph can be managed by the graph module
 itself. This function is the entry point for the management and returns
 the correct list.
 
-**Examples**
-
 ```js
 ---
 name: generalGraphEdgeDefinitionsSimple
@@ -53,8 +51,6 @@ Extend the list of edge definitions to construct a graph:
 
 In order to add more edge definitions to the graph before creating it,
 this function can be used to add more definitions to the initial list.
-
-**Examples**
 
 ```js
 ---
@@ -93,8 +89,6 @@ collections holding the start vertices. The `toVertexCollections` is an array
 of document collections holding the target vertices. Relations are only allowed
 in the direction from any collection in `fromVertexCollections` to any
 collection in `toVertexCollections`.
-
-**Examples**
 
 A relation from one vertex collection to another:
 
@@ -147,8 +141,6 @@ to create a graph. Optionally a list of vertex collections can be added, which
 are not used in any edge definition. These collections are referred to as
 orphan collections within this chapter. All collections used within the
 creation process are created if they do not exist.
-
-**Examples**
 
 Create an empty graph, edge definitions can be added at runtime:
 
@@ -251,8 +243,6 @@ Lists all graph definitions stored in this database:
 
 `graph_module._listObjects()`
 
-**Examples**
-
 List the graph names:
 
 ```js
@@ -292,8 +282,6 @@ Get a graph by its name:
 - `graphName` (string):
   Unique identifier of the graph
 
-**Examples**
-
 ```js
 ---
 name: generalGraphLoadGraph
@@ -320,8 +308,6 @@ Drop a Graph by its name:
 This can drop all collections contained in the graph as long as they are not
 used within other graphs. To drop the collections only belonging to this graph,
 the optional parameter `drop-collections` has to be set to `true`.
-
-**Examples**
 
 Drop a graph and keep collections:
 
@@ -383,8 +369,6 @@ edge definition, it is removed from the orphanage. If the edge collection of
 the edge definition to add is already used in the graph or used in a different
 graph with different `from` and/or `to` collections an error is thrown.
 
-**Examples**
-
 ```js
 ---
 name: general_graph__extendEdgeDefinitions
@@ -419,8 +403,6 @@ definition are transformed to an orphan. Orphans that are used in this new edge
 definition are deleted from the list of orphans. Other graphs with the same edge
 definition are modified, too.
 
-**Examples**
-
 ```js
 ---
 name: general_graph__editEdgeDefinition
@@ -449,8 +431,6 @@ Delete one relation definition:
 Deletes a relation definition defined by the edge collection of a graph. If the
 collections defined in the edge definition (`collection`, `from`, `to`) are not used
 in another edge definition of the graph, they are moved to the orphanage.
-
-**Examples**
 
 Remove an edge definition but keep the edge collection:
 
@@ -513,8 +493,6 @@ Adds a vertex collection to the set of orphan collections of the graph. If the
 collection does not exist, it is created. If it is already used by any edge
 definition of the graph, an error is thrown.
 
-**Examples**
-
 ```js
 ---
 name: general_graph__addVertexCollection
@@ -537,8 +515,6 @@ Get all orphan collections:
 
 Returns all vertex collections of the graph that are not used in any
 edge definition.
-
-**Examples**
 
 ```js
 ---
@@ -568,8 +544,6 @@ Remove a vertex collection from the graph:
 Removes a vertex collection from the graph.
 Only collections not used in any relation definition can be removed.
 Optionally the collection can be deleted, if it is not used in any other graph.
-
-**Examples**
 
 ```js
 ---
@@ -601,8 +575,6 @@ Create a new vertex in `vertexCollectionName`:
 - `options` (object, _optional_):
   See the [_collection_ object](../../develop/javascript-api/@arangodb/collection-object.md#collectionreplacedocument-data--options)
 
-**Examples**
-
 ```js
 ---
 name: generalGraphVertexCollectionSave
@@ -626,8 +598,6 @@ Replaces the data of a vertex in collection `vertexCollectionName`:
   JSON data of vertex.
 - `options` (object, _optional_):
   See the [_collection_ object](../../develop/javascript-api/@arangodb/collection-object.md#collectionreplacedocument-data--options)
-
-**Examples**
 
 ```js
 ---
@@ -654,8 +624,6 @@ Updates the data of a vertex in collection `vertexCollectionName`.
 - `options` (object, _optional_):
   See the [_collection_ object](../../develop/javascript-api/@arangodb/collection-object.md#collectionupdatedocument-data--options)
 
-**Examples**
-
 ```js
 ---
 name: generalGraphVertexCollectionUpdate
@@ -679,8 +647,6 @@ incoming and outgoing edges of the vertex.
   `_id` attribute of the vertex
 - `options` (object, _optional_):
   See the [_collection_ object](../../develop/javascript-api/@arangodb/collection-object.md#collectionremoveobject)
-
-**Examples**
 
 ```js
 ---
@@ -711,8 +677,6 @@ Creates an edge from vertex `data._from` to vertex `data._to` in collection
   identifier of the target vertex.
 - `options` (object, _optional_):
   See the [_collection_ object](../../develop/javascript-api/@arangodb/collection-object.md#collectioninsertdata--options)
-
-**Examples**
 
 ```js
 ---
@@ -759,8 +723,6 @@ Note that `_from` and `_to` are mandatory.
 - `options` (object, _optional_):
   See the [_collection_ object](../../develop/javascript-api/@arangodb/collection-object.md#collectionreplacedocument-data--options)
 
-**Examples**
-
 ```js
 ---
 name: generalGraphEdgeCollectionReplace
@@ -788,8 +750,6 @@ Updates the data of an edge in collection `edgeCollectionName`.
 - `options` (object, _optional_):
   See the [_collection_ object](../../develop/javascript-api/@arangodb/collection-object.md#collectionupdatedocument-data--options)
 
-**Examples**
-
 ```js
 ---
 name: generalGraphEdgeCollectionUpdate
@@ -815,8 +775,6 @@ that directly reference this edge like a vertex are removed, too.
   `_id` attribute of the edge
 - `options` (object, _optional_):
   See the [_collection_ object](../../develop/javascript-api/@arangodb/collection-object.md#collectionremoveobject)
-
-**Examples**
 
 ```js
 ---

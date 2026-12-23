@@ -242,8 +242,6 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -427,8 +425,6 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -598,8 +594,6 @@ paths:
       tags:
         - Transactions
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -773,8 +767,6 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -854,8 +846,6 @@ paths:
       tags:
         - Transactions
 ```
-
-**Examples**
 
 ```curl
 ---

@@ -83,8 +83,6 @@ paths:
         - Indexes
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-

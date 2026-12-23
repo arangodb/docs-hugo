@@ -129,8 +129,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -690,8 +688,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -1108,8 +1104,6 @@ paths:
       tags:
         - Collections
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -1655,8 +1649,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -1867,8 +1859,6 @@ paths:
       tags:
         - Collections
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -2377,8 +2367,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -2839,8 +2827,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -3010,8 +2996,6 @@ paths:
       tags:
         - Collections
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -3800,8 +3784,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -3987,8 +3969,6 @@ paths:
       tags:
         - Collections
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -4232,8 +4212,6 @@ paths:
       tags:
         - Collections
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -4818,8 +4796,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -4981,8 +4957,6 @@ paths:
       tags:
         - Collections
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -5437,8 +5411,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -5716,8 +5688,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -5907,8 +5877,6 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -6093,8 +6061,6 @@ paths:
       tags:
         - Collections
 ```
-
-**Examples**
 
 ```curl
 ---

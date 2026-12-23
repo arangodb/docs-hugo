@@ -531,8 +531,6 @@ paths:
         - Monitoring
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -694,8 +692,6 @@ paths:
       tags:
         - Monitoring
 ```
-
-**Examples**
 
 ```curl
 ---

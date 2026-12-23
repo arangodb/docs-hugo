@@ -7,8 +7,11 @@
   {{- $language = "bash" }}
 {{- end }}
 
-{{- /* Ensure that a single paragraph is also wrapped in <p></p> */}}
-{{- $options.description | $context.Page.RenderString (dict "display" "block") }}
+<strong>Example</strong>
+{{- with $options.description }}
+  {{- /* Ensure that a single paragraph is also wrapped in <p></p> */}}
+  {{- . | $context.Page.RenderString (dict "display" "block") }}
+{{- end }}
 
 {{- /* Link to the description of the dataset, in the same version folder (or alias) */}}
 {{- with $options.dataset }}

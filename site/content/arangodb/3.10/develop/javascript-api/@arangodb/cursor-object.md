@@ -35,8 +35,6 @@ The `hasNext()` method returns `true`, then the cursor still has
 documents. In this case the next document can be accessed using the
 `next` operator, which advances the cursor.
 
-**Examples**
-
 ```js
 ---
 name: cursorHasNext
@@ -64,8 +62,6 @@ cursor of the AQL query still has documents. In this case the
 next document can be accessed using the `next()` method, which
 advances the underlying cursor. If you use `next()` on an
 exhausted cursor, then `undefined` is returned.
-
-**Examples**
 
 ```js
 ---

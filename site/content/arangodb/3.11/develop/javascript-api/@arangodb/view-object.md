@@ -23,8 +23,6 @@ Square brackets in function signatures denote optional arguments.
 
 Returns the name of the View.
 
-**Examples**
-
 Get View name:
 
 ```js
@@ -39,8 +37,6 @@ view.name();
 ### `view.type()`
 
 Returns the type of the View.
-
-**Examples**
 
 Get View type:
 
@@ -59,8 +55,6 @@ view.type();
 
 Returns the properties of the View. The format of the result is specific to
 each of the supported [View Types](../../../concepts/data-structure/views.md).
-
-**Examples**
 
 Get View properties:
 
@@ -88,8 +82,6 @@ properties if `false`).
 For the available properties of the supported View types, see:
 - [`arangosearch` View Properties](../../../indexes-and-search/arangosearch/arangosearch-views-reference.md#view-properties)
 - [`search-alias` View Modification](../../../indexes-and-search/arangosearch/search-alias-views-reference.md#view-modification)
-
-**Examples**
 
 Modify `arangosearch` View properties:
 
@@ -152,8 +144,6 @@ If renaming fails for any reason, an error is thrown.
 The rename method is not available in clusters.
 {{< /info >}}
 
-**Examples**
-
 ```js
 ---
 name: viewRename
@@ -169,8 +159,6 @@ view.name();
 ### `view.drop()`
 
 Drops a View and all its data.
-
-**Examples**
 
 Drop a View:
 

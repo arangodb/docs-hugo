@@ -87,8 +87,6 @@ collections) or via the startup option `--cluster.system-replication-factor`
 (affecting all system collections and all following collections).
 {{< /info >}}
 
-**Example**
-
 The easiest way to make use of the OneShard feature is to create a database
 with the extra option `{ sharding: "single" }`.
 

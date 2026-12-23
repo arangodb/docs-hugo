@@ -135,8 +135,6 @@ paths:
         - Jobs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -346,8 +344,6 @@ paths:
         - Jobs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -520,8 +516,6 @@ paths:
       tags:
         - Jobs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -741,8 +735,6 @@ paths:
       tags:
         - Jobs
 ```
-
-**Examples**
 
 ```curl
 ---

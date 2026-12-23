@@ -63,8 +63,6 @@ in other collections is prohibited. In order to be able to drop
 such a collection, all dependent collections must be dropped first.
 {{< /info >}}
 
-**Examples**
-
 Drop a collection:
 
 ```js
@@ -124,8 +122,6 @@ identical to previous versions of ArangoDB.
     - `id`: The identifier of the index.
     - `count`: The number of index entries.
 
-**Examples**
-
 Get the basic collection figures:
 
 ```js
@@ -170,8 +166,6 @@ See [`collection.loadIndexesIntoMemory()`](../../../indexes-and-search/indexing/
 ### `collection.name()`
 
 Returns the name of the collection as a string.
-
-**Examples**
 
 Get the collection name from a collection object:
 
@@ -332,8 +326,6 @@ Some other collection properties, such as `type`,
 the collection is created.
 {{< /info >}}
 
-**Examples**
-
 Read all properties:
 
 ```js
@@ -377,8 +369,6 @@ database.
 {{< info >}}
 The `rename()` method cannot be used in clusters.
 {{< /info >}}
-
-**Examples**
 
 ```js
 ---
@@ -440,8 +430,6 @@ used to specify the following options:
   free up disk space. This can be resource intensive. If the only intention is
   to start over with an empty collection, specify `false`.
 
-**Examples**
-
 Truncates a collection:
 
 ```js
@@ -501,8 +489,6 @@ See [`collection.dropIndex()`](../../../indexes-and-search/indexing/working-with
 
 Fetches all documents from a collection and returns a cursor. You can use
 `toArray()`, `next()`, or `hasNext()` to access the result.
-
-**Examples**
 
 Use `toArray()` to get all documents at once:
 
@@ -587,8 +573,6 @@ collection.byExample(path1, value1, ...)
 
 As alternative you can supply an array of paths and values.
 
-**Examples**
-
 Use `toArray()` to get all documents at once:
 
 ```js
@@ -632,8 +616,6 @@ while (cursor.hasNext()) {
 ### `collection.count()`
 
 Returns the number of living documents in the collection.
-
-**Examples**
 
 ```js
 ---
@@ -692,8 +674,6 @@ The behavior is exactly as if `document()` would have been called on all members
 of the array separately and all results are returned in an array. If an error
 occurs with any of the documents, no exception is raised! Instead of a document,
 an error object is returned in the result array.
-
-**Examples**
 
 Return a document using a document identifier:
 
@@ -838,8 +818,6 @@ See `byExample` for details.
 
 As alternative you can supply an array of paths and values.
 
-**Examples**
-
 ```js
 ---
 name: collectionFirstExample
@@ -959,8 +937,6 @@ members of the array separately and all results are returned in an array. If an
 error occurs with any of the documents, no exception is raised! Instead of a
 document, an error object is returned in the result array.
 
-**Examples**
-
 ```js
 ---
 name: documentsCollectionInsertSingle
@@ -1063,8 +1039,6 @@ members of the array separately and all results are returned in an array. If an
 error occurs with any of the documents, no exception is raised! Instead of a
 document, an error object is returned in the result array.
 
-**Examples**
-
 Remove a document:
 
 ```js
@@ -1123,8 +1097,6 @@ The optional `limit` parameter can be used to restrict the number of
 removals to the specified value. If `limit` is specified but less than the
 number of documents in the collection, it is undefined which documents are
 removed.
-
-**Examples**
 
 ```js
 ---
@@ -1231,7 +1203,6 @@ are returned in an array. If an error occurs with any of the documents, no
 exception is raised! Instead of a document, an error object is returned in the
 result array.
  
-**Examples**
 
 Create and update a document:
 
@@ -1284,8 +1255,6 @@ The optional `limit` parameter can be used to restrict the number of
 replacements to the specified value. If `limit` is specified but less than
 the number of documents in the collection, it is undefined which documents are
 replaced.
-
-**Examples**
 
 ```js
 ---
@@ -1423,8 +1392,6 @@ returned in an array. If an error occurs with any of the documents, no
 exception is raised! Instead of a document, an error object is returned in the
 result array.
 
-**Examples**
-
 Create and update a document:
 
 ```js
@@ -1550,8 +1517,6 @@ an object with the following sub-attributes:
 - `limit`
 - `mergeObjects`
 
-**Examples**
-
 ```js
 ---
 name: 012_documentsCollectionUpdateByExample
@@ -1613,8 +1578,6 @@ The `inEdges()` operator finds all edges ending in (inbound) `node`.
 The `inEdges()` operator finds all edges ending in (inbound) a document from
 `nodes`, which must be a list of documents or document identifiers.
 
-**Examples**
-
 ```js
 ---
 name: EDGCOL_02_inEdges
@@ -1644,8 +1607,6 @@ The `outEdges()` operator finds all edges starting from (outbound)
 
 The `outEdges()` operator finds all edges starting from (outbound) a document
 from `nodes`, which must be a list of documents or document identifiers.
-
-**Examples**
 
 ```js
 ---

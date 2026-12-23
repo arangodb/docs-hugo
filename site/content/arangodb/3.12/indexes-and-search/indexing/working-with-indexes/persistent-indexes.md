@@ -183,8 +183,6 @@ account for uniqueness checks.
 In case that the index was successfully created, an object with the index
 details, including the index-identifier, is returned.
 
-**Examples**
-
 ```js
 ---
 name: ensureUniquePersistentSingle

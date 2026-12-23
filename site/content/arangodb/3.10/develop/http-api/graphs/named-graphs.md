@@ -172,8 +172,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -677,8 +675,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -1085,8 +1081,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -1235,8 +1229,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -1336,8 +1328,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -1760,8 +1750,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -2174,8 +2162,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -2298,8 +2284,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -2742,8 +2726,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -3199,8 +3181,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -3587,8 +3567,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -3874,8 +3852,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -4142,8 +4118,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -4539,8 +4513,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -4940,8 +4912,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -5227,8 +5197,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -5599,8 +5567,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -5882,8 +5848,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -6341,8 +6305,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -6810,8 +6772,6 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -7119,8 +7079,6 @@ paths:
       tags:
         - Graphs
 ```
-
-**Examples**
 
 ```curl
 ---

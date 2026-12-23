@@ -235,8 +235,6 @@ paths:
         - Import
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-

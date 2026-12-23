@@ -24,8 +24,6 @@ Return the number of characters in `str` (not byte length).
 - **str** (string): a string. If a number is passed, it will be casted to string first.
 - returns **length** (number): the character length of `str` (not byte length)
 
-**Examples**
-
 ```aql
 ---
 name: aqlCharLength_1
@@ -55,8 +53,6 @@ Concatenate the values passed as `value1` to `valueN`.
 - **values** (any, *repeatable*): elements of arbitrary type (at least 1)
 - returns **str** (string): a concatenation of the elements. `null` values
   are ignored. Array and object values are JSON-encoded in their entirety.
-
-**Examples**
 
 ```aql
 ---
@@ -145,8 +141,6 @@ Concatenate the strings passed as arguments `value1` to `valueN` using the
 - returns **joinedString** (string): a concatenated string of the elements, using
   `separator` as separator string. `null` values are ignored. Array and object
   values are JSON-encoded in their entirety.
-
-**Examples**
 
 ```aql
 ---
@@ -244,8 +238,6 @@ To determine if or at which position a value is included in an **array**, see th
   the position of the first occurrence of `search` within `text` is returned 
   (starting at offset 0), or `-1` if it is not contained.
 
-**Examples**
-
 ```aql
 ---
 name: aqlContainsMatch
@@ -293,8 +285,6 @@ value used is `0xFFFFFFFF`, and the final XOR value is also `0xFFFFFFFF`.
 - **text** (string): a string
 - returns **hash** (string): CRC32 checksum as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlCrc32
@@ -311,8 +301,6 @@ Return the URI component-encoded string of `value`.
 
 - **value** (string): a string
 - returns **encodedString** (string): the URI component-encoded `value`
-
-**Examples**
 
 ```aql
 ---
@@ -337,8 +325,6 @@ string `text`. Positions start at 0.
   ending at `end`
 - returns **position** (number): the character position of the match. If `search`
   is not contained in `text`, -1 is returned. If `search` is empty, `start` is returned.
-
-**Examples**
 
 ```aql
 ---
@@ -381,8 +367,6 @@ string `text`. Positions start at 0.
   is not contained in `text`, -1 is returned.
   If `search` is empty, the string length is returned, or `end` + 1.
 
-**Examples**
-
 ```aql
 ---
 name: aqlFindLast_1
@@ -417,8 +401,6 @@ string representation.
 - **text** (string): a string
 - returns **hash** (string): FNV-1A hash as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlFnv64
@@ -439,8 +421,6 @@ Converts a numeric IPv4 address value into its string representation.
 - returns **stringAddress** (string): the string representation of the IPv4
   address. If the input `numberAddress` is not a valid representation of an
   IPv4 address, the function returns `null` and produces a warning.
-
-**Examples**
 
 ```aql
 ---
@@ -494,8 +474,6 @@ Converts an IPv4 address string into its numeric representation.
   representation of an IPv4 address, the function returns `null` and produces
   a warning.
 
-**Examples**
-
 ```aql
 ---
 name: aqlIPv4ToNumber_1
@@ -547,8 +525,6 @@ Check if an arbitrary string is suitable for interpretation as an IPv4 address.
   as an IPv4 address. To be considered valid, the string must contain of 4 octets
   of decimal numbers with 1 to 3 digits length each, allowing the values 0 to 255.
   The octets must be separated by periods and must not have padding zeroes.
-
-**Examples**
 
 ```aql
 ---
@@ -608,8 +584,6 @@ Return an AQL value described by the JSON-encoded input string.
 - returns **value** (any): the value corresponding to the given JSON text.
   For input values that are no valid JSON strings, the function will return `null`.
 
-**Examples**
-
 ```aql
 ---
 name: aqlJsonParse_1
@@ -661,8 +635,6 @@ Return a JSON string representation of the input value.
   For input values that cannot be converted to JSON, the function 
   will return `null`.
 
-**Examples**
-
 ```aql
 ---
 name: aqlJsonStringify_1
@@ -702,8 +674,6 @@ see [`SUBSTRING()`](#substring).
 - returns **substring** (string): at most `n` characters of `value`,
   starting on the left-hand side of the string
 
-**Examples**
-
 ```aql
 ---
 name: aqlLeft_1
@@ -733,8 +703,6 @@ Determine the character length of a string.
 the [number of attribute keys](document-object.md#length) of an object / document and
 the [amount of documents](miscellaneous.md#length) in a collection.
 
-**Examples**
-
 ```aql
 ---
 name: aqlLengthString_1
@@ -762,8 +730,6 @@ between two strings.
 - **value2** (string): a string
 - returns **distance** (number): calculated Damerau-Levenshtein distance
   between the input strings `value1` and `value2`
-
-**Examples**
 
 ```aql
 ---
@@ -840,8 +806,6 @@ is used in the context of a `SEARCH` operation is backed by View indexes.
 - returns **bool** (bool): `true` if the pattern is contained in `text`,
   and `false` otherwise
 
-**Examples**
-
 ```aql
 ---
 name: aqlLikeString_1
@@ -893,8 +857,6 @@ Up to v3.12.12, the locale of the server process is used instead.
 - **value** (string): a string
 - returns **lowerCaseString** (string): `value` with upper-case characters converted
   to lower-case characters
-
-**Examples**
 
 ```aql
 ---
@@ -954,8 +916,6 @@ string representation.
 - **text** (string): a string
 - returns **hash** (string): MD5 checksum as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlMd5
@@ -984,8 +944,6 @@ not involving Analyzers.
 - **target** (string): target text to be tokenized into _n_-grams
 - **ngramSize** (number): minimum as well as maximum _n_-gram length
 - returns **similarity** (number): value between `0.0` and `1.0`
-
-**Examples**
 
 ```aql
 ---
@@ -1023,8 +981,6 @@ Analyzers.
 - **ngramSize** (number): minimum as well as maximum _n_-gram length
 - returns **similarity** (number): value between `0.0` and `1.0`
 
-**Examples**
-
 ```aql
 ---
 name: aqlNgramSimilarity
@@ -1049,8 +1005,6 @@ The algorithm for token generation should be treated as opaque.
   or equal to 0 and at most 65536. A `length` of 0 returns an empty string.
 - returns **randomString** (string): a generated token consisting of lowercase
   letters, uppercase letters and numbers
-
-**Examples**
 
 ```aql
 ---
@@ -1102,8 +1056,6 @@ non-empty `regex` without evaluating the `regex`. From v3.12.13 onward, an empty
 string, such as `^$`, returns `[ "" ]`, whereas one that cannot, such as
 `^[a-z]+$`, returns `null`.
 {{< /info >}}
-
-**Examples**
 
 ```aql
 ---
@@ -1181,8 +1133,6 @@ The matched separators are removed from the result unless you wrap them in a
 [capturing group](#groups-and-back-references), in which case the captured text
 is kept as an element between the surrounding parts.
 
-**Examples**
-
 ```aql
 ---
 name: aqlRegexSplit_1
@@ -1249,8 +1199,6 @@ rule this out (see [Assertions](#assertions)). Capturing groups have no
 effect on the result. Use [`REGEX_MATCHES()`](#regex_matches) if you need the
 matched text.
 
-**Examples**
-
 ```aql
 ---
 name: aqlRegexTest_1
@@ -1313,8 +1261,6 @@ end-of-string assertion there. A pattern like `(a[0-9]{2}).*$1` therefore never
 matches anything, whereas `(a[0-9]{2}).*\1` matches a repetition of what the
 first group captured.
 {{< /warning >}}
-
-**Examples**
 
 ```aql
 ---
@@ -1390,8 +1336,6 @@ Repeat the input as many times as specified, optionally with a separator.
   repeated `count` times, or `null` and a warning if the output string exceeds
   the limit of 16 MB
 
-**Examples**
-
 ```aql
 ---
 name: aqlRepeat_1
@@ -1441,8 +1385,6 @@ replacement characters, and everything before a U+FFFF character in the input
 is dropped.
 
 To reverse an array, see the [`REVERSE()` array function](array.md#reverse).
-
-**Examples**
 
 ```aql
 ---
@@ -1500,8 +1442,6 @@ see [`SUBSTRING()`](#substring).
 - returns **substring** (string): at most `length` characters of `value`,
   starting on the right-hand side of the string
 
-**Examples**
-
 ```aql
 ---
 name: aqlRight_1
@@ -1533,8 +1473,6 @@ To strip both sides, see [`TRIM()`](#trim).
   `0x20` and `0x09`).
 - returns **strippedString** (string): `value` without `chars` at the
   right-hand side
-
-**Examples**
 
 ```aql
 ---
@@ -1570,8 +1508,6 @@ string representation.
 - **text** (string): a string
 - returns **hash** (string): SHA1 checksum as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlSha1
@@ -1589,8 +1525,6 @@ string representation.
 
 - **text** (string): a string
 - returns **hash** (string): SHA256 checksum as hex string
-
-**Examples**
 
 ```aql
 ---
@@ -1610,8 +1544,6 @@ string representation.
 - **text** (string): a string
 - returns **hash** (string): SHA512 checksum as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlSha512
@@ -1629,8 +1561,6 @@ fingerprint of `value`.
 
 - **value** (string): a string
 - returns **soundexString** (string): a Soundex fingerprint of `value`
-
-**Examples**
 
 ```aql
 ---
@@ -1664,8 +1594,6 @@ To split a document identifier (`_id`) into the collection name and document key
 - **limit** (number, *optional*): limit the number of split values in the result.
   If no `limit` is given, the number of splits returned is not bounded.
 - returns **strArray** (array): an array of strings
-
-**Examples**
 
 ```aql
 ---
@@ -1704,8 +1632,6 @@ that can utilize View indexes.
 - **prefix** (string): a string to test for at the start of the text
 - returns **startsWith** (bool): whether the text starts with the given prefix
 
-**Examples**
-
 ```aql
 ---
 name: aqlStartsWith_1
@@ -1736,8 +1662,6 @@ Check if the given string starts with one of the `prefixes`.
   an attribute can have multiple values at the same time
 - returns **startsWith** (bool): whether the text starts with at least
   *minMatchCount* of the given prefixes
-
-**Examples**
 
 ```aql
 ---
@@ -1787,8 +1711,6 @@ empty search string, a non-empty search value can still match at the same
 position. For example, `SUBSTITUTE("abc", ["b", ""], ["-", "_"])` returns
 `"_a-_c_"`, whereas `SUBSTITUTE("abc", ["", "b"], ["_", "-"])` returns
 `"_a_-_c_"`.
-
-**Examples**
 
 ```aql
 ---
@@ -1847,8 +1769,6 @@ Alternatively, `search` and `replace` can be specified in a combined value.
 - returns **substitutedString** (string): a new string with matches replaced
   (or removed)
 
-**Examples**
-
 ```aql
 ---
 name: aqlSubstitute_6
@@ -1901,8 +1821,6 @@ To return the leftmost characters, see [`LEFT()`](#left).
 - **length** (number, *optional*): take this many characters. Omit the parameter
   to get the substring from `offset` to the end of the string
 - returns **substring** (string): a substring of `value`
-
-**Examples**
 
 Get a substring starting at the 6th character and until the end of the string:
 
@@ -1962,8 +1880,6 @@ This function is intended to be used together with the
 - returns **substring** (string\|null): a substring of `value`, or `null` and
   produces a warning if the start or end byte is in the middle of a character's
   byte sequence
-
-**Examples**
 
 Get a substring starting at the 11th byte and until the end of the string.
 Note that the heart emoji is comprised of two characters, the Black Heart Symbol
@@ -2042,8 +1958,6 @@ A wrapping `ANALYZER()` call in a search expression does not affect the
 - returns **tokenArray** (array): array of strings with zero or more elements,
   each element being a token.
 
-**Examples**
-
 Example query showcasing the `"text_de"` Analyzer (tokenization with stemming,
 case conversion and accent removal for German text):
 
@@ -2115,8 +2029,6 @@ Return the Base64 representation of `value`.
 - **value** (string): a string
 - returns **encodedString** (string): a Base64 representation of `value`
 
-**Examples**
-
 ```aql
 ---
 name: aqlToBase64
@@ -2137,8 +2049,6 @@ Return the character with the specified codepoint.
 - **codepoint** (number): a Unicode codepoint
 - returns **character** (string): the character with the specified codepoint
 
-**Examples**
-
 ```aql
 ---
 name: aqlToChar
@@ -2158,8 +2068,6 @@ Return the hexadecimal representation of `value`.
 
 - **value** (string): a string
 - returns **hexString** (string): a hexadecimal representation of `value`
-
-**Examples**
 
 ```aql
 ---
@@ -2199,8 +2107,6 @@ Return the string `value` with whitespace stripped from the start and end.
   be removed from the string. It defaults to `\r\n \t` (i.e. `0x0d`, `0x0a`,
   `0x20` and `0x09`).
 - returns **strippedString** (string): `value` without `chars` on both sides
-
-**Examples**
 
 ```aql
 ---
@@ -2259,8 +2165,6 @@ Up to v3.12.12, the locale of the server process is used instead.
 - returns **upperCaseString** (string): `value` with lower-case characters converted
   to upper-case characters
 
-**Examples**
-
 ```aql
 ---
 name: aqlUpper
@@ -2276,8 +2180,6 @@ RETURN UPPER("AVOcado")
 Return a universally unique identifier value.
 
 - returns **UUIDString** (string): a universally unique identifier
-
-**Examples**
 
 ```aql
 ---

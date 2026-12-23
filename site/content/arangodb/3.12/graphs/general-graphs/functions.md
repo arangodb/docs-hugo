@@ -35,8 +35,6 @@ Returns the node defined with the attribute `_from` of the edge with `edgeId` as
 
 - `edgeId` (required): `_id` attribute of the edge
 
-**Examples**
-
 ```js
 ---
 name: generalGraphGetFromVertex
@@ -56,8 +54,6 @@ graph._fromVertex("relation/" + any._key);
 Returns the node defined with the attribute `_to` of the edge with `edgeId` as its `_id`.
 
 - `edgeId` (required): `_id` attribute of the edge
-
-**Examples**
 
 ```js
 ---
@@ -94,8 +90,6 @@ Hence, the default call has a complexity of `O(n * m)`;
     considered on the intermediate node steps.
   - `minDepth`: Defines the minimal number of intermediate steps to neighbors (default is 1).
   - `maxDepth`: Defines the maximal number of intermediate steps to neighbors (default is 1).
-
-**Examples**
 
 A route planner example, all neighbors of capitals.
 
@@ -138,8 +132,6 @@ defined by the parameters vertexExamples, *m* the average amount of neighbors an
 maximal depths.
 Hence the default call would have a complexity of **O(n\*m)**;
 
-**Examples**
-
 A route planner example, all common neighbors of capitals.
 
 ```js
@@ -178,8 +170,6 @@ Get the amount of common neighbors of the nodes defined by the examples.
 `graph._countCommonNeighbors(vertex1Example, vertex2Examples, optionsVertex1, optionsVertex2)`
 
 Similar to [_commonNeighbors](#_commonneighbors) but returns count instead of the elements.
-
-**Examples**
 
 A route planner example, all common neighbors of capitals.
 
@@ -233,8 +223,6 @@ defined by the parameters vertexExamples.
     searched for compare nodes.
   - `ignoreProperties` : One or a list of attribute names of a document that should be ignored.
 
-**Examples**
-
 A route planner example, all locations with the same properties:
 
 ```js
@@ -269,8 +257,6 @@ Get the amount of nodes of the graph that share common properties.
 
 Similar to [_commonProperties](#_commonproperties) but returns count instead of
 the objects.
-
-**Examples**
 
 A route planner example, all locations with the same properties:
 
@@ -322,8 +308,6 @@ the graph and *m* the average amount of connected edges;
     have to be returned (default is 0).
   - `maxLength` (optional): Defines the maximal length a path must
      have to be returned (default is 10).
-
-**Examples**
 
 Return all paths of the graph "social":
 
@@ -387,8 +371,6 @@ representing the length.
     If no default is supplied the default would be positive Infinity so the path could
     not be calculated.
 
-**Examples**
-
 A route planner example, shortest path from all german to all french cities:
 
 ```js
@@ -430,8 +412,6 @@ The _distanceTo function returns all paths and there distance within a graph.
 
 This function is a wrapper of [graph._shortestPath](#_shortestpath).
 It does not return the actual path but only the distance between two nodes.
-
-**Examples**
 
 A route planner example, shortest distance from all german to all french cities:
 
@@ -493,8 +473,6 @@ example as parameter for vertexExample.
     If no default is supplied the default would be positive infinity so the path and
     hence the eccentricity cannot be calculated.
 
-**Examples**
-
 A route planner example, the absolute eccentricity of all locations.
 
 ```js
@@ -550,8 +528,6 @@ of the nodes defined by the examples.
 
 Similar to [_absoluteEccentricity](#_absoluteeccentricity) but returns a normalized result.
 
-**Examples**
-
 A route planner example, the eccentricity of all locations.
 
 ```js
@@ -604,8 +580,6 @@ example as parameter for `vertexExample`.
     is used as weight.
     If no default is supplied the default would be positive infinity so the path and
     hence the closeness cannot be calculated.
-
-**Examples**
 
 A route planner example, the absolute closeness of all locations.
 
@@ -661,8 +635,6 @@ of graphs nodes.
 `graph._closeness(options)`
 
 Similar to [_absoluteCloseness](#_absolutecloseness) but returns a normalized value.
-
-**Examples**
 
 A route planner example, the normalized closeness of all locations.
 
@@ -723,8 +695,6 @@ of all nodes in the graph.
     If no default is supplied the default would be positive infinity so the path and
     hence the betweenness cannot be calculated.
 
-**Examples**
-
 A route planner example, the absolute betweenness of all locations.
 
 ```js
@@ -775,8 +745,6 @@ of graphs nodes.
 `graph_module._betweenness(options)`
 
 Similar to [_absoluteBetweenness](#_absolutebetweenness) but returns normalized values.
-
-**Examples**
 
 A route planner example, the betweenness of all locations.
 
@@ -833,8 +801,6 @@ of a graph.
     is used as weight.
     If no default is supplied the default would be positive infinity so the path and
     hence the radius cannot be calculated.
-
-**Examples**
 
 A route planner example, the radius of the graph.
 
@@ -893,8 +859,6 @@ of a graph.
     is used as weight.
     If no default is supplied the default would be positive infinity so the path and
     hence the radius cannot be calculated.
-
-**Examples**
 
 A route planner example, the diameter of the graph.
 

@@ -179,8 +179,6 @@ paths:
         - Documents
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -350,8 +348,6 @@ paths:
       tags:
         - Documents
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -657,8 +653,6 @@ paths:
       tags:
         - Documents
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -1089,8 +1083,6 @@ paths:
         - Documents
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -1464,8 +1456,6 @@ paths:
         - Documents
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -1709,8 +1699,6 @@ paths:
         - Documents
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -1952,8 +1940,6 @@ paths:
       tags:
         - Documents
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -2259,8 +2245,6 @@ paths:
       tags:
         - Documents
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -3032,8 +3016,6 @@ paths:
       tags:
         - Documents
 ```
-
-**Examples**
 
 ```curl
 ---

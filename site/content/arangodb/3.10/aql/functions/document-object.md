@@ -26,8 +26,6 @@ Optionally omit system attributes and sort the array.
 - returns **strArray** (array): the attribute keys of the input `document` as an
   array of strings
 
-**Examples**
-
 Return the attribute keys of an object:
 
 ```aql
@@ -114,8 +112,6 @@ FILTER IS_NULL(doc, "name") // cannot use indexes
 FILTER doc.name == null     // can utilize non-sparse indexes
 ```
 
-**Examples**
-
 Check whether the example object has a `name` attribute key:
 
 ```aql
@@ -165,8 +161,6 @@ with the collection name part of the specified document.
   object without an `_id` attribute or anything other than a string or object,
   then `null` is returned and a warning is raised.
 
-**Examples**
-
 ```aql
 ---
 name: aqlIsSameCollection
@@ -194,8 +188,6 @@ To do the opposite, see [`UNSET()`](#unset).
   names as multiple arguments
 - returns **doc** (object): a document with only the specified attributes at
   the top-level
-
-**Examples**
 
 Keep the top-level `foo` attribute, preserving its nested object:
 
@@ -251,8 +243,6 @@ RETURN KEEP(doc, "foo", "baz")
 - returns **doc** (object): a document with only the specified attributes at
   the top-level
 
-**Examples**
-
 Keep multiple top-level attributes (`foo` and `baz`), by passing an array of the
 attribute keys instead of individual arguments:
 
@@ -279,8 +269,6 @@ To do the opposite, use [`UNSET_RECURSIVE()`](#unset_recursive).
   names as multiple arguments (at least 1)
 - returns **doc** (object): `document` with only the specified attributes at
   all levels (top-level as well as nested objects)
-
-**Examples**
 
 Recursively preserve `foo` attributes, but not nested attributes that have
 parents with other names:
@@ -362,8 +350,6 @@ RETURN KEEP_RECURSIVE(doc, "foo", "bar", "baz")
 - returns **doc** (object): *document* with only the specified attributes at
   all levels (top-level as well as nested objects)
 
-**Examples**
-
 Recursively preserve multiple attributes (`foo` and `baz`), by passing an array of the
 attribute keys instead of individual arguments:
 
@@ -393,8 +379,6 @@ the [character length](string.md#length) of a string.
 - **doc** (object): a document / object
 - returns **attrCount** (number): the number of attribute keys in `doc`, regardless
   of their values
-
-**Examples**
 
 ```aql
 ---
@@ -445,8 +429,6 @@ FOR doc IN coll
 - returns **match** (bool\|number): if `document` matches one of the examples, `true` is
   returned, otherwise `false`. A number is returned instead if `returnIndex` is enabled.
 
-**Examples**
-
 Check whether all attributes of the example are present in the document:
 
 ```aql
@@ -495,8 +477,6 @@ merge sub-attributes, use [`MERGE_RECURSIVE()`](#merge_recursive) instead.
   multiple arguments (at least 2)
 - returns **mergedDocument** (object): a combined document
 
-**Examples**
-
 Two documents with distinct attribute names can easily be merged into one:
 
 ```aql
@@ -533,8 +513,6 @@ attributes of multiple objects in an array into a single object.
 
 - **docArray** (array): an array of documents, as sole argument
 - returns **mergedDocument** (object): a combined document
-
-**Examples**
 
 ```aql
 ---
@@ -591,8 +569,6 @@ of the documents contained later in the argument list.
   multiple arguments (at least 1)
 - returns **mergedDocument** (object): a combined document
 
-**Examples**
-
 Merge two documents with the same top-level attribute, combining the `name`,
 `age`, and `livesIn` sub-attributes:
 
@@ -615,8 +591,6 @@ of the documents specified later in the list.
 
 - **documents** (array): an array with an arbitrary number of objects
 - returns **mergedDocument** (object): a combined document
-
-**Examples**
 
 Merge a list of two documents with the same top-level attribute, combining the
 `name` and `age` sub-attributes but overwriting the `city` value in the
@@ -646,8 +620,6 @@ and separately return the collection name and the document key.
   or a regular document from a collection. Passing either a non-string or a non-document
   or a document without an `_id` attribute results in an error.
 - returns **parts** (object): an object with the attributes `collection` and `key`
-
-**Examples**
 
 Parse a document identifier string and extract both the collection name and the
 document key:
@@ -685,8 +657,6 @@ if specified. If no `defaultValue` is specified, `value` will be returned unchan
 - **defaultValue** (any, *optional*): a fallback value in case `value` is not found
 - returns **mappedValue** (any): the encoded value, or the unaltered `value` or `defaultValue`
   (if supplied) in case it could not be mapped
-
-**Examples**
 
 Translate a country code to a country name:
 
@@ -745,8 +715,6 @@ To do the opposite, see [`KEEP()`](#keep).
 - returns **doc** (object): `document` without the specified attributes at the
   top-level
 
-**Examples**
-
 Remove the top-level `foo` attribute, including its nested objects:
 
 ```aql
@@ -802,8 +770,6 @@ RETURN UNSET(doc, "foo", "baz")
 - returns **doc** (object): *document* without the specified attributes at the
   top-level
 
-**Examples**
-
 Remove multiple top-level attributes (`foo` and `baz`), by passing an array of the
 attribute keys instead of individual arguments:
 
@@ -830,8 +796,6 @@ To do the opposite, use [`KEEP_RECURSIVE()`](#keep_recursive).
   names as multiple arguments (at least 1)
 - returns **doc** (object): `document` without the specified attributes at
   all levels (top-level as well as nested objects)
-
-**Examples**
 
 Recursively remove `foo` attributes:
 
@@ -910,8 +874,6 @@ RETURN UNSET_RECURSIVE(doc, "foo", "bar", "baz")
 - returns **doc** (object): *document* without the specified attributes at
   all levels (top-level as well as nested objects)
 
-**Examples**
-
 Recursively remove `baz` attributes, by passing an array with the attribute key:
 
 ```aql
@@ -934,8 +896,6 @@ Return the specified attribute value of the `document`.
   attribute path. You can select object keys with strings and array elements
   with numbers.
 - returns **value** (any): the selected value of `document`
-
-**Examples**
 
 Dynamically get the inner string, like `obj.foo.bar` would:
 
@@ -975,8 +935,6 @@ To return the attribute keys instead, see the [`ATTRIBUTES()` function](#attribu
   are removed from the result
 - returns **anyArray** (array): the values of `document` returned in any order
 
-**Examples**
-
 Get the attribute values of an object:
 
 ```aql
@@ -1009,8 +967,6 @@ Return a document object assembled from the separate parameters `keys` and `valu
 - **values** (array): an array with elements of arbitrary types, to be used as
   attribute values
 - returns **doc** (object): a document with the keys and values assembled
-
-**Examples**
 
 ```aql
 ---

@@ -69,8 +69,6 @@ The `indexes()` method is an alias for `getIndexes()`.
 
 Note that `_key` implicitly has an index assigned to it.
 
-**Examples**
-
 Get the index definitions for a collection:
 
 ```js
@@ -216,8 +214,6 @@ Other attributes may be necessary, depending on the index type.
   are known to benefit from an extra layer of caching.
 
 Also check the documentation of the specific index type for additional options.
-
-**Examples**
 
 ```js
 ---

@@ -104,8 +104,6 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -197,8 +195,6 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -289,8 +285,6 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -358,8 +352,6 @@ paths:
       tags:
         - Users
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -429,8 +421,6 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -498,8 +488,6 @@ paths:
       tags:
         - Users
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -594,8 +582,6 @@ paths:
       tags:
         - Users
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -696,8 +682,6 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -780,8 +764,6 @@ paths:
       tags:
         - Users
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -868,8 +850,6 @@ paths:
       tags:
         - Users
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -974,8 +954,6 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -1070,8 +1048,6 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -1152,8 +1128,6 @@ paths:
       tags:
         - Users
 ```
-
-**Examples**
 
 ```curl
 ---

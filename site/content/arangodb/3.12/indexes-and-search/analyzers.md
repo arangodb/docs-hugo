@@ -241,8 +241,6 @@ unmodified.
 
 It does not support any *properties* and will ignore them.
 
-**Examples**
-
 Applying the identity Analyzers does not perform any transformations, hence
 the input is returned unaltered:
 
@@ -270,8 +268,6 @@ attributes:
 
 - `delimiter` (string): the delimiting character or character sequence.
   The whole string is considered as one delimiter.
-
-**Examples**
 
 ```js
 ---
@@ -316,8 +312,6 @@ attributes:
   delimiter that can be one or multiple characters long. The delimiters must not
   overlap, which means that a delimiter cannot be a prefix of another delimiter.
 
-**Examples**
-
 ```js
 ---
 name: analyzerMultiDelimiter1
@@ -359,8 +353,6 @@ attributes:
   An invalid locale does not prevent the creation of the Analyzer.
   Also see [Supported Languages](#supported-languages).
 
-**Examples**
-
 Apply stemming to the input string as a whole:
 
 ```js
@@ -397,8 +389,6 @@ attributes:
   - `"lower"` to convert to all lower-case characters
   - `"upper"` to convert to all upper-case characters
   - `"none"` to not change character case (default)
-
-**Examples**
 
 Convert input string to all upper-case characters:
 
@@ -476,8 +466,6 @@ attributes:
 - `streamType` (string, _optional_): type of the input stream
   - `"binary"`: one byte is considered as one character (default)
   - `"utf8"`: one Unicode codepoint is treated as one character
-
-**Examples**
 
 With *min* = `4` and *max* = `5`, the Analyzer will produce the following
 _n_-grams for the input string `"foobar"`:
@@ -619,8 +607,6 @@ reasons. You need to pre-process them accordingly, for example, using the
 settings as the planned `text` Analyzer, but with `stemming` set to `false` and
 `stopwords` set to `[]`.
 
-**Examples**
-
 The built-in `text_en` Analyzer has stemming enabled (note the word endings):
 
 ```js
@@ -703,8 +689,6 @@ attributes:
   for details. The locale is forwarded to ICU without checks.
   An invalid locale does not prevent the creation of the Analyzer.
   Also see [Supported Languages](#supported-languages).
-
-**Examples**
 
 In Swedish, the letter `å` (note the small circle above the `a`) comes after
 `z`. Other languages treat it like a regular `a`, putting it before `b`.
@@ -794,8 +778,6 @@ attributes:
   - `"string"` (default): convert emitted tokens to strings
   - `"number"`: convert emitted tokens to numbers
   - `"bool"`: convert emitted tokens to booleans
-
-**Examples**
 
 Soundex Analyzer for a phonetically similar term search:
 
@@ -941,8 +923,6 @@ attributes:
   Most Analyzers expect string inputs and are thus incompatible with such a setup.
 {{< /info >}}
 
-**Examples**
-
 Normalize to all uppercase and compute bigrams:
 
 ```js
@@ -1006,8 +986,6 @@ attributes:
     ```js
     ["and","the"].map(token => Array.from(new TextEncoder().encode(token), byte => byte.toString(16).padStart(2, "0")).join(""))
     ```
-
-**Examples**
 
 Create and use a `stopword` Analyzer that removes the tokens `and` and `the`.
 The stop word array with hex-encoded strings for this looks like
@@ -1080,8 +1058,6 @@ attributes:
   - `"upper"` to convert to all upper-case characters
   - `"none"` to not change character case
 
-**Examples**
-
 Create different `segmentation` Analyzers to show the behavior of the different
 `break` options:
 
@@ -1151,8 +1127,6 @@ respectively end marker. For example, with an `ngramSize` of `3` and the input
 - `"ph�"`
 - `"h�"`
 
-**Examples**
-
 ```js
 ---
 name: analyzerWildcard1
@@ -1201,8 +1175,6 @@ attributes:
   greater or equal to `1`. The signature size defines the probabilistic error
   (`err = rsqrt(numHashes)`). For an error amount that does not exceed 5%
   (`0.05`), use a size of `1 / (0.05 * 0.05) = 400`.
-
-**Examples**
 
 Create a `minhash` Analyzers:
 
@@ -1416,8 +1388,6 @@ attributes:
 You should not set any of the [Analyzer features](#analyzer-features) as they
 cannot be utilized for Geo Analyzers.
 
-**Examples**
-
 Create a collection with GeoJSON Points stored in an attribute `location`, a
 `geojson` Analyzer with default properties, and a View using the Analyzer.
 Then query for locations that are within a 3 kilometer radius of a given point
@@ -1520,8 +1490,6 @@ attributes:
 You should not set any of the [Analyzer features](#analyzer-features) as they
 cannot be utilized for Geo Analyzers.
 
-**Examples**
-
 Create a collection with GeoJSON Points stored in an attribute `location`, a
 `geo_s2` Analyzer with the `latLngInt` format, and a View using the Analyzer.
 Then query for locations that are within a 3 kilometer radius of a given point
@@ -1616,8 +1584,6 @@ attributes:
 
 You should not set any of the [Analyzer features](#analyzer-features) as they
 cannot be utilized for Geo Analyzers.
-
-**Examples**
 
 Create a collection with coordinate pairs stored in an attribute `location`,
 a `geopoint` Analyzer with default properties, and a View using the Analyzer.

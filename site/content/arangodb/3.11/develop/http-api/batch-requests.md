@@ -300,8 +300,6 @@ paths:
         - Batch Requests
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-

@@ -237,8 +237,6 @@ also not raise warnings.
 - returns **doc** (document\|array\|null): the found document (or `null` if it
   was not found), or an array of all found documents **in any order**
 
-**Examples**
-
 ```aql
 ---
 name: FUNCTION_DOCUMENT_1
@@ -312,8 +310,6 @@ The function can also be used with a single `id` parameter as follows:
 - **id** (string\|array): a document identifier, or an array of identifiers
 - returns **doc** (document\|array\|null): the found document (or `null` if it
   was not found), or an array of the found documents **in any order**
-
-**Examples**
 
 ```aql
 ---
@@ -449,8 +445,6 @@ The result can be used to approximate the Jaccard similarity of sets.
   (`0.05`), use a size of `1 / (0.05 * 0.05) = 400`.
 - returns **hashes** (array): an array of strings with the encoded hash values
 
-**Examples**
-
 ```aql
 ---
 name: aqlMinHash
@@ -470,8 +464,6 @@ specified error amount.
 - returns **numHashes** (number): the required number of hashes to not exceed
   the specified error amount
 
-**Examples**
-
 ```aql
 ---
 name: aqlMinHashCount
@@ -489,8 +481,6 @@ Calculate the error amount based on the number of hashes (MinHash signature size
 - **numHashes** (number): the number of hashes you want to check
 - returns **error** (number): the probabilistic error to expect with the specified
   number of hashes
-
-**Examples**
 
 ```aql
 ---

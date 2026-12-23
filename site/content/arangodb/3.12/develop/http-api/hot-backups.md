@@ -110,8 +110,6 @@ paths:
         - Hot Backups
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -183,8 +181,6 @@ paths:
       tags:
         - Hot Backups
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -275,8 +271,6 @@ paths:
         - Hot Backups
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -345,8 +339,6 @@ paths:
       tags:
         - Hot Backups
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -466,8 +458,6 @@ paths:
       tags:
         - Hot Backups
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -628,8 +618,6 @@ paths:
       tags:
         - Hot Backups
 ```
-
-**Examples**
 
 ```curl
 ---

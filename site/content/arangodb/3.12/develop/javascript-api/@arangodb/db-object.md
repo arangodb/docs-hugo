@@ -124,8 +124,6 @@ all clients have disconnected and references have been garbage-collected.
 
 Returns the name of the current database as a string.
 
-**Examples**
-
 ```js
 ---
 name: dbName
@@ -137,8 +135,6 @@ require("@arangodb").db._name();
 ### `db._id()`
 
 Returns the identifier of the current database as a string.
-
-**Examples**
 
 ```js
 ---
@@ -166,8 +162,6 @@ This is a legacy method and always returns the string `none` with the
 RocksDB storage engine.
 {{< /info >}}
 
-**Examples**
-
 ```js
 ---
 name: dbPath
@@ -190,8 +184,6 @@ attributes:
   _(cluster only)_
 - `writeConcern`: a shard will refuse to write if less than this amount
   of copies are in sync _(cluster only)_
-
-**Examples**
 
 ```js
 ---
@@ -461,8 +453,6 @@ creation time and are not persisted:
   available at creation time and bails out otherwise. Set to `false` to disable
   this extra check.
 
-**Examples**
-
 With defaults:
 
 ```js
@@ -541,8 +531,6 @@ for the available properties.
 Returns all collections of the current database.
 Each array element is a [_collection_ object](collection-object.md).
 
-**Examples**
-
 ```js
 ---
 name: collectionsDatabaseName
@@ -571,8 +559,6 @@ or `null` if no such collection exists.
 Accessing collections by identifier is discouraged for end-users.
 Access collections using the collection name instead.
 {{< /warning >}}
-
-**Examples**
 
 Get a collection by name:
 
@@ -622,8 +608,6 @@ there is no such collection.
 
 Truncates a collection identified by `collection-identified`. No error is
 thrown if there is no such collection.
-
-**Examples**
 
 Truncates a collection:
 
@@ -688,8 +672,6 @@ drop system collections.
 Collections in a cluster deployment that are prototypes for collections
 with `distributeShardsLike` parameter  cannot be dropped.
 {{< /info >}}
-
-**Examples**
 
 Drops a collection:
 
@@ -822,8 +804,6 @@ with additional boolean options (see above).
 
 No revision check is performed.
 
-**Examples**
-
 Create and update a document:
 
 ```js
@@ -908,8 +888,6 @@ with boolean options (see above).
 
 No revision check is performed.
 
-**Examples**
-
 Create and replace a document:
 
 ```js
@@ -990,8 +968,6 @@ with additional boolean options (see above).
 
 No revision check is performed.
 
-**Examples**
-
 Remove a document:
 
 ```js
@@ -1053,8 +1029,6 @@ to each View type:
 - [`arangosearch` View definition](../../../indexes-and-search/arangosearch/arangosearch-views-reference.md#view-definitionmodification)
 - [`search-alias` View definition](../../../indexes-and-search/arangosearch/search-alias-views-reference.md#view-definition)
 
-**Examples**
-
 ```js
 ---
 name: viewDatabaseCreate
@@ -1070,8 +1044,6 @@ db._dropView("example")
 Returns all Views of the current database.
 
 Each element of the returned array is a [_view_ object](view-object.md).
-
-**Examples**
 
 List all Views:
 
@@ -1116,8 +1088,6 @@ Accessing Views by identifier is discouraged for end-users.
 Access Views using the View name instead.
 {{< /warning >}}
 
-**Examples**
-
 Get a View by name:
 
 ```js
@@ -1152,8 +1122,6 @@ No error is thrown if there is no such View.
 
 Drops a View identified by `view-identifier` with all its data.
 No error is thrown if there is no such View.
-
-**Examples**
 
 Drop a view:
 
@@ -1261,8 +1229,6 @@ including figures about data size, cache usage, individual column families, etc.
 Returns the server version string.
 
 Note that this is different to the version of the database.
-
-**Examples**
 
 ```js
 ---

@@ -44,8 +44,6 @@ it in an array (unless it is an array itself). You may also use [`PUSH()`](#push
   unmodified. The default is `false`.
 - returns **newArray** (array): the modified array
 
-**Examples**
-
 ```aql
 ---
 name: aqlArrayAppend_1
@@ -79,8 +77,6 @@ Get the number of distinct elements in an array.
 - **anyArray** (array): array with elements of arbitrary type
 - returns **number**: the number of distinct elements in *anyArray*.
 
-**Examples**
-
 ```aql
 ---
 name: aqlArrayCountDistinct_1
@@ -111,8 +107,6 @@ Get the first element of an array. It is the same as `anyArray[0]`.
 - returns **firstElement** (any\|null): the first element of *anyArray*, or *null* if
   the array is empty.
 
-**Examples**
-
 ```aql
 ---
 name: aqlArrayFirst_1
@@ -142,8 +136,6 @@ Also see [array contraction](../operators.md#array-contraction).
 - **array** (array): array with elements of arbitrary type, including nested arrays
 - **depth** (number, *optional*):  flatten up to this many levels, the default is 1
 - returns **flatArray** (array): a flattened array
-
-**Examples**
 
 ```aql
 ---
@@ -177,8 +169,6 @@ The input arrays can have different amounts of elements.
 - **arrays** (array, *repeatable*): an arbitrary number of arrays as multiple
   arguments (at least 2)
 - returns **newArray** (array): the interleaved array
-
-**Examples**
 
 ```aql
 ---
@@ -220,8 +210,6 @@ Other set operations are [`UNION()`](#union), [`MINUS()`](#minus) and
   (at least 2)
 - returns **newArray** (array): a single array with only the elements, which exist in all
   provided arrays. The element order is random. Duplicates are removed.
-
-**Examples**
 
 ```aql
 ---
@@ -304,8 +292,6 @@ Get the last element of an array. It is the same as `anyArray[-1]`.
 - returns **lastElement** (any\|null): the last element of *anyArray* or *null* if the
   array is empty.
 
-**Example**
-
 ```aql
 ---
 name: aqlArrayLast_1
@@ -336,8 +322,6 @@ collection and the [character length](string.md#length) of a string.
 | true   | 1 |
 | false  | 0 |
 | null   | 0 |
-
-**Examples**
 
 ```aql
 ---
@@ -394,8 +378,6 @@ and [`OUTERSECTION()`](#outersection).
   but not in any of the subsequent arrays. The order of the result array is undefined
   and should not be relied on. Duplicates will be removed.
 
-**Example**
-
 ```aql
 ---
 name: aqlArrayMinus_1
@@ -416,8 +398,6 @@ for positive positions, but does not support negative positions.
 - returns **nthElement** (any\|null): the array element at the given *position*.
   If *position* is negative or beyond the upper bound of the array,
   then *null* will be returned.
-
-**Examples**
 
 ```aql
 ---
@@ -457,8 +437,6 @@ Other set operations are [`UNION()`](#union), [`MINUS()`](#minus) and
 - returns **newArray** (array): a single array with only the elements that exist only once
   across all provided arrays. The element order is random.
 
-**Example**
-
 ```aql
 ---
 name: aqlArrayOutersection_1
@@ -480,8 +458,6 @@ To remove an element at an arbitrary position, see [`REMOVE_NTH()`](#remove_nth)
 - **anyArray** (array): an array with elements of arbitrary type
 - returns **newArray** (array): *anyArray* without the last element. If it's already
   empty or has only a single element left, an empty array is returned.
-
-**Examples**
 
 ```aql
 ---
@@ -519,8 +495,6 @@ the [`IN` operator](../operators.md#comparison-operators), for example,
 
 To determine if or at which position a string occurs in another string, see the
 [`CONTAINS()` string function](string.md#contains).
-
-**Examples**
 
 Test whether a value is contained in an array:
 
@@ -582,8 +556,6 @@ Note: The *unique* flag only controls if *value* is added if it's already presen
 in *anyArray*. Duplicate elements that already exist in *anyArray* will not be
 removed. To make an array unique, use the [`UNIQUE()`](#unique) function.
 
-**Examples**
-
 ```aql
 ---
 name: aqlArrayPush_1
@@ -614,8 +586,6 @@ To remove the last element, see [`POP()`](#pop).
   at 0. Negative positions are supported, with -1 being the last array element.
   If *position* is out of bounds, the array is returned unmodified.
 - returns **newArray** (array): *anyArray* without the element at *position*
-
-**Examples**
 
 ```aql
 ---
@@ -658,8 +628,6 @@ It is allowed to specify a position beyond the upper array boundary:
   times as needed to place *replaceValue* at *position*
 - if no *defaultPaddingValue* is supplied in above case, then a query error
   is raised
-
-**Examples**
 
 ```aql
 ---
@@ -723,8 +691,6 @@ to the number of removals.
 - **limit** (number, *optional*): cap the number of removals to this value
 - returns **newArray** (array): *anyArray* with *value* removed
 
-**Examples**
-
 ```aql
 ---
 name: aqlArrayRemoveValue_1
@@ -752,8 +718,6 @@ Remove all occurrences of any of the *values* from *anyArray*.
   be removed from *anyArray*
 - returns **newArray** (array): *anyArray* with all individual *values* removed
 
-**Example**
-
 ```aql
 ---
 name: aqlArrayRemoveValues_1
@@ -771,8 +735,6 @@ Return an array with its elements reversed.
 - **anyArray** (array): array with elements of arbitrary type
 - returns **reversedArray** (array): a new array with all elements of *anyArray* in
   reversed order
-
-**Example**
 
 ```aql
 ---
@@ -795,8 +757,6 @@ To remove an element at an arbitrary position, see [`REMOVE_NTH()`](#remove_nth)
 - **anyArray** (array): array with elements with arbitrary type
 - returns **newArray** (array): *anyArray* without the left-most element. If *anyArray*
   is already empty or has only one element left, an empty array is returned.
-
-**Examples**
 
 ```aql
 ---
@@ -827,8 +787,6 @@ Extract a slice of *anyArray*.
   elements from *start* up to *length* if negative (exclusive)
 - returns **newArray** (array): the specified slice of *anyArray*. If *length*
   is not specified, all array elements starting at *start* will be returned.
-
-**Examples**
 
 ```aql
 ---
@@ -888,8 +846,6 @@ order for AQL value types.
 - **anyArray** (array): array with elements of arbitrary type
 - returns **newArray** (array): *anyArray*, with elements sorted
 
-**Example**
-
 ```aql
 ---
 name: aqlArraySorted_1
@@ -909,8 +865,6 @@ be made unique.
 - **anyArray** (array): array with elements of arbitrary type
 - returns **newArray** (array): *anyArray*, with elements sorted and duplicates
   removed
-
-**Example**
 
 ```aql
 ---
@@ -933,8 +887,6 @@ and [`OUTERSECTION()`](#outersection).
   arguments (at least 2)
 - returns **newArray** (array): all array elements combined in a single array,
   in any order
-
-**Examples**
 
 ```aql
 ---
@@ -975,8 +927,6 @@ Return the union of distinct values of all arrays specified.
 - returns **newArray** (array): the elements of all given arrays in a single
   array, without duplicates, in any order
 
-**Example**
-
 ```aql
 ---
 name: aqlArrayUnionDistinct_1
@@ -997,8 +947,6 @@ function will use the comparison order.
 
 - **anyArray** (array): array with elements of arbitrary type
 - returns **newArray** (array): *anyArray* without duplicates, in any order
-
-**Example**
 
 ```aql
 ---
@@ -1027,8 +975,6 @@ To append a value (right side), see [`PUSH()`](#push).
 Note: The *unique* flag only controls if *value* is added if it's already present
 in *anyArray*. Duplicate elements that already exist in *anyArray* will not be
 removed. To make an array unique, use the [`UNIQUE()`](#unique) function.
-
-**Examples**
 
 ```aql
 ---

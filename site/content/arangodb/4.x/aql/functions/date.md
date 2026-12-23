@@ -240,8 +240,6 @@ Return the weekday number of `date`.
   - `5` – Friday
   - `6` – Saturday
 
-**Examples**
-
 ```aql
 ---
 name: datedyofwk1
@@ -283,8 +281,6 @@ Return the year of `date`.
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
 - returns **year** (number): the year part of `date` as a number
-
-**Examples**
 
 ```aql
 ---
@@ -329,8 +325,6 @@ Return the month of `date`.
   Throws an error if the timezone is not known to ArangoDB.
 - returns **month** (number): the month part of `date` as a number
 
-**Examples**
-
 ```aql
 ---
 name: datemn1
@@ -373,8 +367,6 @@ Return the day of `date`.
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
 - returns **day** (number): the day part of `date` as a number
-
-**Examples**
 
 ```aql
 ---
@@ -419,8 +411,6 @@ Return the hour of `date`.
   Throws an error if the timezone is not known to ArangoDB.
 - returns **hour** (number): the hour part of `date` as a number
 
-**Examples**
-
 ```aql
 ---
 name: datehr1
@@ -464,8 +454,6 @@ Return the minute of `date`.
   Throws an error if the timezone is not known to ArangoDB.
 - returns **minute** (number): the minute part of `date` as a number
 
-**Examples**
-
 ```aql
 ---
 name: datemin1
@@ -503,8 +491,6 @@ Return the second of `date`.
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **second** (number): the seconds part of `date` as a number
 
-**Examples**
-
 ```aql
 ---
 name: datesec1
@@ -529,8 +515,6 @@ RETURN DATE_SECOND(1234567890)
 
 - **date** (number\|string): numeric timestamp or ISO 8601 date time string
 - returns **millisecond** (number): the milliseconds part of `date` as a number
-
-**Examples**
 
 ```aql
 ---
@@ -564,8 +548,6 @@ Return the day of year of `date`.
   Throws an error if the timezone is not known to ArangoDB.
 - returns **dayOfYear** (number): the day of year number of `date`.
   The return values range from 1 to 365, or 366 in a leap year respectively.
-
-**Examples**
 
 ```aql
 ---
@@ -608,8 +590,6 @@ Return the week number in the year of `date` according to ISO 8601.
   the next year, and the first days in January may be part of the previous year's
   last week.
 
-**Examples**
-
 ```aql
 ---
 name: dateisofwk1
@@ -643,8 +623,6 @@ week belongs to.
     and the first days in January may be part of the previous year's last week.
   - **year** (number): the year to which the ISO week number belongs to
 
-**Examples**
-
 ```aql
 ---
 name: aqlDateIsoWeekYear1
@@ -677,8 +655,6 @@ Return whether `date` is in a leap year.
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
 - returns **leapYear** (bool): `true` if `date` is in a leap year, `false` otherwise
-
-**Examples**
 
 ```aql
 ---
@@ -727,8 +703,6 @@ Return which quarter `date` belongs to.
   - `3` – July, August, September
   - `4` – October, November, December
 
-**Examples**
-
 ```aql
 ---
 name: dateqtr1
@@ -762,8 +736,6 @@ Return the number of days in the month of `date`.
   [IANA timezone names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
   Throws an error if the timezone is not known to ArangoDB.
 - returns **daysInMonth** (number): the number of days in `date`'s month (28..31)
-
-**Examples**
 
 ```aql
 ---

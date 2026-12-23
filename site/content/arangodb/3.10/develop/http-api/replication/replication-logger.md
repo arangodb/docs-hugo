@@ -79,8 +79,6 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -257,8 +255,6 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -368,8 +364,6 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -423,8 +417,6 @@ paths:
       tags:
         - Replication
 ```
-
-**Examples**
 
 ```curl
 ---

@@ -49,8 +49,6 @@ available, checked against the collection properties. The process will fail if o
 of them already exists, unless they have the correct sharding already. All newly
 created collections will immediately be dropped again in the failure case.
 
-**Examples**
-
 Create a graph without relations. Edge definitions can be added later:
 
 ```js
@@ -125,8 +123,6 @@ attribute set to the name of the
 [prototype collection](details.md#the-prototype-collection)
 This collection cannot be dropped as long as other collections follow its sharding
 (i.e. they need to be dropped first).
-
-**Examples**
 
 Create a SatelliteGraph and list its orphan collections:
 
@@ -230,8 +226,6 @@ Delete an edge definition from the graph:
   If true the collection will be dropped if it is not used in any other graph.
   Default: false.
 
-**Examples**
-
 Create a SatelliteGraph, then delete the edge definition and drop the edge collection:
 
 ```js
@@ -280,8 +274,6 @@ Remove a SatelliteGraph:
   Name of the Graph.
 - `dropCollections` (bool, _optional_):
   Define if collections should be dropped. Default: false.
-
-**Examples**
 
 Delete a SatelliteGraph and drop its collections:
 

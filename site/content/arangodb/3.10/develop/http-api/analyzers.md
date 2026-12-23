@@ -67,8 +67,6 @@ paths:
         - Analyzers
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -125,8 +123,6 @@ paths:
         - Analyzers
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -169,8 +165,6 @@ paths:
       tags:
         - Analyzers
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -237,8 +231,6 @@ paths:
       tags:
         - Analyzers
 ```
-
-**Examples**
 
 ```curl
 ---

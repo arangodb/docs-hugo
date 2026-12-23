@@ -65,8 +65,6 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -118,8 +116,6 @@ paths:
       tags:
         - Views
 ```
-
-**Examples**
 
 {{< comment >}} The following examples are also in arangosearch-views.md with the same name on purpose to
      share the saved output. Keep the code identical. {{< /comment >}}
@@ -187,8 +183,6 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -247,8 +241,6 @@ paths:
       tags:
         - Views
 ```
-
-**Examples**
 
 {{< comment >}} The following example is also in arangosearch-views.md with the same name on purpose to
      share the saved output. Keep the code identical. {{< /comment >}}
@@ -366,8 +358,6 @@ paths:
       tags:
         - Views
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -492,8 +482,6 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -554,8 +542,6 @@ paths:
         - Views
 ```
 
-**Examples**
-
 {{< comment >}} The following example is also in arangosearch-views.md with the same name on purpose to
      share the saved output. Keep the code identical. {{< /comment >}}
 
@@ -606,8 +592,6 @@ paths:
       tags:
         - Views
 ```
-
-**Examples**
 
 {{< comment >}} The following examples are also in arangosearch-views.md with the same name on purpose to
      share the saved output. Keep the code identical. {{< /comment >}}

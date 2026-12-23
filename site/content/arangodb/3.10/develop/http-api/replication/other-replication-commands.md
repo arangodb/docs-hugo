@@ -31,8 +31,6 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''

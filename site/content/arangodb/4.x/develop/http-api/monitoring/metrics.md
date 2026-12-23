@@ -127,8 +127,6 @@ paths:
         - Monitoring
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''

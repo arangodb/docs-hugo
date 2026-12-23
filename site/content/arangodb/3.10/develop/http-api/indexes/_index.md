@@ -66,8 +66,6 @@ paths:
         - Indexes
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -127,8 +125,6 @@ paths:
       tags:
         - Indexes
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -298,8 +294,6 @@ paths:
       tags:
         - Indexes
 ```
-
-**Examples**
 
 ```curl
 ---

@@ -75,8 +75,6 @@ paths:
         - Tasks
 ```
 
-**Examples**
-
 ```curl
 ---
 description: Fetching all tasks
@@ -166,8 +164,6 @@ paths:
       tags:
         - Tasks
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -301,8 +297,6 @@ paths:
         - Tasks
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -385,8 +379,6 @@ paths:
       tags:
         - Tasks
 ```
-
-**Examples**
 
 ```curl
 ---
@@ -477,8 +469,6 @@ paths:
       tags:
         - Tasks
 ```
-
-**Examples**
 
 ```curl
 ---

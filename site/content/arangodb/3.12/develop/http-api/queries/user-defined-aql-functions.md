@@ -176,8 +176,6 @@ paths:
         - Queries
 ```
 
-**Examples**
-
 ```curl
 ---
 description: ''
@@ -346,8 +344,6 @@ paths:
         - Queries
 ```
 
-**Examples**
-
 ```curl
 ---
 description: |-
@@ -510,8 +506,6 @@ paths:
       tags:
         - Queries
 ```
-
-**Examples**
 
 ```curl
 ---
