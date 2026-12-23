@@ -1,4 +1,5 @@
-{{- /* URL of the Markdown copy of a page, or of the page if it has none */ -}}
+{{- /* URL of the Markdown copy of a page (see md-path.txt), or of the page if
+       it has none */ -}}
 {{- $url := .Permalink -}}
-{{- with .OutputFormats.Get "markdown" }}{{ $url = .Permalink }}{{ end -}}
+{{- with partial "llms/md-path.txt" . }}{{ $url = absURL . }}{{ end -}}
 {{- return $url -}}

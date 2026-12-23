@@ -10,8 +10,8 @@
   {{ partialCached "stylesheet.html" . -}}
   {{ partial "meta.html" . -}}
   {{ partial "structured-data.html" . -}}
-  {{ with .OutputFormats.Get "markdown" -}}
-  <link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}">
+  {{ with partial "llms/md-path.txt" . -}}
+  <link rel="alternate" type="text/markdown" href="{{ . }}">
   {{ end -}}
 
   {{ partialCached "favicon.html" . -}}

@@ -5,7 +5,14 @@ Disallow:
 
 {{ $isProduction := eq .Site.BaseURL "https://docs.arango.ai/" -}}
 {{ if $isProduction -}}
+{{/* Allow any use of the content, including AI training: models that know
+       AQL well (instead of guessing it from SQL) benefit ArangoDB users.
+       Content-Signal: https://contentsignals.org/
+       Content-Usage: https://datatracker.ietf.org/doc/draft-ietf-aipref-attach/
+       (draft, vocabulary in draft-ietf-aipref-vocab) */ -}}
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Content-Usage: search=y, ai-use=y, train-ai=y
 Disallow: /nav.html
 
 Sitemap: {{ .Site.BaseURL }}sitemap.xml

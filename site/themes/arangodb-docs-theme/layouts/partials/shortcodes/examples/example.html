@@ -9,6 +9,8 @@
 
 {{ $description := $options.description }}
 {{ $type := $options.type | default "single" }}
+{{- /* The Markdown copies of pages look up the responses with the same keys,
+       keep saved-response.html in sync */}}
 {{ $cacheEntry := printf "%s_%s" $name $type }}
 {{ $pageVersion := $context.Page.Store.Get "versionShort" }}
 {{ if not $pageVersion }}

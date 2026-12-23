@@ -1,0 +1,10 @@
+{{- /* The first sentence of the first paragraph of a text, on one line and
+       at most 200 characters, e.g. for a table cell or a list item */ -}}
+{{- $text := index (split (strings.TrimSpace (string .)) "\n\n") 0 -}}
+{{- $text = replaceRE `\s+` " " $text -}}
+{{- /* End at a period that ends a sentence, not at "e.g." or a version */ -}}
+{{- with findRESubmatch `^(.*?[a-z0-9)\x60\]][.!?])\s+[A-Z]` $text 1 -}}
+  {{- $text = index (index . 0) 1 -}}
+{{- end -}}
+{{- if gt (len $text) 200 }}{{ $text = printf "%s..." (substr $text 0 200) }}{{ end -}}
+{{- return $text -}}

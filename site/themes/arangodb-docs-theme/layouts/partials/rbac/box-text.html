@@ -1,0 +1,32 @@
+{{- /* The content of the "Role-based access control (RBAC)" box of an
+       endpoint as Markdown, see rbac/box.html for the dict it takes. Used
+       as is by the Markdown copies of pages. */ -}}
+{{- $parts := slice -}}
+{{- if eq .access "public" -}}
+  {{- $parts = $parts | append "No authentication is needed. Anyone can call this endpoint." -}}
+{{- else if eq .access "authenticated" -}}
+  {{- $parts = $parts | append "Any authenticated user can call this endpoint. You need a valid token, but no permission is checked." -}}
+{{- else -}}
+  {{- if isset . "roles" -}}
+    {{- $parts = $parts | append (printf "**Roles**: %s" (partial "rbac/roles-or.html" .roles | default "None of the predefined roles grants access, not even `super-admin`")) -}}
+  {{- end -}}
+  {{- with .scopes -}}
+    {{- if eq (len .) 1 -}}
+      {{- with partial "rbac/scope.html" (index . 0).items -}}
+        {{- $parts = $parts | append (printf "**Scope**: %s" .) -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $alts := slice -}}
+      {{- range . -}}
+        {{- $alts = $alts | append (printf "- %s: %s" .when (partial "rbac/scope.html" .items)) -}}
+      {{- end -}}
+      {{- $parts = $parts | append (printf "**Scope**:\n\n%s" (delimit $alts "\n")) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with .checks -}}
+    {{- $parts = $parts | append (printf "**Checked permissions**:\n\n%s" (delimit . "\n")) -}}
+  {{- end -}}
+{{- end -}}
+{{- with .remark -}}{{- $parts = $parts | append . -}}{{- end -}}
+{{- with .link -}}{{- $parts = $parts | append . -}}{{- end -}}
+{{- return delimit $parts "\n\n" -}}

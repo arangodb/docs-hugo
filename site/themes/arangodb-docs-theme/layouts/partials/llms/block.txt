@@ -1,0 +1,20 @@
+{{- /*
+  Multi-line output of a shortcode in a Markdown copy: indents the lines after
+  the first like the content of the shortcode is indented, so that the output
+  stays inside the list item the shortcode is nested in. The first line takes
+  the place of the shortcode, after its indentation.
+
+  Context: dict "text" (Markdown, based on .InnerDeindent), "sc" (the
+  shortcode context)
+  Returns: the indented Markdown
+*/ -}}
+{{- $text := strings.TrimSpace .text -}}
+{{- $min := -1 -}}
+{{- range findRE `(?m)^ *\S` .sc.Inner -}}
+  {{- $len := sub (len .) 1 -}}
+  {{- if or (lt $min 0) (lt $len $min) }}{{ $min = $len }}{{ end -}}
+{{- end -}}
+{{- if gt $min 0 -}}
+  {{- $text = replaceRE `\n(.)` (printf "\n%s${1}" (strings.Repeat $min " ")) $text -}}
+{{- end -}}
+{{- return $text -}}

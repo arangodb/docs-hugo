@@ -1,0 +1,33 @@
+{{- /*
+  Compact table of startup options or metrics for the Markdown copies of
+  pages, with one row per item and the first sentence of its description.
+
+  Context: dict "kind" ("options" or "metrics"), "items" (the options, with
+  their name in "Name", or the metrics, from the data files)
+  Returns: the Markdown table
+*/ -}}
+{{- $rows := slice -}}
+{{- if eq .kind "metrics" -}}
+  {{- range sort .items "name" -}}
+    {{- $rows = $rows | append (printf "| `%s` | %s | %s | %s |" .name .type (.unit | default "") (replace (partial "llms/cell.txt" .help) "|" `\|`)) -}}
+  {{- end -}}
+  {{- $rows = slice "| Metric | Type | Unit | Description |" "|:--|:--|:--|:--|" | append $rows -}}
+{{- else -}}
+  {{- range sort .items "Name" -}}
+    {{- $option := . -}}
+    {{- $default := "" -}}
+    {{- if and (ne $option.category "command") (ne $option.default "") (ne $option.default slice) (ne $option.default nil) -}}
+      {{- if $option.dynamic -}}
+        {{- $default = "dynamic" -}}
+      {{- else -}}
+        {{- $default = string (index (slice | append $option.default) 0) -}}
+        {{- if gt (len $default) 40 }}{{ $default = printf "%s..." (substr $default 0 40) }}{{ end -}}
+        {{- $default = printf "`%s`" $default -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $rows = $rows | append (printf "| `--%s` | %s | %s | %s |" $option.Name $option.type $default (replace (partial "llms/cell.txt" $option.description) "|" `\|`)) -}}
+  {{- end -}}
+  {{- $rows = slice "| Option | Type | Default | Description |" "|:--|:--|:--|:--|" | append $rows -}}
+{{- end -}}
+{{- return delimit $rows "\n" -}}
+

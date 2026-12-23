@@ -1,0 +1,31 @@
+{{- /*
+  The saved response of an example (code block with front matter), for
+  outputs that can't run examples themselves, like the Markdown copies of
+  pages. Looks for the response of the current build first (kept in
+  hugo.Store by example.html when examples run), then in cache.json. Keep
+  the keys in sync with example.html.
+
+  Context: dict "page" (the page of the example), "content" (the code block
+  content, including the front matter)
+  Returns: dict "options" (the front matter), "response" (dict with input,
+  output, error, warnings, or nil if there is none)
+*/ -}}
+{{- $page := .page -}}
+{{- $content := .content -}}
+{{- $options := index (findRE `(?ms)^---.*?^---` $content) 0 | transform.Unmarshal -}}
+{{- $cacheEntry := printf "%s_%s" $options.name ($options.type | default "single") -}}
+{{- $pageVersion := $page.Store.Get "versionShort" -}}
+{{- if not $pageVersion -}}
+  {{- $pageVersion = partialCached "version-short.html" $page.RelPermalink $page.RelPermalink -}}
+{{- end -}}
+{{- $response := hugo.Store.Get (printf "examples/%s/%s/%s" $pageVersion $cacheEntry (md5 (printf "%s" $content | base64Encode))) -}}
+{{- if not $response -}}
+  {{- with index hugo.Data $pageVersion -}}
+    {{- with index . "cache" -}}
+      {{- with index . $cacheEntry -}}
+        {{- $response = .response | base64Decode | transform.Unmarshal -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "options" $options "response" $response -}}

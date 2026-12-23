@@ -1,0 +1,84 @@
+{{- /*
+  OpenAPI descriptions in the Markdown copy of a page: publishes every openapi
+  code block as a separate OpenAPI document and replaces the block by a link
+  to it, as the YAML is too long to keep pages within the size limit of
+  agents.
+
+  The files are named after the operationId, in a folder per ArangoDB version
+  and API version (the first one of the block other than experimental), e.g.
+  arangodb/4.x/openapi/v1/createCollection.yaml, or per service for the other
+  services, e.g. contextual-data-platform/openapi/rbac/<operationId>.yaml.
+  Endpoints that are described on several pages share the file. The body has
+  the same absolute links as the one the openapi render hook submits to
+  arangoproxy, which fails the build if two descriptions of an operation
+  differ. The servers list the API version prefix of every API version of the
+  block, as the paths leave it out.
+
+  Context: dict "page", "markdown" (the Markdown of the page)
+  Returns: the Markdown with the openapi blocks replaced
+*/ -}}
+{{- $page := .page -}}
+{{- $md := .markdown -}}
+{{- $fence := "```" -}}
+{{- range findRESubmatch (printf `(?ms)^%sopenapi[ \t]*\n(.*?)\n?^%s[ \t]*$` $fence $fence) $md -}}
+  {{- $codeBlock := index . 0 -}}
+  {{- $block := partial "openapi/block.html" (dict "page" $page "inner" (index . 1)) -}}
+  {{- $service := $block.service -}}
+  {{- $spec := $block.bodyAbsLinks | transform.Unmarshal -}}
+  {{- $method := "" -}}
+  {{- $path := "" -}}
+  {{- $operationId := "" -}}
+  {{- range $p, $methods := $spec.paths -}}
+    {{- range $m, $operation := $methods -}}
+      {{- $path = $p -}}
+      {{- $method = upper $m -}}
+      {{- $operationId = $operation.operationId -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $operationId -}}
+    {{- errorf "OpenAPI: no operationId for %s %s in %s" $method $path $page.File.Path -}}
+  {{- end -}}
+
+  {{- $base := index hugo.Data.openapi_services $service | default dict -}}
+  {{- $info := dict "title" ($base.title | default (printf "%s API" $service)) -}}
+  {{- with $base.summary }}{{ $info = merge $info (dict "summary" .) }}{{ end -}}
+  {{- $servers := slice -}}
+  {{- $file := "" -}}
+  {{- if eq $service "arangodb" -}}
+    {{- $apiVersions := $block.apiVersions -}}
+    {{- $folderVersion := index (complement (slice "experimental") $apiVersions | default $apiVersions) 0 -}}
+    {{- $file = printf "arangodb/%s/openapi/%s/%s.yaml" $block.pageVersion $folderVersion $operationId -}}
+    {{- $release := index (where (index hugo.Data.versions "/arangodb/") "name" $block.pageVersion) 0 -}}
+    {{- $info = merge $info (dict "version" (printf "%s (API %s)" $release.version $folderVersion)) -}}
+    {{- range $apiVersions -}}
+      {{- /* v0 is served without a prefix (3.12.0 doesn't support /_arango/v0) */ -}}
+      {{- $prefix := cond (eq . "v0") "" (printf "/_arango/%s" .) -}}
+      {{- $servers = $servers | append (dict
+        "url" (printf "http://{endpoint}%s" $prefix)
+        "description" (printf "API %s" .)
+        "variables" (dict "endpoint" (dict
+          "default" "localhost:8529"
+          "description" "Host and port of an ArangoDB server (a Coordinator in clusters)"))) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $file = printf "%s/openapi/%s/%s.yaml" (index (split $page.File.Path "/") 0) $service $operationId -}}
+    {{- $info = merge $info (dict "version" (string ($base.version | default "1.0.0"))) -}}
+    {{- $servers = $servers | append (dict
+      "url" "https://{endpoint}"
+      "variables" (dict "endpoint" (dict
+        "default" "localhost:8529"
+        "description" "Host and port of the Arango Contextual Data Platform"))) -}}
+  {{- end -}}
+
+  {{- /* The header, followed by the paths of the block as written, to keep
+         the order and the block scalars */ -}}
+  {{- $header := printf "openapi: 3.1.0\n%s%s" (transform.Remarshal "yaml" (dict "info" $info)) (transform.Remarshal "yaml" (dict "servers" $servers)) -}}
+  {{- $content := printf "%s%s\n" $header (strings.TrimRight "\n" $block.bodyAbsLinks) -}}
+  {{- $limit := partial "llms/limit.txt" -}}
+  {{- if gt (strings.RuneCount $content) $limit -}}
+    {{- errorf "llms: The OpenAPI file %s is too long for agents (%d characters, limit %d)" $file (strings.RuneCount $content) $limit -}}
+  {{- end -}}
+  {{- $url := (resources.FromString $file $content).Permalink -}}
+  {{- $md = replace $md $codeBlock (printf "OpenAPI description of `%s %s`: [%s.yaml](%s)" $method $path $operationId $url) -}}
+{{- end -}}
+{{- return $md -}}

@@ -1,0 +1,41 @@
+{{- /*
+  Links and images in the Markdown copy of a page: resolves the paths of the
+  Markdown source the same way as the render hooks of the HTML page do (see
+  resolve-link.html and render-image.html), and makes them absolute. Links to
+  pages point to their Markdown copies. Links that can't be resolved stay as
+  they are: the HTML page reports them as broken.
+
+  Context: dict "page", "markdown" (the Markdown of the page)
+  Returns: the Markdown with resolved links
+*/ -}}
+{{- $page := .page -}}
+{{- $md := .markdown -}}
+{{- range $m := findRESubmatch `\]\(([^)\s]+)((?:\s+"[^"]*")?)\)` $md -}}
+  {{- $link := index $m 1 -}}
+  {{- $url := urls.Parse $link -}}
+  {{- if and (not $url.Scheme) (not (strings.HasPrefix $link "#")) $url.Path -}}
+    {{- $fragment := "" -}}
+    {{- with $url.Fragment }}{{ $fragment = printf "#%s" . }}{{ end -}}
+    {{- $href := "" -}}
+    {{- with $page.GetPage $url.Path -}}
+      {{- $href = printf "%s%s" (partial "llms/md-url.txt" .) $fragment -}}
+    {{- else -}}
+      {{- /* Images and other files: content/images/ is mounted to assets/images/ */ -}}
+      {{- $res := "" -}}
+      {{- if strings.HasPrefix $url.Path "/" -}}
+        {{- $res = resources.Get (strings.TrimPrefix "/" $url.Path) -}}
+      {{- else if $page.File -}}
+        {{- $res = resources.Get (path.Join $page.File.Dir $url.Path) -}}
+      {{- end -}}
+      {{- if $res -}}
+        {{- $href = $res.Permalink -}}
+      {{- else if strings.HasPrefix $url.Path "/" -}}
+        {{- $href = printf "%s%s" (strings.TrimPrefix "/" $url.Path | absURL) $fragment -}}
+      {{- end -}}
+    {{- end -}}
+    {{- with $href -}}
+      {{- $md = replace $md (index $m 0) (printf "](%s%s)" . (index $m 2)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $md -}}

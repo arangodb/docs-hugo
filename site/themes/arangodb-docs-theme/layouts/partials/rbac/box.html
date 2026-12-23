@@ -21,36 +21,9 @@
                   omit it if they are not known
        - remark:  optional Markdown paragraph
        - link:    optional Markdown sentence with a link, like "See [...](...)." */ -}}
-{{- $parts := slice -}}
-{{- if eq .access "public" -}}
-  {{- $parts = $parts | append "No authentication is needed. Anyone can call this endpoint." -}}
-{{- else if eq .access "authenticated" -}}
-  {{- $parts = $parts | append "Any authenticated user can call this endpoint. You need a valid token, but no permission is checked." -}}
-{{- else -}}
-  {{- if isset . "roles" -}}
-    {{- $parts = $parts | append (printf "**Roles**: %s" (partial "rbac/roles-or.html" .roles | default "None of the predefined roles grants access, not even `super-admin`")) -}}
-  {{- end -}}
-  {{- with .scopes -}}
-    {{- if eq (len .) 1 -}}
-      {{- with partial "rbac/scope.html" (index . 0).items -}}
-        {{- $parts = $parts | append (printf "**Scope**: %s" .) -}}
-      {{- end -}}
-    {{- else -}}
-      {{- $alts := slice -}}
-      {{- range . -}}
-        {{- $alts = $alts | append (printf "- %s: %s" .when (partial "rbac/scope.html" .items)) -}}
-      {{- end -}}
-      {{- $parts = $parts | append (printf "**Scope**:\n\n%s" (delimit $alts "\n")) -}}
-    {{- end -}}
-  {{- end -}}
-  {{- with .checks -}}
-    {{- $parts = $parts | append (printf "**Checked permissions**:\n\n%s" (delimit . "\n")) -}}
-  {{- end -}}
-{{- end -}}
-{{- with .remark -}}{{- $parts = $parts | append . -}}{{- end -}}
-{{- with .link -}}{{- $parts = $parts | append . -}}{{- end -}}
+{{- /* The content, see rbac/box-text.html */ -}}
 {{- return partial "details-box.html" (dict
   "summary" "Role-based access control (RBAC)"
-  "content" (delimit $parts "\n\n" | .page.RenderString (dict "display" "block"))
+  "content" (partial "rbac/box-text.html" . | .page.RenderString (dict "display" "block"))
   "class"   "details-rbac"
 ) -}}

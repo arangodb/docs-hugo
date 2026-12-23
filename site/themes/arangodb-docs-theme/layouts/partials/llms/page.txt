@@ -1,53 +1,55 @@
 {{- /*
   Markdown copy of a page for LLMs and agents (output format "markdown"),
-  returned as a string. Converts the rendered HTML content, so shortcodes,
-  examples and links are resolved. Sections also list their child pages.
+  returned as a string. Sections also list their child pages.
+
+  The content is the Markdown source of the page with its shortcodes
+  rendered. Every shortcode that emits HTML has a Markdown template for this
+  output format (shortcodes/<name>.markdown.md). Shortcodes that emit
+  Markdown either way are shared by both formats (shortcodes/<name>.md), or
+  have a template per format (<name>.html.md and <name>.markdown.md). Code
+  blocks are not rendered, so the output of examples is added from the saved
+  responses, openapi blocks are published as separate OpenAPI files, and
+  links are resolved to the Markdown copies.
 */ -}}
-{{- $html := .Content -}}
-{{- /* Drop the copy-link anchors that the heading render hook adds */ -}}
-{{- $html = replaceRE `<a [^>]*class="header-link"[^>]*>.*?</a>` "" $html -}}
-{{- /* Tabs: drop the tab buttons and label each panel instead */ -}}
-{{- $html = replaceRE `(?s)<div class="tab-nav".*?</div>` "" $html -}}
-{{- $html = replaceRE `<div data-tab-item="([^"]+)"` `<p><strong>${1}</strong></p><div data-tab-item="${1}"` $html -}}
-{{- /* Cards: a link with the card title, then the card text */ -}}
-{{- $html = replaceRE `(?s)<a href="([^"]*)" class="card-link">.*?<span class="card-title-text">(.*?)</span>.*?<div class="card-body">\s*<p>(.*?)</p>\s*</div>\s*</div>\s*</a>` `<p><a href="${1}">${2}</a></p><div>${3}</div>` $html -}}
-{{- /* Names as code, so that the conversion doesn't escape their underscores
-  (ERROR\_FAILED, /\_api/...) and an exact search for them finds them */ -}}
-{{- /* Error and exit codes: "1 - ERROR_FAILED" headings */ -}}
-{{- $html = replaceRE `(<h4[^>]*>)(\d+) - ([A-Z0-9_]+)</h4>` `${1}${2} - <code>${3}</code></h4>` $html -}}
-{{- /* Endpoint URLs, without the nested placeholder and parameter spans */ -}}
-{{- $html = replaceRE `<span class="endpoint-(?:placeholder|param)"[^>]*>(.*?)</span>` `${1}` $html -}}
-{{- $html = replaceRE `<span class="endpoint-url[^"]*">(.*?)</span>` `<code>${1}</code>` $html -}}
-{{- /* OpenAPI parameter and attribute names */ -}}
-{{- $html = replaceRE `<span class="openapi-property-name[^"]*">([^<]*)</span>` `<code>${1}</code>` $html -}}
-{{- $md := $html | transform.HTMLToMarkdown | string -}}
-{{- /* Empty links, such as the anchors of OpenAPI parameters */ -}}
-{{- $md = replaceRE `\[\]\([^)\s]*\)` "" $md -}}
-{{- /* Shorten long example output, which can push the rest of the page past
-  the size limit of agents (a full metrics response is ~95,000 characters) */ -}}
-{{- $maxLines := 100 -}}
-{{- range findRE "(?s)Show output\n\n```[^\n]*\n.*?\n```" $md -}}
-  {{- $lines := split . "\n" -}}
-  {{- /* "Show output", "", opening fence, output lines, closing fence */ -}}
-  {{- $outputLines := sub (len $lines) 4 -}}
-  {{- if gt $outputLines $maxLines -}}
-    {{- $short := delimit (first (add 3 $maxLines) $lines) "\n" -}}
-    {{- $short = printf "%s\n...\n```\n\nOutput shortened, %d of %d lines shown. The HTML page has the full output." $short $maxLines $outputLines -}}
-    {{- $md = replace $md . $short -}}
-  {{- end -}}
-{{- end -}}
-{{- $md = partial "llms/absolute-links.txt" $md -}}
+{{- $md := .RenderShortcodes | string -}}
+{{- $md = partial "llms/cleanup.txt" $md -}}
+{{- $md = partial "llms/examples.txt" (dict "page" . "markdown" $md) -}}
+{{- $hasOpenAPI := strings.Contains $md "```openapi" -}}
+{{- $md = partial "llms/openapi.txt" (dict "page" . "markdown" $md) -}}
+{{- $md = partial "llms/links.txt" (dict "page" . "markdown" $md) -}}
 
 {{- $parts := slice (printf "# %s" (partial "llms/plain.txt" .Title)) -}}
 {{- /* Directive for LLMs and agents (https://agentdocsspec.com/) */ -}}
 {{- $parts = $parts | append (printf "> For the complete documentation index, see [llms.txt](%s).\n> Any page is available as Markdown: replace the trailing slash of its URL with `.md`." ("llms.txt" | absURL)) -}}
 {{- with .Description }}{{ $parts = $parts | append (printf "> %s" (partial "llms/plain.txt" .)) }}{{ end -}}
 {{- $parts = $parts | append (printf "Source: %s" .Permalink) -}}
-{{- with partial "llms/reference-index.txt" . }}{{ $parts = $parts | append . }}{{ end -}}
-{{- with strings.TrimSpace $md }}{{ $parts = $parts | append . }}{{ end -}}
+{{- /* The endpoint paths in openapi blocks leave out the API version prefix
+       on purpose, as a description can apply to several API versions. Point
+       this out for versions that document API versioning. */ -}}
+{{- if and (strings.HasPrefix .File.Path "arangodb/") $hasOpenAPI -}}
+  {{- $version := index (split .File.Path "/") 1 -}}
+  {{- with site.GetPage (printf "/arangodb/%s/develop/http-api/api-versioning" $version) -}}
+    {{- $parts = $parts | append (printf "> The endpoints are described in separate OpenAPI files. Their paths leave out the API version prefix `/_arango/{api-version}`, the `servers` of the files include it. See [%s](%s) for how to select an API version." .Title (partial "llms/md-url.txt" .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $tail := slice -}}
 {{- with .Pages -}}
   {{- $list := slice -}}
   {{- range . }}{{ $list = $list | append (partial "llms/entry.txt" .) }}{{ end -}}
-  {{- $parts = $parts | append "## Pages in this section" (delimit $list "\n") -}}
+  {{- $tail = slice "## Pages in this section" (delimit $list "\n") -}}
 {{- end -}}
-{{- return printf "%s\n" (delimit $parts "\n\n") -}}
+
+{{- /* Pages that are too long for agents get their largest sections moved to
+       separate files, and the build fails if that isn't enough */ -}}
+{{- $limit := partial "llms/limit.txt" -}}
+{{- $md = strings.TrimSpace $md -}}
+{{- $rest := strings.RuneCount (printf "%s\n" (delimit ($parts | append $tail | append "") "\n\n")) -}}
+{{- if gt (add $rest (strings.RuneCount $md)) $limit -}}
+  {{- $md = partial "llms/sections.txt" (dict "page" . "markdown" $md "budget" (sub $limit $rest)) -}}
+{{- end -}}
+{{- with $md }}{{ $parts = $parts | append . }}{{ end -}}
+{{- $result := printf "%s\n" (delimit ($parts | append $tail) "\n\n") -}}
+{{- if gt (strings.RuneCount $result) $limit -}}
+  {{- errorf "llms: The Markdown copy of %s is too long for agents (%d characters, limit %d)" .File.Path (strings.RuneCount $result) $limit -}}
+{{- end -}}
+{{- return $result -}}

@@ -1,0 +1,12 @@
+{{- /*
+  Admonition (info, tip, warning, danger, security shortcodes) in a Markdown
+  copy: a blockquote that starts with the label of the box, like the label
+  for screen readers in partials/shortcodes/admonition.html.
+
+  Context: dict "type", "sc" (the shortcode context)
+  Returns: Markdown
+*/ -}}
+{{- $labels := dict "info" "Note" "tip" "Tip" "warning" "Warning" "danger" "Danger" "security" "Security" -}}
+{{- $quote := replaceRE `(?m)^` "> " (strings.TrimSpace .sc.InnerDeindent) -}}
+{{- $quote = replaceRE `(?m)^> $` ">" $quote -}}
+{{- return partial "llms/block.txt" (dict "text" (printf "> **%s**:\n>\n%s" (index $labels .type) $quote) "sc" .sc) -}}

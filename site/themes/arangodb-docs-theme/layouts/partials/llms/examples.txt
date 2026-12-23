@@ -1,0 +1,76 @@
+{{- /*
+  Examples in the Markdown copy of a page: replaces every aql, js and curl
+  code block with front matter by its description, the code, the bind
+  parameters and query options, and the saved output, like
+  partials/shortcodes/examples/render.html does for the HTML page. Code
+  blocks nested in lists keep their indentation.
+
+  Long output is shortened, because it can push the rest of the page past the
+  size limit of agents (a full metrics response is ~95,000 characters).
+
+  Context: dict "page", "markdown" (the Markdown of the page)
+  Returns: the Markdown with the examples rendered
+*/ -}}
+{{- $page := .page -}}
+{{- $md := .markdown -}}
+{{- $fence := "```" -}}
+{{- $maxLines := 100 -}}
+{{- $inputLangs := dict "aql" "aql" "js" "js" "curl" "bash" -}}
+{{- $outputLangs := dict "aql" "json" "js" "js" "curl" "" -}}
+{{- range findRESubmatch (printf `(?ms)^([ \t]*)%s(aql|js|curl)[ \t]*\n(.*?)\n[ \t]*%s[ \t]*$` $fence $fence) $md -}}
+  {{- $block := index . 0 -}}
+  {{- $indent := index . 1 -}}
+  {{- $lang := index . 2 -}}
+  {{- $content := index . 3 -}}
+  {{- with $indent }}{{ $content = replaceRE (printf `(?m)^%s` .) "" $content }}{{ end -}}
+  {{- if strings.HasPrefix $content "---\n" -}}
+    {{- $saved := partial "shortcodes/examples/saved-response.html" (dict "page" $page "content" $content) -}}
+    {{- $options := $saved.options -}}
+    {{- $response := $saved.response -}}
+    {{- $parts := slice -}}
+    {{- with $options.description }}{{ with strings.TrimSpace . }}{{ $parts = $parts | append . }}{{ end }}{{ end -}}
+    {{- $code := "" -}}
+    {{- with $response }}{{ $code = .input }}{{ end -}}
+    {{- if not $code -}}
+      {{- /* The code without the front matter and the hidden (~) lines */ -}}
+      {{- $code = replaceRE `(?s)^---\n.*?\n---\n?` "" $content -}}
+      {{- $code = replaceRE `(?m)^~.*(?:\n|$)` "" $code -}}
+    {{- end -}}
+    {{- $parts = $parts | append (printf "%s%s\n%s\n%s" $fence (index $inputLangs $lang) (strings.TrimRight "\n" $code) $fence) -}}
+    {{- with $options.bindVars -}}
+      {{- $parts = $parts | append (printf "Bind parameters:\n\n%sjson\n%s\n%s" $fence (jsonify (dict "indent" "  ") .) $fence) -}}
+    {{- end -}}
+    {{- if eq $lang "aql" -}}
+      {{- with $options.options -}}
+        {{- $parts = $parts | append (printf "Query options:\n\n%sjson\n%s\n%s" $fence (jsonify (dict "indent" "  ") .) $fence) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- /* Input-only examples (render: input) have no output to show */ -}}
+    {{- $showOutput := strings.Contains ($options.render | default "input/output") "output" -}}
+    {{- with $response -}}
+      {{- with and $showOutput (strings.TrimRight " \n" (string .output)) -}}
+        {{- $lines := split . "\n" -}}
+        {{- $output := . -}}
+        {{- $note := "" -}}
+        {{- if gt (len $lines) $maxLines -}}
+          {{- $output = printf "%s\n..." (delimit (first $maxLines $lines) "\n") -}}
+          {{- $note = printf "\n\nOutput shortened, %d of %d lines shown. The HTML page has the full output." $maxLines (len $lines) -}}
+        {{- end -}}
+        {{- $outFence := cond (strings.Contains $output $fence) "````" $fence -}}
+        {{- /* The explain output (explain: true) is text with the execution
+               plan among other things, not a query result */ -}}
+        {{- $label := "Output" -}}
+        {{- $outLang := index $outputLangs $lang -}}
+        {{- if $options.explain }}{{ $label = "Explain output" }}{{ $outLang = "" }}{{ end -}}
+        {{- $parts = $parts | append (printf "%s:\n\n%s%s\n%s\n%s%s" $label $outFence $outLang $output $outFence $note) -}}
+      {{- end -}}
+      {{- with .warnings -}}
+        {{- $parts = $parts | append (printf "Warnings:\n\n%sjson\n%s\n%s" $fence (jsonify (dict "indent" "  ") .) $fence) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $new := delimit $parts "\n\n" -}}
+    {{- with $indent }}{{ $new = replaceRE `(?m)^(.)` (printf "%s${1}" .) $new }}{{ end -}}
+    {{- $md = replace $md $block $new -}}
+  {{- end -}}
+{{- end -}}
+{{- return $md -}}

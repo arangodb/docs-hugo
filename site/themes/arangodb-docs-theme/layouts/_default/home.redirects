@@ -35,7 +35,7 @@
 # serve it as /path.md like for pages (the "markdown" output format)
 {{ range $section := where site.Pages "IsSection" true -}}
 {{ with .OutputFormats.Get "markdown" -}}
-{{ printf "%s.md" (strings.TrimSuffix "/" $section.RelPermalink) }}  {{ .RelPermalink }}  200
+{{ partial "llms/md-path.txt" $section }}  {{ .RelPermalink }}  200
 {{ end -}}
 {{ end }}
 # Manually maintained rules from site/_redirects

@@ -48,21 +48,27 @@
 {{- end }}
 {{- end }}
 {{ else -}}
-# {{ partial "llms/breadcrumb.txt" . }}
-{{ with .Description }}
-> {{ partial "llms/plain.txt" . }}
-{{ end }}
-Links point to Markdown copies of the pages. Index of the whole site: {{ site.BaseURL }}llms.txt
-
-{{ partial "llms/overview.txt" . }}
-{{ range where .Pages "IsSection" false -}}
-{{ partial "llms/entry.txt" . }}
-{{ end -}}
-{{ range where .Pages "IsSection" true }}
-## {{ partial "llms/plain.txt" .Title }}
-
-{{ partial "llms/entry.txt" . }}
-{{ with partial "llms/tree.txt" (dict "page" . "indent" "  ") }}{{ . }}
-{{ end -}}
-{{ end -}}
-{{ end -}}
+{{- /* The index of a section, with the trees of its subsections. If that is
+       too long for agents (llms/limit.txt), the subsections link to their
+       own index instead, and the build fails if it's still too long. */ -}}
+{{- $limit := partial "llms/limit.txt" -}}
+{{- $head := printf "# %s\n" (partial "llms/breadcrumb.txt" .) -}}
+{{- with .Description }}{{ $head = printf "%s\n> %s\n" $head (partial "llms/plain.txt" .) }}{{ end -}}
+{{- $head = printf "%s\nLinks point to Markdown copies of the pages. Index of the whole site: %sllms.txt\n\n%s\n" $head site.BaseURL (partial "llms/overview.txt" .) -}}
+{{- range where .Pages "IsSection" false }}{{ $head = printf "%s%s\n" $head (partial "llms/entry.txt" .) }}{{ end -}}
+{{- $full := $head -}}
+{{- $compact := $head -}}
+{{- range where .Pages "IsSection" true -}}
+  {{- $section := . -}}
+  {{- $full = printf "%s\n## %s\n\n%s\n" $full (partial "llms/plain.txt" .Title) (partial "llms/entry.txt" .) -}}
+  {{- with partial "llms/tree.txt" (dict "page" . "indent" "  ") }}{{ $full = printf "%s%s\n" $full . }}{{ end -}}
+  {{- $compact = printf "%s\n## %s\n\n%s\n" $compact (partial "llms/breadcrumb.txt" .) (partial "llms/entry.txt" .) -}}
+  {{- with .OutputFormats.Get "llms" }}{{ $compact = printf "%s- [All pages of this section](%s): Index of every page below %s\n" $compact .Permalink $section.RelPermalink }}{{ end -}}
+{{- end -}}
+{{- $result := $full -}}
+{{- if gt (strings.RuneCount $full) $limit }}{{ $result = $compact }}{{ end -}}
+{{- if gt (strings.RuneCount $result) $limit -}}
+  {{- errorf "llms: The llms.txt index of %s is too long for agents (%d characters, limit %d)" .RelPermalink (strings.RuneCount $result) $limit -}}
+{{- end -}}
+{{ $result }}
+{{- end -}}

@@ -1,0 +1,145 @@
+{{- /*
+  Fits the Markdown of a long page into the length limit (limit.txt) by
+  moving its largest sections (##) to separate files next to the page, e.g.
+  arangodb/3.12/release-notes/version-3.12/whats-new-in-3-12/aql.md, until
+  the page fits. In place of a moved section, the page keeps the heading, a
+  link to the file, and an overview of its subsections (###) with their
+  first sentence, so that agents can tell whether to fetch it. A note at the
+  top lists the moved sections. Links to the headings of moved sections are
+  redirected to the files.
+
+  The build fails if the page can't be fitted (too few sections) or a moved
+  section exceeds the limit by itself, instead of agents truncating it.
+
+  Context: dict "page", "markdown", "budget" (the characters available for the
+  Markdown, the limit minus the rest of the page)
+  Returns: the Markdown
+*/ -}}
+{{- $page := .page -}}
+{{- $budget := .budget -}}
+{{- $limit := partial "llms/limit.txt" -}}
+{{- $fence := "```" -}}
+
+{{- /* Mask the code blocks, so that their lines aren't taken for headings */ -}}
+{{- $masked := .markdown -}}
+{{- $blocks := slice -}}
+{{- range $re := slice (printf `(?ms)^[ \t]*%s%s.*?^[ \t]*%s%s[ \t]*$` $fence "`" $fence "`") (printf `(?ms)^[ \t]*%s.*?^[ \t]*%s[ \t]*$` $fence $fence) -}}
+  {{- range findRE $re $masked -}}
+    {{- $masked = replace $masked . (printf "@@llms-block-%d@@" (len $blocks)) -}}
+    {{- $blocks = $blocks | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* The intro before the first section, and the sections */ -}}
+{{- $chunks := split (printf "\n%s" $masked) "\n## " -}}
+{{- $intro := partial "llms/sections-unmask.txt" (dict "text" (strings.TrimPrefix "\n" (index $chunks 0)) "blocks" $blocks) -}}
+{{- if lt (len $chunks) 2 -}}
+  {{- errorf "llms: The Markdown copy of %s is too long for agents (%d characters, limit %d) and has no sections (##) to move to separate files" $page.File.Path (strings.RuneCount .markdown) $budget -}}
+{{- end -}}
+
+{{- /* Next to the page of the version, also for the aliased version trees */ -}}
+{{- $pageVersion := $page.Store.Get "versionShort" -}}
+{{- if and (not $pageVersion) (strings.HasPrefix $page.RelPermalink "/arangodb/") -}}
+  {{- $pageVersion = partialCached "version-short.html" $page.RelPermalink $page.RelPermalink -}}
+{{- end -}}
+{{- $unalias := printf "/arangodb/%s/" $pageVersion -}}
+{{- $dir := strings.Trim (replaceRE "^/arangodb/(?:stable|devel)/" $unalias $page.RelPermalink 1) "/" -}}
+{{- $pageURL := replaceRE "/arangodb/(?:stable|devel)/" $unalias (partial "llms/md-url.txt" $page) 1 -}}
+
+{{- /* Every section with its file, anchors, and overview */ -}}
+{{- $sections := slice -}}
+{{- range $i, $chunk := after 1 $chunks -}}
+  {{- $headingLine := index (split $chunk "\n") 0 -}}
+  {{- $heading := partial "llms/sections-heading.txt" $headingLine -}}
+  {{- $markdown := partial "llms/sections-unmask.txt" (dict "text" (printf "## %s" $chunk) "blocks" $blocks) -}}
+  {{- $file := printf "%s/%s.md" $dir $heading.anchor -}}
+  {{- $fileURL := absURL $file -}}
+  {{- /* The anchors of all headings of the section, and the subsections */ -}}
+  {{- $anchors := slice $heading.anchor -}}
+  {{- range findRE `(?m)^#{3,6} .+$` $chunk -}}
+    {{- $anchors = $anchors | append (partial "llms/sections-heading.txt" (replaceRE `^#+ ` "" .)).anchor -}}
+  {{- end -}}
+  {{- $overview := slice -}}
+  {{- range after 1 (split $chunk "\n### ") -}}
+    {{- $sub := partial "llms/sections-heading.txt" (index (split . "\n") 0) -}}
+    {{- $sentence := "" -}}
+    {{- range split (replaceRE `^[^\n]*\n` "" .) "\n\n" -}}
+      {{- $p := strings.TrimSpace . -}}
+      {{- if and (not $sentence) (findRE `^[A-Za-z0-9\x60*_\[(]` $p) (not (strings.HasPrefix $p "Introduced in")) -}}
+        {{- $sentence = partial "llms/cell.txt" $p -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $overview = $overview | append (printf "- [%s](%s#%s)%s" $sub.title $fileURL $sub.anchor (cond (ne $sentence "") (printf ": %s" $sentence) "")) -}}
+  {{- end -}}
+  {{- $stub := printf "## %s\n\nThis section is in a separate file because of the length of the page: [%s.md](%s)" $heading.title $heading.anchor $fileURL -}}
+  {{- with $overview }}{{ $stub = printf "%s. It covers:\n\n%s" $stub (delimit . "\n") }}{{ else }}{{ $stub = printf "%s." $stub }}{{ end -}}
+  {{- $sections = $sections | append (dict "index" $i "title" $heading.title "markdown" $markdown "size" (strings.RuneCount $markdown) "file" $file "fileURL" $fileURL "anchors" $anchors "stub" $stub) -}}
+{{- end -}}
+
+{{- /* Move the largest sections until the page fits, with the note at the top */ -}}
+{{- $note := "> Some sections of this page are in separate files because of its length. Their headings below link to them, with an overview of their content: " -}}
+{{- $size := add (strings.RuneCount .markdown) (strings.RuneCount $note) -}}
+{{- $moved := dict -}}
+{{- range sort $sections "size" "desc" -}}
+  {{- if le $size $budget }}{{ break }}{{ end -}}
+  {{- $size = add (sub $size .size) (add (strings.RuneCount .stub) (add (strings.RuneCount .title) 4)) -}}
+  {{- $moved = merge $moved (dict (string .index) .) -}}
+{{- end -}}
+
+{{- /* Links to the headings of moved sections lead to their files */ -}}
+{{- $targets := dict -}}
+{{- range $moved -}}
+  {{- $url := .fileURL -}}
+  {{- range .anchors }}{{ $targets = merge $targets (dict . $url) }}{{ end -}}
+{{- end -}}
+{{- $parts := slice -}}
+{{- $names := slice -}}
+{{- range $sections -}}
+  {{- with index $moved (string .index) -}}
+    {{- $names = $names | append .title -}}
+    {{- $content := partial "llms/sections-links.txt" (dict "text" .markdown "targets" $targets "fallback" $pageURL) -}}
+    {{- $content = printf "# %s: %s\n\n> Part of [%s](%s).\n\n%s\n" (partial "llms/plain.txt" $page.Title) .title (partial "llms/plain.txt" $page.Title) $pageURL $content -}}
+    {{- if gt (strings.RuneCount $content) $limit -}}
+      {{- errorf "llms: The section %q of %s is too long for agents even in a separate file (%d characters, limit %d), split it up" .title $page.File.Path (strings.RuneCount $content) $limit -}}
+    {{- end -}}
+    {{- $_ := (resources.FromString .file $content).Permalink -}}
+    {{- $parts = $parts | append .stub -}}
+  {{- else -}}
+    {{- $parts = $parts | append (strings.TrimSpace .markdown) -}}
+  {{- end -}}
+{{- end -}}
+{{- $result := delimit $parts "\n\n" -}}
+{{- with strings.TrimSpace $intro }}{{ $result = printf "%s\n\n%s" . $result }}{{ end -}}
+{{- $result = printf "%s%s.\n\n%s" $note (delimit $names ", ") $result -}}
+{{- return partial "llms/sections-links.txt" (dict "text" $result "targets" $targets "fallback" "") -}}
+
+{{- /* The text with the code blocks put back */ -}}
+{{- define "_partials/llms/sections-unmask.txt" -}}
+  {{- $text := .text -}}
+  {{- range $i, $block := .blocks }}{{ $text = replace $text (printf "@@llms-block-%d@@" $i) $block }}{{ end -}}
+  {{- return $text -}}
+{{- end -}}
+
+{{- /* The title and anchor of a heading, from its text, e.g. "Query logging {#logging}" */ -}}
+{{- define "_partials/llms/sections-heading.txt" -}}
+  {{- $text := strings.TrimSpace . -}}
+  {{- $anchor := "" -}}
+  {{- with findRESubmatch `^(.*?)\s*\{#([^}]+)\}$` $text 1 -}}
+    {{- $text = index (index . 0) 1 -}}
+    {{- $anchor = index (index . 0) 2 -}}
+  {{- end -}}
+  {{- return dict "title" $text "anchor" ($anchor | default (anchorize $text)) -}}
+{{- end -}}
+
+{{- /* Fragment-only links (#anchor) of a text: to the file of a moved heading,
+       else to the fallback URL (the page, for the moved sections) */ -}}
+{{- define "_partials/llms/sections-links.txt" -}}
+  {{- $text := .text -}}
+  {{- $targets := .targets -}}
+  {{- $fallback := .fallback -}}
+  {{- range $m := findRESubmatch `\]\(#([^)\s]+)\)` $text -}}
+    {{- $url := index $targets (index $m 1) | default $fallback -}}
+    {{- with $url }}{{ $text = replace $text (index $m 0) (printf "](%s#%s)" . (index $m 1)) }}{{ end -}}
+  {{- end -}}
+  {{- return $text -}}
+{{- end -}}
