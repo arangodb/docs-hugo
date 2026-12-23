@@ -1,0 +1,16 @@
+{{- /*
+  Collapses runs of blank lines that shortcodes leave behind in the Markdown
+  of a page, except in code blocks. HTML comments are kept: they can be part
+  of the Markdown, and notes for the authors use the comment shortcode, which
+  outputs nothing in any format.
+
+  Context: the Markdown
+  Returns: the cleaned up Markdown
+*/ -}}
+{{- $md := . -}}
+{{- $fence := "```" -}}
+{{- $blocks := findRE (printf `(?ms)^[ \t]*%s.*?^[ \t]*%s[ \t]*$` $fence $fence) $md -}}
+{{- range $i, $block := $blocks }}{{ $md = replace $md $block (printf "@@llms-code-%d@@" $i) }}{{ end -}}
+{{- $md = replaceRE `\n(?:[ \t]*\n){2,}` "\n\n" $md -}}
+{{- range $i, $block := $blocks }}{{ $md = replace $md (printf "@@llms-code-%d@@" $i) $block }}{{ end -}}
+{{- return $md -}}
