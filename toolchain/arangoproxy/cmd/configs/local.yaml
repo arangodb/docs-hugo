@@ -1,4 +1,4 @@
-datasetsFile: '../internal/utils/datasets.json'
+datasetsFile: '/home/site/data/datasets.yaml'
 cache: '/home/site/data/'
 debug: false
 repositories: []

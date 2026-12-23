@@ -2265,6 +2265,14 @@ db.ids.save({
 
 Groups of examples should have the same name prefix.
 
+Use a distinct name for every example of a version. The output is saved per name
+and `type` (e.g. `HttpGharialCreate_single`), and there is no check for names that
+are used multiple times. Examples with the same name and type but different code
+overwrite each other's output. Distinct names also make it easier to select
+examples with `OVERRIDE`. You can only repeat a name to reuse the output of an
+example on another page if the code including the front matter is identical. Add a
+comment above both examples in this case.
+
 If an example needs to be run against an ArangoDB cluster instead of a
 single server (default), then add the following front matter option:
 
@@ -2427,19 +2435,18 @@ Complete example:
 name: joinTuples
 description:
 bindVars: {
-  friend: "friend"
+  minTotal: 50
 }
-dataset: joinSampleDataset
+dataset: usersOrdersDataset
 explain: true
 ---
 FOR u IN users
   FILTER u.active == true
-  LIMIT 0, 4
-  FOR f IN relations
-    FILTER f.type == @friend && f.friendOf == u.userId
+  FOR o IN orders
+    FILTER o.user == u._key && o.total >= @minTotal
     RETURN {
-      "user" : u.name,
-      "friendId" : f.thisUser
+      "user" : u.firstName,
+      "orderTotal" : o.total
     }
 ```
 ````
@@ -2451,8 +2458,24 @@ loaded before the query is run:
 dataset: name_of_dataset
 ```
 
-See [datasets.json](toolchain/arangoproxy/internal/utils/datasets.json)
-for the available datasets.
+See [datasets.yaml](site/data/datasets.yaml) for the available datasets. Every
+dataset has a title, a link to its description, and the JavaScript code to create
+and remove it. The name of the dataset is shown above the query and links to the
+description. The Hugo build fails if an example uses a dataset that doesn't exist.
+
+If you add a dataset, also describe it in the documentation of every version (see
+`aql/examples-and-query-patterns/example-datasets.md` and `graphs/example-graphs.md`).
+Use the following shortcode to show the code for creating the dataset instead of
+copying it, so that it is always the code that the examples run with:
+
+```markdown
+{{% dataset-code name="usersOrdersDataset" action="create" %}}
+```
+
+Set `action` to `"remove"` to show the code for removing the dataset.
+
+If you change a dataset, restart arangoproxy and regenerate the examples that use
+it. They are not detected as changed because their own code is still the same.
 
 To get the query explain output including the execution plan instead of the
 actual query result, you can optionally specify the `explain` option in the

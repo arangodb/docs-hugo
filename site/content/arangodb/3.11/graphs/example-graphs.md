@@ -106,47 +106,11 @@ Unlike the other example graphs, you cannot load the `serviceGraph` with
 `loadGraph()` or create it in the web interface. You can create it with the
 following code in _arangosh_:
 
-```js
----
-name: graph_create_service_sample
-description: ''
----
-var graphModule = require("@arangodb/general-graph");
-var graph = graphModule._create("serviceGraph", [
-  graphModule._relation("calls", "services", "services")
-]);
-var services = [
-  { _key: "web", tier: "frontend" },
-  { _key: "api", tier: "backend" },
-  { _key: "auth", tier: "backend" },
-  { _key: "catalog", tier: "backend" },
-  { _key: "orders", tier: "backend" },
-  { _key: "inventory", tier: "backend" },
-  { _key: "payments", tier: "backend" },
-  { _key: "cache", tier: "data" },
-  { _key: "db", tier: "data" },
-  { _key: "bank", tier: "external" }
-];
-var calls = [
-  { _from: "services/web", _to: "services/api", protocol: "https", latencyMs: 20 },
-  { _from: "services/api", _to: "services/auth", protocol: "grpc", latencyMs: 5 },
-  { _from: "services/api", _to: "services/catalog", protocol: "grpc", latencyMs: 8 },
-  { _from: "services/api", _to: "services/orders", protocol: "grpc", latencyMs: 6 },
-  { _from: "services/auth", _to: "services/db", protocol: "http", latencyMs: 25 },
-  { _from: "services/catalog", _to: "services/cache", protocol: "tcp", latencyMs: 1 },
-  { _from: "services/catalog", _to: "services/db", protocol: "http", latencyMs: 30 },
-  { _from: "services/orders", _to: "services/inventory", protocol: "grpc", latencyMs: 4 },
-  { _from: "services/orders", _to: "services/payments", protocol: "grpc", latencyMs: 10 },
-  { _from: "services/inventory", _to: "services/db", protocol: "http", latencyMs: 3 },
-  { _from: "services/payments", _to: "services/bank", protocol: "https", latencyMs: 120 },
-  { _from: "services/payments", _to: "services/orders", protocol: "https", latencyMs: 15 }
-];
-services.forEach(doc => db.services.save(doc));
-calls.forEach(doc => db.calls.save(doc));
-db.services.toArray();
-db.calls.toArray();
-~graphModule._drop("serviceGraph", true);
-```
+{{% dataset-code name="serviceGraph" action="create" %}}
+
+Remove the graph and its collections again:
+
+{{% dataset-code name="serviceGraph" action="remove" %}}
 
 ## k Shortest Paths Graph
 
@@ -317,4 +281,5 @@ from Slovakia.
 
 ## More examples
 
+ - [Example datasets for AQL](../aql/examples-and-query-patterns/example-datasets.md) (not graphs)
  - [AQL Example Queries on an Actors and Movies Database](../aql/examples-and-query-patterns/actors-and-movies-dataset-queries.md)

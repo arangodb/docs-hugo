@@ -10,6 +10,21 @@
 {{- /* Ensure that a single paragraph is also wrapped in <p></p> */}}
 {{- $options.description | $context.Page.RenderString (dict "display" "block") }}
 
+{{- /* Link to the description of the dataset, in the same version folder (or alias) */}}
+{{- with $options.dataset }}
+  {{- $dataset := index hugo.Data.datasets . }}
+  {{- if not $dataset }}
+    {{- errorf "Dataset %q of example %q in %s has no entry in site/data/datasets.yaml" . $options.name $context.Page.File.Path }}
+  {{- else }}
+    {{- $versionFolder := index (split $context.Page.RelPermalink "/") 2 }}
+    {{- $link := partial "resolve-link.html" (dict
+      "link" (printf "/arangodb/%s/%s" $versionFolder $dataset.link)
+      "page" $context.Page
+    ) }}
+<p class="example-dataset"><strong>Dataset:</strong> <a href="{{ $link.href | safeURL }}" class="link">{{ $dataset.title }}</a></p>
+  {{- end }}
+{{- end }}
+
 {{- $input := transform.Highlight $content.input $language }}
 {{ $input }}
 
