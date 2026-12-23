@@ -31,8 +31,8 @@ for details.
   the `/_arango/v1` prefix from ArangoDB v3.12.15 onward. It doesn't include the
   endpoints that are removed in ArangoDB 4.x and has some behavior changes, like
   HTTP `403 Forbidden` instead of `401 Unauthorized` errors if you lack access
-  to a database. See
-  [Differences between `v0` and `v1`](../../develop/http-api/api-versioning.md#differences-between-v0-and-v1).
+  to a database. See the
+  [API changes in ArangoDB 4.x](../version-4.x/api-changes-in-4-x.md#http-api).
 
   {{< comment >}}TODO: Confirm the release that enables API v1 in 3.12{{< /comment >}}
 
