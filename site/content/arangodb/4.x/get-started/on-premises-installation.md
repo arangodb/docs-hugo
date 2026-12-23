@@ -63,11 +63,11 @@ user that has access rights to this database. See
 Use the _arangosh_ to create a new database and user.
 
 ```js
-arangosh> db._useDatabase("_system");
-arangosh> db._createDatabase("example");
-arangosh> var users = require("@arangodb/users");
-arangosh> users.save("root@example", "password");
-arangosh> users.grantDatabase("root@example", "example");
+db._useDatabase("_system");
+db._createDatabase("example");
+var users = require("@arangodb/users");
+users.save("root@example", "password");
+users.grantDatabase("root@example", "example");
 ```
 
 You can now connect to the new database using the user

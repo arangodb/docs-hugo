@@ -378,13 +378,14 @@ You can test the allow-/denylisting in _arangosh_ as follows:
 
 ```sh
 arangosh --javascript.endpoints-allowlist "^https://arangodb\.org(:443)?/"
+```
 
-127.0.0.1:8529@_system> require('internal').download('http://arangodb.org/file.zip')
-JavaScript exception: ArangoError 11: not allowed to connect to this URL: http://arangodb.org/file.zip
-...
+```js
+require('internal').download('http://arangodb.org/file.zip');
+// JavaScript exception: ArangoError 11: not allowed to connect to this URL: http://arangodb.org/file.zip
 
-127.0.0.1:8529@_system> require('internal').download('https://arangodb.org/file.zip')
-<request permitted by allowlist>
+require('internal').download('https://arangodb.org/file.zip');
+// The request is permitted by the allowlist
 ```
 
 {{< warning >}}
