@@ -6,6 +6,8 @@ description: >-
   The HTTP API has its own version, independent of the ArangoDB release, so
   that you can upgrade the server without breaking your clients
 ---
+{{< introduced-in "v3.12.16" >}}
+
 The HTTP API of ArangoDB has a version of its own that is independent of the
 version of the ArangoDB server. The API version tells you whether a server
 upgrade can break your client code, and which features you can rely on:
@@ -52,9 +54,9 @@ ArangoDB 3.12 serves the following API versions:
 
 - **`v0`** (`v0.0-3`): The API of ArangoDB 3.12 and earlier versions. It is the
   default API version of ArangoDB 3.12.
-- **`v1`** (`v1.0-3`, from v3.12.16 onward): The API of ArangoDB 4.x. It is the
-  same as `v0` except for the endpoints that have been removed in ArangoDB 4.x
-  and some behavior changes, see
+- **`v1`** (`v1.0-3`): The API of ArangoDB 4.x. It is the same as `v0` except
+  for the endpoints that have been removed in ArangoDB 4.x and some behavior
+  changes, see
   [Differences between `v0` and `v1`](#differences-between-v0-and-v1).
   ArangoDB 4.x only serves `v1`.
 - **`experimental`**: The experimental endpoints (from v3.12.8 onward), see
@@ -188,8 +190,6 @@ endpoints with _(experimental)_ in their headline and shows the
 [activities API](monitoring/activities.md).
 
 ### The `x-arango-api-version` header
-
-{{< introduced-in "v3.12.16" >}}
 
 You can optionally set the `x-arango-api-version` HTTP header in a request to
 the full identifier of the API version your client code is written for, like
