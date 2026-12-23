@@ -96,7 +96,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create a backup with a custom label. The label becomes part of the backup
+  identifier:
 name: RestBackupCreateBackup
 ---
 var url = "/_admin/backup/create";
@@ -161,7 +163,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Restore a backup using its identifier:
 name: RestBackupRestoreBackup
 ---
 var backup = require("@arangodb/hotbackup").create();
@@ -243,7 +246,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Delete a backup using its identifier:
 name: RestBackupDeleteBackup
 ---
 var backup = require("@arangodb/hotbackup").create();
@@ -305,7 +309,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  List all backups:
 name: RestBackupListBackup
 ---
 var backup = require("@arangodb/hotbackup").create();
@@ -416,7 +421,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Start uploading a backup to a remote repository, here a local directory. You
+  can use the returned `uploadId` to check the progress:
 name: RestBackupUploadBackup
 ---
 try {
@@ -568,7 +575,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Start downloading a backup from a remote repository, here a local directory.
+  You can use the returned `downloadId` to check the progress:
 name: RestBackupDownloadBackup
 ---
 var hotbackup = require("@arangodb/hotbackup");

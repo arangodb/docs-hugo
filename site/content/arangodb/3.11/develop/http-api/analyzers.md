@@ -77,7 +77,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create an `identity` Analyzer. The name in the response includes the database
+  name as a prefix:
 name: RestAnalyzerPost
 ---
 var analyzers = require("@arangodb/analyzers");

@@ -159,7 +159,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Register a user-defined function that converts degrees Celsius to Fahrenheit:
 name: RestAqlfunctionCreate
 ---
 var url = "/_api/aqlfunction";
@@ -462,14 +463,20 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get all user-defined functions in the `myfunctions` namespace:
 name: RestAqlfunctionsGetAll
 ---
-var url = "/_api/aqlfunction/test";
+var aqlfunctions = require("@arangodb/aql/functions");
+var name = "myfunctions::temperature::celsiustofahrenheit";
+aqlfunctions.register(name, "function (celsius) { return celsius * 1.8 + 32; }", true);
+var url = "/_api/aqlfunction/myfunctions";
 
 var response = logCurlRequest('GET', url);
 
 assert(response.code === 200);
 
 logJsonResponse(response);
+
+aqlfunctions.unregister(name);
 ```

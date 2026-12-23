@@ -508,7 +508,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the server statistics:
 name: RestAdminStatistics1
 ---
 var url = "/_admin/statistics";
@@ -646,7 +647,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the descriptions of the statistics groups and figures:
 name: RestAdminStatisticsDescription1
 ---
 var url = "/_admin/statistics-description";

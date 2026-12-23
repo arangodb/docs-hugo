@@ -351,7 +351,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get only the headers for a document. The `etag` header contains the document
+  revision:
 name: RestDocumentHandlerReadDocumentHead
 ---
 var cn = "products";
@@ -783,7 +785,9 @@ db._drop(cn);
 
 ```curl
 ---
-description: ''
+description: |
+  Create a document, then create another one with the same document key, using
+  `overwriteMode=replace` to replace the existing document:
 name: RestDocumentHandlerPostOverwrite
 ---
 var cn = "products";

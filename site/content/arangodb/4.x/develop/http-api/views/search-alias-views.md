@@ -192,7 +192,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create a `search-alias` View and add the inverted index `inv-idx` of the
+  `books` collection to it:
 name: RestViewPostViewSearchAlias
 ---
 var coll = db._create("books");
@@ -335,7 +337,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the basic information about a View:
 name: RestViewGetViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -503,7 +506,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the properties of a `search-alias` View including its indexes:
 name: RestViewGetViewPropertiesNameSearchAlias
 ---
 var coll = db._create("books");
@@ -804,7 +808,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Replace the list of indexes. The View then only includes the `inv_descr` index
+  and no longer `inv_title`:
 name: RestViewPutPropertiesSearchAlias
 ---
 var coll = db._create("books");
@@ -1007,7 +1013,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Add the `inv_descr` index to the View and keep the existing `inv_title` index:
 name: RestViewPatchPropertiesSearchAlias
 ---
 var coll = db._create("books");
@@ -1200,7 +1207,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Rename a View from `productsView` to `catalogView`:
 name: RestViewPutRename
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -1378,6 +1386,8 @@ paths:
 
 ```curl
 ---
+description: |
+  Delete a View:
 name: RestViewDeleteViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");

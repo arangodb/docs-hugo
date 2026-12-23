@@ -332,7 +332,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Start a long-running query as an async job, list the pending jobs, cancel the
+  job, and list the pending jobs again:
 name: job_cancel
 ---
 var url = "/_api/cursor";

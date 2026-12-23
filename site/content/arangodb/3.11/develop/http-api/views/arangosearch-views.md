@@ -642,7 +642,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create an `arangosearch` View with the default properties:
 name: RestViewPostViewArangoSearch
 ---
 var url = "/_api/view";
@@ -2536,7 +2537,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Rename a View from `productsView` to `catalogView`:
 name: RestViewPutRename
 ---
 var view = db._createView("productsView", "arangosearch");

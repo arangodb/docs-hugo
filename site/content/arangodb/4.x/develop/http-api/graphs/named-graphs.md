@@ -202,7 +202,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  List all named graphs of the current database:
 name: HttpGharialList
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -1191,7 +1192,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the definition of a graph called `myGraph`:
 name: HttpGharialGetGraph
 ---
 var graph = require("@arangodb/general-graph");
@@ -1366,7 +1368,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Delete the `social` graph including its collections:
 name: HttpGharialDrop
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -1484,7 +1487,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  List the node collections of the `social` graph:
 name: HttpGharialListVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -1947,7 +1951,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Add a node collection called `otherNodes` to the `social` graph. It becomes an
+  orphan collection because no edge definition uses it:
 name: HttpGharialAddVertexCol
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -2533,7 +2539,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  List the edge collections of the `social` graph:
 name: HttpGharialListEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -3023,7 +3030,10 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Add an edge definition to the `social` graph for edges from the `female` and
+  `male` collections to the `city` collection, with the edges stored in the
+  `works_in` collection:
 name: HttpGharialAddEdgeCol
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -3532,7 +3542,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Replace the edge definition of the `relation` edge collection to additionally
+  allow nodes from the `animal` collection:
 name: HttpGharialReplaceEdgeCol
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -3965,7 +3977,10 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Remove the edge definition of the `relation` edge collection, which is the
+  only one of the `social` graph. The node collections remain in the graph as
+  orphan collections:
 name: HttpGharialEdgeDefinitionRemove
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -4303,7 +4318,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create a node in the `male` collection of the `social` graph:
 name: HttpGharialAddVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -4619,7 +4635,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get a node from the `female` collection of the `social` graph:
 name: HttpGharialGetVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -5074,7 +5091,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Add an `age` attribute to a node in the `female` collection and keep the
+  existing attributes:
 name: HttpGharialModifyVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -5532,7 +5551,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Replace all attributes of a node in the `female` collection:
 name: HttpGharialReplaceVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -5886,7 +5906,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Remove a node from the `female` collection of the `social` graph:
 name: HttpGharialDeleteVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -6318,7 +6339,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create an edge between two nodes in the `relation` collection of the `social`
+  graph:
 name: HttpGharialAddEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -6646,7 +6669,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get an edge from the `relation` collection of the `social` graph:
 name: HttpGharialGetEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -7163,7 +7187,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Add a `since` attribute to an edge in the `relation` collection and keep the
+  existing attributes:
 name: HttpGharialPatchEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -7698,7 +7724,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Replace all attributes of an edge in the `relation` collection, including the
+  nodes it connects:
 name: HttpGharialPutEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -8069,7 +8097,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Remove an edge from the `relation` collection of the `social` graph:
 name: HttpGharialDeleteEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");

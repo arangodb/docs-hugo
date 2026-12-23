@@ -134,7 +134,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the configuration of the replication applier:
 name: RestReplicationApplierGetConfig
 ---
 var url = "/_api/replication/applier-config";
@@ -350,7 +351,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Change the configuration of the replication applier:
 name: RestReplicationApplierSetConfig
 ---
 var re = require("@arangodb/replication");
@@ -431,7 +433,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Start the replication applier:
 name: RestReplicationApplierStart
 ---
 var re = require("@arangodb/replication");
@@ -488,7 +491,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Stop the replication applier:
 name: RestReplicationApplierStop
 ---
 var re = require("@arangodb/replication");

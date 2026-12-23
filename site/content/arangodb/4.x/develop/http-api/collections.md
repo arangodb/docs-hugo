@@ -1653,7 +1653,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: ''
+description: |
+  Get the statistics of a collection including the storage engine details:
 name: RestCollectionGetCollectionFiguresDetails
 ---
 var cn = "products";
@@ -1853,7 +1854,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the ID of the shard that is responsible for a document with a specific
+  document key:
 name: RestGetResponsibleShardExample
 type: cluster
 ---
@@ -3812,7 +3815,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create a document collection and an edge collection (`type` is `3`):
 name: RestCollectionCreateCollection
 ---
 var url = "/_api/collection";
@@ -3842,7 +3846,9 @@ db._drop("testCollectionEdges");
 
 ```curl
 ---
-description: ''
+description: |
+  Create a collection with an auto-incrementing key generator that uses an
+  increment of `5`:
 name: RestCollectionCreateKeyopt
 ---
 var url = "/_api/collection";
@@ -4236,7 +4242,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Remove all documents of a collection:
 name: RestCollectionIdentifierTruncate
 ---
 var cn = "products";
@@ -4802,12 +4809,13 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Enable the `waitForSync` option of a collection:
 name: RestCollectionIdentifierPropertiesSync
 ---
 var cn = "products";
 db._drop(cn);
-var coll = db._create(cn, { waitForSync: true });
+var coll = db._create(cn);
 var url = "/_api/collection/"+ coll.name() + "/properties";
 
 var response = logCurlRequest('PUT', url, {"waitForSync" : true });
@@ -4969,7 +4977,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Load the indexes of a collection into memory:
 name: RestCollectionIdentifierLoadIndexesIntoMemory
 ---
 var cn = "products";
@@ -5406,7 +5415,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Rename a collection from `products1` to `newname`:
 name: RestCollectionIdentifierRename
 ---
 var cn = "products1";
@@ -5717,7 +5727,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Compact the data of a collection:
 name: RestApiCollectionCompact
 ---
 var cn = "testCollection";

@@ -1453,7 +1453,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create a cursor with more results than fit into the first batch, then delete
+  the cursor instead of fetching the remaining results:
 name: RestCursorDelete
 ---
 var url = "/_api/cursor";

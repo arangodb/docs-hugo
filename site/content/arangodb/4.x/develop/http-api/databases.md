@@ -108,7 +108,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get information about the current database:
 name: RestDatabaseGetInfo
 ---
 var url = "/_api/database/current";
@@ -177,7 +178,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the names of all databases the current user can access:
 name: RestDatabaseGetUser
 ---
 var url = "/_api/database/user";
@@ -224,7 +226,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the names of all databases, using the `_system` database for the request:
 name: RestDatabaseGet
 ---
 var url = "/_db/_system/_api/database";
@@ -488,7 +491,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Drop a database called `example`, using the `_system` database for the
+  request:
 name: RestDatabaseDrop
 ---
 var url = "/_db/_system/_api/database";

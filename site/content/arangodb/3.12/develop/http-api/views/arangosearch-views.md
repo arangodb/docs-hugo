@@ -820,7 +820,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create an `arangosearch` View with the default properties:
 name: RestViewPostViewArangoSearch
 ---
 var url = "/_api/view";
@@ -955,7 +956,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the basic information about a View:
 name: RestViewGetViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -1374,7 +1376,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the properties of an `arangosearch` View including its links:
 name: RestViewGetViewPropertiesNameArangoSearch
 ---
 var coll = db._create("books");
@@ -3194,7 +3197,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Rename a View from `productsView` to `catalogView`:
 name: RestViewPutRename
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -3340,7 +3344,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Delete a View:
 name: RestViewDeleteViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");

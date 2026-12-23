@@ -325,7 +325,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create a task that runs every two seconds. The server generates the task
+  identifier:
 name: RestTasksCreate
 ---
 var url = "/_api/tasks/";
@@ -469,7 +471,9 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Create a task that runs every two seconds, using the task identifier specified
+  in the URL:
 name: RestTasksPutWithId
 ---
 var url = "/_api/tasks/";

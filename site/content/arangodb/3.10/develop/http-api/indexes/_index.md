@@ -128,7 +128,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the description of the primary index of a collection:
 name: RestIndexPrimaryIndex
 ---
 var cn = "products";
@@ -297,7 +298,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Delete a persistent index using its identifier:
 name: RestIndexDeleteUniquePersistent
 ---
 var cn = "products";

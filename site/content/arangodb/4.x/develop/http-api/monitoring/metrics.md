@@ -129,7 +129,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the metrics in the Prometheus format:
 name: RestAdminMetrics
 ---
 var url = "/_admin/metrics";

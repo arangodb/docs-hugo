@@ -522,7 +522,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the status information of a Coordinator in a cluster:
 name: RestAdminStatus
 type: cluster
 ---
@@ -817,7 +818,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the license information of a cluster:
 name: RestAdminLicenseGet
 type: cluster
 ---
@@ -1171,7 +1173,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Compact the data of all databases. The response is an empty object:
 name: RestAdminCompact
 ---
 var response = logCurlRequest('PUT', '/_admin/compact', '');
@@ -1482,7 +1485,8 @@ paths:
 
 ```curl
 ---
-description: ''
+description: |
+  Get the endpoints of the server:
 name: RestEndpointGet
 ---
 var url = "/_api/endpoint";
