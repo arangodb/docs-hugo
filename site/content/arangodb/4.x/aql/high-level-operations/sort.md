@@ -15,13 +15,18 @@ The general syntax is:
 ## Usage
 
 The `SORT` operation sorts the already produced intermediate results of the
-current block. For example, the following query sorts by `lastName`
-(in ascending order), then `firstName` (in ascending order), then by `id`
-(in descending order):
+current block.
 
 ```aql
+---
+name: sortUsers
+description: |
+  Sort the users by `lastName` (in ascending order), then by `firstName` (in
+  ascending order), then by `_key` (in descending order):
+dataset: usersOrdersDataset
+---
 FOR u IN users
-  SORT u.lastName, u.firstName, u.id DESC
+  SORT u.lastName, u.firstName, u._key DESC
   RETURN u
 ```
 

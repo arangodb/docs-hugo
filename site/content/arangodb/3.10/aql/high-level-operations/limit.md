@@ -20,6 +20,12 @@ the second form with an `offset` value of `0`.
 ## Usage
 
 ```aql
+---
+name: limitCount
+description: |
+  Get five arbitrary users:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   LIMIT 5
   RETURN u
@@ -60,14 +66,17 @@ skipped. It must be 0 or greater. The `count` value specifies how many
 elements should be at most included in the result.
 
 ```aql
+---
+name: limitOffsetCount
+description: |
+  Sort the users, skip the first two, and return the next five:
+dataset: usersOrdersDataset
+---
 FOR u IN users
-  SORT u.firstName, u.lastName, u.id DESC
+  SORT u.firstName, u.lastName, u._key DESC
   LIMIT 2, 5
   RETURN u
 ```
-
-In above example, the documents of `users` are sorted, the first two results
-get skipped, and the query returns the next five user documents.
 
 {{< info >}}
 Variables, expressions, and subqueries cannot be used for `offset` and `count`.

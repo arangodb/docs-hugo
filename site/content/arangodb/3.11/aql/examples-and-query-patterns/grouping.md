@@ -12,10 +12,15 @@ added in the query if required.
 
 ## Ensuring uniqueness
 
-`COLLECT` can be used to make a result set unique. The following query will return each distinct
-`age` attribute value only once:
+`COLLECT` can be used to make a result set unique.
 
 ```aql
+---
+name: groupingUnique
+description: |
+  Return each distinct `age` attribute value only once:
+dataset: usersOrdersDataset
+---
 FOR u IN users
     COLLECT age = u.age
     RETURN age
@@ -23,18 +28,30 @@ FOR u IN users
 
 This is grouping without tracking the group values, but just the group criterion (*age*) value.
 
-Grouping can also be done on multiple levels using `COLLECT`:
+Grouping can also be done on multiple levels using `COLLECT`.
 
 ```aql
+---
+name: groupingMultipleLevels
+description: |
+  Return each distinct combination of `active` and `age` attribute values:
+dataset: usersOrdersDataset
+---
 FOR u IN users
-    COLLECT status = u.status, age = u.age
-    RETURN { status, age }
+    COLLECT active = u.active, age = u.age
+    RETURN { active, age }
 ```
 
 Alternatively `RETURN DISTINCT` can be used to make a result set unique.
-`RETURN DISTINCT` supports a single criterion only:
+`RETURN DISTINCT` supports a single criterion only.
 
 ```aql
+---
+name: groupingDistinct
+description: |
+  Return each distinct `age` attribute value only once using `RETURN DISTINCT`:
+dataset: usersOrdersDataset
+---
 FOR u IN users
     RETURN DISTINCT u.age
 ```
@@ -45,28 +62,22 @@ iterating over a collection without explicit `SORT` operation.
 
 ## Fetching group values
 
-To group users by age, and return the names of the users with the highest ages,
-we'll issue a query like this:
-
 ```aql
+---
+name: groupingGroupValues
+description: |
+  Group the active users by age and return the names of the users with the five
+  highest ages:
+dataset: usersOrdersDataset
+---
 FOR u IN users
     FILTER u.active == true
     COLLECT age = u.age INTO usersByAge
     SORT age DESC LIMIT 0, 5
     RETURN {
         age,
-        users: usersByAge[*].u.name
+        users: usersByAge[*].u.firstName
     }
-```
-
-```json
-[
-  { "age": 37, "users": [ "John", "Sophia" ] },
-  { "age": 36, "users": [ "Fred", "Emma" ] },
-  { "age": 34, "users": [ "Madison" ] },
-  { "age": 33, "users": [ "Chloe", "Michael" ] },
-  { "age": 32, "users": [ "Alexander" ] }
-]
 ```
 
 The query will put all users together by their *age* attribute. There will be one
@@ -78,60 +89,60 @@ the `COLLECT` statement.
 
 The *usersByAge* variable contains the full documents found, and as we're only
 interested in user names, we'll use the expansion operator `[*]` to extract just the
-*name* attribute of all user documents in each group:
+*firstName* attribute of all user documents in each group:
 
 ```aql
-usersByAge[*].u.name
+usersByAge[*].u.firstName
 ```
 
 The `[*]` expansion operator is just a handy short-cut. We could also write
 a subquery:
 
 ```aql
-( FOR temp IN usersByAge RETURN temp.u.name )
+( FOR temp IN usersByAge RETURN temp.u.firstName )
 ```
 
 ## Grouping by multiple criteria
 
 To group by multiple criteria, we'll use multiple arguments in the `COLLECT` clause.
-For example, to group users by *ageGroup* (a derived value we need to calculate first)
-and then by *gender*, we'll do:
 
 ```aql
+---
+name: groupingMultipleCriteria
+description: |
+  Group the active users by `ageGroup` (a value derived from the `age`
+  attribute) and then by `gender`:
+dataset: usersOrdersDataset
+---
 FOR u IN users
     FILTER u.active == true
     COLLECT ageGroup = FLOOR(u.age / 5) * 5,
             gender = u.gender INTO group
-    SORT ageGroup DESC
+    SORT ageGroup DESC, gender
     RETURN {
         ageGroup,
         gender
     }
 ```
 
-```json
-[
-  { "ageGroup": 35, "gender": "f" },
-  { "ageGroup": 35, "gender": "m" },
-  { "ageGroup": 30, "gender": "f" },
-  { "ageGroup": 30, "gender": "m" },
-  { "ageGroup": 25, "gender": "f" },
-  { "ageGroup": 25, "gender": "m" }
-]
-```
-
 ## Counting group values
 
 If the goal is to count the number of values in each group, AQL provides the special
 *COLLECT WITH COUNT INTO* syntax. This is a simple variant for grouping with an additional
-group length calculation:
+group length calculation.
 
 ```aql
+---
+name: groupingCount
+description: |
+  Count the active users for each combination of age group and gender:
+dataset: usersOrdersDataset
+---
 FOR u IN users
     FILTER u.active == true
     COLLECT ageGroup = FLOOR(u.age / 5) * 5,
             gender = u.gender WITH COUNT INTO numUsers
-    SORT ageGroup DESC
+    SORT ageGroup DESC, gender
     RETURN {
         ageGroup,
         gender,
@@ -139,23 +150,19 @@ FOR u IN users
     }
 ```
 
-```json
-[
-  { "ageGroup": 35, "gender": "f", "numUsers": 2 },
-  { "ageGroup": 35, "gender": "m", "numUsers": 2 },
-  { "ageGroup": 30, "gender": "f", "numUsers": 4 },
-  { "ageGroup": 30, "gender": "m", "numUsers": 4 },
-  { "ageGroup": 25, "gender": "f", "numUsers": 2 },
-  { "ageGroup": 25, "gender": "m", "numUsers": 2 }
-]
-```
-
 ## Aggregation
 
 Adding further aggregation is also simple in AQL by using an `AGGREGATE` clause
-in the `COLLECT`:
+in the `COLLECT`.
 
 ```aql
+---
+name: groupingAggregate
+description: |
+  Determine the minimum and maximum age for each group in addition to the number
+  of users:
+dataset: usersOrdersDataset
+---
 FOR u IN users
     FILTER u.active == true
     COLLECT ageGroup = FLOOR(u.age / 5) * 5,
@@ -163,7 +170,7 @@ FOR u IN users
     AGGREGATE numUsers = LENGTH(1),
               minAge = MIN(u.age),
               maxAge = MAX(u.age)
-    SORT ageGroup DESC
+    SORT ageGroup DESC, gender
     RETURN {
         ageGroup,
         gender,
@@ -171,26 +178,6 @@ FOR u IN users
         minAge,
         maxAge
     }
-```
-
-```json
-[
-  {
-    "ageGroup": 35,
-    "gender": "f",
-    "numUsers": 2,
-    "minAge": 36,
-    "maxAge": 39,
-  },
-  {
-    "ageGroup": 35,
-    "gender": "m",
-    "numUsers": 2,
-    "minAge": 35,
-    "maxAge": 39,
-  },
-  ...
-]
 ```
 
 We have used the aggregate functions *LENGTH* here (it returns the length of an array).
@@ -212,16 +199,23 @@ for all groups and then doing a post-aggregation.
 Aggregation can also be performed after a `COLLECT` operation using other AQL constructs,
 though performance-wise this is often inferior to using `COLLECT` with `AGGREGATE`.
 
-The same query as before can be turned into a post-aggregation query as shown below. Note
+The same query as before can be turned into a post-aggregation query. Note
 that this query will build and pass on all group values for all groups inside the variable
-*g*, and perform the aggregation at the latest possible stage:
+*g*, and perform the aggregation at the latest possible stage.
 
 ```aql
+---
+name: groupingPostAggregation
+description: |
+  Collect the group values in the variable `g` and perform the calculations
+  afterwards in the `RETURN` operation:
+dataset: usersOrdersDataset
+---
 FOR u IN users
     FILTER u.active == true
     COLLECT ageGroup = FLOOR(u.age / 5) * 5,
             gender = u.gender INTO g
-    SORT ageGroup DESC
+    SORT ageGroup DESC, gender
     RETURN {
         ageGroup,
         gender,
@@ -229,26 +223,6 @@ FOR u IN users
         minAge: MIN(g[*].u.age),
         maxAge: MAX(g[*].u.age)
     }
-```
-
-```json
-[
-  {
-    "ageGroup": 35,
-    "gender": "f",
-    "numUsers": 2,
-    "minAge": 36,
-    "maxAge": 39,
-  },
-  {
-    "ageGroup": 35,
-    "gender": "m",
-    "numUsers": 2,
-    "minAge": 35,
-    "maxAge": 39,
-  },
-  ...
-]
 ```
 
 This is in contrast to the previous query that used an `AGGREGATE` clause to perform
@@ -260,9 +234,14 @@ To filter the results of a grouping or aggregation operation (i.e. something
 similar to *HAVING* in SQL), simply add another `FILTER` clause after the `COLLECT`
 statement.
 
-For example, to get the 3 *ageGroup*s with the most users in them:
-
 ```aql
+---
+name: groupingPostFiltering
+description: |
+  Get the three age groups with the most active users, only considering age
+  groups with at least three users:
+dataset: usersOrdersDataset
+---
 FOR u IN users
     FILTER u.active == true
     COLLECT ageGroup = FLOOR(u.age / 5) * 5 INTO group
@@ -273,47 +252,8 @@ FOR u IN users
     RETURN {
         "ageGroup": ageGroup,
         "numUsers": numUsers,
-        "users": group[*].u.name
+        "users": group[*].u.firstName
     }
-```
-
-```json
-[
-  {
-    "ageGroup": 30,
-    "numUsers": 8,
-    "users": [
-      "Abigail",
-      "Madison",
-      "Anthony",
-      "Alexander",
-      "Isabella",
-      "Chloe",
-      "Daniel",
-      "Michael"
-    ]
-  },
-  {
-    "ageGroup": 25,
-    "numUsers": 4,
-    "users": [
-      "Mary",
-      "Mariah",
-      "Jim",
-      "Diego"
-    ]
-  },
-  {
-    "ageGroup": 35,
-    "numUsers": 4,
-    "users": [
-      "Fred",
-      "John",
-      "Emma",
-      "Sophia"
-    ]
-  }
-]
 ```
 
 To increase readability, the repeated expression *LENGTH(group)* was put into a variable
