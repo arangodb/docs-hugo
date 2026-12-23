@@ -31,7 +31,8 @@ The following API version features are new or changed compared to ArangoDB 3.12:
 - API versions are identified by strings of the form `vMAJOR.MINOR-BRANCH`,
   like `v1.0-4`. `MINOR` is the minor API version that increases with
   compatible additions, and `BRANCH` is the major version of the ArangoDB
-  release line (`4` for ArangoDB 4.x).
+  release line (`4` for ArangoDB 4.x). ArangoDB 3.12 uses this format from
+  v3.12.16 onward, with the branch `3`, like `v1.0-3`.
 
   The `apiVersions` and `deprecatedApiVersions` attributes returned by the
   `GET /_api/version` endpoint use this format, like `["v1.0-4"]`.
@@ -39,11 +40,12 @@ The following API version features are new or changed compared to ArangoDB 3.12:
   version, like `"v1"`.
 
 - You can set the new `x-arango-api-version` HTTP header in requests to the
-  API version your client code is written for, like `v1.0-4`. The server
-  rejects the request with an HTTP `400 Bad Request` error and the new error
-  number `602` (`ERROR_HTTP_API_VERSION_MISMATCH`) if it cannot serve this
-  API version, for example, because the requested minor version is higher
-  than the one the server supports.
+  API version your client code is written for, like `v1.0-4` (also available
+  in ArangoDB 3.12 from v3.12.16 onward). The server rejects the request with
+  an HTTP `400 Bad Request` error and the new error number `602`
+  (`ERROR_HTTP_API_VERSION_MISMATCH`) if it cannot serve this API version, for
+  example, because the requested minor version is higher than the one the
+  server supports.
 
   Responses include the `x-arango-api-version` header with the API version
   that the server used for the request, like `v1.0-4`, or `experimental` for

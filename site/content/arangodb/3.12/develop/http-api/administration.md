@@ -99,23 +99,31 @@ paths:
                     type: string
                   apiVersions:
                     description: |
-                     The available versions of the HTTP API.
+                      The available versions of the HTTP API, newest first, in the
+                      format `vMAJOR.MINOR-BRANCH`, e.g. `v1.0-3`. `MAJOR` is the
+                      API version you can select with the `/_arango/v{MAJOR}`
+                      prefix, `MINOR` is the minor version of this API version,
+                      and `BRANCH` is the major version of the ArangoDB server.
+
+                      Up to v3.12.15, the API versions are identified by the
+                      major version only, e.g. `v0`.
                     type: array
                     minItems: 1
                     uniqueItems: true
                     items:
                       type: string
-                      enum: [v0, v1]
+                    example: ["v1.0-3", "v0.0-3"]
                   deprecatedApiVersions:
                     description: |
                       The versions of the HTTP API that are still supported by
                       this ArangoDB server version but should no longer be used
-                      because of their pending removal in the next major version.
+                      because of their pending removal in the next major version,
+                      in the same format as `apiVersions`.
                     type: array
                     uniqueItems: true
                     items:
                       type: string
-                      enum: [] # Currently no deprecated versions
+                    example: [] # Currently no deprecated versions
                   requestedApiVersion:
                     description: |
                       The HTTP API version specified for this request via the
@@ -559,23 +567,31 @@ paths:
                     type: string
                   apiVersions:
                     description: |
-                     The available versions of the HTTP API.
+                      The available versions of the HTTP API, newest first, in the
+                      format `vMAJOR.MINOR-BRANCH`, e.g. `v1.0-3`. `MAJOR` is the
+                      API version you can select with the `/_arango/v{MAJOR}`
+                      prefix, `MINOR` is the minor version of this API version,
+                      and `BRANCH` is the major version of the ArangoDB server.
+
+                      Up to v3.12.15, the API versions are identified by the
+                      major version only, e.g. `v0`.
                     type: array
                     minItems: 1
                     uniqueItems: true
                     items:
                       type: string
-                      enum: [v0, v1]
+                    example: ["v1.0-3", "v0.0-3"]
                   deprecatedApiVersions:
                     description: |
                       The versions of the HTTP API that are still supported by
                       this ArangoDB server version but should no longer be used
-                      because of their pending removal in the next major version.
+                      because of their pending removal in the next major version,
+                      in the same format as `apiVersions`.
                     type: array
                     uniqueItems: true
                     items:
                       type: string
-                      enum: [] # Currently no deprecated versions
+                    example: [] # Currently no deprecated versions
                   requestedApiVersion:
                     description: |
                       The HTTP API version specified for this request via the

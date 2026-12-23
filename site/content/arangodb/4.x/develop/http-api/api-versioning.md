@@ -49,9 +49,8 @@ API of ArangoDB 4.x before you upgrade. ArangoDB 3.12 also serves the legacy
 API version `v0`, which is its default. ArangoDB 4.x doesn't support `v0`.
 
 {{< comment >}}
-TODO: The vMAJOR.MINOR-BRANCH format (and the x-arango-api-version header) may
-not land in 3.12, which currently reports its versions as "v1" and "v0".
-Adjust the 3.12 references on this page accordingly.
+TODO: Confirm the release that enables API v1 and the vMAJOR.MINOR-BRANCH
+format in 3.12 (backport: arangodb branch feature-3.12/COR-1034-check-api-version-header)
 {{< /comment >}}
 
 ## Compatibility guarantees

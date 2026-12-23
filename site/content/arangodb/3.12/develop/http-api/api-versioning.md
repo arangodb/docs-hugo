@@ -8,7 +8,7 @@ description: >-
 ---
 The HTTP API of ArangoDB has a version of its own that is independent of the
 version of the ArangoDB server. The API version tells you whether a server
-upgrade can break your client code:
+upgrade can break your client code, and which features you can rely on:
 
 - **Server upgrades and API changes are separate**: As long as a later
   ArangoDB release serves the same major API version as the release you upgrade
@@ -18,31 +18,61 @@ upgrade can break your client code:
   new major API version, which you need to request explicitly in the URL. You
   can adopt it at your own pace, for individual endpoints if you like, while
   the rest of your code keeps using the previous API version.
+- **The available features are discoverable**: The minor API version tells you
+  which features you can rely on, and the server can reject requests that
+  expect features it doesn't have.
 - **You can test an upgrade before you do it**: ArangoDB 3.12 serves the API of
   the next major ArangoDB version in addition to its own API, so that you can
   check whether your client code works with it before you upgrade.
+
+## API version identifiers
+
+An API version is identified by a string of the form `vMAJOR.MINOR-BRANCH`,
+for example, `v1.0-3`:
+
+- `MAJOR` is the **major API version**. It only increases for changes that can
+  break existing clients. You select the major API version with the
+  `/_arango/v{MAJOR}` prefix in the URL path, like `/_arango/v1`.
+- `MINOR` is the **minor API version**. It increases for changes that are
+  compatible with existing clients, like additional endpoints or optional
+  attributes.
+- `BRANCH` is the major version of the ArangoDB release line that serves the
+  API version, for example, `3` for ArangoDB 3.x and `4` for ArangoDB 4.x.
+  It makes the identifier unique if the same API version is available in
+  different release lines, like `v1.0-3` in ArangoDB 3.12 and `v1.0-4` in
+  ArangoDB 4.x.
+
+The experimental API is identified by just `experimental`, without the
+`v` prefix, a minor version, or a branch. See
+[Experimental API](#experimental-api).
 
 ## API versions in ArangoDB 3.12
 
 ArangoDB 3.12 serves the following API versions:
 
-- **`v0`**: The API of ArangoDB 3.12 and earlier versions. It is the default
-  API version of ArangoDB 3.12.
-- **`v1`** (from v3.12.15 onward): The API of ArangoDB 4.x. It is the same as
-  `v0` except for the endpoints that have been removed in ArangoDB 4.x and
-  some behavior changes, see
+- **`v0`** (`v0.0-3`): The API of ArangoDB 3.12 and earlier versions. It is the
+  default API version of ArangoDB 3.12.
+- **`v1`** (`v1.0-3`, from v3.12.16 onward): The API of ArangoDB 4.x. It is the
+  same as `v0` except for the endpoints that have been removed in ArangoDB 4.x
+  and some behavior changes, see
   [Differences between `v0` and `v1`](#differences-between-v0-and-v1).
   ArangoDB 4.x only serves `v1`.
 - **`experimental`**: The experimental endpoints (from v3.12.8 onward), see
   [Experimental API](#experimental-api).
 
+The full identifiers with the minor version and the branch, as well as the
+[`x-arango-api-version` header](#the-x-arango-api-version-header), are
+available from v3.12.16 onward. Earlier versions identify the API versions by
+the major version only, like `v0`.
+
 {{< comment >}}
-TODO: If the vMAJOR.MINOR-BRANCH format lands in 3.12 (e.g. v1.0-3), describe
-it here, including the minor versions, the branch tag, and the
-x-arango-api-version request/response header (see the 4.x version of this page).
+TODO: Confirm the release that enables API v1 and the vMAJOR.MINOR-BRANCH
+format in 3.12 (backport: arangodb branch feature-3.12/COR-1034-check-api-version-header)
 {{< /comment >}}
 
 ## Compatibility guarantees
+
+### No breaking changes within a major API version
 
 If you upgrade to a later ArangoDB release that serves the same major API
 version, your client code continues to work. ArangoDB only makes the following
@@ -78,12 +108,46 @@ To benefit from the guarantee, your client code needs to tolerate additions:
 - Ignore unknown HTTP headers in responses, including ones that start with
   `x-arango-`.
 
+### Feature availability via minor versions
+
+The major API version tells you whether your client code is compatible with a
+server. It doesn't tell you whether a specific feature is available, because
+features are added in minor versions. Drivers and other clients should
+therefore not assume that a feature is present just because the server serves
+`v1`.
+
+A client that is written for a specific API version can rely on all servers
+that serve the same major API version with the same or a higher minor version
+and the same or a higher branch. For example, a client written for `v1.1-4`
+works with `v1.1-4`, `v1.2-4`, and `v1.1-5`, but not necessarily with `v1.0-4`
+or `v1.1-3`.
+
+Features can be added in different release lines at different times. For
+example (with hypothetical version numbers), ArangoDB 4.1.0 could add a feature
+to `v1` and thus serve `v1.1-4`. If the feature is backported to
+ArangoDB 3.12.20, that release serves `v1.1-3`. In this case:
+
+- Upgrading from 3.12.20 (`v1.1-3`) to ArangoDB 4.0.x (`v1.0-4`) keeps your
+  client code working as far as `v1.0` is concerned, but features that were
+  added in `v1.1` are not available.
+- Upgrading from 3.12.20 (`v1.1-3`) to ArangoDB 4.1.0 (`v1.1-4`) or later
+  preserves all features. A feature is always released in the higher release
+  line first and only then backported to a lower one, so `v1.1-3` cannot have
+  features that `v1.1-4` lacks.
+- The reverse isn't true: `v1.1-4` can include features that were not
+  backported to `v1.1-3`. A client written for `v1.1-4` cannot rely on these
+  features with a server that serves `v1.1-3`.
+
+You can declare the API version your client code is written for with the
+[`x-arango-api-version` header](#the-x-arango-api-version-header) to let the
+server check that it can satisfy your requests.
+
 ## Select an API version
 
 ### The `/_arango/{api-version}` prefix
 
-You select the API version with a prefix in the URL path. It always comes
-first, before the database (`/_db/{database-name}`) and the rest of the
+You select the major API version with a prefix in the URL path. It always
+comes first, before the database (`/_db/{database-name}`) and the rest of the
 endpoint path:
 
 ```
@@ -127,6 +191,72 @@ endpoints of the regular API versions. The documentation marks experimental
 endpoints with _(experimental)_ in their headline and shows the
 `/_arango/experimental` prefix in their paths, like for the
 [activities API](monitoring/activities.md).
+
+### The `x-arango-api-version` header
+
+{{< introduced-in "v3.12.16" >}}
+
+You can optionally set the `x-arango-api-version` HTTP header in a request to
+the full identifier of the API version your client code is written for, like
+`v1.0-3`. The server compares it to the API version it serves for the major
+version that you select via the URL (or the default API version `v0`) and only
+processes the request if they are compatible, which is the case if the
+following conditions are all met:
+
+- The major versions are equal.
+- The requested minor version is less than or equal to the served minor version.
+- The requested branch is less than or equal to the served branch.
+
+Otherwise, the server rejects the request with an HTTP `400 Bad Request`
+error and the error number `602` (`ERROR_HTTP_API_VERSION_MISMATCH`).
+The check takes place before the authentication. For example, if you select
+`v1` via the `/_arango/v1` prefix and the server serves `v1.0-3`:
+
+| `x-arango-api-version` | Result |
+|:-----------------------|:-------|
+| `v1.0-3` | Accepted |
+| `v1.1-3` | Rejected with error `602` (higher minor version) |
+| `v1.0-4` | Rejected with error `602` (higher branch, like ArangoDB 4.x) |
+| `v0.0-3` | Rejected with error `602` (different major version) |
+| `v1` | Rejected with error `10` (invalid format) |
+
+A client written for ArangoDB 4.x that sends `v1.0-4` is thus rejected by
+ArangoDB 3.12, because 3.12 cannot guarantee the features of the 4.x branch.
+
+If you don't specify a prefix, the header is checked against the default
+API version `v0`:
+
+```sh
+curl -H "x-arango-api-version: v1.0-3" http://localhost:8529/_api/version
+```
+
+```json
+{
+  "code": 400,
+  "error": true,
+  "errorMessage": "requested API version v1.0-3 is not compatible with served API version v0.0-3",
+  "errorNum": 602
+}
+```
+
+If the value doesn't have the format `vMAJOR.MINOR-BRANCH`, the request fails
+with an HTTP `400 Bad Request` error and the error number `10`
+(`ERROR_BAD_PARAMETER`). You cannot use the header together with the
+experimental API, which also results in an HTTP `400 Bad Request` error and
+the error number `10`.
+
+Responses include the `x-arango-api-version` header with the API version that
+the server served the request with, for example:
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+X-Arango-Api-Version: v0.0-3
+```
+
+For requests to the experimental API, the value is `experimental`.
+The header is exposed to browser clients via CORS
+(`Access-Control-Expose-Headers`).
 
 ## API versions in this documentation
 
@@ -269,10 +399,13 @@ The [`GET /_api/version` endpoint](administration.md#get-the-server-version)
 returns the following attributes related to API versions:
 
 - `apiVersions`: The API versions the server supports, newest first, like
-  `["v1", "v0"]`.
+  `["v1.0-3", "v0.0-3"]`. There is at most one entry per major API version.
+  Up to v3.12.15, the API versions are identified by the major version only,
+  like `["v0"]`.
 - `deprecatedApiVersions`: The supported API versions that you should no
-  longer use because they are going to be removed.
-- `requestedApiVersion`: The API version of the request, like `"v0"`.
+  longer use because they are going to be removed, in the same format as
+  `apiVersions`.
+- `requestedApiVersion`: The major API version of the request, like `"v0"`.
 
 ### OpenAPI description
 
@@ -338,8 +471,9 @@ paths:
 
 ## Evolution of the API
 
-New features are added to a major API version as long as they are compatible
-with existing clients. Breaking changes require a new major API version.
+New features are added to the current major API version in minor versions, as
+long as they are compatible with existing clients. Breaking changes require a
+new major API version.
 
 A new major API version starts out with only the endpoints that have breaking
 changes. Requests to the other endpoints with the new prefix fail with an

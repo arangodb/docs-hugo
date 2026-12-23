@@ -3367,7 +3367,7 @@ cluster servers is:
 
 ### HTTP API versioning
 
-{{< introduced-in "v3.12.15" >}}
+{{< introduced-in "v3.12.16" >}}
 
 {{< comment >}}TODO: Confirm the release that enables API v1 in 3.12{{< /comment >}}
 
@@ -3383,6 +3383,12 @@ You can select it with the `/_arango/v1` prefix in the URL path, like
 code works with ArangoDB 4.x before you upgrade. The `v1` API doesn't include
 the endpoints that are removed in ArangoDB 4.x and differs in some other
 aspects, like the error responses for denied access.
+
+API versions are identified by strings like `v1.0-3`, with a minor API version
+that increases with compatible additions and the major version of the ArangoDB
+release line. You can declare the API version your client code is written for
+with the new `x-arango-api-version` HTTP header, so that the server rejects
+requests that it cannot serve.
 
 See [HTTP API versioning](../../develop/http-api/api-versioning.md) for details.
 
