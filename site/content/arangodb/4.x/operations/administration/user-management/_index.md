@@ -30,7 +30,7 @@ actions and access levels.
 
 You can manage ArangoDB user accounts in the following ways:
 
-- In the web interface <!-- TODO: new link/description --> while
+- In the web interface {{< comment >}} TODO: new link/description {{< /comment >}} while
   logged on to the `_system` database
 - In [arangosh](in-arangosh.md), the ArangoDB shell
 - Via the [HTTP API](../../../develop/http-api/users.md)
@@ -174,7 +174,7 @@ collection *data* nor create new collections in the database *example*.
 
 ## How to grant access levels
 
-Access levels can be managed via the web interface <!-- TODO: new link/description -->
+Access levels can be managed via the web interface {{< comment >}} TODO: new link/description {{< /comment >}}
 in [arangosh](in-arangosh.md), or via the [HTTP API](../../../develop/http-api/users.md#manage-permissions).
 
 In order to grant an access level to a user, you can assign one of

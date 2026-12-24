@@ -1135,7 +1135,8 @@ The build fails with an error if an invalid `titleSize` (anything other than
 #### Comments
 
 If you want to place a remark in the source files that should not end up in the
-generated output, you can use a comment as follows:
+generated output, you can use a comment as follows (the theme's own shortcode,
+Hugo's embedded one is deprecated):
 
 ```markdown
 {{< comment >}}
@@ -1319,6 +1320,10 @@ The following shortcodes also exist but are rarely used:
 - Use _HTTP API_, not ~~REST (HTTP) API~~ or ~~RESTful (HTTP) API~~ unless it
   truly adheres to the REST principles, especially regarding hypermedia (HATEOAS).
 
+- Write that features and options are _enabled_, not ~~turned on~~, because the
+  latter can be misread. Prefer _disabled_ for the opposite, but _turned off_ is
+  acceptable.
+
 - Never capitalize the names of executables or code values, e.g. write
   _arangosh_ instead of _Arangosh_.
 
@@ -1351,6 +1356,73 @@ The following shortcodes also exist but are rarely used:
 
 - Do not write TODOs right into the content and avoid using
   `<!-- HTML comments -->`. Use `{{< comment >}}...{{< /comment >}}` instead.
+  HTML comments end up in the HTML source.
+
+### Example guidelines
+
+These guidelines apply to AQL, JavaScript, and cURL examples. For the technical
+details, see how to add an [arangosh](#add-a-new-arangosh-example),
+[AQL](#add-a-new-aql-example), or [cURL](#add-a-new-curl-example) example.
+
+**Description**
+
+Every generated example needs a `description` in its front matter. The Hugo build
+fails if it is missing or empty.
+
+- Always use the YAML block style `description: |` with the text indented on the
+  following lines, even if it is short. You don't need to escape or quote
+  anything this way. Wrap the text at 80 characters.
+
+- Start with what the example does, using the imperative: _Get the properties of
+  a collection_, not ~~Getting the properties~~, ~~Gets the properties~~, or
+  ~~This example shows how to get the properties~~. Prefer _Get_ over _Return_
+  if it describes what the user wants to achieve.
+
+- If the point is a certain behavior or an error, state it instead:
+  _Removing the only element results in an empty array_.
+
+- End with a colon because the code follows below the description.
+
+- Make it understandable without the surrounding text. Avoid references
+  like _the above query_ or _the same as before_.
+
+- Mention the relevant names, like the collection, attribute, or option that the
+  example is about, using inline code.
+
+- Keep it brief, typically one sentence. General explanations that are relevant
+  beyond the example belong in the text of the page.
+
+- Make sure that the description matches the code and the output.
+
+```yaml
+# Good
+description: |
+  Create a unique persistent index on the `myId` attribute and try to insert the
+  same value twice:
+
+# Bad
+description: Creating an index
+```
+
+**Code**
+
+- Prefer generated examples over static code blocks, so that the code is tested
+  and the output is up to date. Use static code for what cannot be generated.
+
+- Don't include prompts like `arangosh>` or `127.0.0.1:8529@_system>` in code
+  blocks. They make it harder to read and copy the code.
+
+- Show code that can be run as is. For example, show the _arangosh_ code for
+  creating a View including its name and not just the View definition as JSON.
+
+- Use readable variable names like `edge_definitions`, not ~~`edgedefinitions`~~
+  or ~~`ed`~~.
+
+- Use one of the existing [datasets](site/data/datasets.yaml) for AQL examples if
+  they need data, instead of assuming that readers have a certain collection.
+
+- Don't add an _Example_ label above generated examples. It is added
+  automatically. You can add a label above static code blocks if necessary.
 
 ### Permission wording
 
@@ -2251,7 +2323,9 @@ A complete example:
 ```js
 ---
 name: ensureUniquePersistentSingle
-description: Create a unique persistent index on a single document attribute
+description: |
+  Create a unique persistent index on the `myId` attribute and try to insert the
+  same value twice:
 ---
 ~db._create("ids");
 db.ids.ensureIndex({ type: "persistent", fields: [ "myId" ], unique: true });
@@ -2263,7 +2337,18 @@ db.ids.save({
 ```
 ````
 
+Every example needs a `description`. See the [Example guidelines](#example-guidelines)
+for how to write it and for general advice about examples.
+
 Groups of examples should have the same name prefix.
+
+Use a distinct name for every example of a version. The output is saved per name
+and `type` (e.g. `HttpGharialCreate_single`), and there is no check for names that
+are used multiple times. Examples with the same name and type but different code
+overwrite each other's output. Distinct names also make it easier to select
+examples with `OVERRIDE`. You can only repeat a name to reuse the output of an
+example on another page if the code including the front matter is identical. Add a
+comment above both examples in this case.
 
 If an example needs to be run against an ArangoDB cluster instead of a
 single server (default), then add the following front matter option:
@@ -2425,21 +2510,21 @@ Complete example:
 ```aql
 ---
 name: joinTuples
-description:
+description: |
+  Join active users with their orders that have a total of at least `@minTotal`:
 bindVars: {
-  friend: "friend"
+  minTotal: 50
 }
-dataset: joinSampleDataset
+dataset: usersOrdersDataset
 explain: true
 ---
 FOR u IN users
   FILTER u.active == true
-  LIMIT 0, 4
-  FOR f IN relations
-    FILTER f.type == @friend && f.friendOf == u.userId
+  FOR o IN orders
+    FILTER o.user == u._key && o.total >= @minTotal
     RETURN {
-      "user" : u.name,
-      "friendId" : f.thisUser
+      "user" : u.firstName,
+      "orderTotal" : o.total
     }
 ```
 ````
@@ -2451,8 +2536,24 @@ loaded before the query is run:
 dataset: name_of_dataset
 ```
 
-See [datasets.json](toolchain/arangoproxy/internal/utils/datasets.json)
-for the available datasets.
+See [datasets.yaml](site/data/datasets.yaml) for the available datasets. Every
+dataset has a title, a link to its description, and the JavaScript code to create
+and remove it. The name of the dataset is shown above the query and links to the
+description. The Hugo build fails if an example uses a dataset that doesn't exist.
+
+If you add a dataset, also describe it in the documentation of every version (see
+`aql/examples-and-query-patterns/example-datasets.md` and `graphs/example-graphs.md`).
+Use the following shortcode to show the code for creating the dataset instead of
+copying it, so that it is always the code that the examples run with:
+
+```markdown
+{{% dataset-code name="usersOrdersDataset" action="create" %}}
+```
+
+Set `action` to `"remove"` to show the code for removing the dataset.
+
+If you change a dataset, restart arangoproxy and regenerate the examples that use
+it. They are not detected as changed because their own code is still the same.
 
 To get the query explain output including the execution plan instead of the
 actual query result, you can optionally specify the `explain` option in the
@@ -2515,7 +2616,8 @@ JavaScript examples. It is not shown in the rendered example:
 ```aql
 ---
 name: aqlMatchUnboundVariable
-description: ''
+description: |
+  Try to return a node variable without specifying a node collection in `MATCH`:
 options:
   matchStatement: experimental
 ---
@@ -2531,7 +2633,8 @@ on the same line are:
 ```aql
 ---
 name: aqlJsonParse_5
-description: ''
+description: |
+  Try to parse a string that is not valid JSON:
 ---
 RETURN JSON_PARSE("abc") // invalid JSON // expectedWarning(ERROR_QUERY_FUNCTION_ARGUMENT_TYPE_MISMATCH)
 ```
@@ -2559,7 +2662,9 @@ of the web interface:
 ```aql
 ---
 name: regexExample
-description: ''
+description: |
+  Get the first key-value pair, as well as the key and the value via capturing
+  groups:
 ---
 RETURN REGEX_MATCHES("foo=1, bar=22", "(\\w+)=(\\d+)")
 ```
@@ -2576,7 +2681,8 @@ string as usual:
 ```aql
 ---
 name: namedGroupExample
-description: ''
+description: |
+  Swap the first and last name using named capturing groups:
 ---
 RETURN REGEX_REPLACE("Jane Roe", "(?<first>\\w+) (?<last>\\w+)", "${last}, ${first}")
 ```
@@ -2894,7 +3000,8 @@ Complete example:
 ```curl
 ---
 name: HttpAqlToBase64
-description: Encode example credentials using the HTTP API
+description: |
+  Encode example credentials with the `TO_BASE64()` function using the HTTP API:
 ---
 var url = "/_api/cursor";
 var body = { query: `RETURN TO_BASE64("user:pass")` };

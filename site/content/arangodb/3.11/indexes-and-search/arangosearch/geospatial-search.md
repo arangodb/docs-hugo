@@ -115,7 +115,7 @@ analyzers.save("geo_latlng", "geopoint", { latitude: ["lat"], longitude: ["lng"]
 
 ## Using the example dataset
 
-Load the dataset into an ArangoDB instance and create a View `restaurantsViews`
+Load the dataset into an ArangoDB instance and create a View `restaurantsView`
 as described below:
 
 **Dataset:** [Demo Geo S2 dataset](example-datasets.md#demo-geo-s2-dataset)
@@ -136,8 +136,8 @@ db._createView("restaurantsViewAlias", "search-alias", { indexes: [
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("restaurantsView", "arangosearch", {
   "links": {
     "restaurants": {
       "fields": {
@@ -168,7 +168,7 @@ db._createView("restaurantsViewAlias", "search-alias", { indexes: [
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 

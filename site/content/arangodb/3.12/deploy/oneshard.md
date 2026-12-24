@@ -87,56 +87,36 @@ collections) or via the startup option `--cluster.system-replication-factor`
 (affecting all system collections and all following collections).
 {{< /info >}}
 
-**Example**
-
 The easiest way to make use of the OneShard feature is to create a database
-with the extra option `{ sharding: "single" }`. As done in the following
-example:
+with the extra option `{ sharding: "single" }`.
 
 ```js
-arangosh> db._useDatabase("_system");
-
-arangosh> db._createDatabase("oneShardDB", { sharding: "single" } )
-
-arangosh> db._useDatabase("oneShardDB")
-
-arangosh@oneShardDB> db._properties()
-{
-  "id" : "6010005",
-  "name" : "oneShardDB",
-  "isSystem" : false,
-  "sharding" : "single",
-  "replicationFactor" : 1,
-  "writeConcern" : 1,
-  "path" : ""
-}
+---
+name: oneShardDatabase
+description: |
+  Create a database with the `sharding` option set to `"single"` and check the
+  database properties:
+type: cluster
+---
+db._useDatabase("_system");
+db._createDatabase("oneShardDB", { sharding: "single" });
+db._useDatabase("oneShardDB");
+db._properties();
+~db._useDatabase("_system");
+~addIgnoreDatabase("oneShardDB");
 ```
 
-Now you can go ahead and create a collection as usual:
-
 ```js
-arangosh@oneShardDB> db._create("example1")
-
-arangosh@oneShardDB> db.example1.properties()
-{
-  "isSmart" : false,
-  "isSystem" : false,
-  "waitForSync" : false,
-  "shardKeys" : [
-    "_key"
-  ],
-  "numberOfShards" : 1,
-  "keyOptions" : {
-    "allowUserKeys" : true,
-    "type" : "traditional"
-  },
-  "replicationFactor" : 2,
-  "minReplicationFactor" : 1,
-  "writeConcern" : 1,
-  "distributeShardsLike" : "_graphs",
-  "shardingStrategy" : "hash",
-  "cacheEnabled" : false
-}
+---
+name: oneShardCollection
+description: |
+  Create a collection in the OneShard database as usual and check its
+  properties:
+type: cluster
+---
+~db._useDatabase("oneShardDB");
+db._create("example1");
+db.example1.properties();
 ```
 
 As you can see, the `numberOfShards` is set to `1` and `distributeShardsLike`
@@ -157,104 +137,45 @@ option itself can be used as well in a flexibly sharded database.
 
 ### Running Queries
 
-For this _arangosh_ example, first insert a few documents into a collection,
-then create a query and explain it to inspect the execution plan.
-
 ```js
-arangosh@oneShardDB> for (let i = 0; i < 10000; i++) { db.example.insert({ "value" : i }); }
-
-arangosh@oneShardDB> var q = "FOR doc IN @@collection FILTER doc.value % 2 == 0 SORT doc.value ASC LIMIT 10 RETURN doc";
-
-arangosh@oneShardDB> db._explain(q, { "@collection" : "example" })
-
-Query String (88 chars, cacheable: true):
- FOR doc IN @@collection FILTER doc.value % 2 == 0 SORT doc.value ASC LIMIT 10 RETURN doc
-
-Execution plan:
- Id   NodeType                  Site   Est.   Comment
-  1   SingletonNode             DBS       1   * ROOT
-  2   EnumerateCollectionNode   DBS   10000     - FOR doc IN example   /* full collection scan, 1 shard(s) */   FILTER ((doc.`value` % 2) == 0)   /* early pruning */
-  5   CalculationNode           DBS   10000       - LET #3 = doc.`value`   /* attribute expression */   /* collections used: doc : example */
-  6   SortNode                  DBS   10000       - SORT #3 ASC   /* sorting strategy: constrained heap */
-  7   LimitNode                 DBS      10       - LIMIT 0, 10
-  9   RemoteNode                COOR     10       - REMOTE
- 10   GatherNode                COOR     10       - GATHER
-  8   ReturnNode                COOR     10       - RETURN doc
-
-Indexes used:
- none
-
-Optimization rules applied:
- Id   RuleName
-  1   move-calculations-up
-  2   move-filters-up
-  3   move-calculations-up-2
-  4   move-filters-up-2
-  5   cluster-one-shard
-  6   sort-limit
-  7   move-filters-into-enumerate
-
+---
+name: oneShardQuery
+description: |
+  Insert 10,000 documents into a collection of the OneShard database, then
+  explain a query to inspect the execution plan:
+type: cluster
+---
+~db._useDatabase("oneShardDB");
+db._create("example");
+db._query(`FOR i IN 0..9999 INSERT { value: i } INTO example`);
+var q = "FOR doc IN @@collection FILTER doc.value % 2 == 0 SORT doc.value ASC LIMIT 10 RETURN doc";
+db._explain(q, { "@collection": "example" }, {colors: false});
+~db._useDatabase("_system");
+~removeIgnoreDatabase("oneShardDB");
 ```
 
 As it can be seen in the explain output, almost the complete query is
 executed on the DB-Server (`DBS` for nodes 1-7) and only 10 documents are
 transferred to the Coordinator. In case you do the same with a collection
-that consists of several shards, you get a different result:
+that consists of several shards, you get a different result.
 
 ```js
-arangosh> db._useDatabase("_system");
-
-arangosh> db._createDatabase("shardedDB")
-
-arangosh> db._useDatabase("shardedDB")
-
-arangosh@shardedDB> db._properties()
-{
-  "id" : "6010017",
-  "name" : "shardedDB",
-  "isSystem" : false,
-  "sharding" : "flexible",
-  "replicationFactor" : 1,
-  "writeConcern" : 1,
-  "path" : ""
-}
-
-arangosh@shardedDB> db._create("example", { numberOfShards : 5})
-
-arangosh@shardedDB> for (let i = 0; i < 10000; i++) { db.example.insert({ "value" : i }); }
-
-arangosh@shardedDB> db._explain(q, { "@collection" : "example" })
-
-Query String (88 chars, cacheable: true):
- FOR doc IN @@collection FILTER doc.value % 2 == 0 SORT doc.value ASC LIMIT 10 RETURN doc
-
-Execution plan:
- Id   NodeType                  Site   Est.   Comment
-  1   SingletonNode             DBS       1   * ROOT
-  2   EnumerateCollectionNode   DBS   10000     - FOR doc IN example   /* full collection scan, 5 shard(s) */   FILTER ((doc.`value` % 2) == 0)   /* early pruning */
-  5   CalculationNode           DBS   10000       - LET #3 = doc.`value`   /* attribute expression */   /* collections used: doc : example */
-  6   SortNode                  DBS   10000       - SORT #3 ASC   /* sorting strategy: constrained heap */
- 11   RemoteNode                COOR  10000       - REMOTE
- 12   GatherNode                COOR  10000       - GATHER #3 ASC  /* parallel, sort mode: heap */
-  7   LimitNode                 COOR     10       - LIMIT 0, 10
-  8   ReturnNode                COOR     10       - RETURN doc
-
-Indexes used:
- none
-
-Optimization rules applied:
- Id   RuleName
-  1   move-calculations-up
-  2   move-filters-up
-  3   move-calculations-up-2
-  4   move-filters-up-2
-  5   scatter-in-cluster
-  6   distribute-filtercalc-to-cluster
-  7   distribute-sort-to-cluster
-  8   remove-unnecessary-remote-scatter
-  9   sort-limit
- 10   move-filters-into-enumerate
- 11   parallelize-gather
+---
+name: shardedDatabaseQuery
+description: |
+  Explain the same query for a collection with five shards in a regular
+  database. The results of the shards need to be merged on the Coordinator:
+type: cluster
+---
+db._useDatabase("_system");
+db._createDatabase("shardedDB");
+db._useDatabase("shardedDB");
+db._properties();
+db._create("example", { numberOfShards: 5 });
+db._query(`FOR i IN 0..9999 INSERT { value: i } INTO example`);
+var q = "FOR doc IN @@collection FILTER doc.value % 2 == 0 SORT doc.value ASC LIMIT 10 RETURN doc";
+db._explain(q, { "@collection": "example" }, {colors: false});
+~db._useDatabase("_system");
 ```
 
 {{< tip >}}
@@ -263,13 +184,13 @@ inspecting the explain output. If the list of rules contains
 `cluster-one-shard`, then the feature is active for the given query.
 {{< /tip >}}
 
-Without the OneShard feature all documents potentially have to be sent to
-the Coordinator for further processing. With this simple query this is actually
-not true, because some other optimizations are performed that reduce the number
-of documents. But still, a considerable amount of documents has to be
-transferred from DB-Server to Coordinator only to apply a `LIMIT` of 10
-documents there. The estimate for the *RemoteNode* is 10,000 in this example,
-whereas it is 10 in the OneShard case.
+Without the OneShard feature, all documents potentially have to be sent to
+the Coordinator for further processing. With this simple query, this is actually
+not true, because other optimizations reduce the number of documents. Every shard
+sorts its documents and only returns the first 10 of them. But still, up to
+50 documents are transferred from the DB-Servers to the Coordinator, which needs to
+merge the sorted results of the five shards and apply the `LIMIT` of 10 documents again.
+In the OneShard case, no such additional work is necessary on the Coordinator.
 
 ### ACID Transactions on Leader Shards
 

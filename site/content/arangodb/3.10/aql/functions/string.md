@@ -24,12 +24,11 @@ Return the number of characters in `str` (not byte length).
 - **str** (string): a string. If a number is passed, it will be casted to string first.
 - returns **length** (number): the character length of `str` (not byte length)
 
-**Examples**
-
 ```aql
 ---
 name: aqlCharLength_1
-description: ''
+description: |
+  Get the number of characters of a string:
 ---
 RETURN CHAR_LENGTH("foo")
 ```
@@ -37,7 +36,9 @@ RETURN CHAR_LENGTH("foo")
 ```aql
 ---
 name: aqlCharLength_2
-description: ''
+description: |
+  An object is converted to a string first, so the result is the length of its
+  JSON representation:
 ---
 LET value = {foo: "bar"}
 RETURN {
@@ -56,12 +57,11 @@ Concatenate the values passed as `value1` to `valueN`.
 - returns **str** (string): a concatenation of the elements. `null` values
   are ignored. Array and object values are JSON-encoded in their entirety.
 
-**Examples**
-
 ```aql
 ---
 name: aqlConcatStrings_1
-description: ''
+description: |
+  Concatenate multiple strings:
 ---
 RETURN CONCAT("foo", "bar", "baz")
 ```
@@ -69,7 +69,8 @@ RETURN CONCAT("foo", "bar", "baz")
 ```aql
 ---
 name: aqlConcatNumbers_1
-description: ''
+description: |
+  Numbers are converted to strings:
 ---
 RETURN CONCAT(1, 2, 3)
 ```
@@ -77,7 +78,9 @@ RETURN CONCAT(1, 2, 3)
 ```aql
 ---
 name: aqlConcatPrimitiveTypes_1
-description: ''
+description: |
+  Boolean values and numbers are converted to strings, whereas `null` is
+  ignored:
 ---
 RETURN CONCAT(null, false, 0, true, "")
 ```
@@ -85,7 +88,8 @@ RETURN CONCAT(null, false, 0, true, "")
 ```aql
 ---
 name: aqlConcatCompoundTypes_1
-description: ''
+description: |
+  Arrays and objects are JSON-encoded:
 ---
 RETURN CONCAT([5, 6], {foo: "bar"})
 ```
@@ -103,7 +107,8 @@ If a single array is passed to `CONCAT()`, its members are concatenated.
 ```aql
 ---
 name: aqlConcatStrings_2
-description: ''
+description: |
+  Concatenate the strings of an array:
 ---
 RETURN CONCAT( [ "foo", "bar", "baz" ] )
 ```
@@ -111,7 +116,8 @@ RETURN CONCAT( [ "foo", "bar", "baz" ] )
 ```aql
 ---
 name: aqlConcatNumbers_2
-description: ''
+description: |
+  Numbers in the array are converted to strings:
 ---
 RETURN CONCAT( [1, 2, 3] )
 ```
@@ -119,7 +125,9 @@ RETURN CONCAT( [1, 2, 3] )
 ```aql
 ---
 name: aqlConcatPrimitiveTypes_2
-description: ''
+description: |
+  Boolean values and numbers in the array are converted to strings, whereas
+  `null` is ignored:
 ---
 RETURN CONCAT( [null, false, 0, true, ""] )
 ```
@@ -127,7 +135,8 @@ RETURN CONCAT( [null, false, 0, true, ""] )
 ```aql
 ---
 name: aqlConcatCompoundTypes_2
-description: ''
+description: |
+  Arrays and objects in the array are JSON-encoded:
 ---
 RETURN CONCAT( [[5, 6], {foo: "bar"}] )
 ```
@@ -146,12 +155,11 @@ Concatenate the strings passed as arguments `value1` to `valueN` using the
   `separator` as separator string. `null` values are ignored. Array and object
   values are JSON-encoded in their entirety.
 
-**Examples**
-
 ```aql
 ---
 name: aqlConcatSeparatorStrings_1
-description: ''
+description: |
+  Join multiple strings with a comma and a space in between:
 ---
 RETURN CONCAT_SEPARATOR(", ", "foo", "bar", "baz")
 ```
@@ -159,7 +167,8 @@ RETURN CONCAT_SEPARATOR(", ", "foo", "bar", "baz")
 ```aql
 ---
 name: aqlConcatSeparatorNumbers_1
-description: ''
+description: |
+  Numbers are converted to strings:
 ---
 RETURN CONCAT_SEPARATOR(", ", 1, 2, 3)
 ```
@@ -167,7 +176,9 @@ RETURN CONCAT_SEPARATOR(", ", 1, 2, 3)
 ```aql
 ---
 name: aqlConcatSeparatorPrimitiveTypes_1
-description: ''
+description: |
+  The `null` value is ignored, but the empty string is not, which is why the
+  result ends with a separator:
 ---
 RETURN CONCAT_SEPARATOR(", ", null, false, 0, true, "")
 ```
@@ -175,7 +186,9 @@ RETURN CONCAT_SEPARATOR(", ", null, false, 0, true, "")
 ```aql
 ---
 name: aqlConcatSeparatorCompoundTypes_1
-description: ''
+description: |
+  Arrays and objects are JSON-encoded, without using the separator for their
+  elements:
 ---
 RETURN CONCAT_SEPARATOR(", ", [5, 6], {foo: "bar"})
 ```
@@ -196,7 +209,8 @@ members are concatenated.
 ```aql
 ---
 name: aqlConcatSeparatorStrings_2
-description: ''
+description: |
+  Join the strings of an array with a comma and a space in between:
 ---
 RETURN CONCAT_SEPARATOR(", ", ["foo", "bar", "baz"])
 ```
@@ -204,7 +218,8 @@ RETURN CONCAT_SEPARATOR(", ", ["foo", "bar", "baz"])
 ```aql
 ---
 name: aqlConcatSeparatorNumbers_2
-description: ''
+description: |
+  Numbers in the array are converted to strings:
 ---
 RETURN CONCAT_SEPARATOR(", ", [1, 2, 3])
 ```
@@ -212,7 +227,9 @@ RETURN CONCAT_SEPARATOR(", ", [1, 2, 3])
 ```aql
 ---
 name: aqlConcatSeparatorPrimitiveTypes_2
-description: ''
+description: |
+  A `null` value in the array is ignored, but an empty string is not, which is
+  why the result ends with a separator:
 ---
 RETURN CONCAT_SEPARATOR(", ", [null, false, 0, true, ""])
 ```
@@ -220,7 +237,9 @@ RETURN CONCAT_SEPARATOR(", ", [null, false, 0, true, ""])
 ```aql
 ---
 name: aqlConcatSeparatorCompoundTypes_2
-description: ''
+description: |
+  Arrays and objects in the array are JSON-encoded, without using the separator
+  for their elements:
 ---
 RETURN CONCAT_SEPARATOR(", ", [[5, 6], {foo: "bar"}])
 ```
@@ -244,12 +263,11 @@ To determine if or at which position a value is included in an **array**, see th
   the position of the first occurrence of `search` within `text` is returned 
   (starting at offset 0), or `-1` if it is not contained.
 
-**Examples**
-
 ```aql
 ---
 name: aqlContainsMatch
-description: ''
+description: |
+  Check whether a string contains a substring:
 ---
 RETURN CONTAINS("foobarbaz", "bar")
 ```
@@ -257,7 +275,8 @@ RETURN CONTAINS("foobarbaz", "bar")
 ```aql
 ---
 name: aqlContains
-description: ''
+description: |
+  The result is `false` if the string doesn't contain the substring:
 ---
 RETURN CONTAINS("foobarbaz", "horse")
 ```
@@ -265,7 +284,8 @@ RETURN CONTAINS("foobarbaz", "horse")
 ```aql
 ---
 name: aqlContainsMatchIndex
-description: ''
+description: |
+  Get the position of the substring by setting the third argument to `true`:
 ---
 RETURN CONTAINS("foobarbaz", "bar", true)
 ```
@@ -273,7 +293,8 @@ RETURN CONTAINS("foobarbaz", "bar", true)
 ```aql
 ---
 name: aqlContainsNoMatchIndex
-description: ''
+description: |
+  If there is no match, the position is `-1`:
 ---
 RETURN CONTAINS("foobarbaz", "horse", true)
 ```
@@ -293,12 +314,11 @@ value used is `0xFFFFFFFF`, and the final XOR value is also `0xFFFFFFFF`.
 - **text** (string): a string
 - returns **hash** (string): CRC32 checksum as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlCrc32
-description: ''
+description: |
+  Calculate the CRC32 checksum of a string:
 ---
 RETURN CRC32("foobar")
 ```
@@ -312,12 +332,12 @@ Return the URI component-encoded string of `value`.
 - **value** (string): a string
 - returns **encodedString** (string): the URI component-encoded `value`
 
-**Examples**
-
 ```aql
 ---
 name: aqlEncodeUriComponent
-description: ''
+description: |
+  Encode a string with characters that have a special meaning or are not allowed
+  in a URI component:
 ---
 RETURN ENCODE_URI_COMPONENT("fünf %")
 ```
@@ -338,12 +358,11 @@ string `text`. Positions start at 0.
 - returns **position** (number): the character position of the match. If `search`
   is not contained in `text`, -1 is returned. If `search` is empty, `start` is returned.
 
-**Examples**
-
 ```aql
 ---
 name: aqlFindFirst_1
-description: ''
+description: |
+  Find the first occurrence of a substring:
 ---
 RETURN FIND_FIRST("foobarbaz", "ba")
 ```
@@ -351,7 +370,8 @@ RETURN FIND_FIRST("foobarbaz", "ba")
 ```aql
 ---
 name: aqlFindFirst_2
-description: ''
+description: |
+  Start the search at position `4` to skip the first occurrence:
 ---
 RETURN FIND_FIRST("foobarbaz", "ba", 4)
 ```
@@ -359,7 +379,9 @@ RETURN FIND_FIRST("foobarbaz", "ba", 4)
 ```aql
 ---
 name: aqlFindFirst_3
-description: ''
+description: |
+  There is no match if the search is limited to the positions `0` to `3`,
+  because the substring would need to end at position `4`:
 ---
 RETURN FIND_FIRST("foobarbaz", "ba", 0, 3)
 ```
@@ -381,12 +403,11 @@ string `text`. Positions start at 0.
   is not contained in `text`, -1 is returned.
   If `search` is empty, the string length is returned, or `end` + 1.
 
-**Examples**
-
 ```aql
 ---
 name: aqlFindLast_1
-description: ''
+description: |
+  Find the last occurrence of a substring:
 ---
 RETURN FIND_LAST("foobarbaz", "ba")
 ```
@@ -394,7 +415,9 @@ RETURN FIND_LAST("foobarbaz", "ba")
 ```aql
 ---
 name: aqlFindLast_2
-description: ''
+description: |
+  There is no match if the search starts at position `7`, after the start of the
+  last occurrence:
 ---
 RETURN FIND_LAST("foobarbaz", "ba", 7)
 ```
@@ -402,7 +425,8 @@ RETURN FIND_LAST("foobarbaz", "ba", 7)
 ```aql
 ---
 name: aqlFindLast_3
-description: ''
+description: |
+  Limit the search to the positions `0` to `4` to exclude the last occurrence:
 ---
 RETURN FIND_LAST("foobarbaz", "ba", 0, 4)
 ```
@@ -417,12 +441,11 @@ string representation.
 - **text** (string): a string
 - returns **hash** (string): FNV-1A hash as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlFnv64
-description: ''
+description: |
+  Calculate the FNV-1A hash of a string:
 ---
 RETURN FNV64("foobar")
 ```
@@ -442,12 +465,11 @@ Converts a numeric IPv4 address value into its string representation.
   address. If the input `numberAddress` is not a valid representation of an
   IPv4 address, the function returns `null` and produces a warning.
 
-**Examples**
-
 ```aql
 ---
 name: aqlIPv4FromNumber_1
-description: ''
+description: |
+  Convert the lowest possible number to an IPv4 address:
 ---
 RETURN IPV4_FROM_NUMBER(0)
 ```
@@ -455,7 +477,8 @@ RETURN IPV4_FROM_NUMBER(0)
 ```aql
 ---
 name: aqlIPv4FromNumber_2
-description: ''
+description: |
+  Convert the numeric representation of the address `8.8.8.8`:
 ---
 RETURN IPV4_FROM_NUMBER(134744072)
 ```
@@ -463,7 +486,8 @@ RETURN IPV4_FROM_NUMBER(134744072)
 ```aql
 ---
 name: aqlIPv4FromNumber_3
-description: ''
+description: |
+  Convert the numeric representation of the localhost address:
 ---
 RETURN IPV4_FROM_NUMBER(2130706433)
 ```
@@ -471,7 +495,8 @@ RETURN IPV4_FROM_NUMBER(2130706433)
 ```aql
 ---
 name: aqlIPv4FromNumber_4
-description: ''
+description: |
+  Convert the numeric representation of a private network address:
 ---
 RETURN IPV4_FROM_NUMBER(3232235521)
 ```
@@ -479,7 +504,9 @@ RETURN IPV4_FROM_NUMBER(3232235521)
 ```aql
 ---
 name: aqlIPv4FromNumber_5
-description: ''
+description: |
+  A negative number is not a valid IPv4 address. The result is `null` and a
+  warning is raised:
 ---
 RETURN IPV4_FROM_NUMBER(-23) // invalid, produces a warning // expectedWarning(ERROR_QUERY_FUNCTION_ARGUMENT_TYPE_MISMATCH)
 ```
@@ -498,12 +525,11 @@ Converts an IPv4 address string into its numeric representation.
   representation of an IPv4 address, the function returns `null` and produces
   a warning.
 
-**Examples**
-
 ```aql
 ---
 name: aqlIPv4ToNumber_1
-description: ''
+description: |
+  Convert the lowest possible IPv4 address to a number:
 ---
 RETURN IPV4_TO_NUMBER("0.0.0.0")
 ```
@@ -511,7 +537,8 @@ RETURN IPV4_TO_NUMBER("0.0.0.0")
 ```aql
 ---
 name: aqlIPv4ToNumber_2
-description: ''
+description: |
+  Convert the address `8.8.8.8` to a number:
 ---
 RETURN IPV4_TO_NUMBER("8.8.8.8")
 ```
@@ -519,7 +546,8 @@ RETURN IPV4_TO_NUMBER("8.8.8.8")
 ```aql
 ---
 name: aqlIPv4ToNumber_3
-description: ''
+description: |
+  Convert the localhost address to a number:
 ---
 RETURN IPV4_TO_NUMBER("127.0.0.1")
 ```
@@ -527,7 +555,8 @@ RETURN IPV4_TO_NUMBER("127.0.0.1")
 ```aql
 ---
 name: aqlIPv4ToNumber_4
-description: ''
+description: |
+  Convert a private network address to a number:
 ---
 RETURN IPV4_TO_NUMBER("192.168.0.1")
 ```
@@ -535,7 +564,9 @@ RETURN IPV4_TO_NUMBER("192.168.0.1")
 ```aql
 ---
 name: aqlIPv4ToNumber_5
-description: ''
+description: |
+  For a string that is not a valid IPv4 address, the result is `null` and a
+  warning is raised:
 ---
 RETURN IPV4_TO_NUMBER("milk") // invalid, produces a warning // expectedWarning(ERROR_QUERY_FUNCTION_ARGUMENT_TYPE_MISMATCH)
 ```
@@ -554,12 +585,11 @@ Check if an arbitrary string is suitable for interpretation as an IPv4 address.
   of decimal numbers with 1 to 3 digits length each, allowing the values 0 to 255.
   The octets must be separated by periods and must not have padding zeroes.
 
-**Examples**
-
 ```aql
 ---
 name: aqlIsIPv4_1
-description: ''
+description: |
+  Check whether a string is a valid IPv4 address:
 ---
 RETURN IS_IPV4("127.0.0.1")
 ```
@@ -567,7 +597,8 @@ RETURN IS_IPV4("127.0.0.1")
 ```aql
 ---
 name: aqlIsIPv4_2
-description: ''
+description: |
+  The octets can have one to three digits:
 ---
 RETURN IS_IPV4("8.8.8.8")
 ```
@@ -575,7 +606,8 @@ RETURN IS_IPV4("8.8.8.8")
 ```aql
 ---
 name: aqlIsIPv4_3
-description: ''
+description: |
+  Octets with padding zeros are invalid:
 ---
 RETURN IS_IPV4("008.008.008.008")
 ```
@@ -583,7 +615,8 @@ RETURN IS_IPV4("008.008.008.008")
 ```aql
 ---
 name: aqlIsIPv4_4
-description: ''
+description: |
+  An octet with more than three digits is invalid:
 ---
 RETURN IS_IPV4("12345.2.3.4")
 ```
@@ -591,7 +624,8 @@ RETURN IS_IPV4("12345.2.3.4")
 ```aql
 ---
 name: aqlIsIPv4_5
-description: ''
+description: |
+  An address with fewer than four octets is invalid:
 ---
 RETURN IS_IPV4("12.34")
 ```
@@ -599,7 +633,8 @@ RETURN IS_IPV4("12.34")
 ```aql
 ---
 name: aqlIsIPv4_6
-description: ''
+description: |
+  Values other than strings are invalid:
 ---
 RETURN IS_IPV4(8888)
 ```
@@ -614,12 +649,11 @@ Return an AQL value described by the JSON-encoded input string.
 - returns **value** (any): the value corresponding to the given JSON text.
   For input values that are no valid JSON strings, the function will return `null`.
 
-**Examples**
-
 ```aql
 ---
 name: aqlJsonParse_1
-description: ''
+description: |
+  Parse a number:
 ---
 RETURN JSON_PARSE("123")
 ```
@@ -627,7 +661,8 @@ RETURN JSON_PARSE("123")
 ```aql
 ---
 name: aqlJsonParse_2
-description: ''
+description: |
+  Parse an array with elements of different types:
 ---
 RETURN JSON_PARSE("[ true, false, null, -0.5 ]")
 ```
@@ -635,7 +670,9 @@ RETURN JSON_PARSE("[ true, false, null, -0.5 ]")
 ```aql
 ---
 name: aqlJsonParse_3
-description: ''
+description: |
+  Parse an object. You can use single quotes for the AQL string to avoid having
+  to escape the double quotes of the JSON:
 ---
 RETURN JSON_PARSE('{"a": 1}')
 ```
@@ -643,7 +680,8 @@ RETURN JSON_PARSE('{"a": 1}')
 ```aql
 ---
 name: aqlJsonParse_4
-description: ''
+description: |
+  Parse a string. The double quotes are part of the JSON:
 ---
 RETURN JSON_PARSE('"abc"')
 ```
@@ -651,7 +689,9 @@ RETURN JSON_PARSE('"abc"')
 ```aql
 ---
 name: aqlJsonParse_5
-description: ''
+description: |
+  A string without double quotes is not valid JSON. The result is `null` and a
+  warning is raised:
 ---
 RETURN JSON_PARSE("abc") // invalid JSON // expectedWarning(ERROR_QUERY_FUNCTION_ARGUMENT_TYPE_MISMATCH)
 ```
@@ -667,12 +707,11 @@ Return a JSON string representation of the input value.
   For input values that cannot be converted to JSON, the function 
   will return `null`.
 
-**Examples**
-
 ```aql
 ---
 name: aqlJsonStringify_1
-description: ''
+description: |
+  Convert a boolean value to JSON:
 ---
 RETURN JSON_STRINGIFY(true)
 ```
@@ -680,7 +719,8 @@ RETURN JSON_STRINGIFY(true)
 ```aql
 ---
 name: aqlJsonStringify_2
-description: ''
+description: |
+  Convert a string to JSON, which adds double quotes:
 ---
 RETURN JSON_STRINGIFY("abc")
 ```
@@ -688,7 +728,8 @@ RETURN JSON_STRINGIFY("abc")
 ```aql
 ---
 name: aqlJsonStringify_3
-description: ''
+description: |
+  Convert an array with a nested object to JSON:
 ---
 RETURN JSON_STRINGIFY( [1, {'2': .5}] )
 ```
@@ -708,12 +749,11 @@ see [`SUBSTRING()`](#substring).
 - returns **substring** (string): at most `n` characters of `value`,
   starting on the left-hand side of the string
 
-**Examples**
-
 ```aql
 ---
 name: aqlLeft_1
-description: ''
+description: |
+  Get the first three characters of a string:
 ---
 RETURN LEFT("foobar", 3)
 ```
@@ -721,7 +761,8 @@ RETURN LEFT("foobar", 3)
 ```aql
 ---
 name: aqlLeft_2
-description: ''
+description: |
+  The entire string is returned if it is shorter than the requested length:
 ---
 RETURN LEFT("foobar", 10)
 ```
@@ -739,12 +780,11 @@ Determine the character length of a string.
 the [number of attribute keys](document-object.md#length) of an object / document and
 the [amount of documents](miscellaneous.md#length) in a collection.
 
-**Examples**
-
 ```aql
 ---
 name: aqlLengthString_1
-description: ''
+description: |
+  Get the number of characters of a string:
 ---
 RETURN LENGTH("foobar")
 ```
@@ -752,7 +792,9 @@ RETURN LENGTH("foobar")
 ```aql
 ---
 name: aqlLengthString_2
-description: ''
+description: |
+  Characters that are encoded using multiple bytes in UTF-8 count as one
+  character each:
 ---
 RETURN LENGTH("电脑坏了")
 ```
@@ -769,12 +811,11 @@ between two strings.
 - returns **distance** (number): calculated Damerau-Levenshtein distance
   between the input strings `value1` and `value2`
 
-**Examples**
-
 ```aql
 ---
 name: aqlLevenshteinDistance_1
-description: ''
+description: |
+  Three characters need to be removed to get from one string to the other:
 ---
 RETURN LEVENSHTEIN_DISTANCE("foobar", "bar")
 ```
@@ -782,7 +823,8 @@ RETURN LEVENSHTEIN_DISTANCE("foobar", "bar")
 ```aql
 ---
 name: aqlLevenshteinDistance_2
-description: ''
+description: |
+  Whitespace characters count, too:
 ---
 RETURN LEVENSHTEIN_DISTANCE(" ", "")
 ```
@@ -790,7 +832,8 @@ RETURN LEVENSHTEIN_DISTANCE(" ", "")
 ```aql
 ---
 name: aqlLevenshteinDistance_3
-description: ''
+description: |
+  Compare two sentences that differ in multiple words:
 ---
 RETURN LEVENSHTEIN_DISTANCE("The quick brown fox jumps over the lazy dog", "The quick black dog jumps over the brown fox")
 ```
@@ -798,7 +841,9 @@ RETURN LEVENSHTEIN_DISTANCE("The quick brown fox jumps over the lazy dog", "The 
 ```aql
 ---
 name: aqlLevenshteinDistance_4
-description: ''
+description: |
+  Compare two strings with umlauts. A missing word of five characters and a
+  space result in a distance of `6`:
 ---
 RETURN LEVENSHTEIN_DISTANCE("der mötör trötet", "der trötet")
 ```
@@ -843,12 +888,12 @@ is used in the context of a `SEARCH` operation is backed by View indexes.
 - returns **bool** (bool): `true` if the pattern is contained in `text`,
   and `false` otherwise
 
-**Examples**
-
 ```aql
 ---
 name: aqlLikeString_1
-description: ''
+description: |
+  The `_` wildcard matches exactly one character, whereas `%` matches any number
+  of characters:
 ---
 RETURN [
   LIKE("cart", "ca_t"),
@@ -860,7 +905,9 @@ RETURN [
 ```aql
 ---
 name: aqlLikeString_2
-description: ''
+description: |
+  The pattern needs to match the entire text. Use a `%` wildcard on both sides
+  to find a substring:
 ---
 RETURN [
   LIKE("foo bar baz", "bar"),
@@ -872,7 +919,8 @@ RETURN [
 ```aql
 ---
 name: aqlLikeString_3
-description: ''
+description: |
+  The matching is case-sensitive unless you set the third argument to `true`:
 ---
 RETURN [
   LIKE("FoO bAr BaZ", "fOo%bAz"),
@@ -891,12 +939,11 @@ All other characters are returned unchanged.
 - returns **lowerCaseString** (string): `value` with upper-case characters converted
   to lower-case characters
 
-**Examples**
-
 ```aql
 ---
 name: aqlLower
-description: ''
+description: |
+  Convert a string to lower-case:
 ---
 RETURN LOWER("AVOcado")
 ```
@@ -920,7 +967,8 @@ To strip both sides, see [`TRIM()`](#trim).
 ```aql
 ---
 name: aqlLtrim_1
-description: ''
+description: |
+  A string without leading whitespace is returned unchanged:
 ---
 RETURN LTRIM("foo bar")
 ```
@@ -928,7 +976,8 @@ RETURN LTRIM("foo bar")
 ```aql
 ---
 name: aqlLtrim_2
-description: ''
+description: |
+  Remove the leading whitespace, but not the trailing whitespace:
 ---
 RETURN LTRIM("  foo bar  ")
 ```
@@ -936,7 +985,8 @@ RETURN LTRIM("  foo bar  ")
 ```aql
 ---
 name: aqlLtrim_3
-description: ''
+description: |
+  Remove a custom set of characters from the start of the string:
 ---
 RETURN LTRIM("--==[foo-bar]==--", "-=[]")
 ```
@@ -951,12 +1001,11 @@ string representation.
 - **text** (string): a string
 - returns **hash** (string): MD5 checksum as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlMd5
-description: ''
+description: |
+  Calculate the MD5 checksum of a string:
 ---
 RETURN MD5("foobar")
 ```
@@ -984,12 +1033,12 @@ not involving Analyzers.
 - **ngramSize** (number): minimum as well as maximum _n_-gram length
 - returns **similarity** (number): value between `0.0` and `1.0`
 
-**Examples**
-
 ```aql
 ---
 name: aqlNgramPositionalSimilarity
-description: ''
+description: |
+  Compare two pairs of similar strings, each with an _n_-gram length of `2` and
+  `3`:
 ---
 RETURN [
   NGRAM_POSITIONAL_SIMILARITY("quick fox", "quick foxx", 2),
@@ -1024,12 +1073,12 @@ Analyzers.
 - **ngramSize** (number): minimum as well as maximum _n_-gram length
 - returns **similarity** (number): value between `0.0` and `1.0`
 
-**Examples**
-
 ```aql
 ---
 name: aqlNgramSimilarity
-description: ''
+description: |
+  Compare two pairs of similar strings, each with an _n_-gram length of `2` and
+  `3`:
 ---
 RETURN [
   NGRAM_SIMILARITY("quick fox", "quick foxx", 2),
@@ -1051,12 +1100,11 @@ The algorithm for token generation should be treated as opaque.
 - returns **randomString** (string): a generated token consisting of lowercase
   letters, uppercase letters and numbers
 
-**Examples**
-
 ```aql
 ---
 name: aqlRandomToken
-description: ''
+description: |
+  Generate two random tokens with a length of eight characters:
 ---
 RETURN [
   RANDOM_TOKEN(8),
@@ -1078,12 +1126,12 @@ Return the matches in the given string `text`, using the `regex`.
 - returns **stringArray** (array): an array of strings containing the matches,
   or `null` and a warning if the expression is invalid
 
-**Examples**
-
 ```aql
 ---
 name: aqlRegexMatches_1
-description: ''
+description: |
+  An anchored expression without capturing groups. The only element is the
+  entire match, which is the full input string in this case:
 ---
 RETURN REGEX_MATCHES("My-us3r_n4m3", "^[a-z0-9_-]{3,16}$", true)
 ```
@@ -1091,7 +1139,9 @@ RETURN REGEX_MATCHES("My-us3r_n4m3", "^[a-z0-9_-]{3,16}$", true)
 ```aql
 ---
 name: aqlRegexMatches_2
-description: ''
+description: |
+  An expression that doesn't match returns `null` and no warning. The `h` is not
+  a valid hexadecimal digit here:
 ---
 RETURN REGEX_MATCHES("#4d82h4", "^#?([a-f0-9]{6}|[a-f0-9]{3})$", true)
 ```
@@ -1099,7 +1149,9 @@ RETURN REGEX_MATCHES("#4d82h4", "^#?([a-f0-9]{6}|[a-f0-9]{3})$", true)
 ```aql
 ---
 name: aqlRegexMatches_3
-description: ''
+description: |
+  An anchored expression with three capturing groups. The entire match is
+  followed by the text that each group captured:
 ---
 RETURN REGEX_MATCHES("john@doe.com", "^([a-z0-9_\\.-]+)@([\\da-z-]+)\\.([a-z\\.]{2,6})$", false)
 ```
@@ -1121,12 +1173,11 @@ Split the given string `text` into a list of strings at positions where
 - returns **stringArray** (array): an array of strings, or `null` and a warning
   if the expression is invalid
 
-**Examples**
-
 ```aql
 ---
 name: aqlRegexSplit_1
-description: ''
+description: |
+  Split a string at line breaks of the LF, CRLF, and CR styles:
 ---
 RETURN REGEX_SPLIT("This is a line.\n This is yet another line\r\n This again is a line.\r Mac line ", "\\.?\r\n|\r|\n")
 ```
@@ -1134,7 +1185,9 @@ RETURN REGEX_SPLIT("This is a line.\n This is yet another line\r\n This again is
 ```aql
 ---
 name: aqlRegexSplit_2
-description: ''
+description: |
+  Split at any run of whitespace and commas. The quantifier makes consecutive
+  separators count as one, so that no empty elements are produced:
 ---
 RETURN REGEX_SPLIT("hypertext language, programming", "[\\s, ]+")
 ```
@@ -1142,7 +1195,8 @@ RETURN REGEX_SPLIT("hypertext language, programming", "[\\s, ]+")
 ```aql
 ---
 name: aqlRegexSplit_3
-description: ''
+description: |
+  The separator is discarded unless a capturing group keeps it:
 ---
 RETURN [
   REGEX_SPLIT("Capture the article", "(the)"),
@@ -1153,7 +1207,9 @@ RETURN [
 ```aql
 ---
 name: aqlRegexSplit_4
-description: ''
+description: |
+  Split case-insensitively, so that the pattern `a,b` also matches `A,B`, and
+  limit the result to three elements:
 ---
 RETURN REGEX_SPLIT("cA,Bc,A,BcA,BcA,Bc", "a,b", true, 3)
 ```
@@ -1173,12 +1229,11 @@ using regular expression matching.
 - returns **bool** (bool): `true` if the pattern is contained in `text`,
   and `false` otherwise, or `null` and a warning if the expression is invalid
 
-**Examples**
-
 ```aql
 ---
 name: aqlRegexTest_1
-description: ''
+description: |
+  An unanchored pattern only needs to occur somewhere in the string:
 ---
 RETURN REGEX_TEST("the quick brown fox", "the.*fox")
 ```
@@ -1186,7 +1241,8 @@ RETURN REGEX_TEST("the quick brown fox", "the.*fox")
 ```aql
 ---
 name: aqlRegexTest_2
-description: ''
+description: |
+  An anchored pattern has to match the entire string:
 ---
 RETURN REGEX_TEST("the quick brown fox", "^(a|the)\\s+(quick|slow).*f.x$")
 ```
@@ -1194,7 +1250,9 @@ RETURN REGEX_TEST("the quick brown fox", "^(a|the)\\s+(quick|slow).*f.x$")
 ```aql
 ---
 name: aqlRegexTest_3
-description: ''
+description: |
+  The dot doesn't match line terminators, but an explicit `\n` does, letting the
+  pattern span multiple lines:
 ---
 RETURN REGEX_TEST("the\nquick\nbrown\nfox", "^the(\n[a-w]+)+\nfox$")
 ```
@@ -1216,12 +1274,11 @@ Replace the pattern `search` with the string `replacement` in the string
   pattern replaced with the `replacement` string wherever the pattern exists
   in `text`, or `null` and a warning if the expression is invalid
 
-**Examples**
-
 ```aql
 ---
 name: aqlRegexReplace_1
-description: ''
+description: |
+  Replace everything from `the` up to and including `fox` with a fixed string:
 ---
 RETURN REGEX_REPLACE("the quick brown fox", "the.*fox", "jumped over")
 ```
@@ -1229,7 +1286,9 @@ RETURN REGEX_REPLACE("the quick brown fox", "the.*fox", "jumped over")
 ```aql
 ---
 name: aqlRegexReplace_2
-description: ''
+description: |
+  The matching is case-sensitive by default, so only the lower-case `a` is
+  replaced and the upper-case ones are left alone:
 ---
 RETURN REGEX_REPLACE("An Avocado", "a", "_")
 ```
@@ -1237,7 +1296,9 @@ RETURN REGEX_REPLACE("An Avocado", "a", "_")
 ```aql
 ---
 name: aqlRegexReplace_3
-description: ''
+description: |
+  With `caseInsensitive` set to `true`, every occurrence is replaced regardless
+  of its case:
 ---
 RETURN REGEX_REPLACE("An Avocado", "a", "_", true)
 ```
@@ -1252,12 +1313,11 @@ Return the reverse of the string `value`.
 - returns **reversedString** (string): a new string with the characters in
   reverse order
 
-**Examples**
-
 ```aql
 ---
 name: aqlReverse_1
-description: ''
+description: |
+  Reverse a string that is comprised of ASCII characters:
 ---
 RETURN REVERSE("foobar")
 ```
@@ -1265,7 +1325,9 @@ RETURN REVERSE("foobar")
 ```aql
 ---
 name: aqlReverse_2
-description: ''
+description: |
+  Reverse a string with characters that are each encoded using multiple bytes in
+  UTF-8:
 ---
 RETURN REVERSE("电脑坏了")
 ```
@@ -1285,12 +1347,11 @@ see [`SUBSTRING()`](#substring).
 - returns **substring** (string): at most `length` characters of `value`,
   starting on the right-hand side of the string
 
-**Examples**
-
 ```aql
 ---
 name: aqlRight_1
-description: ''
+description: |
+  Get the last three characters of a string:
 ---
 RETURN RIGHT("foobar", 3)
 ```
@@ -1298,7 +1359,8 @@ RETURN RIGHT("foobar", 3)
 ```aql
 ---
 name: aqlRight_2
-description: ''
+description: |
+  The entire string is returned if it is shorter than the requested length:
 ---
 RETURN RIGHT("foobar", 10)
 ```
@@ -1319,12 +1381,11 @@ To strip both sides, see [`TRIM()`](#trim).
 - returns **strippedString** (string): `value` without `chars` at the
   right-hand side
 
-**Examples**
-
 ```aql
 ---
 name: aqlRtrim_1
-description: ''
+description: |
+  A string without trailing whitespace is returned unchanged:
 ---
 RETURN RTRIM("foo bar")
 ```
@@ -1332,7 +1393,8 @@ RETURN RTRIM("foo bar")
 ```aql
 ---
 name: aqlRtrim_2
-description: ''
+description: |
+  Remove the trailing whitespace, but not the leading whitespace:
 ---
 RETURN RTRIM("  foo bar  ")
 ```
@@ -1340,7 +1402,8 @@ RETURN RTRIM("  foo bar  ")
 ```aql
 ---
 name: aqlRtrim_3
-description: ''
+description: |
+  Remove a custom set of characters from the end of the string:
 ---
 RETURN RTRIM("--==[foo-bar]==--", "-=[]")
 ```
@@ -1355,12 +1418,11 @@ string representation.
 - **text** (string): a string
 - returns **hash** (string): SHA1 checksum as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlSha1
-description: ''
+description: |
+  Calculate the SHA1 checksum of a string:
 ---
 RETURN SHA1("foobar")
 ```
@@ -1375,12 +1437,11 @@ string representation.
 - **text** (string): a string
 - returns **hash** (string): SHA512 checksum as hex string
 
-**Examples**
-
 ```aql
 ---
 name: aqlSha512
-description: ''
+description: |
+  Calculate the SHA512 checksum of a string:
 ---
 RETURN SHA512("foobar")
 ```
@@ -1395,12 +1456,12 @@ fingerprint of `value`.
 - **value** (string): a string
 - returns **soundexString** (string): a Soundex fingerprint of `value`
 
-**Examples**
-
 ```aql
 ---
 name: aqlSoundex
-description: ''
+description: |
+  Words that sound alike have the same Soundex fingerprint, even if they are
+  spelled differently:
 ---
 RETURN [
   SOUNDEX("example"),
@@ -1428,12 +1489,11 @@ To split a document identifier (`_id`) into the collection name and document key
   If no `limit` is given, the number of splits returned is not bounded.
 - returns **strArray** (array): an array of strings
 
-**Examples**
-
 ```aql
 ---
 name: aqlSplit_1
-description: ''
+description: |
+  Split a string at every hyphen:
 ---
 RETURN SPLIT( "foo-bar-baz", "-" )
 ```
@@ -1441,7 +1501,8 @@ RETURN SPLIT( "foo-bar-baz", "-" )
 ```aql
 ---
 name: aqlSplit_2
-description: ''
+description: |
+  Limit the result to one element. The rest of the string is discarded:
 ---
 RETURN SPLIT( "foo-bar-baz", "-", 1 )
 ```
@@ -1449,7 +1510,8 @@ RETURN SPLIT( "foo-bar-baz", "-", 1 )
 ```aql
 ---
 name: aqlSplit_3
-description: ''
+description: |
+  Split a string using multiple separators:
 ---
 RETURN SPLIT( "foo, bar & baz", [ ", ", " & " ] )
 ```
@@ -1467,12 +1529,11 @@ that can utilize View indexes.
 - **prefix** (string): a string to test for at the start of the text
 - returns **startsWith** (bool): whether the text starts with the given prefix
 
-**Examples**
-
 ```aql
 ---
 name: aqlStartsWith_1
-description: ''
+description: |
+  Check whether a string starts with a prefix:
 ---
 RETURN STARTS_WITH("foobar", "foo")
 ```
@@ -1480,7 +1541,8 @@ RETURN STARTS_WITH("foobar", "foo")
 ```aql
 ---
 name: aqlStartsWith_2
-description: ''
+description: |
+  The result is `false` if the string doesn't start with the prefix:
 ---
 RETURN STARTS_WITH("foobar", "baz")
 ```
@@ -1502,12 +1564,11 @@ Check if the given string starts with one of the `prefixes`.
 - returns **startsWith** (bool): whether the text starts with at least
   *minMatchCount* of the given prefixes
 
-**Examples**
-
 ```aql
 ---
 name: aqlStartsWith_3
-description: ''
+description: |
+  By default, it is sufficient if one of the prefixes matches:
 ---
 RETURN STARTS_WITH("foobar", ["bar", "foo"])
 ```
@@ -1515,7 +1576,8 @@ RETURN STARTS_WITH("foobar", ["bar", "foo"])
 ```aql
 ---
 name: aqlStartsWith_4
-description: ''
+description: |
+  The result is `false` if none of the prefixes match:
 ---
 RETURN STARTS_WITH("foobar", ["bar", "baz"])
 ```
@@ -1541,12 +1603,11 @@ Replace search values in the string `value`.
 - returns **substitutedString** (string): a new string with matches replaced
   (or removed)
 
-**Examples**
-
 ```aql
 ---
 name: aqlSubstitute_1
-description: ''
+description: |
+  Replace a substring:
 ---
 RETURN SUBSTITUTE( "the quick brown foxx", "quick", "lazy" )
 ```
@@ -1554,7 +1615,8 @@ RETURN SUBSTITUTE( "the quick brown foxx", "quick", "lazy" )
 ```aql
 ---
 name: aqlSubstitute_2
-description: ''
+description: |
+  Replace multiple substrings with different values:
 ---
 RETURN SUBSTITUTE( "the quick brown foxx", [ "quick", "foxx" ], [ "slow", "dog" ] )
 ```
@@ -1562,7 +1624,9 @@ RETURN SUBSTITUTE( "the quick brown foxx", [ "quick", "foxx" ], [ "slow", "dog" 
 ```aql
 ---
 name: aqlSubstitute_3
-description: ''
+description: |
+  Limit the number of replacements to `1`, so that only the first match is
+  replaced:
 ---
 RETURN SUBSTITUTE( "the quick brown foxx", [ "the", "foxx" ], [ "that", "dog" ], 1 )
 ```
@@ -1570,7 +1634,9 @@ RETURN SUBSTITUTE( "the quick brown foxx", [ "the", "foxx" ], [ "that", "dog" ],
 ```aql
 ---
 name: aqlSubstitute_4
-description: ''
+description: |
+  If there are fewer replacement values than search values, the matches without
+  a replacement value are removed, like `foxx` in this case:
 ---
 RETURN SUBSTITUTE( "the quick brown foxx", [ "the", "quick", "foxx" ], [ "A", "VOID!" ] )
 ```
@@ -1578,7 +1644,8 @@ RETURN SUBSTITUTE( "the quick brown foxx", [ "the", "quick", "foxx" ], [ "A", "V
 ```aql
 ---
 name: aqlSubstitute_5
-description: ''
+description: |
+  Replace multiple substrings with the same value:
 ---
 RETURN SUBSTITUTE( "the quick brown foxx", [ "quick", "foxx" ], "xx" )
 ```
@@ -1600,12 +1667,11 @@ Alternatively, `search` and `replace` can be specified in a combined value.
 - returns **substitutedString** (string): a new string with matches replaced
   (or removed)
 
-**Examples**
-
 ```aql
 ---
 name: aqlSubstitute_6
-description: ''
+description: |
+  Use an object to map each search value to its replacement value:
 ---
 RETURN SUBSTITUTE("the quick brown foxx", {
   "quick": "small",
@@ -1617,7 +1683,8 @@ RETURN SUBSTITUTE("the quick brown foxx", {
 ```aql
 ---
 name: aqlSubstitute_7
-description: ''
+description: |
+  Use an empty string or `null` as the replacement value to remove the matches:
 ---
 RETURN SUBSTITUTE("the quick brown foxx", { 
   "quick": "",
@@ -1629,7 +1696,8 @@ RETURN SUBSTITUTE("the quick brown foxx", {
 ```aql
 ---
 name: aqlSubstitute_8
-description: ''
+description: |
+  Limit the number of replacements to `2`, so that the third match is preserved:
 ---
 RETURN SUBSTITUTE("the quick brown foxx", {
   "quick": "small",
@@ -1655,34 +1723,29 @@ To return the leftmost characters, see [`LEFT()`](#left).
   to get the substring from `offset` to the end of the string
 - returns **substring** (string): a substring of `value`
 
-**Examples**
-
-Get a substring starting at the 6th character and until the end of the string:
-
 ```aql
 ---
 name: aqlSubstring_1
-description: ''
+description: |
+  Get a substring starting at the 6th character and until the end of the string:
 ---
 RETURN SUBSTRING("Holy Guacamole!", 5)
 ```
 
-Get a 4 characters long substring, starting at the 11th character:
-
 ```aql
 ---
 name: aqlSubstring_2
-description: ''
+description: |
+  Get a 4 characters long substring, starting at the 11th character:
 ---
 RETURN SUBSTRING("Holy Guacamole!", 10, 4)
 ```
 
-Get a 4 characters long substring, starting at the 5th from last character:
-
 ```aql
 ---
 name: aqlSubstring_3
-description: ''
+description: |
+  Get a 4 characters long substring, starting at the 5th from last character:
 ---
 RETURN SUBSTRING("Holy Guacamole!", -5, 4)
 ```
@@ -1711,50 +1774,45 @@ This function is intended to be used together with the
   produces a warning if the start or end byte is in the middle of a character's
   byte sequence
 
-**Examples**
-
-Get a substring starting at the 11th byte and until the end of the string.
-Note that the heart emoji is comprised of two characters, the Black Heart Symbol
-and the Variation Selector-16, each encoded using 3 bytes in UTF-8:
-
 ```aql
 ---
 name: aqlSubstringBytes_1
-description: ''
+description: |
+  Get a substring starting at the 11th byte (index 10) and until the end of the
+  string. Note that the heart emoji is comprised of two characters, the Black
+  Heart Symbol and the Variation Selector-16, each encoded using 3 bytes in
+  UTF-8:
 ---
 RETURN SUBSTRING_BYTES("We ❤️ avocado!", 10)
 ```
 
-Get a 3 bytes long substring starting at the 3rd byte, extracting the
-Black Heart Symbol:
-
 ```aql
 ---
 name: aqlSubstringBytes_2
-description: ''
+description: |
+  Get a 3 bytes long substring starting at the 4th byte (index 3), extracting
+  the Black Heart Symbol:
 ---
 RETURN SUBSTRING_BYTES("We ❤️ avocado!", 3, 3)
 ```
 
-Get a 6 bytes long substring starting at the 15th byte from last, extracting the
-heart emoji:
-
 ```aql
 ---
 name: aqlSubstringBytes_3
-description: ''
+description: |
+  Get a 6 bytes long substring starting at the 15th byte from last, extracting
+  the heart emoji:
 ---
 RETURN SUBSTRING_BYTES("We ❤️ avocado!", -15, 6)
 ```
 
-Try to get a 4 bytes long substring starting at the 15th byte from last,
-resulting in a `null` value and a warning because the substring contains an
-incomplete UTF-8 byte sequence:
-
 ```aql
 ---
 name: aqlSubstringBytes_4
-description: ''
+description: |
+  Try to get a 4 bytes long substring starting at the 15th byte from last,
+  resulting in a `null` value and a warning because the substring contains an
+  incomplete UTF-8 byte sequence:
 ---
 RETURN SUBSTRING_BYTES("We ❤️ avocado!", -15, 4) // expectedWarning(ERROR_BAD_PARAMETER)
 ```
@@ -1779,15 +1837,12 @@ A wrapping `ANALYZER()` call in a search expression does not affect the
 - returns **tokenArray** (array): array of strings with zero or more elements,
   each element being a token.
 
-**Examples**
-
-Example query showcasing the `"text_de"` Analyzer (tokenization with stemming,
-case conversion and accent removal for German text):
-
 ```aql
 ---
 name: aqlTokens_1
-description: ''
+description: |
+  Tokenize a German text with the `text_de` Analyzer, which includes stemming,
+  case conversion, and accent removal:
 ---
 RETURN TOKENS("Lörem ipsüm, DOLOR SIT Ämet.", "text_de")
 ```
@@ -1805,14 +1860,11 @@ It will match `{ "text": "Lorem ipsum, dolor sit amet." }` for instance. If you
 want to search for tokens in a particular order, use
 [`PHRASE()`](arangosearch.md#phrase) instead.
 
-If an array of strings is passed as first argument, then each string is
-tokenized individually and an array with the same nesting as the input array
-is returned:
-
 ```aql
 ---
 name: aqlTokens_2
-description: ''
+description: |
+  Tokenize an English text with the `text_en` Analyzer:
 ---
 RETURN TOKENS("quick brown fox", "text_en")
 ```
@@ -1820,7 +1872,8 @@ RETURN TOKENS("quick brown fox", "text_en")
 ```aql
 ---
 name: aqlTokens_3
-description: ''
+description: |
+  If you pass an array of strings, then each string is tokenized individually:
 ---
 RETURN TOKENS(["quick brown", "fox"], "text_en")
 ```
@@ -1828,7 +1881,8 @@ RETURN TOKENS(["quick brown", "fox"], "text_en")
 ```aql
 ---
 name: aqlTokens_4
-description: ''
+description: |
+  The result has the same nesting as the input array:
 ---
 RETURN TOKENS(["quick brown", ["fox"]], "text_en")
 ```
@@ -1852,12 +1906,11 @@ Return the Base64 representation of `value`.
 - **value** (string): a string
 - returns **encodedString** (string): a Base64 representation of `value`
 
-**Examples**
-
 ```aql
 ---
 name: aqlToBase64
-description: ''
+description: |
+  Encode two strings as Base64:
 ---
 RETURN [
   TO_BASE64("ABC."),
@@ -1874,12 +1927,12 @@ Return the hexadecimal representation of `value`.
 - **value** (string): a string
 - returns **hexString** (string): a hexadecimal representation of `value`
 
-**Examples**
-
 ```aql
 ---
 name: aqlToHex
-description: ''
+description: |
+  Get the hexadecimal representation of two strings. The `ü` character is
+  encoded using two bytes in UTF-8:
 ---
 RETURN [
   TO_HEX("ABC."),
@@ -1915,12 +1968,11 @@ Return the string `value` with whitespace stripped from the start and end.
   `0x20` and `0x09`).
 - returns **strippedString** (string): `value` without `chars` on both sides
 
-**Examples**
-
 ```aql
 ---
 name: aqlTrim_1
-description: ''
+description: |
+  A string without leading and trailing whitespace is returned unchanged:
 ---
 RETURN TRIM("foo bar")
 ```
@@ -1928,7 +1980,8 @@ RETURN TRIM("foo bar")
 ```aql
 ---
 name: aqlTrim_2
-description: ''
+description: |
+  Remove the whitespace on both sides:
 ---
 RETURN TRIM("  foo bar  ")
 ```
@@ -1936,7 +1989,8 @@ RETURN TRIM("  foo bar  ")
 ```aql
 ---
 name: aqlTrim_3
-description: ''
+description: |
+  Remove a custom set of characters from both sides:
 ---
 RETURN TRIM("--==[foo-bar]==--", "-=[]")
 ```
@@ -1944,7 +1998,8 @@ RETURN TRIM("--==[foo-bar]==--", "-=[]")
 ```aql
 ---
 name: aqlTrim_4
-description: ''
+description: |
+  Tabs and line breaks are removed as well:
 ---
 RETURN TRIM("  foobar\t \r\n ")
 ```
@@ -1952,7 +2007,9 @@ RETURN TRIM("  foobar\t \r\n ")
 ```aql
 ---
 name: aqlTrim_5
-description: ''
+description: |
+  The specified characters are only removed from the start and the end, not
+  within the string:
 ---
 RETURN TRIM(";foo;bar;baz, ", ",; ")
 ```
@@ -1968,12 +2025,11 @@ All other characters are returned unchanged.
 - returns **upperCaseString** (string): `value` with lower-case characters converted
   to upper-case characters
 
-**Examples**
-
 ```aql
 ---
 name: aqlUpper
-description: ''
+description: |
+  Convert a string to upper-case:
 ---
 RETURN UPPER("AVOcado")
 ```
@@ -1986,12 +2042,11 @@ Return a universally unique identifier value.
 
 - returns **UUIDString** (string): a universally unique identifier
 
-**Examples**
-
 ```aql
 ---
 name: aqlUuid
-description: ''
+description: |
+  Generate three UUIDs:
 ---
 FOR i IN 1..3
   RETURN UUID()

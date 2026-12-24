@@ -86,7 +86,7 @@ If any of the explain methods shows that a query is not using indexes, the follo
 
 - Certain AQL functions may utilize indexes internally, but this isn't
   necessarily reported in the query explain output under **Indexes used**.
-  <!-- TODO: There might be no functions left for which this is the case -->
+  {{< comment >}} TODO: There might be no functions left for which this is the case {{< /comment >}}
 
 - The query optimizer will generally pick one index per collection in a query. It can pick more than
   one index per collection if the `FILTER` condition contains multiple branches combined with logical `OR`.

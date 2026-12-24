@@ -280,7 +280,7 @@ and the linked reference. The example below is a minimal specification
 You need to enable the gateway feature by setting `spec.gateway.enabled` and
 `spec.gateway.dynamic` to `true` in the specification. Enable vector indexes
 (on DB-Servers and Coordinators respectively on single server) because they are
-required by features such as GraphRAG.<!-- TODO: Default enabled 4.0.0 --> You also need to set `spec.license` to
+required by features such as GraphRAG.{{< comment >}} TODO: Default enabled 4.0.0 {{< /comment >}} You also need to set `spec.license` to
 a secret that you will create later.
 
 Example for an ArangoDB cluster deployment using version 3.12.12 with three
@@ -632,13 +632,13 @@ arangodb_operator_platform package export \
 
 It can take a while to download everything. If you get errors because of
 internet connection issues or timeouts, re-run the command. The Platform CLI tool
-caches what it downloads in a `cache` folder in the current working directory. <!-- TODO: or relative to executable? -->
+caches what it downloads in a `cache` folder in the current working directory. {{< comment >}} TODO: or relative to executable? {{< /comment >}}
 You can therefore retry and continue the download where it left off.
 
-<!-- TODO
+{{< comment >}} TODO
 You need both the package configuration file (`platform.yaml`) and the zipped
 package (`platform.zip`) on the air-gapped system.
--->
+{{< /comment >}}
 
 ## Step 10: Import the Contextual Data Platform package
 
@@ -656,7 +656,7 @@ arangodb_operator_platform package import \
   ./platform.zip \
   platform.imported.yaml
 ```
-<!-- TODO: In case of a pre-made package, do we also share a package config, or does it work without? -->
+{{< comment >}} TODO: In case of a pre-made package, do we also share a package config, or does it work without? {{< /comment >}}
 
 If the container registry uses the HTTP protocol instead of HTTPS, you need to
 specify the following option in addition:

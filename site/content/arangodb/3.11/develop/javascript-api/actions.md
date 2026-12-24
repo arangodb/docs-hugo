@@ -14,7 +14,7 @@ If you want to define HTTP endpoints in ArangoDB you should probably use the
 
 ### Error message
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.getErrorMessage(code)`
 
@@ -58,7 +58,7 @@ generate a response.
 
 ### Result ok
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.resultOk(req, res, code, result, headers)`
 
@@ -70,7 +70,7 @@ and *code* with value *code* to the *result*.
 
 ### Result bad
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.resultBad(req, res, error-code, msg, headers)`
 
@@ -78,7 +78,7 @@ The function generates an error response.
 
 ### Result not found
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.resultNotFound(req, res, code, msg, headers)`
 
@@ -86,7 +86,7 @@ The function generates an error response.
 
 ### Result unsupported
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.resultUnsupported(req, res, headers)`
 
@@ -94,7 +94,7 @@ The function generates an error response.
 
 ### Result error
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 *actions.resultError(*req*, *res*, *code*, *errorNum*,
                          *errorMessage*, *headers*, *keyvals)*
@@ -108,7 +108,7 @@ into the result.
 
 ### Result not Implemented
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.resultNotImplemented(req, res, msg, headers)`
 
@@ -116,7 +116,7 @@ The function generates an error response.
 
 ### Result permanent redirect
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.resultPermanentRedirect(req, res, options, headers)`
 
@@ -124,7 +124,7 @@ The function generates a redirect response.
 
 ### Result temporary redirect
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.resultTemporaryRedirect(req, res, options, headers)`
 
@@ -134,7 +134,7 @@ The function generates a redirect response.
 
 ### Collection not found
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.collectionNotFound(req, res, collection, headers)`
 
@@ -142,7 +142,7 @@ The function generates an error response.
 
 ### Index not found
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.indexNotFound(req, res, collection, index, headers)`
 
@@ -150,7 +150,7 @@ The function generates an error response.
 
 ### Result exception
 
-<!-- js/server/modules/@arangodb/actions.js -->
+{{< comment >}} js/server/modules/@arangodb/actions.js {{< /comment >}}
 
 `actions.resultException(req, res, err, headers, verbose)`
 

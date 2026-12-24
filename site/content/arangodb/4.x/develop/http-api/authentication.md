@@ -728,7 +728,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   Create an access token for the `root` user:
 name: RestAccessTokenCreate
 ---
@@ -932,7 +932,7 @@ paths:
 
 ```curl
 ---
-description: |-
+description: |
   List the access tokens of the `root` user:
 name: RestAccessTokenList
 ---
@@ -1101,8 +1101,8 @@ paths:
 
 ```curl
 ---
-description: |-
-  Delete an access tokens of the `root` user:
+description: |
+  Delete an access token of the `root` user:
 name: RestAccessTokenDelete
 ---
 var url = "/_api/token/root";

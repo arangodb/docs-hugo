@@ -24,7 +24,7 @@ db._executeTransaction({
 });
 ```
 
-<!-- TODO: does write access imply read access in RocksDB? -->
+{{< comment >}} TODO: does write access imply read access in RocksDB? {{< /comment >}}
 *write* here means write access to the collection, and also includes any read accesses.
 
 *exclusive* means exclusive write access to the collection, and *write* means (shared)
@@ -154,7 +154,7 @@ collection.
 
 ## Deadlocks and Deadlock detection
 
-<!-- TODO: Obsolete? -->
+{{< comment >}} TODO: Obsolete? {{< /comment >}}
 
 A deadlock is a situation in which two or more concurrent operations (user transactions
 or AQL queries) try to access the same resources (collections, documents) and need to 

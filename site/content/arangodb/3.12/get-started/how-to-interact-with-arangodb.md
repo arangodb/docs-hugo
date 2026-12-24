@@ -102,7 +102,7 @@ you to create instantaneous and consistent [hot backups](../operations/backup-an
 of the data and structural information stored in ArangoDB, without interrupting
 the database operations. It can be used for all ArangoDB deployment modes.
 
-<!--
+{{< comment >}}
 ## How to Import Data
 
 
@@ -134,4 +134,4 @@ Pro tip: when defining objects, if the desired attribute key and the variable
 to use for the attribute value are the same, you can use a shorthand notation:
 `{ sumOfAges }` instead of `{ sumOfAges: sumOfAges }`.
 
--->
+{{< /comment >}}

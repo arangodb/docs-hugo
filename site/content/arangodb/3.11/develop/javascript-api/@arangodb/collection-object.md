@@ -63,14 +63,11 @@ in other collections is prohibited. In order to be able to drop
 such a collection, all dependent collections must be dropped first.
 {{< /info >}}
 
-**Examples**
-
-Drop a collection:
-
 ```js
 ---
 name: collectionDrop
-description: ''
+description: |
+  Drop a collection:
 ---
 ~db._create("example");
 var coll = db.example;
@@ -79,12 +76,11 @@ coll;
 ~db._drop("example");
 ```
 
-Drop a system collection:
-
 ```js
 ---
 name: collectionDropSystem
-description: ''
+description: |
+  Drop a system collection:
 ---
 ~db._create("_example", { isSystem: true });
 var coll = db._example;
@@ -124,25 +120,21 @@ identical to previous versions of ArangoDB.
     - `id`: The identifier of the index.
     - `count`: The number of index entries.
 
-**Examples**
-
-Get the basic collection figures:
-
 ```js
 ---
 name: collectionFigures
-description: ''
+description: |
+  Get the basic collection figures:
 ---
 ~require("internal").wal.flush(true, true);
 db.demo.figures()
 ```
 
-Get the detailed collection figures:
-
 ```js
 ---
 name: collectionFiguresDetails
-description: ''
+description: |
+  Get the detailed collection figures:
 ---
 ~require("internal").wal.flush(true, true);
 db.demo.figures(true)
@@ -185,14 +177,11 @@ See [`collection.loadIndexesIntoMemory()`](../../../indexes-and-search/indexing/
 
 Returns the name of the collection as a string.
 
-**Examples**
-
-Get the collection name from a collection object:
-
 ```js
 ---
 name: collectionName
-description: ''
+description: |
+  Get the collection name from a collection object:
 ---
 var coll = db._create("example");
 coll.name();
@@ -350,26 +339,22 @@ Some other collection properties, such as `type`,
 the collection is created.
 {{< /info >}}
 
-**Examples**
-
-Read all properties:
-
 ```js
 ---
 name: collectionProperties
-description: ''
+description: |
+  Read all properties:
 ---
 ~db._create("example");
 db.example.properties();
 ~db._drop("example");
 ```
 
-Change a property:
-
 ```js
 ---
 name: collectionProperty
-description: ''
+description: |
+  Change a property:
 ---
 ~db._create("example");
 db.example.properties({ waitForSync : true });
@@ -396,12 +381,11 @@ database.
 The `rename()` method cannot be used in clusters.
 {{< /info >}}
 
-**Examples**
-
 ```js
 ---
 name: collectionRename
-description: ''
+description: |
+  Rename a collection:
 ---
 ~db._create("example");
 var coll = db.example;
@@ -458,14 +442,11 @@ used to specify the following options:
   free up disk space. This can be resource intensive. If the only intention is
   to start over with an empty collection, specify `false`.
 
-**Examples**
-
-Truncates a collection:
-
 ```js
 ---
 name: collectionTruncate
-description: ''
+description: |
+  Remove all documents of a collection and compare the document counts:
 ---
 ~db._create("example");
 var coll = db.example;
@@ -536,14 +517,11 @@ Fetches all documents from a collection and returns a cursor. You can use
 `toArray()`, `next()`, or `hasNext()` to access the result. The result
 can be limited using the `skip()` and `limit()` operator.
 
-**Examples**
-
-Use `toArray()` to get all documents at once:
-
 ```js
 ---
 name: 001_collectionAll
-description: ''
+description: |
+  Use `toArray()` to get all documents at once:
 ---
 ~db._create("five");
 var docs = db.five.insert([
@@ -557,12 +535,11 @@ db.five.all().toArray();
 ~db._drop("five");
 ```
 
-Use `limit()` to restrict the documents:
-
 ```js
 ---
 name: 002_collectionAllNext
-description: ''
+description: |
+  Use `limit()` to restrict the documents:
 ---
 ~db._create("five");
 var docs = db.five.insert([
@@ -641,14 +618,13 @@ collection.byExample(path1, value1, ...)
 
 As alternative you can supply an array of paths and values.
 
-**Examples**
-
-Use `toArray()` to get all documents at once:
-
 ```js
 ---
 name: 003_collectionByExample
-description: ''
+description: |
+  Query documents by example and use `toArray()` to get all matching documents
+  at once. The result is empty if no document matches all of the specified
+  attributes:
 ---
 ~db._create("users");
 db.users.insert([
@@ -663,12 +639,11 @@ db.users.byExample({ "name" : "Helmut", "_id" : "users/15" }).toArray();
 ~db._drop("users");
 ```
 
-Use `next()` to loop over all documents:
-
 ```js
 ---
 name: 004_collectionByExampleNext
-description: ''
+description: |
+  Use `next()` to loop over all matching documents:
 ---
 ~db._create("users");
 db.users.insert([
@@ -687,12 +662,11 @@ while (cursor.hasNext()) {
 
 Returns the number of living documents in the collection.
 
-**Examples**
-
 ```js
 ---
 name: collectionCount
-description: ''
+description: |
+  Get the number of documents in a collection:
 ---
 ~db._create("users");
 ~db.users.save([{}, {}, {}]);
@@ -755,14 +729,11 @@ of the array separately and all results are returned in an array. If an error
 occurs with any of the documents, no exception is raised! Instead of a document,
 an error object is returned in the result array.
 
-**Examples**
-
-Return a document using a document identifier:
-
 ```js
 ---
 name: documentsCollectionNameValidPlain
-description: ''
+description: |
+  Get a document using a document identifier:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});
@@ -770,12 +741,11 @@ db.example.document("example/2873916");
 ~db._drop("example");
 ```
 
-Return a document using a document key:
-
 ```js
 ---
 name: documentsCollectionNameValidByKey
-description: ''
+description: |
+  Get a document using a document key:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});
@@ -783,12 +753,11 @@ db.example.document("2873916");
 ~db._drop("example");
 ```
 
-Return a document using an object with a document identifier:
-
 ```js
 ---
 name: documentsCollectionNameValidByObject
-description: ''
+description: |
+  Get a document using an object with a document identifier:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});
@@ -796,12 +765,11 @@ db.example.document({_id: "example/2873916"});
 ~db._drop("example");
 ```
 
-Return multiple documents using an array of document keys:
-
 ```js
 ---
 name: documentsCollectionNameValidMulti
-description: ''
+description: |
+  Get multiple documents using an array of document keys:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});
@@ -810,12 +778,11 @@ db.example.document(["2873916","2873917"]);
 ~db._drop("example");
 ```
 
-An error is raised if the document is unknown:
-
 ```js
 ---
 name: documentsCollectionNameUnknown
-description: ''
+description: |
+  An error is raised if the document is unknown:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});
@@ -823,12 +790,11 @@ db.example.document("example/4472917"); // expectedError(ERROR_ARANGO_DOCUMENT_N
 ~db._drop("example");
 ```
 
-An error is raised if the document key or identifier is invalid:
-
 ```js
 ---
 name: documentsCollectionNameHandle
-description: ''
+description: |
+  An error is raised if the document key or identifier is invalid:
 ---
 ~db._create("example");
 db.example.document(""); // expectedError(ERROR_ARANGO_DOCUMENT_HANDLE_BAD)
@@ -848,12 +814,11 @@ This method is deprecated in favor of the array variant of
 [`document()`](#collectiondocumentobject--options).
 {{< /info >}}
 
-**Examples**
-
 ```js
 ---
 name: collectionLookupByKeys
-description: ''
+description: |
+  Create five documents, then get all of them using an array of document keys:
 ---
 ~db._drop("example");
 ~db._create("example");
@@ -931,12 +896,11 @@ See `byExample` for details.
 
 As alternative you can supply an array of paths and values.
 
-**Examples**
-
 ```js
 ---
 name: collectionFirstExample
-description: ''
+description: |
+  Get a document with a specific name using a path and a value:
 ---
 ~db._create("users");
 ~db.users.insert({ name: "Gerhard" });
@@ -1038,12 +1002,11 @@ members of the array separately and all results are returned in an array. If an
 error occurs with any of the documents, no exception is raised! Instead of a
 document, an error object is returned in the result array.
 
-**Examples**
-
 ```js
 ---
 name: documentsCollectionInsertSingle
-description: ''
+description: |
+  Insert single documents, the second one with the `waitForSync` option enabled:
 ---
 ~db._create("example");
 db.example.insert({ Hello : "World" });
@@ -1054,7 +1017,8 @@ db.example.insert({ Hello : "World" }, {waitForSync: true});
 ```js
 ---
 name: documentsCollectionInsertMulti
-description: ''
+description: |
+  Insert multiple documents at once using an array:
 ---
 ~db._create("example");
 db.example.insert([{ Hello : "World" }, {Hello: "there"}])
@@ -1065,7 +1029,9 @@ db.example.insert([{ Hello : "World" }, {}], {waitForSync: true});
 ```js
 ---
 name: documentsCollectionInsertSingleOverwrite
-description: ''
+description: |
+  Replace the existing document if the document key already exists, and return
+  the old document:
 ---
 ~db._create("example");
 db.example.insert({ _key : "666", Hello : "World" });
@@ -1092,14 +1058,11 @@ as second argument.
 - `probability` (optional, default all): a number between `0` and
   `1`. Documents are chosen with this probability.
 
-**Examples**
-
-Pick 1 out of 4 documents of a collection but at most 5:
-
 ```js
 ---
 name: collectionIterate
-description: ''
+description: |
+  Pick 1 out of 4 documents of a collection but at most 5:
 ---
 ~db._create("example");
 var arr = [];
@@ -1182,14 +1145,11 @@ members of the array separately and all results are returned in an array. If an
 error occurs with any of the documents, no exception is raised! Instead of a
 document, an error object is returned in the result array.
 
-**Examples**
-
-Remove a document:
-
 ```js
 ---
 name: documentDocumentRemoveSimple
-description: ''
+description: |
+  Remove a document. Trying to access it afterwards raises an error:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -1199,12 +1159,12 @@ db.example.document(a1); // expectedError(ERROR_ARANGO_DOCUMENT_NOT_FOUND);
 ~db._drop("example");
 ```
 
-Remove a document with a conflict:
-
 ```js
 ---
 name: documentDocumentRemoveConflict
-description: ''
+description: |
+  Trying to remove a document using an outdated revision raises an error, unless
+  you ignore the revision mismatch:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -1243,12 +1203,12 @@ removals to the specified value. If `limit` is specified but less than the
 number of documents in the collection, it is undefined which documents are
 removed.
 
-**Examples**
-
 ```js
 ---
 name: 010_documentsCollectionRemoveByExample
-description: ''
+description: |
+  Remove all documents with a specific attribute value and get the number of
+  removed documents:
 ---
 ~db._create("example");
 ~db.example.insert({ Hello : "world" });
@@ -1270,12 +1230,12 @@ documents in the `ignored` sub-attribute.
 
 This method is deprecated in favor of the array variant of `remove()`.
 
-**Examples**
-
 ```js
 ---
 name: collectionRemoveByKeys
-description: ''
+description: |
+  Create five documents, then remove all of them using an array of document
+  keys:
 ---
 ~db._drop("example");
 ~db._create("example");
@@ -1363,14 +1323,13 @@ are returned in an array. If an error occurs with any of the documents, no
 exception is raised! Instead of a document, an error object is returned in the
 result array.
  
-**Examples**
-
-Create and update a document:
 
 ```js
 ---
 name: documentsCollectionReplace1
-description: ''
+description: |
+  Create and replace a document. Using an outdated revision raises an error,
+  unless you enable the `overwrite` option:
 ---
 ~db._create("example");
 a1 = db.example.insert({ a : 1 });
@@ -1380,16 +1339,14 @@ a3 = db.example.replace(a1, { a : 3 }, { overwrite: true });
 ~db._drop("example");
 ```
 
-Use a document identifier:
-
 ```js
 ---
 name: documentsCollectionReplaceHandle
-description: ''
+description: |
+  Replace a document using a document identifier:
 ---
 ~db._create("example");
-~var myid = db.example.insert({_key: "3903044"});
-a1 = db.example.insert({ a : 1 });
+a1 = db.example.insert({ _key: "3903044", a: 1 });
 a2 = db.example.replace("example/3903044", { a : 2 });
 ~db._drop("example");
 ```
@@ -1417,12 +1374,12 @@ replacements to the specified value. If `limit` is specified but less than
 the number of documents in the collection, it is undefined which documents are
 replaced.
 
-**Examples**
-
 ```js
 ---
 name: 011_documentsCollectionReplaceByExample
-description: ''
+description: |
+  Replace up to five documents with a specific attribute value and get the
+  number of replaced documents:
 ---
 ~db._create("example");
 db.example.insert({ Hello : "world" });
@@ -1535,14 +1492,12 @@ returned in an array. If an error occurs with any of the documents, no
 exception is raised! Instead of a document, an error object is returned in the
 result array.
 
-**Examples**
-
-Create and update a document:
-
 ```js
 ---
 name: documentsCollection_UpdateDocument
-description: ''
+description: |
+  Create and update a document multiple times. Using an outdated revision raises
+  an error:
 ---
 ~db._create("example");
 a1 = db.example.insert({"a" : 1});
@@ -1555,30 +1510,27 @@ db.example.document(a5);
 ~db._drop("example");
 ```
 
-Use a document identifier:
-
 ```js
 ---
 name: documentsCollection_UpdateHandleSingle
-description: ''
+description: |
+  Update a document using a document identifier:
 ---
 ~db._create("example");
-~var myid = db.example.insert({_key: "18612115"});
-a1 = db.example.insert({"a" : 1});
+a1 = db.example.insert({ _key: "18612115", a: 1 });
 a2 = db.example.update("example/18612115", { "x" : 1, "y" : 2 });
 ~db._drop("example");
 ```
 
-Use the `keepNull` parameter to remove attributes with `null` values:
-
 ```js
 ---
 name: documentsCollection_UpdateHandleKeepNull
-description: ''
+description: |
+  Attributes with `null` values are stored by default. Disable the `keepNull`
+  parameter to remove attributes by setting them to `null`:
 ---
 ~db._create("example");
-~var myid = db.example.insert({_key: "19988371"});
-db.example.insert({"a" : 1});
+db.example.insert({ _key: "19988371", a: 1 });
 db.example.update("example/19988371", { "b" : null, "c" : null, "d" : 3 });
 db.example.document("example/19988371");
 db.example.update("example/19988371", { "a" : null }, false, false);
@@ -1588,16 +1540,16 @@ db.example.document("example/19988371");
 ~db._drop("example");
 ```
 
-Patching array values:
-
 ```js
 ---
 name: documentsCollection_UpdateHandleArray
-description: ''
+description: |
+  Add sub-attributes to nested objects, then remove a sub-attribute and a
+  top-level attribute by setting them to `null`:
 ---
 ~db._create("example");
-~var myid = db.example.insert({_key: "20774803"});
 db.example.insert({
+  "_key" : "20774803",
   "a" : { "one" : 1, "two" : 2, "three" : 3 },
   "b" : { }
 });
@@ -1662,12 +1614,12 @@ an object with the following sub-attributes:
 - `limit`
 - `mergeObjects`
 
-**Examples**
-
 ```js
 ---
 name: 012_documentsCollectionUpdateByExample
-description: ''
+description: |
+  Update all documents with a specific attribute value, changing one attribute
+  and adding another:
 ---
 ~db._create("example");
 db.example.insert({ Hello : "world", foo : "bar" });
@@ -1700,7 +1652,9 @@ or document identifiers.
 ```js
 ---
 name: EDGCOL_02_Relation
-description: ''
+description: |
+  Connect two vertices with an edge, then find all edges that start from or end
+  in the first vertex:
 ---
 var vcoll = db._create("vertex");
 var ecoll = db._createEdgeCollection("relation");
@@ -1709,7 +1663,7 @@ myGraph.v1 = db.vertex.insert({ name : "vertex 1" });
 myGraph.v2 = db.vertex.insert({ name : "vertex 2" });
 myGraph.e1 = db.relation.insert(myGraph.v1, myGraph.v2, { label : "knows"});
 db._document(myGraph.e1);
-db.relation.edges(myGraph.e1._id);
+db.relation.edges(myGraph.v1._id);
 ~db._drop("relation");
 ~db._drop("vertex");
 ```
@@ -1725,12 +1679,11 @@ The `inEdges()` operator finds all edges ending in (inbound) `vertex`.
 The `inEdges()` operator finds all edges ending in (inbound) a document from
 `vertices`, which must be a list of documents or document identifiers.
 
-**Examples**
-
 ```js
 ---
 name: EDGCOL_02_inEdges
-description: ''
+description: |
+  Connect two vertices with an edge. Only the second vertex has an inbound edge:
 ---
 var vcoll = db._create("vertex");
 var ecoll = db._createEdgeCollection("relation");
@@ -1757,12 +1710,11 @@ The `outEdges()` operator finds all edges starting from (outbound)
 The `outEdges()` operator finds all edges starting from (outbound) a document
 from `vertices`, which must be a list of documents or document identifiers.
 
-**Examples**
-
 ```js
 ---
 name: EDGCOL_02_outEdges
-description: ''
+description: |
+  Connect two vertices with an edge. Only the first vertex has an outbound edge:
 ---
 var vcoll = db._create("vertex");
 var ecoll = db._createEdgeCollection("relation");

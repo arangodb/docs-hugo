@@ -84,7 +84,9 @@ details is returned.
 ```js
 ---
 name: ensureFulltextIndex
-description: ''
+description: |
+  Create a fulltext index over the `text` attribute with a minimum word length
+  of 3, then search for documents that contain the word `quick`:
 ---
 ~db._create("example");
 db.example.ensureIndex({ type: "fulltext", fields: [ "text" ], minLength: 3 });

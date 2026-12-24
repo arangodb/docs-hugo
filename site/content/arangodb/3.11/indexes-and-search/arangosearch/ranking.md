@@ -74,8 +74,8 @@ db._createView("imdb_alias", "search-alias", { indexes: [
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -87,7 +87,7 @@ db._createView("imdb_alias", "search-alias", { indexes: [
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 
@@ -424,8 +424,8 @@ db._createView("imdb_alias", "search-alias", { indexes: [
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -437,7 +437,7 @@ db._createView("imdb_alias", "search-alias", { indexes: [
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 

@@ -10,14 +10,14 @@ The RocksDB storage engine applies operations of a transaction only in main memo
 until they are committed. In case of an abort, the entire transaction
 is just cleared, no extra rollback steps are required.
 
-<!-- TODO: point out data loss (query accepted by server, but will be lost) -->
-<!-- TODO: intermediate commits?! -->
+{{< comment >}} TODO: point out data loss (query accepted by server, but will be lost)
+TODO: intermediate commits?! {{< /comment >}}
 
 In the event of a server crash, the storage engine scans the write-ahead log
 to restore certain metadata like the number of documents in collection
 or the selectivity estimates of secondary indexes.
 
-<!-- TODO: obsolete? -->
+{{< comment >}} TODO: obsolete? {{< /comment >}}
 There is thus the potential risk of losing data between the commit of the
 transaction and the actual (delayed) disk synchronization. This is the same as
 writing into collections that have the `waitForSync` property set to `false`
@@ -49,7 +49,7 @@ db.users.save({ _key: "1234" }, { waitForSync: true });
 ```
 
 In this case, the `waitForSync` option makes the whole transaction be synchronized
-to disk at the commit. <!-- TODO: Is this true for Stream Transactions? -->
+to disk at the commit. {{< comment >}} TODO: Is this true for Stream Transactions? {{< /comment >}}
 
 In any case, ArangoDB gives you the choice of whether or not you want full
 durability for single collection transactions. Using the delayed synchronization

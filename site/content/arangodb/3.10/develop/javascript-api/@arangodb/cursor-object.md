@@ -35,12 +35,12 @@ The `hasNext()` method returns `true`, then the cursor still has
 documents. In this case the next document can be accessed using the
 `next` operator, which advances the cursor.
 
-**Examples**
-
 ```js
 ---
 name: cursorHasNext
-description: ''
+description: |
+  Iterate over a query result, fetching one document at a time as long as there
+  are more available:
 ---
 ~db._create("five");
 ~db.five.save({ name : "one" });
@@ -65,12 +65,11 @@ next document can be accessed using the `next()` method, which
 advances the underlying cursor. If you use `next()` on an
 exhausted cursor, then `undefined` is returned.
 
-**Examples**
-
 ```js
 ---
 name: cursorNext
-description: ''
+description: |
+  Get the next document of a query result:
 ---
 ~db._create("five");
 ~db.five.save({ name : "one" });

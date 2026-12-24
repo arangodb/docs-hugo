@@ -828,12 +828,13 @@ The spread syntax `...` lets you insert the elements of an array into an
 array literal you are constructing. Prefix an expression that evaluates to an
 array with three dots (`...`), and each of its elements is added individually to
 the surrounding array, preserving their order. You can use it multiple times and
-freely mix it with regular elements:
+freely mix it with regular elements.
 
 ```aql
 ---
 name: aqlArraySpread_2
-description: ''
+description: |
+  Spread two arrays and mix their elements with regular elements:
 ---
 LET arr1 = [2, 3]
 LET arr2 = [5, 6]
@@ -851,12 +852,11 @@ LET arr2 = [5, 6]
 RETURN PUSH(APPEND(PUSH(APPEND([1], arr1), 4), arr2), 7) // hard to get right
 ```
 
-You can spread the result of the [range operator](#range-operator) as well:
-
 ```aql
 ---
 name: aqlArraySpreadRange_1
-description: ''
+description: |
+  Spread the result of the [range operator](#range-operator):
 ---
 RETURN [0, ...(1..3), 4]
 ```
@@ -1010,12 +1010,14 @@ object literal you are constructing. Prefix an expression that evaluates to an
 object with three dots (`...`), and all of its top-level attributes are added to
 the surrounding object. The value of each attribute is copied as-is, including
 any nested sub-objects. You can use it multiple times and freely mix it with
-regular attributes:
+regular attributes.
 
 ```aql
 ---
 name: aqlObjectSpread_2
-description: ''
+description: |
+  Spread two objects and mix their attributes with regular attributes. Both
+  objects have a `size` attribute:
 ---
 LET defaults = { color: "red", size: "M" }
 LET overrides = { size: "L", price: 9.99 }
@@ -1038,12 +1040,14 @@ overwritten by the one of `overrides` (`"L"`).
 Colliding attributes are replaced as a whole and not merged recursively, even if
 their values are objects. In this regard, the object spread behaves like
 [`MERGE()`](functions/document-object.md#merge) and not like
-[`MERGE_RECURSIVE()`](functions/document-object.md#merge_recursive):
+[`MERGE_RECURSIVE()`](functions/document-object.md#merge_recursive).
 
 ```aql
 ---
 name: aqlObjectSpreadShallow_1
-description: ''
+description: |
+  The nested object is replaced as a whole, so the `height` attribute is not
+  preserved:
 ---
 LET base = { size: { width: 2, height: 3 } }
 RETURN { ...base, size: { width: 5 } }

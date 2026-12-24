@@ -45,8 +45,6 @@ If the `hasNext()` method returns `true`, then the cursor still has documents,
 and you can retrieve the next one with the `next()` method. If it returns
 `false`, the cursor is exhausted.
 
-**Example**
-
 ```js
 ---
 name: cursorHasNext
@@ -81,8 +79,6 @@ If you call `next()` on an exhausted cursor, then an error is thrown in
 _arangosh_, whereas `undefined` is returned in server-side JavaScript contexts.
 To avoid this, check the availability of results with `hasNext()` beforehand.
 
-**Example**
-
 ```js
 ---
 name: cursorNext
@@ -104,8 +100,6 @@ db._query("FOR x IN five RETURN x").next();
 Returns all remaining result documents from the cursor as an array, and fully
 exhausts the cursor. In _arangosh_, this fetches any results that are not yet
 available locally from the server.
-
-**Example**
 
 ```js
 ---
@@ -156,8 +150,6 @@ The extra data can include the following attributes:
   a `fullCount` value if the `fullCount` query option was enabled.
 - `warnings`: any warnings that occurred during the query execution.
 - `profile`: profiling information if the `profile` query option was enabled.
-
-**Example**
 
 ```js
 ---

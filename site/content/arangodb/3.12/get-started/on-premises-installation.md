@@ -20,7 +20,7 @@ startup parameters, installation in a cluster and so on, see
 [Installation](../operations/installation/_index.md) and
 [Deploy](../deploy/_index.md).
 
-<!--
+{{< comment >}}
 The web interface will become available shortly after you started _arangod_.
 
 By default, authentication is enabled. The default user is `root`.
@@ -40,7 +40,7 @@ You should then be presented the dashboard with server statistics like this:
 ![Web Interface Dashboard Request Statistics](../../../../images/ui-dashboard.webp)
 
 For a more detailed description of the interface, see [Web Interface](../components/web-interface/_index.md).
--->
+{{< /comment >}}
 
 ## Securing the Installation
 
@@ -65,7 +65,7 @@ package has **no effect** in case of deployments done with the _ArangoDB Starter
 See [Securing Starter Deployments](../operations/security/securing-starter-deployments.md) instead.
 {{< /warning >}}
 
-<!-- NOT ON-PREMISES SPECIFIC!
+{{< comment >}} NOT ON-PREMISES SPECIFIC!
 Authentication
 
 ArangoDB allows you to restrict access to databases to certain users. All
@@ -80,11 +80,11 @@ user that has access rights to this database. See
 Use the _arangosh_ to create a new database and user.
 
 ```js
-arangosh> db._useDatabase("_system");
-arangosh> db._createDatabase("example");
-arangosh> var users = require("@arangodb/users");
-arangosh> users.save("root@example", "password");
-arangosh> users.grantDatabase("root@example", "example");
+db._useDatabase("_system");
+db._createDatabase("example");
+var users = require("@arangodb/users");
+users.save("root@example", "password");
+users.grantDatabase("root@example", "example");
 ```
 
 You can now connect to the new database using the user
@@ -93,4 +93,4 @@ You can now connect to the new database using the user
 ```
 shell> arangosh --server.username "root@example" --server.database example
 ```
--->
+{{< /comment >}}

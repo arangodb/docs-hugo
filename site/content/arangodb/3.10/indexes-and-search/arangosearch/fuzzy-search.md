@@ -210,7 +210,8 @@ also relevant.
 ```js
 ---
 name: levenshtein_match_sample
-description: ''
+description: |
+  Create a `text` Analyzer called `text_en_no_stem` with stemming disabled:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.save("text_en_no_stem", "text", { locale: "en", accent: false, case: "lower", stemming: false, stopwords: [] }, ["frequency", "norm"]);
@@ -233,8 +234,8 @@ db._createView("imdb_alias", "search-alias", { indexes: [ { collection: "imdb_ve
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -246,7 +247,7 @@ db._createView("imdb_alias", "search-alias", { indexes: [ { collection: "imdb_ve
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 
@@ -316,14 +317,14 @@ FOR doc IN imdb
 
 #### Custom Analyzer
 
-`NGRAM_MATCH()` requires an `ngram` Analyzer. For this example, create a
-trigram Analyzer in arangosh with a minimum and maximum _n_-gram size of 3,
-not including the original string:
+`NGRAM_MATCH()` requires an `ngram` Analyzer.
 
 ```js
 ---
 name: ngram_match_sample
-description: ''
+description: |
+  Create a trigram Analyzer called `trigram` with a minimum and maximum _n_-gram
+  size of 3, not including the original string:
 ---
 var analyzers = require("@arangodb/analyzers");
 analyzers.save("trigram", "ngram", { min: 3, max: 3, preserveOriginal: false, streamType: "utf8" }, ["frequency", "position"]);
@@ -346,8 +347,8 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -359,7 +360,7 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 

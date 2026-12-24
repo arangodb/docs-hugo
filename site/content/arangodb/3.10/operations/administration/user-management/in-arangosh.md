@@ -24,11 +24,13 @@ database and collection access levels is discouraged.
 
 Start *arangosh* and require the users module. Use it to create a new user:
 
-```js
+```sh
 arangosh --server.endpoint tcp://127.0.0.1:8529 ...
-...
-> const users = require('@arangodb/users');
-> users.save('JohnSmith', 'mypassword');
+```
+
+```js
+const users = require('@arangodb/users');
+users.save('JohnSmith', 'mypassword');
 ```
 
 It creates a user called *JohnSmith* with *mypassword* as password. This user
@@ -39,8 +41,8 @@ ArangoShell's history. To avoid that, either disable the history
 (`--console.history false`) or use a dynamically created password, e.g.:
 
 ```js
-> passwd = require('internal').genRandomAlphaNumbers(20);
-> users.save('JohnSmith', passwd);
+passwd = require('internal').genRandomAlphaNumbers(20);
+users.save('JohnSmith', passwd);
 ```
 
 The above will print the password on screen (so you can memorize it) but will
@@ -51,16 +53,16 @@ user too. Otherwise one will be able to connect with the default `root` user
 and its empty password. The following commands change the `root` user's password:
 
 ```js
-> passwd = require('internal').genRandomAlphaNumbers(20);
-> require('@arangodb/users').update('root', passwd);
+passwd = require('internal').genRandomAlphaNumbers(20);
+require('@arangodb/users').update('root', passwd);
 ```
 
 Back to our user account *JohnSmith*. Let us create a new database
 and grant him access to it with `grantDatabase()`:
 
 ```js
-> db._createDatabase('testdb');
-> users.grantDatabase('JohnSmith', 'testdb', 'rw');
+db._createDatabase('testdb');
+users.grantDatabase('JohnSmith', 'testdb', 'rw');
 ```
 
 This grants the user *Administrate* access to the database
@@ -78,12 +80,14 @@ Before we can grant *JohnSmith* access to a collection, we first have to
 connect to the new database and create a collection. Disconnect `arangosh`
 by pressing Ctrl+C twice. Then reconnect, but to the database we created:
 
-```js
+```sh
 arangosh --server.endpoint tcp://127.0.0.1:8529 --server.database testdb ...
-...
-> db._create('testcoll');
-> const users = require('@arangodb/users');
-> users.grantCollection('JohnSmith', 'testdb', 'testcoll', 'rw');
+```
+
+```js
+db._create('testcoll');
+const users = require('@arangodb/users');
+users.grantCollection('JohnSmith', 'testdb', 'testcoll', 'rw');
 ```
 
 It is not necessary to reconnect to the `_system` database in order to grant
@@ -137,12 +141,11 @@ specified name.
 to grant the access rights for one or more databases using
 [grantDatabase](#grant-database).
 
-*Examples*
-
 ```js
 ---
 name: USER_02_saveUser
-description: ''
+description: |
+  Create a user called `my-user`:
 ---
 ~addIgnoreUser("my-user");
 require('@arangodb/users').save('my-user', 'my-secret-password');
@@ -205,12 +208,11 @@ database.
 
 **Note**: this function will not work from within the web interface
 
-*Examples*
-
 ```js
 ---
 name: USER_03_replaceUser
-description: ''
+description: |
+  Replace the user called `my-user`, setting a different password:
 ---
 require("@arangodb/users").replace("my-user", "my-changed-password");
 ```
@@ -233,12 +235,11 @@ This method will fail if either the user name or the passwords are not specified
 or given in a wrong format, or if the specified user cannot be found in the
 database.
 
-*Examples*
-
 ```js
 ---
 name: USER_04_updateUser
-description: ''
+description: |
+  Change the password of the user called `my-user`:
 ---
 require("@arangodb/users").update("my-user", "my-secret-password");
 ```
@@ -254,12 +255,11 @@ is valid.
 Each call to this function is penalized by the server sleeping a random
 amount of time.
 
-*Examples*
-
 ```js
 ---
 name: USER_05_isValidUser
-description: ''
+description: |
+  Check whether the password is valid for the user called `my-user`:
 ---
 require("@arangodb/users").isValid("my-user", "my-secret-password");
 ```
@@ -275,12 +275,11 @@ the database.
 
 This method will fail if the user cannot be found in the database.
 
-*Examples*
-
 ```js
 ---
 name: USER_07_removeUser
-description: ''
+description: |
+  Remove the user called `my-user`:
 ---
 require("@arangodb/users").remove("my-user");
 ~require('@arangodb/users').save('my-user', 'my-secret-password');
@@ -296,12 +295,11 @@ The user name must be specified in *user*.
 
 This method will fail if the user cannot be found in the database.
 
-*Examples*
-
 ```js
 ---
 name: USER_04_documentUser
-description: ''
+description: |
+  Get the user called `my-user`:
 ---
 require("@arangodb/users").document("my-user");
 ```
@@ -312,12 +310,11 @@ require("@arangodb/users").document("my-user");
 
 Fetches all existing ArangoDB users from the database.
 
-*Examples*
-
 ```js
 ---
 name: USER_06_AllUsers
-description: ''
+description: |
+  Get all users:
 ---
 require("@arangodb/users").all();
 ```
@@ -332,12 +329,11 @@ All user authentication data is loaded by the server once on startup only and is
 cached after that. When users get added or deleted, a cache flush is done
 automatically, and this can be performed by a call to this method.
 
-*Examples*
-
 ```js
 ---
 name: USER_03_reloadUser
-description: ''
+description: |
+  Reload the user authentication data:
 ---
 require("@arangodb/users").reload();
 ```
@@ -353,12 +349,11 @@ the collection name.
 
 This method will fail if the user cannot be found in the database.
 
-*Examples*
-
 ```js
 ---
 name: USER_05_permission
-description: ''
+description: |
+  Get the access level of the user called `my-user` to the `testdb` database:
 ---
 ~require("@arangodb/users").grantDatabase("my-user", "testdb");
 require("@arangodb/users").permission("my-user", "testdb");

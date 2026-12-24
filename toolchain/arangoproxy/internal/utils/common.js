@@ -16,7 +16,7 @@ var j;
 
 var db = require('internal').db;
 var examples = require("@arangodb/graph-examples/example-graph.js");
-var user_examples = require("@arangodb/examples/example-users.js");
+//var user_examples = require("@arangodb/examples/example-users.js");
 
 
 var assert = function(condition, assertion) {

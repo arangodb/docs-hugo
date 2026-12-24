@@ -147,12 +147,11 @@ of a collection.
 The following examples show a few ways you can use computed values using
 _arangosh_.
 
-Add an attribute with the creation timestamp to new documents:
-
 ```js
 ---
 name: computedValuesCreatedAt
-description: ''
+description: |
+  Add a `createdAt` attribute with the creation timestamp to new documents:
 ---
 var coll = db._create("users", {
   computedValues: [
@@ -169,14 +168,13 @@ db.users.toArray();
 ~db._drop("users");
 ```
 
-Add an attribute with the date and time of the last modification, only taking
-update and replace operations into (not inserts), and allowing to manually
-set this value instead of using the computed value:
-
 ```js
 ---
 name: computedValuesModifiedAt
-description: ''
+description: |
+  Add a `modifiedAt` attribute with the date and time of the last modification,
+  only taking update and replace operations into account (not inserts), and
+  allowing you to set the value manually instead of using the computed value:
 ---
 var coll = db._create("users", {
   computedValues: [
@@ -196,13 +194,13 @@ db.users.toArray();
 ~db._drop("users");
 ```
 
-Compute an attribute from two arrays, filtering one of the lists, and calculating
-new values to implement a case-insensitive search using a persistent array index:
-
 ```js
 ---
 name: computedValuesCombine
-description: ''
+description: |
+  Compute a `searchTags` attribute from two arrays, filtering one of them and
+  converting the values to lowercase, to implement a case-insensitive search
+  using a persistent array index:
 ---
 var coll = db._create("users", {
   computedValues: [
@@ -221,12 +219,14 @@ db._query(`FOR u IN users FILTER "avocados" IN u.searchTags RETURN u`).toArray()
 
 Set `keepNull` to `false` and let an expression return `null` to not set or
 unset the target attribute. If you set `overwrite` to `false` at the same time,
-then the target attribute is not actively unset:
+then the target attribute is not actively unset.
 
 ```js
 ---
 name: computedValuesKeepNull
-description: ''
+description: |
+  Compute a `fullName` attribute if both `firstName` and `lastName` exist, and
+  otherwise leave the attribute as it is:
 ---
 var coll = db._create("users", {
   computedValues: [
@@ -252,12 +252,13 @@ directly because the target attribute needs to be a top-level attribute, but the
 AQL expression can merge a nested object with the top-level attribute to achieve
 this. The expression checks whether the attributes it wants to calculate a new
 value from exist and are strings. If the preconditions are not met, then it
-returns the original `name` attribute:
+returns the original `name` attribute.
 
 ```js
 ---
 name: computedValuesSubattribute
-description: ''
+description: |
+  Add a `full` sub-attribute to `name` if both `first` and `last` are strings:
 ---
 var coll = db._create("users", {
   computedValues: [

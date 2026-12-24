@@ -36,6 +36,12 @@ bind parameters, or expressions that can be resolved at query compile time.
 ### Limit the number of results
 
 ```aql
+---
+name: limitCount
+description: |
+  Get five arbitrary users:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   LIMIT 5
   RETURN u
@@ -57,29 +63,35 @@ by increasing the `offset` for every page you request while keeping the `count`
 the same.
 
 ```aql
+---
+name: limitOffsetCount
+description: |
+  Sort the users, skip the first two, and return the next five:
+dataset: usersOrdersDataset
+---
 FOR u IN users
-  SORT u.firstName, u.lastName, u.id DESC
+  SORT u.firstName, u.lastName, u._key DESC
   LIMIT 2, 5
   RETURN u
 ```
 
-In above example, the documents of `users` are sorted, the first two results
-get skipped, and the query returns the next five user documents.
-
 ### Skip results without limiting their number
 
 If you want to skip results but return all of the remaining ones, use `null` as
-the `count` value (instead of an arbitrary large number):
+the `count` value (instead of an arbitrary large number).
 
 ```aql
+---
+name: limitOffsetNull
+description: |
+  Sort the users, skip the first ten, and return all of the remaining ones:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   SORT u.firstName, u.lastName, u._id
   LIMIT 10, null
   RETURN u
 ```
-
-In above example, the documents of `users` are sorted, the first ten results
-get skipped, and the query returns all remaining user documents.
 
 Note that `LIMIT 0, null` neither skips nor limits any results, making the
 operation effectively a no-op.
@@ -102,6 +114,13 @@ sort by using the `_id` system attribute as it is unique and present in every
 document.
 
 ```aql
+---
+name: limitTiebreaker
+description: |
+  Sort the users by first name and use the document ID as the tiebreaker for
+  users with the same first name:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   SORT u.firstName, u._id // break name ties with the document ID
   LIMIT 5

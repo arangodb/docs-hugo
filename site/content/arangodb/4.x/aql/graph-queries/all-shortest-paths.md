@@ -184,7 +184,8 @@ in Europe and North America:
 ```js
 ---
 name: GRAPHASP_01_create_graph
-description: ''
+description: |
+  Load the example graph and show its nodes and edges:
 ---
 ~addIgnoreCollection("places");
 ~addIgnoreCollection("connections");
@@ -201,12 +202,11 @@ Note that `SHORTEST_PATH` returns any of the shortest paths, whereas
 shortest paths first but continues with longer paths, until it found all routes
 or reaches the defined limit (the number of paths).
 
-Using `SHORTEST_PATH` to get one shortest path:
-
 ```aql
 ---
 name: GRAPHASP_01_Carlisle_to_London
-description: ''
+description: |
+  Get one shortest path using `SHORTEST_PATH`:
 dataset: kShortestPathsGraph
 ---
 FOR v, e IN OUTBOUND SHORTEST_PATH 'places/Carlisle' TO 'places/London'
@@ -214,12 +214,11 @@ GRAPH 'kShortestPathsGraph'
   RETURN { place: v.label }
 ```
 
-Using `ALL_SHORTEST_PATHS` to get both shortest paths:
-
 ```aql
 ---
 name: GRAPHASP_02_Carlisle_to_London
-description: ''
+description: |
+  Get both shortest paths using `ALL_SHORTEST_PATHS`:
 dataset: kShortestPathsGraph
 ---
 FOR p IN OUTBOUND ALL_SHORTEST_PATHS 'places/Carlisle' TO 'places/London'
@@ -227,13 +226,12 @@ GRAPH 'kShortestPathsGraph'
   RETURN { places: p.vertices[*].label }
 ```
 
-Using `K_SHORTEST_PATHS` without a limit to get all paths in order of
-increasing length:
-
 ```aql
 ---
 name: GRAPHASP_03_Carlisle_to_London
-description: ''
+description: |
+  Get all paths in order of increasing length using `K_SHORTEST_PATHS` without a
+  limit:
 dataset: kShortestPathsGraph
 ---
 FOR p IN OUTBOUND K_SHORTEST_PATHS 'places/Carlisle' TO 'places/London'
@@ -241,13 +239,12 @@ GRAPH 'kShortestPathsGraph'
   RETURN { places: p.vertices[*].label }
 ```
 
-If you ask for routes that don't exist, you get an empty result
-(from **Carlisle** to **Toronto**):
-
 ```aql
 ---
 name: GRAPHASP_04_Carlisle_to_Toronto
-description: ''
+description: |
+  If you ask for routes that don't exist, you get an empty result (from
+  **Carlisle** to **Toronto**):
 dataset: kShortestPathsGraph
 ---
 FOR p IN OUTBOUND ALL_SHORTEST_PATHS 'places/Carlisle' TO 'places/Toronto'
@@ -257,12 +254,11 @@ GRAPH 'kShortestPathsGraph'
   }
 ```
 
-And finally clean up by removing the named graph:
-
 ```js
 ---
 name: GRAPHASP_99_drop_graph
-description: ''
+description: |
+  Clean up by removing the named graph:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 examples.dropGraph("kShortestPathsGraph");

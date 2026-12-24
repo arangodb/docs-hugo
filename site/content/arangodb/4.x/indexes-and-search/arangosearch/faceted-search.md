@@ -27,14 +27,14 @@ View instead of a collection.
 
 {{< tab "`search-alias` View" >}}
 ```js
-db.imdb_vertices.ensureIndex({ name: "inv-exact", type: "inverted", fields: [ "title" ] });
+db.imdb_vertices.ensureIndex({ name: "inv-exact", type: "inverted", fields: [ "genre" ] });
 db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices", index: "inv-exact" } ] });
 ```
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -46,7 +46,7 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 

@@ -212,10 +212,12 @@ and other drivers, see the corresponding reference documentation.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_create_collection
-description: ''
+description: |
+  Create a document collection called `coll`:
 ---
 coll = db._create("coll");
 ~db._drop("coll");
@@ -296,10 +298,12 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_get_collection
-description: ''
+description: |
+  Get the collection called `coll`:
 ---
 ~db._create("coll");
 coll = db._collection("coll");
@@ -388,10 +392,12 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_list_collections
-description: ''
+description: |
+  List all collections of the current database, including system collections:
 ---
 ~db._useDatabase("_system");
 ~db._createDatabase("mydb");
@@ -480,10 +486,12 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_get_collection_properties
-description: ''
+description: |
+  Get the properties of the collection called `coll`:
 ---
 ~db._create("coll");
 var coll = db._collection("coll");
@@ -572,11 +580,14 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_set_collection_properties
 type: cluster
-description: ''
+description: |
+  Set the `waitForSync` and `replicationFactor` properties of the collection
+  called `coll`:
 ---
 ~db._create("coll");
 var coll = db._collection("coll");
@@ -678,11 +689,13 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_delete_collection
 render: input
-description: ''
+description: |
+  Drop the collection called `coll`:
 ---
 ~db._create("coll");
 db._drop("coll");

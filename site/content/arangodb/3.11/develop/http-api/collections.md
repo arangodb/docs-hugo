@@ -129,12 +129,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Return information about all collections:
+description: |
+  Get information about all collections:
 name: RestCollectionGetAllCollections
 ---
 var url = "/_api/collection";
@@ -690,12 +688,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Using an identifier:
+description: |
+  Get the properties of a collection using its identifier:
 name: RestCollectionGetCollectionIdentifier
 ---
 var cn = "products";
@@ -713,8 +709,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Using a name:
+description: |
+  Get the properties of a collection using its name:
 name: RestCollectionGetCollectionName
 ---
 var cn = "products";
@@ -1109,12 +1105,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Requesting the number of documents:
+description: |
+  Get the number of documents in a collection:
 name: RestCollectionGetCollectionCount
 ---
 var cn = "products";
@@ -1655,12 +1649,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Requesting the figures of a collection:
+description: |
+  Get the statistics of a collection:
 name: RestCollectionGetCollectionFigures
 ---
 var cn = "products";
@@ -1680,7 +1672,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: ''
+description: |
+  Get the statistics of a collection including the storage engine details:
 name: RestCollectionGetCollectionFiguresDetails
 ---
 var cn = "products";
@@ -1868,11 +1861,11 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the ID of the shard that is responsible for a document with a specific
+  document key:
 name: RestGetResponsibleShardExample
 type: cluster
 ---
@@ -2377,12 +2370,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Retrieves the list of shards:
+description: |
+  Get the list of shards:
 name: RestGetShards
 type: cluster
 ---
@@ -2400,8 +2391,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Retrieves the list of shards with the responsible servers:
+description: |
+  Get the list of shards with the responsible servers:
 name: RestGetShardsWithDetails
 type: cluster
 ---
@@ -2839,12 +2830,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Retrieving the revision of a collection
+description: |
+  Get the revision of a collection:
 name: RestCollectionGetCollectionRevision
 ---
 var cn = "products";
@@ -3011,12 +3000,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Retrieving the checksum of a collection:
+description: |
+  Get the checksum of a collection:
 name: RestCollectionGetCollectionChecksum
 ---
 var cn = "products";
@@ -3035,9 +3022,9 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Retrieving the checksum of a collection including the collection data,
-  but not the revisions:
+description: |
+  Get the checksum of a collection including the collection data, but not the
+  revisions:
 name: RestCollectionGetCollectionChecksumNoRev
 ---
 var cn = "products";
@@ -3800,11 +3787,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create a document collection and an edge collection (`type` is `3`):
 name: RestCollectionCreateCollection
 ---
 var url = "/_api/collection";
@@ -3834,7 +3820,9 @@ db._drop("testCollectionEdges");
 
 ```curl
 ---
-description: ''
+description: |
+  Create a collection with an auto-incrementing key generator that uses an
+  increment of `5`:
 name: RestCollectionCreateKeyopt
 ---
 var url = "/_api/collection";
@@ -3988,12 +3976,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Using an identifier:
+description: |
+  Drop a collection using its identifier:
 name: RestCollectionDeleteCollectionIdentifier
 ---
 var cn = "products1";
@@ -4010,8 +3996,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Using a name:
+description: |
+  Drop a collection using its name:
 name: RestCollectionDeleteCollectionName
 ---
 var cn = "products1";
@@ -4029,8 +4015,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Dropping a system collection
+description: |
+  Drop a system collection using the `isSystem` query parameter:
 name: RestCollectionDeleteCollectionSystem
 ---
 var cn = "_example";
@@ -4233,11 +4219,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Remove all documents of a collection:
 name: RestCollectionIdentifierTruncate
 ---
 var cn = "products";
@@ -4818,16 +4803,15 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Enable the `waitForSync` option of a collection:
 name: RestCollectionIdentifierPropertiesSync
 ---
 var cn = "products";
 db._drop(cn);
-var coll = db._create(cn, { waitForSync: true });
+var coll = db._create(cn);
 var url = "/_api/collection/"+ coll.name() + "/properties";
 
 var response = logCurlRequest('PUT', url, {"waitForSync" : true });
@@ -4982,11 +4966,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Load the indexes of a collection into memory:
 name: RestCollectionIdentifierLoadIndexesIntoMemory
 ---
 var cn = "products";
@@ -5437,11 +5420,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Rename a collection from `products1` to `newname`:
 name: RestCollectionIdentifierRename
 ---
 var cn = "products1";
@@ -5716,11 +5698,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Compact the data of a collection:
 name: RestApiCollectionCompact
 ---
 var cn = "testCollection";
@@ -5907,11 +5888,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Load a collection. The response includes the number of documents:
 name: RestCollectionIdentifierLoad
 ---
 var cn = "products";
@@ -6094,11 +6074,10 @@ paths:
         - Collections
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Unload a collection:
 name: RestCollectionIdentifierUnload
 ---
 var cn = "products";

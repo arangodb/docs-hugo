@@ -78,7 +78,7 @@ queries modify the data of collections that were used during the computation of
 the cached query results. This is to protect users from getting stale results
 from the query results cache.
 
-This also means that if the cache is turned on, then there is an additional
+This also means that if the cache is enabled, then there is an additional
 cache invalidation check for each data-modification operation (e.g. insert, update, 
 remove, truncate operations as well as AQL data-modification queries).
 

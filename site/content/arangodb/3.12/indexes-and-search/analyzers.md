@@ -20,13 +20,12 @@ conditions, similar to queries to web search engines.
 
 Analyzers can be used on their own to tokenize and normalize strings in AQL
 queries with the [`TOKENS()` function](../aql/functions/string.md#tokens).
-The following example shows the creation of a custom Analyzer and how it
-transforms an example input:
 
 ```js
 ---
 name: analyzerCustomTokens
-description: ''
+description: |
+  Create a custom `text` Analyzer and use it to transform an example input:
 ---
 var analyzers = require("@arangodb/analyzers")
 var a = analyzers.save("custom", "text", {
@@ -241,15 +240,11 @@ unmodified.
 
 It does not support any *properties* and will ignore them.
 
-**Examples**
-
-Applying the identity Analyzers does not perform any transformations, hence
-the input is returned unaltered:
-
 ```js
 ---
 name: analyzerIdentity
-description: ''
+description: |
+  Apply the `identity` Analyzer, which returns the input unaltered:
 ---
 db._query(`RETURN TOKENS("UPPER lower dïäcríticš", "identity")`).toArray();
 ```
@@ -271,12 +266,11 @@ attributes:
 - `delimiter` (string): the delimiting character or character sequence.
   The whole string is considered as one delimiter.
 
-**Examples**
-
 ```js
 ---
 name: analyzerDelimiter1
-description: Split comma-separated text into tokens but do not split quoted fields
+description: |
+  Split comma-separated text into tokens but do not split quoted fields:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("delimiter_csv", "delimiter", {
@@ -289,9 +283,9 @@ db._query(`RETURN TOKENS('foo,bar,baz,"bar,baz"', "delimiter_csv")`).toArray();
 ```js
 ---
 name: analyzerDelimiter2
-description: >
+description: |
   Split input strings into tokens at every character sequence of hyphen-minus,
-  right angled bracket, and a space
+  right angled bracket, and a space:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("delimiter_arrow", "delimiter", {
@@ -316,14 +310,12 @@ attributes:
   delimiter that can be one or multiple characters long. The delimiters must not
   overlap, which means that a delimiter cannot be a prefix of another delimiter.
 
-**Examples**
-
 ```js
 ---
 name: analyzerMultiDelimiter1
-description: >
-  Split at delimiting characters `,` and `;`, as well as the character sequence
-  `||` but not a single `|` character
+description: |
+  Split at the delimiting characters `,` and `;`, as well as the character
+  sequence `||` but not a single `|` character:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("delimiter_multiple", "multi_delimiter", {
@@ -336,7 +328,8 @@ db._query(`RETURN TOKENS("differently,delimited;words||one|token", "delimiter_mu
 ```js
 ---
 name: analyzerMultiDelimiter2
-description: Double quote marks have no effect on the splitting
+description: |
+  Double quote marks have no effect on the splitting:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("delimiter_noquote", "multi_delimiter", {
@@ -359,14 +352,11 @@ attributes:
   An invalid locale does not prevent the creation of the Analyzer.
   Also see [Supported Languages](#supported-languages).
 
-**Examples**
-
-Apply stemming to the input string as a whole:
-
 ```js
 ---
 name: analyzerStem
-description: ''
+description: |
+  Apply stemming to the input string as a whole:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("stem_en", "stem", {
@@ -398,14 +388,11 @@ attributes:
   - `"upper"` to convert to all upper-case characters
   - `"none"` to not change character case (default)
 
-**Examples**
-
-Convert input string to all upper-case characters:
-
 ```js
 ---
 name: analyzerNorm1
-description: ''
+description: |
+  Convert the input string to all uppercase characters:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("norm_upper", "norm", {
@@ -416,12 +403,11 @@ db._query(`RETURN TOKENS("UPPER lower dïäcríticš", "norm_upper")`).toArray()
 ~analyzers.remove(a.name);
 ```
 
-Convert accented characters to their base characters:
-
 ```js
 ---
 name: analyzerNorm2
-description: ''
+description: |
+  Convert accented characters to their base characters:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("norm_accent", "norm", {
@@ -432,12 +418,11 @@ db._query(`RETURN TOKENS("UPPER lower dïäcríticš", "norm_accent")`).toArray(
 ~analyzers.remove(a.name);
 ```
 
-Convert input string to all lower-case characters and remove diacritics:
-
 ```js
 ---
 name: analyzerNorm3
-description: ''
+description: |
+  Convert the input string to all lowercase characters and remove diacritics:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("norm_accent_lower", "norm", {
@@ -477,8 +462,6 @@ attributes:
   - `"binary"`: one byte is considered as one character (default)
   - `"utf8"`: one Unicode codepoint is treated as one character
 
-**Examples**
-
 With *min* = `4` and *max* = `5`, the Analyzer will produce the following
 _n_-grams for the input string `"foobar"`:
 - `"foob"`
@@ -501,12 +484,11 @@ produce the following:
 - `"oobar$"`
 - `"obar$"`
 
-Create and use a trigram Analyzer with `preserveOriginal` disabled:
-
 ```js
 ---
 name: analyzerNgram1
-description: ''
+description: |
+  Create and use a trigram Analyzer with `preserveOriginal` disabled:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("trigram", "ngram", {
@@ -519,13 +501,12 @@ db._query(`RETURN TOKENS("foobar", "trigram")`).toArray();
 ~analyzers.remove(a.name);
 ```
 
-Create and use a bigram Analyzer with `preserveOriginal` enabled and with start
-and stop markers:
-
 ```js
 ---
 name: analyzerNgram2
-description: ''
+description: |
+  Create and use a bigram Analyzer with `preserveOriginal` enabled and with
+  start and stop markers:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("bigram_markers", "ngram", {
@@ -619,25 +600,22 @@ reasons. You need to pre-process them accordingly, for example, using the
 settings as the planned `text` Analyzer, but with `stemming` set to `false` and
 `stopwords` set to `[]`.
 
-**Examples**
-
-The built-in `text_en` Analyzer has stemming enabled (note the word endings):
-
 ```js
 ---
 name: analyzerTextStem
-description: ''
+description: |
+  Use the built-in `text_en` Analyzer, which has stemming enabled (note the word
+  endings):
 ---
 db._query(`RETURN TOKENS("Crazy fast NoSQL-database!", "text_en")`).toArray();
 ```
 
-You may create a custom Analyzer with the same configuration but with stemming
-disabled like this:
-
 ```js
 ---
 name: analyzerTextNoStem
-description: ''
+description: |
+  Create and use a custom `text` Analyzer with the same configuration as
+  `text_en` but with stemming disabled:
 ---
 var analyzers = require("@arangodb/analyzers")
 var a = analyzers.save("text_en_nostem", "text", {
@@ -651,13 +629,12 @@ db._query(`RETURN TOKENS("Crazy fast NoSQL-database!", "text_en_nostem")`).toArr
 ~analyzers.remove(a.name);
 ```
 
-Custom text Analyzer with the edge _n_-grams capability and normalization enabled,
-stemming disabled and `"the"` defined as stop-word to exclude it:
-
 ```js
 ---
 name: analyzerTextEdgeNgram
-description: ''
+description: |
+  Create and use a custom `text` Analyzer with edge _n_-grams and normalization
+  enabled, stemming disabled, and `the` defined as a stop word to exclude it:
 ---
 ~var analyzers = require("@arangodb/analyzers")
 var a = analyzers.save("text_edge_ngrams", "text", {
@@ -704,19 +681,16 @@ attributes:
   An invalid locale does not prevent the creation of the Analyzer.
   Also see [Supported Languages](#supported-languages).
 
-**Examples**
-
 In Swedish, the letter `å` (note the small circle above the `a`) comes after
 `z`. Other languages treat it like a regular `a`, putting it before `b`.
-Below example creates two `collation` Analyzers, one with an English locale
-(`en`) and one with a Swedish locale (`sv`). It then demonstrates the
-difference in alphabetical order using a simple range query that returns
-letters before `c`:
 
 ```js
 ---
 name: analyzerCollation
-description: ''
+description: |
+  Create two `collation` Analyzers, one with an English locale (`en`) and one
+  with a Swedish locale (`sv`), and compare which letters come before `c` using
+  a simple range query:
 ---
 var analyzers = require("@arangodb/analyzers");
 var en = analyzers.save("collation_en", "collation", { locale: "en" }, []);
@@ -795,14 +769,11 @@ attributes:
   - `"number"`: convert emitted tokens to numbers
   - `"bool"`: convert emitted tokens to booleans
 
-**Examples**
-
-Soundex Analyzer for a phonetically similar term search:
-
 ```js
 ---
 name: analyzerAqlSoundex
-description: ''
+description: |
+  Create and use a Soundex Analyzer for searching phonetically similar terms:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("soundex", "aql", { queryString: "RETURN SOUNDEX(@param)" }, []);
@@ -810,12 +781,12 @@ db._query("RETURN TOKENS('ArangoDB', 'soundex')").toArray();
 ~analyzers.remove(a.name);
 ```
 
-Concatenating Analyzer for conditionally adding a custom prefix or suffix:
-
 ```js
 ---
 name: analyzerAqlConcat
-description: ''
+description: |
+  Create and use a concatenating Analyzer that conditionally adds a custom
+  prefix or suffix:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("concat", "aql", { queryString:
@@ -826,13 +797,12 @@ db._query("RETURN TOKENS('international', 'concat')").toArray();
 ~analyzers.remove(a.name);
 ```
 
-Filtering Analyzer that ignores unwanted data based on the prefix `"ir"`,
-with `keepNull: false` and explicitly returning `null`:
-
 ```js
 ---
 name: analyzerAqlFilterNull
-description: ''
+description: |
+  Create and use a filtering Analyzer that ignores unwanted data based on the
+  prefix `ir`, with `keepNull: false` and explicitly returning `null`:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("filter", "aql", { keepNull: false, queryString:
@@ -843,14 +813,13 @@ db._query("RETURN TOKENS('irregular', 'filter')").toArray();
 ~analyzers.remove(a.name);
 ```
 
-Filtering Analyzer that discards unwanted data based on the prefix `"ir"`,
-using a filter for an empty result, which is discarded from the View index even
-without `keepNull: false`:
-
 ```js
 ---
 name: analyzerAqlFilter
-description: ''
+description: |
+  Create and use a filtering Analyzer that discards unwanted data based on the
+  prefix `ir`, using a filter for an empty result, which is discarded from the
+  View index even without `keepNull: false`:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("filter", "aql", { queryString:
@@ -868,49 +837,57 @@ db._query("FOR doc IN view SEARCH ANALYZER(doc.value IN ['regular', 'irregular']
 ~db._drop(coll.name());
 ```
 
-Custom tokenization with `collapsePositions` on and off:
-The input string `"A-B-C-D"` is split into an array of strings
-`["A", "B", "C", "D"]`. The position metadata (as used by the `PHRASE()`
-function) is set to 0 for all four strings if `collapsePositions` is enabled.
-Otherwise the position is set to the respective array index, 0 for `"A"`,
-1 for `"B"` and so on.
+Custom tokenization with `collapsePositions` enabled and disabled:
+A [`pipeline` Analyzer](#pipeline) splits the input string `"A-B C-D"` at the
+space using a `delimiter` Analyzer. It then splits each of the two parts at the
+hyphen using an `aql` Analyzer. If `collapsePositions` is enabled, then all strings
+that the `aql` Analyzer returns for the same part have the same position (as used
+by the `PHRASE()` function), 0 for `"A"` and `"B"`, and 1 for `"C"` and `"D"`.
+Otherwise, every string has its own position, 0 for `"A"`, 1 for `"B"`, and so on.
 
 | `collapsePositions` | A | B | C | D |
 |--------------------:|:-:|:-:|:-:|:-:|
-|              `true` | 0 | 0 | 0 | 0 |
+|              `true` | 0 | 0 | 1 | 1 |
 |             `false` | 0 | 1 | 2 | 3 |
 
 ```js
 ---
 name: analyzerAqlCollapse
-description: ''
+description: |
+  Compare how `collapsePositions` affects phrase searches for `A` directly
+  followed by `B`, and `A` directly followed by `D`:
 ---
 var analyzers = require("@arangodb/analyzers");
-var a1 = analyzers.save("collapsed", "aql", { collapsePositions: true, queryString:
-  "FOR d IN SPLIT(@param, '-') RETURN d"
-}, ["frequency", "position"]);
-var a2 = analyzers.save("uncollapsed", "aql", { collapsePositions: false, queryString:
-  "FOR d IN SPLIT(@param, '-') RETURN d"
-}, ["frequency", "position"]);
+var a1 = analyzers.save("collapsed", "pipeline", { pipeline: [
+  { type: "delimiter", properties: { delimiter: " " } },
+  { type: "aql", properties: { collapsePositions: true, queryString:
+    "FOR d IN SPLIT(@param, '-') RETURN d" } }
+] }, ["frequency", "position"]);
+var a2 = analyzers.save("uncollapsed", "pipeline", { pipeline: [
+  { type: "delimiter", properties: { delimiter: " " } },
+  { type: "aql", properties: { collapsePositions: false, queryString:
+    "FOR d IN SPLIT(@param, '-') RETURN d" } }
+] }, ["frequency", "position"]);
 var coll = db._create("coll");
-var doc = db.coll.save({ text: "A-B-C-D" });
+var doc = db.coll.save({ text: "A-B C-D" });
 var view = db._createView("view", "arangosearch",
   { links: { coll: { analyzers: [ "collapsed", "uncollapsed" ], includeAllFields: true }}});
 ~assert(db._query(`FOR d IN view COLLECT WITH COUNT INTO c RETURN c`).toArray()[0] === 1);
-db._query("FOR d IN view SEARCH PHRASE(d.text, {TERM: 'B'}, 1, {TERM: 'D'}, 'uncollapsed') RETURN d");
-db._query("FOR d IN view SEARCH PHRASE(d.text, {TERM: 'B'}, -1, {TERM: 'D'}, 'uncollapsed') RETURN d");
-db._query("FOR d IN view SEARCH PHRASE(d.text, {TERM: 'B'}, 1, {TERM: 'D'}, 'collapsed') RETURN d");
-db._query("FOR d IN view SEARCH PHRASE(d.text, {TERM: 'B'}, -1, {TERM: 'D'}, 'collapsed') RETURN d");
+db._query("FOR d IN view SEARCH PHRASE(d.text, {TERM: 'A'}, 0, {TERM: 'B'}, 'uncollapsed') RETURN d").toArray();
+db._query("FOR d IN view SEARCH PHRASE(d.text, {TERM: 'A'}, 0, {TERM: 'D'}, 'uncollapsed') RETURN d").toArray();
+db._query("FOR d IN view SEARCH PHRASE(d.text, {TERM: 'A'}, 0, {TERM: 'B'}, 'collapsed') RETURN d").toArray();
+db._query("FOR d IN view SEARCH PHRASE(d.text, {TERM: 'A'}, 0, {TERM: 'D'}, 'collapsed') RETURN d").toArray();
 ~db._dropView(view.name());
 ~analyzers.remove(a1.name);
 ~analyzers.remove(a2.name);
 ~db._drop(coll.name());
 ```
 
-The position data is not directly exposed, but we can see its effects through
-the `PHRASE()` function. There is one token between `"B"` and `"D"` to skip in
-case of uncollapsed positions. With positions collapsed, both are in the same
-position, thus there is negative one to skip to match the tokens.
+The position data is not directly exposed, but you can see its effects through
+the `PHRASE()` function. With `0` tokens to skip, the second token needs to be in
+the position right after the first one. With uncollapsed positions, this is the
+case for `"A"` and `"B"`. With collapsed positions, these two are in the same
+position, but `"A"` is directly followed by both `"C"` and `"D"`.
 
 ### `pipeline`
 
@@ -941,14 +918,11 @@ attributes:
   Most Analyzers expect string inputs and are thus incompatible with such a setup.
 {{< /info >}}
 
-**Examples**
-
-Normalize to all uppercase and compute bigrams:
-
 ```js
 ---
 name: analyzerPipelineUpperNgram
-description: ''
+description: |
+  Normalize to all uppercase and compute bigrams:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("ngram_upper", "pipeline", { pipeline: [
@@ -959,12 +933,11 @@ db._query(`RETURN TOKENS("Quick brown foX", "ngram_upper")`).toArray();
 ~analyzers.remove(a.name);
 ```
 
-Split at delimiting character `,`, then stem the tokens:
-
 ```js
 ---
 name: analyzerPipelineDelimiterStem
-description: ''
+description: |
+  Split at the delimiting character `,`, then stem the tokens:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("delimiter_stem", "pipeline", { pipeline: [
@@ -1007,18 +980,16 @@ attributes:
     ["and","the"].map(token => Array.from(new TextEncoder().encode(token), byte => byte.toString(16).padStart(2, "0")).join(""))
     ```
 
-**Examples**
-
-Create and use a `stopword` Analyzer that removes the tokens `and` and `the`.
-The stop word array with hex-encoded strings for this looks like
-`["616e64","746865"]` (`a` = 0x61, `n` = 0x6e, `d` = 0x64 and so on).
-Note that `a` and `theater` are not removed, because there is no exact match
-with either of the stop words `and` and `the`:
+You can specify the stop words as hex-encoded strings. For example, the array for
+the stop words `and` and `the` looks like `["616e64","746865"]`
+(`a` = 0x61, `n` = 0x6e, `d` = 0x64 and so on).
 
 ```js
 ---
 name: analyzerStopwords
-description: ''
+description: |
+  Create and use a `stopwords` Analyzer that removes the tokens `and` and `the`,
+  but not `a` and `theater` because they don't match a stop word exactly:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("stop", "stopwords", {
@@ -1028,13 +999,13 @@ db._query("RETURN FLATTEN(TOKENS(SPLIT('the fox and the dog and a theater', ' ')
 ~analyzers.remove(a.name);
 ```
 
-Create and use an Analyzer pipeline that normalizes the input (convert to
-lower-case and base characters) and then discards the stopwords `and` and `the`:
-
 ```js
 ---
 name: analyzerPipelineStopwords
-description: ''
+description: |
+  Create and use an Analyzer pipeline that normalizes the input (convert to
+  lower-case and base characters) and then discards the stopwords `and` and
+  `the`:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("norm_stop", "pipeline", { "pipeline": [
@@ -1080,15 +1051,12 @@ attributes:
   - `"upper"` to convert to all upper-case characters
   - `"none"` to not change character case
 
-**Examples**
-
-Create different `segmentation` Analyzers to show the behavior of the different
-`break` options:
-
 ```js
 ---
 name: analyzerSegmentationBreak
-description: ''
+description: |
+  Create different `segmentation` Analyzers to show the behavior of the
+  different `break` options:
 ---
 var analyzers = require("@arangodb/analyzers");
 var all = analyzers.save("segment_all", "segmentation", { break: "all" }, []);
@@ -1151,8 +1119,6 @@ respectively end marker. For example, with an `ngramSize` of `3` and the input
 - `"ph�"`
 - `"h�"`
 
-**Examples**
-
 ```js
 ---
 name: analyzerWildcard1
@@ -1201,15 +1167,15 @@ attributes:
   greater or equal to `1`. The signature size defines the probabilistic error
   (`err = rsqrt(numHashes)`). For an error amount that does not exceed 5%
   (`0.05`), use a size of `1 / (0.05 * 0.05) = 400`.
-
-**Examples**
-
-Create a `minhash` Analyzers:
+  If there are fewer distinct tokens than `numHashes`, then the signature only has
+  as many hashes as there are distinct tokens.
 
 ```js
 ---
 name: analyzerMinHash
-description: ''
+description: |
+  Create a `minhash` Analyzer and compare the approximate with the actual
+  Jaccard similarity of two strings:
 ---
 var analyzers = require("@arangodb/analyzers");
 var analyzerMinHash = analyzers.save("minhash5", "minhash", { analyzer: { type: "segmentation", properties: { break: "alpha", case: "lower" } }, numHashes: 5 }, []);
@@ -1416,19 +1382,14 @@ attributes:
 You should not set any of the [Analyzer features](#analyzer-features) as they
 cannot be utilized for Geo Analyzers.
 
-**Examples**
-
-Create a collection with GeoJSON Points stored in an attribute `location`, a
-`geojson` Analyzer with default properties, and a View using the Analyzer.
-Then query for locations that are within a 3 kilometer radius of a given point
-and return the matched documents, including the calculated distance in meters.
-The stored coordinate pairs and the `GEO_POINT()` arguments are expected in
-longitude, latitude order:
-
 ```js
 ---
 name: analyzerGeoJSON
-description: ''
+description: |
+  Create a `geojson` Analyzer with default properties and a View that uses it to
+  index GeoJSON Points. Then find the locations within a 3 kilometer radius of a
+  given point, including the distance in meters. The stored coordinate pairs and
+  the `GEO_POINT()` arguments are in longitude, latitude order:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("geo_json", "geojson", {}, []);
@@ -1520,19 +1481,14 @@ attributes:
 You should not set any of the [Analyzer features](#analyzer-features) as they
 cannot be utilized for Geo Analyzers.
 
-**Examples**
-
-Create a collection with GeoJSON Points stored in an attribute `location`, a
-`geo_s2` Analyzer with the `latLngInt` format, and a View using the Analyzer.
-Then query for locations that are within a 3 kilometer radius of a given point
-and return the matched documents, including the calculated distance in meters.
-The stored coordinate pairs and the `GEO_POINT()` arguments are expected in
-longitude, latitude order:
-
 ```js
 ---
 name: analyzerGeoS2
-description: ''
+description: |
+  Create a `geo_s2` Analyzer with the `latLngInt` format and a View that uses it
+  to index GeoJSON Points. Then find the locations within a 3 kilometer radius
+  of a given point, including the distance in meters. The stored coordinate
+  pairs and the `GEO_POINT()` arguments are in longitude, latitude order:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("geo_efficient", "geo_s2", { format: "latLngInt" }, []);
@@ -1617,18 +1573,15 @@ attributes:
 You should not set any of the [Analyzer features](#analyzer-features) as they
 cannot be utilized for Geo Analyzers.
 
-**Examples**
-
-Create a collection with coordinate pairs stored in an attribute `location`,
-a `geopoint` Analyzer with default properties, and a View using the Analyzer.
-Then query for locations that are within a 3 kilometer radius of a given point.
-The stored coordinate pairs are in latitude, longitude order, but `GEO_POINT()` and
-`GEO_DISTANCE()` expect longitude, latitude order:
-
 ```js
 ---
 name: analyzerGeoPointPair
-description: ''
+description: |
+  Create a `geopoint` Analyzer with default properties and a View that uses it
+  to index coordinate pairs. Then find the locations within a 3 kilometer radius
+  of a given point. The stored coordinate pairs are in latitude, longitude
+  order, but `GEO_POINT()` and `GEO_DISTANCE()` expect longitude, latitude
+  order:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("geo_pair", "geopoint", {}, []);
@@ -1659,16 +1612,13 @@ db._query(`LET point = GEO_POINT(6.93, 50.94)
 ~db._drop("geo");
 ```
 
-Create a collection with coordinate pairs stored in an attribute `location` as
-separate nested attributes `lat` and `lng`, a `geopoint` Analyzer that
-specifies the attribute paths to the latitude and longitude attributes
-(relative to `location` attribute), and a View using the Analyzer.
-Then query for locations that are within a 3 kilometer radius of a given point:
-
 ```js
 ---
 name: analyzerGeoPointLatLng
-description: ''
+description: |
+  Create a `geopoint` Analyzer for coordinates stored in separate `lat` and
+  `lng` attributes (relative to the `location` attribute) and a View that uses
+  it. Then find the locations within a 3 kilometer radius of a given point:
 ---
 var analyzers = require("@arangodb/analyzers");
 var a = analyzers.save("geo_latlng", "geopoint", {

@@ -38,12 +38,14 @@ Connect to the server with the [ArangoDB shell](../../components/tools/arangodb-
 the `debugDump()` method of the explainer module. You can specify the output
 file path, the AQL query, any bind parameters if necessary, as well as options
 for the query, including two additional options to include sample documents,
-`examples` and `anonymize`:
+`examples` and `anonymize`.
 
 ```js
 ---
 name: 01_debugDumpCreate
-description: ''
+description: |
+  Create a debug package for a graph traversal query, including anonymized
+  sample documents:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var g = examples.loadGraph("worldCountry");
@@ -67,7 +69,8 @@ or use the `inspectDump()` method of the explainer module for formatting.
 ```js
 ---
 name: 02_debugDumpInspect
-description: ''
+description: |
+  Print the debug package in a more readable format:
 ---
 ~assert(fs.exists("/tmp/debugDumpFilename"));
 var explainer = require("@arangodb/aql/explainer"); 

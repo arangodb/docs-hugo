@@ -674,8 +674,11 @@ search expressions are equivalent:
 ```aql
 PHRASE(doc.text, "lorem ipsum", "text_en")
 PHRASE(doc.text, "lorem", 0, "ipsum", "text_en")
-PHRASE(doc.text, "ipsum", -1, "lorem", "text_en")
+PHRASE(doc.text, "ipsum", -2, "lorem", "text_en")
 ```
+
+Do not use a `skipTokens` value of `-1`. The second token then replaces the first
+one, and the search only looks for the second token.
 
 #### Example: Using `PHRASE()` with an array of tokens
 
@@ -1326,14 +1329,11 @@ _n_-grams for search highlighting purposes.
     You may need to account for characters encoded using multiple bytes.
     {{< /warning >}}
 
-**Examples**
-
-Search a View and get the offset information for the matches:
-
 ```js
 ---
 name: aqlOffsetInfo
-description: ''
+description: |
+  Search a View and get the offset information for the matches:
 ---
 ~db._create("food");
 ~db.food.save({ name: "avocado", description: { en: "The avocado is a medium-sized, evergreen tree, native to the Americas." } });

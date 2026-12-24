@@ -62,4 +62,4 @@ such as full-text search with relevance ranking.
 ArangoDB is written in C++ for high performance and built to work at scale, in
 the cloud or on-premises.
 
-<!-- deployment options, move from features page, on-prem vs cloud? -->
+{{< comment >}} deployment options, move from features page, on-prem vs cloud? {{< /comment >}}

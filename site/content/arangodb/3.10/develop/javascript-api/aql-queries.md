@@ -10,12 +10,14 @@ description: >-
 
 ## Properties
 
-`queries.properties()` Returns the servers current query tracking configuration; we change the slow query threshold to get better results:
+`queries.properties()` Returns the servers current query tracking configuration.
 
 ```js
 ---
 name: QUERY_01_propertyOfQueries
-description: ''
+description: |
+  Get the current configuration, then lower the thresholds for slow queries to
+  one second:
 ---
 var queries = require("@arangodb/aql/queries");
 queries.properties();
@@ -29,8 +31,8 @@ queries.properties({slowStreamingQueryThreshold: 1});
 ---
 name: QUERY_02_listQueries
 description: |
-  The example code starts a query in a non-blocking fashion before calling
-  `queries.current()` so that it returns something.
+  Get the list of currently running queries. The example starts a query in a
+  non-blocking fashion first so that there is one:
 ---
 ~var queries = require("@arangodb/aql/queries");
 var theQuery = "FOR sleepLong IN 1..5 LET sleepLonger = SLEEP(1) RETURN sleepLong";
@@ -51,25 +53,28 @@ queries.current();
 
 ## Slow queries
 
-The function returns the last AQL queries that exceeded the slow query threshold as an array:
+The function returns the last AQL queries that exceeded the slow query threshold as an array.
 
 ```js
 ---
 name: QUERY_03_listSlowQueries
-description: ''
+description: |
+  Get the list of slow AQL queries:
 ---
 ~var queries = require("@arangodb/aql/queries");
+~queries.clearSlow();
+~queries.properties({slowQueryThreshold: 1});
+~db._query("FOR i IN 1..3 LET pause = SLEEP(@seconds) RETURN i", { seconds: 0.5 });
 queries.slow();
 ```
 
 ## Clear slow queries
 
-Clear the list of slow AQL queries:
-
 ```js
 ---
 name: QUERY_04_clearSlowQueries
-description: ''
+description: |
+  Clear the list of slow AQL queries:
 ---
 ~var queries = require("@arangodb/aql/queries");
 queries.clearSlow();
@@ -78,12 +83,11 @@ queries.slow();
 
 ## Kill
 
-Kill a running AQL query:
-
 ```js
 ---
 name: QUERY_05_killQueries
-description: ''
+description: |
+  Kill a running AQL query:
 ---
 ~var queries = require("@arangodb/aql/queries");
 ~var theQuery = "FOR sleepLong IN 1..4 LET sleepLonger = SLEEP(1) RETURN sleepLong";

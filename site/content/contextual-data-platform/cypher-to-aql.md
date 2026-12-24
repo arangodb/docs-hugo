@@ -42,8 +42,8 @@ use a Large Language Model (LLM).
 3. **Send a Cypher query**:\
    Send a `POST` request to the translate endpoint (`/cypher2aql`) with a JSON
    body containing your Cypher query string
-   <!-- TODO: Currently unused:
-   and optionally a database name -->
+   {{< comment >}} TODO: Currently unused:
+   and optionally a database name {{< /comment >}}
 4. **Receive AQL query**:\
    The response contains both the original Cypher query as well as the translated
    AQL query in the `cypher` and `AQL` attributes when translation succeeds.

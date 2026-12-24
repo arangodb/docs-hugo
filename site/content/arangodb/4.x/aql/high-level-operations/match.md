@@ -195,7 +195,7 @@ similar to a `FOR` loop.
 ---
 name: aqlMatch_nodes
 description: |
-  Return the names of all persons:
+  Get the names of all persons:
 dataset: knows_graph
 options:
   matchStatement: experimental
@@ -211,7 +211,7 @@ or with a `WHERE` condition, or with both.
 ---
 name: aqlMatch_nodes_where
 description: |
-  Return the persons whose name is `Alice` or starts with `D`:
+  Get the persons whose name is `Alice` or starts with `D`:
 dataset: knows_graph
 options:
   matchStatement: experimental
@@ -247,7 +247,7 @@ An edge pattern with arrowheads on both sides (`<-[ ... ]->`) is invalid.
 ---
 name: aqlMatch_outbound
 description: |
-  Return the people that Eve knows, together with the edges that connect them:
+  Get the people that Eve knows, together with the edges that connect them:
 dataset: knows_graph
 options:
   matchStatement: experimental
@@ -710,7 +710,7 @@ only visible inside this scope, which means the following:
 ---
 name: aqlMatch_return_distinct
 description: |
-  Return the names of all persons who know someone, without duplicates:
+  Get the names of all persons who know someone, without duplicates:
 dataset: knows_graph
 options:
   matchStatement: experimental

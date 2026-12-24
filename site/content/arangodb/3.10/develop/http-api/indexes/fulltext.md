@@ -83,12 +83,10 @@ paths:
         - Indexes
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Creating a fulltext index
+description: |
+  Create a fulltext index:
 name: RestIndexCreateNewFulltext
 ---
 var cn = "products";

@@ -92,7 +92,7 @@ aliases:
 
 - [**Query Optimizer**](../aql/execution-and-performance/query-optimization.md):
   Cost-based query optimizer that takes index selectivity estimates into account.
-  <!-- TODO: Explain, batching?, lazy evaluation (stream)? -->
+  {{< comment >}} TODO: Explain, batching?, lazy evaluation (stream)? {{< /comment >}}
 
 - [**Query Profiling**](../aql/execution-and-performance/query-profiling.md):
   Show detailed runtime information for AQL queries.
@@ -195,7 +195,7 @@ aliases:
   Using cluster deployments, single-document operations are fully ACID, too.
   Multi-document queries in a cluster are not ACID, except for collections with
   a single shard. Multi-collection queries require the OneShard
-  feature to be ACID. <!-- TODO: can we put it like this? -->
+  feature to be ACID. {{< comment >}} TODO: can we put it like this? {{< /comment >}}
 
 ## Performance
 
@@ -276,7 +276,7 @@ aliases:
 
 - [**Geo-spatial Indexes**](../indexes-and-search/indexing/basics.md#geo-index):
   Accelerated geo-spatial queries for locations and GeoJSON objects, based on
-  the S2 library. <!-- TODO: list supported queries? Centroid-limitations? -->
+  the S2 library. {{< comment >}} TODO: list supported queries? Centroid-limitations? {{< /comment >}}
   Support for composable, distance-based geo-queries ("geo cursors").
 
 - [**Multi-dimensional indexes**](../indexes-and-search/indexing/working-with-indexes/multi-dimensional-indexes.md):
@@ -295,7 +295,7 @@ aliases:
   Late document materialization to only fetch the relevant documents from
   SORT/LIMIT queries. Early pruning of non-matching documents in full
   collection scans. Inlining of certain subqueries to improve execution time.
-  <!-- TODO, move to Querying? -->
+  {{< comment >}} TODO, move to Querying? {{< /comment >}}
 
 {{% comment %}} Experimental feature in v3.12.4
 - [**Query plan caching**](../aql/execution-and-performance/caching-query-plans.md)
@@ -334,7 +334,7 @@ aliases:
   Built-in user management with password- and token-based authentication.
 
 - **Role-based Access Control**:
-  ArangoDB supports all basic security requirements. <!-- TODO -->
+  ArangoDB supports all basic security requirements. {{< comment >}} TODO {{< /comment >}}
 
 - [**TLS Encryption**](../components/arangodb-server/options.md#tls):
   Internal and external communication over encrypted network connections with
@@ -344,7 +344,7 @@ aliases:
 
 ## Administration
 
-- **Web-based User Interface**: <!-- TODO: new link/description -->
+- **Web-based User Interface**: {{< comment >}} TODO: new link/description {{< /comment >}}
   Graphical UI for your browser to work with ArangoDB. It allows you to
   view, create, and modify databases, collections, documents, graphs, etc.
   You can also run, explain, and profile AQL queries. Includes a graph viewer

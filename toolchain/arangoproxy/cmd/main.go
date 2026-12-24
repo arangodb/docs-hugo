@@ -41,7 +41,10 @@ func main() {
 		internal.InitRepositories()
 		models.Logger.Printf("[INIT] Repositories Init Done")
 
-		models.LoadDatasets(models.Conf.Datasets)
+		if err := models.LoadDatasets(models.Conf.Datasets); err != nil {
+			models.Logger.Printf("[ERROR] Loading datasets: %s", err.Error())
+			os.Exit(1)
+		}
 		models.Logger.Printf("[INIT] Datasets Loaded")
 	}
 

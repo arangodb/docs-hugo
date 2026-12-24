@@ -189,11 +189,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  List all named graphs of the current database:
 name: HttpGharialList
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -736,13 +735,11 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
+description: |
   Create a General Graph. This graph type does not make use of any sharding
-  strategy and is useful on the single server.
+  strategy and is useful on the single server:
 name: HttpGharialCreate
 ---
 var graph = require("@arangodb/general-graph");
@@ -770,10 +767,9 @@ graph._drop("myGraph", true);
 
 ```curl
 ---
-description: |-
-  Create a SmartGraph. This graph uses 9 shards and
-  is sharded by the "region" attribute.
-  Available in the Enterprise Edition only.
+description: |
+  Create a SmartGraph (Enterprise Edition only). This graph uses 9 shards and is
+  sharded by the `region` attribute:
 name: HttpGharialCreateSmart
 ---
 var graph = require("@arangodb/general-graph");
@@ -808,12 +804,10 @@ graph._drop("smartGraph", true);
 
 ```curl
 ---
-description: |-
-  Create a disjoint SmartGraph. This graph uses 9 shards and
-  is sharded by the "region" attribute.
-  Available in the Enterprise Edition only.
-  Note that as you are using a disjoint version, you can only
-  create edges between vertices sharing the same region.
+description: |
+  Create a disjoint SmartGraph (Enterprise Edition only). This graph uses 9
+  shards and is sharded by the `region` attribute. Because it is disjoint, you
+  can only create edges between vertices sharing the same region:
 name: HttpGharialCreateDisjointSmart
 ---
 var graph = require("@arangodb/general-graph");
@@ -849,13 +843,10 @@ graph._drop("disjointSmartGraph", true);
 
 ```curl
 ---
-description: |-
-  Create a SmartGraph with a satellite vertex collection.
-  It uses the collection "endVertices" as a satellite collection.
-  This collection is cloned to all servers, all other vertex
-  collections are split into 9 shards
-  and are sharded by the "region" attribute.
-  Available in the Enterprise Edition only.
+description: |
+  Create a SmartGraph with a satellite vertex collection (Enterprise Edition
+  only). The `endVertices` collection is cloned to all servers. All other vertex
+  collections are split into 9 shards and are sharded by the `region` attribute:
 name: HttpGharialCreateSmartWithSatellites
 ---
 var graph = require("@arangodb/general-graph");
@@ -891,10 +882,9 @@ graph._drop("smartGraph", true);
 
 ```curl
 ---
-description: |-
-  Create an EnterpriseGraph. This graph uses 9 shards,
-  it does not make use of specific sharding attributes.
-  Available in the Enterprise Edition only.
+description: |
+  Create an EnterpriseGraph (Enterprise Edition only). This graph uses 9 shards
+  but no specific sharding attribute:
 name: HttpGharialCreateEnterprise
 ---
 var graph = require("@arangodb/general-graph");
@@ -928,12 +918,10 @@ graph._drop("enterpriseGraph", true);
 
 ```curl
 ---
-description: |-
-  Create a SatelliteGraph. A SatelliteGraph does not use
-  shards, but uses "satellite" as replicationFactor.
-  Make sure to keep this graph small as it is cloned
-  to every server.
-  Available in the Enterprise Edition only.
+description: |
+  Create a SatelliteGraph (Enterprise Edition only). It does not use shards but
+  `satellite` as the `replicationFactor`. Make sure to keep this graph small as
+  it is cloned to every server:
 name: HttpGharialCreateSatellite
 ---
 var graph = require("@arangodb/general-graph");
@@ -1161,11 +1149,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the definition of a graph called `myGraph`:
 name: HttpGharialGetGraph
 ---
 var graph = require("@arangodb/general-graph");
@@ -1319,11 +1306,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Delete the `social` graph including its collections:
 name: HttpGharialDrop
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -1428,11 +1414,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  List the vertex collections of the `social` graph:
 name: HttpGharialListVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -1876,11 +1861,11 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Add a vertex collection called `otherVertices` to the `social` graph. It
+  becomes an orphan collection because no edge definition uses it:
 name: HttpGharialAddVertexCol
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -2316,11 +2301,9 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
+description: |
   You can remove vertex collections that are not used in any edge definition:
 name: HttpGharialRemoveVertexCollection
 ---
@@ -2339,7 +2322,7 @@ db._drop("otherVertices");
 
 ```curl
 ---
-description: |-
+description: |
   You cannot remove vertex collections that are used in edge definitions:
 name: HttpGharialRemoveVertexCollectionFailed
 ---
@@ -2444,11 +2427,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  List the edge collections of the `social` graph:
 name: HttpGharialListEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -2919,11 +2901,12 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Add an edge definition to the `social` graph for edges from the `female` and
+  `male` collections to the `city` collection, with the edges stored in the
+  `works_in` collection:
 name: HttpGharialAddEdgeCol
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -3407,11 +3390,11 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Replace the edge definition of the `relation` edge collection to additionally
+  allow vertices from the `animal` collection:
 name: HttpGharialReplaceEdgeCol
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -3821,11 +3804,12 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Remove the edge definition of the `relation` edge collection, which is the
+  only one of the `social` graph. The vertex collections remain in the graph as
+  orphan collections:
 name: HttpGharialEdgeDefinitionRemove
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -4146,11 +4130,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create a vertex in the `male` collection of the `social` graph:
 name: HttpGharialAddVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -4451,11 +4434,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get a vertex from the `female` collection of the `social` graph:
 name: HttpGharialGetVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -4893,11 +4875,11 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Add an `age` attribute to a vertex in the `female` collection and keep the
+  existing attributes:
 name: HttpGharialModifyVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -5338,11 +5320,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Replace all attributes of a vertex in the `female` collection:
 name: HttpGharialReplaceVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -5674,11 +5655,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Remove a vertex from the `female` collection of the `social` graph:
 name: HttpGharialDeleteVertex
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -6091,11 +6071,11 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create an edge between two vertices in the `relation` collection of the
+  `social` graph:
 name: HttpGharialAddEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -6408,11 +6388,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get an edge from the `relation` collection of the `social` graph:
 name: HttpGharialGetEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -6912,11 +6891,11 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Add a `since` attribute to an edge in the `relation` collection and keep the
+  existing attributes:
 name: HttpGharialPatchEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -7432,11 +7411,11 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Replace all attributes of an edge in the `relation` collection, including the
+  vertices it connects:
 name: HttpGharialPutEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");
@@ -7790,11 +7769,10 @@ paths:
         - Graphs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Remove an edge from the `relation` collection of the `social` graph:
 name: HttpGharialDeleteEdge
 ---
 var examples = require("@arangodb/graph-examples/example-graph.js");

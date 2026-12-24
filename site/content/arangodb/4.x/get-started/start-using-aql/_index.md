@@ -46,7 +46,9 @@ methods of the [`db` object](../../develop/javascript-api/@arangodb/db-object.md
 ```js
 ---
 name: arangosh_execute_query_bindvars
-description: ''
+description: |
+  Run a query with a bind parameter, specified using an object or the `aql`
+  template string helper:
 ---
 db._query(`RETURN CONCAT("Hello, ", @name)`, { name: "AQL" }).toArray();
 // -- or --

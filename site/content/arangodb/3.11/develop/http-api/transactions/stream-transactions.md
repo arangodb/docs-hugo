@@ -242,12 +242,10 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Executing a transaction on a single collection
+description: |
+  Begin a transaction that writes to a single collection:
 name: RestTransactionBeginSingle
 ---
 const cn = "products";
@@ -271,8 +269,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Referring to a non-existing collection
+description: |
+  Referring to a collection that doesn't exist raises an error:
 name: RestTransactionBeginNonExisting
 ---
 const cn = "products";
@@ -427,12 +425,10 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Get transaction status
+description: |
+  Get the status of a transaction:
 name: RestTransactionGet
 ---
 db._drop("products");
@@ -599,12 +595,10 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Committing a transaction:
+description: |
+  Commit a transaction:
 name: RestTransactionBeginAbort
 ---
 const cn = "products";
@@ -773,12 +767,10 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Aborting a transaction:
+description: |
+  Abort a transaction:
 name: RestTransactionBeginCommit
 ---
 const cn = "products";
@@ -855,12 +847,10 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Get currently running transactions
+description: |
+  Get the currently running transactions:
 name: RestTransactionsGet
 ---
 db._drop("products");

@@ -38,8 +38,8 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -47,14 +47,14 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
       }
     }
   }
-}
+});
 ```
 
 You can add a field with an empty object `{}` as shown above, or explicitly set
 no Analyzer using an empty array `[]` as shown below.
 
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -64,7 +64,7 @@ no Analyzer using an empty array `[]` as shown below.
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 
@@ -262,8 +262,8 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -273,7 +273,7 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 

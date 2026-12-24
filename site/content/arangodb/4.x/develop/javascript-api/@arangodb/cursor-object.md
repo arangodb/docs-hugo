@@ -41,8 +41,6 @@ If the `hasNext()` method returns `true`, then the cursor still has documents,
 and you can retrieve the next one with the `next()` method. If it returns
 `false`, the cursor is exhausted.
 
-**Example**
-
 ```js
 ---
 name: cursorHasNext
@@ -76,8 +74,6 @@ next batch, which requires a roundtrip to the server.
 If you call `next()` on an exhausted cursor, then an error is thrown.
 To avoid this, check the availability of results with `hasNext()` beforehand.
 
-**Example**
-
 ```js
 ---
 name: cursorNext
@@ -101,8 +97,6 @@ Returns all remaining result documents from the cursor as an array.
 If no more results are available locally but more results are available on
 the server, then this method makes one or multiple roundtrips to the
 server to fetch them. Calling this method fully exhausts the cursor.
-
-**Example**
 
 ```js
 ---
@@ -132,8 +126,6 @@ This method only returns a number if the cursor was created with the
 `count` cursor option enabled. Otherwise, it returns `undefined`.
 
 Note that streaming cursors never return a count.
-
-**Examples**
 
 ```js
 ---
@@ -169,8 +161,6 @@ The extra data can include the following attributes:
 - `warnings`: any warnings that occurred during the query execution.
 - `profile`: profiling information if the `profile` query option was enabled.
 
-**Example**
-
 ```js
 ---
 name: cursorGetExtra
@@ -191,8 +181,6 @@ For the result of a query to be served from the cache, the query results
 cache needs to be enabled and the same query needs to have been executed
 and cached before.
 
-**Example**
-
 ```js
 ---
 name: cursorCached
@@ -211,8 +199,6 @@ With a streaming cursor, the query is executed lazily as you fetch results,
 instead of computing the full result set upfront. You can request a streaming
 cursor with the `stream` query option.
 
-**Example**
-
 ```js
 ---
 name: cursorStream
@@ -230,8 +216,6 @@ If a cursor is retriable, then fetching the next batch of results from the
 server can be retried in case a previous fetch attempt failed, without
 skipping or losing any results. You can request a retriable cursor with the
 `allowRetry` query option.
-
-**Example**
 
 ```js
 ---
@@ -252,8 +236,6 @@ If a server-side cursor still exists because not all batches have been fetched,
 calling `dispose()` deletes it on the server, which requires a roundtrip. After
 calling `dispose()`, you can no longer access the cursor.
 
-**Example**
-
 ```js
 ---
 name: cursorDispose
@@ -273,8 +255,6 @@ cursor `id`, the count (for non-streaming cursors), whether the results were
 cached, whether more results are available, and any warnings. It also prints
 up to the first ten result documents. In _arangosh_, this is the
 representation that is shown for a cursor that is not assigned to a variable.
-
-**Example**
 
 ```js
 ---
@@ -300,8 +280,6 @@ including the following attributes:
 
 Prefer the methods described above over accessing this attribute directly,
 as the raw data is subject to change.
-
-**Example**
 
 ```js
 ---

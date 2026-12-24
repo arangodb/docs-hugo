@@ -67,11 +67,11 @@ paths:
         - Analyzers
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create an `identity` Analyzer. The name in the response includes the database
+  name as a prefix:
 name: RestAnalyzerPost
 ---
 var analyzers = require("@arangodb/analyzers");
@@ -125,12 +125,10 @@ paths:
         - Analyzers
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Retrieve an Analyzer definition:
+description: |
+  Get an Analyzer definition:
 name: RestAnalyzerGet
 ---
 var analyzers = require("@arangodb/analyzers");
@@ -170,12 +168,10 @@ paths:
         - Analyzers
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Retrieve all Analyzer definitions:
+description: |
+  Get all Analyzer definitions:
 name: RestAnalyzersGet
 ---
 // retrieval
@@ -238,12 +234,10 @@ paths:
         - Analyzers
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Removing without `force`:
+description: |
+  Delete an Analyzer that is not in use:
 name: RestAnalyzerDelete
 ---
 var analyzers = require("@arangodb/analyzers");
@@ -262,8 +256,9 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Removing with `force`:
+description: |
+  Delete an Analyzer that is used by a View. This fails with `force=false` but
+  works with `force=true`:
 name: RestAnalyzerDeleteForce
 ---
 var analyzers = require("@arangodb/analyzers");

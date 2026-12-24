@@ -25,7 +25,7 @@ time-wise limited license that allows you to continue testing for two weeks.
 This evaluation license is applied after startup via _arangosh_ like so:
 
 ```js
-127.0.0.1:8529@_system> db._setLicense("<license-string>");
+db._setLicense("<license-string>");
 ```
 
 You will receive a message reporting whether the operation was successful.
@@ -43,7 +43,7 @@ Your license has now been applied.
 At any point you may check the current state of your license in _arangosh_:
 
 ```js
-127.0.0.1:8529@_system> db._getLicense();
+db._getLicense();
 ```
 
 ```json

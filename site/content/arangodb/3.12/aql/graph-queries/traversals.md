@@ -673,7 +673,8 @@ after `PRUNE`.
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample1
-description: ''
+description: |
+  Stop the traversal as soon as it reaches **Edmonton**:
 dataset: kShortestPathsGraph
 ---
 FOR v, e, p IN 0..10 OUTBOUND "places/Toronto" GRAPH "kShortestPathsGraph"
@@ -703,14 +704,13 @@ The next examples use the European part of the same example graph:
 
 {{< embed-svg "train-map-europe" >}}
 
-The following example starts a traversal at **London**, with a
-depth between 2 and 3, and every station is only visited once. The station names
-as well as the travel times are returned:
-
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample2
-description: ''
+description: |
+  Start a traversal at **London** with a depth between 2 and 3, visiting every
+  station only once per path. Return the station names as well as the travel
+  times:
 dataset: kShortestPathsGraph
 ---
 FOR v, e, p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
@@ -718,12 +718,12 @@ FOR v, e, p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
   RETURN CONCAT_SEPARATOR(" -- ", INTERLEAVE(p.vertices[*].label, p.edges[*].travelTime))
 ```
 
-The same example with an added prune expression, with node and edge conditions:
-
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample3
-description: ''
+description: |
+  The same example with an added prune expression, with node and edge
+  conditions:
 dataset: kShortestPathsGraph
 ---
 FOR v, e, p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
@@ -746,12 +746,14 @@ also prune as soon as you reach a certain collection, using a condition like
 If you want to only return the results of the depth at which the traversal
 stopped due to the prune expression, you can use a `FILTER` in addition. You can
 assign the evaluated result of a prune expression to a variable
-(`PRUNE var = <expr>`) and use it for filtering:
+(`PRUNE var = <expr>`) and use it for filtering.
 
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample4
-description: ''
+description: |
+  Only return the paths that end where the prune expression stopped the
+  traversal:
 dataset: kShortestPathsGraph
 ---
 FOR v, e, p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
@@ -767,12 +769,13 @@ from the results compared to the previous query.
 
 If you want to exclude the depth at which the prune expression stopped the
 traversal, you can assign the expression to a variable and use its negated value
-in a `FILTER`:
+in a `FILTER`.
 
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample5
-description: ''
+description: |
+  Exclude the paths that end where the prune expression stopped the traversal:
 dataset: kShortestPathsGraph
 ---
 FOR v, e, p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
@@ -786,13 +789,14 @@ This only returns the connection to **Cologne**, which is the opposite of the
 previous example.
 
 You may combine the prune variable with arbitrary other conditions in a `FILTER`
-operation. For example, you can remove results where the last edge has as lower
-travel time than the second to last edge of the path:
+operation.
 
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample6
-description: ''
+description: |
+  Remove results where the last edge has a lower travel time than the second to
+  last edge of the path:
 dataset: kShortestPathsGraph
 ---
 FOR v, e, p IN 2..5 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
@@ -813,13 +817,12 @@ the edge at depth 0 being `null`, as it may accidentally stop the traversal
 immediately. This may not be apparent due to the depth constraints.
 {{< /info >}}
 
-The following examples shows a graph traversal starting at **London**, with a
-traversal depth between 2 and 3, and every station is only visited once:
-
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample7
-description: ''
+description: |
+  Start a traversal at **London** with a depth between 2 and 3, visiting every
+  station only once per path:
 dataset: kShortestPathsGraph
 ---
 FOR v, e, p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
@@ -827,15 +830,14 @@ FOR v, e, p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
   RETURN CONCAT_SEPARATOR(" -- ", INTERLEAVE(p.vertices[*].label, p.edges[*].travelTime))
 ```
 
-If you add prune conditions to stop the traversal if the station is **Glasgow**
-or the travel time less than some number, no results are turned. This is even the
-case for a value of `2.5`, for which two paths exist that fulfill the criterion
-– to **Cologne** and **Carlisle**:
-
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample8
-description: ''
+description: |
+  If you add prune conditions to stop the traversal if the station is
+  **Glasgow** or the travel time is less than some number, no results are
+  returned. This is even the case for a value of `2.5`, for which two paths
+  exist that fulfill the criterion – to **Cologne** and **Carlisle**:
 dataset: kShortestPathsGraph
 ---
 FOR v,e,p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
@@ -859,12 +861,13 @@ This confirms that the traversal stopped at the start node.
 To avoid this problem, exclude the `null` value. For example, you can use
 `e.travelTime > 0 AND e.travelTime < 2.5`, but more generic solutions are to
 exclude depth 0 from the check (`LENGTH(p.edges) > 0`) or to simply ignore the
-`null` edge (`e != null`):
+`null` edge (`e != null`).
 
 ```aql
 ---
 name: GRAPHTRAV_graphPruneExample9
-description: ''
+description: |
+  Ignore the `null` edge at depth 0 to get the expected results:
 dataset: kShortestPathsGraph
 ---
 FOR v,e,p IN 2..3 OUTBOUND "places/London" GRAPH "kShortestPathsGraph"
@@ -1223,7 +1226,7 @@ Now we only want the vertices of a specific depth (min = max = 2).
 ---
 name: GRAPHTRAV_03_traverse_3a
 description: |
-  Return the services that `api` calls indirectly, via exactly one other service:
+  Get the services that `api` calls indirectly, via exactly one other service:
 dataset: serviceGraph
 ---
 FOR v IN 2..2 OUTBOUND "services/api" GRAPH "serviceGraph"
@@ -1366,12 +1369,14 @@ Please note that the direction can't be passed in by a bind parameter.
 ## Use the AQL explainer for optimizations
 
 Now let's have a look what the optimizer does behind the curtain and inspect
-traversal queries using [the explainer](../execution-and-performance/query-optimization.md):
+traversal queries using [the explainer](../execution-and-performance/query-optimization.md).
 
 ```aql
 ---
 name: GRAPHTRAV_07_traverse_7
-description: ''
+description: |
+  Explain a traversal with a filter that uses a variable which is not known
+  inside of the traversal:
 dataset: serviceGraph
 explain: true
 ---
@@ -1384,7 +1389,8 @@ FOR v, e, p IN 1..3 OUTBOUND "services/api" GRAPH "serviceGraph"
 ```aql
 ---
 name: GRAPHTRAV_07_traverse_8
-description: ''
+description: |
+  Explain a traversal with a filter that only uses the path:
 dataset: serviceGraph
 explain: true
 ---
