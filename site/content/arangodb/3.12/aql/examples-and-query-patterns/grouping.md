@@ -18,7 +18,7 @@ added in the query if required.
 ---
 name: groupingUnique
 description: |
-  Return each distinct `age` attribute value only once:
+  Get each distinct `age` attribute value only once:
 dataset: usersOrdersDataset
 ---
 FOR u IN users
@@ -34,7 +34,7 @@ Grouping can also be done on multiple levels using `COLLECT`.
 ---
 name: groupingMultipleLevels
 description: |
-  Return each distinct combination of `active` and `age` attribute values:
+  Get each distinct combination of `active` and `age` attribute values:
 dataset: usersOrdersDataset
 ---
 FOR u IN users
@@ -49,7 +49,7 @@ Alternatively `RETURN DISTINCT` can be used to make a result set unique.
 ---
 name: groupingDistinct
 description: |
-  Return each distinct `age` attribute value only once using `RETURN DISTINCT`:
+  Get each distinct `age` attribute value only once using `RETURN DISTINCT`:
 dataset: usersOrdersDataset
 ---
 FOR u IN users

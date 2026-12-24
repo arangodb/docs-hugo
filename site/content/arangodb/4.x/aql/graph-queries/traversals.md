@@ -1259,7 +1259,7 @@ Now we only want the nodes of a specific depth (min = max = 2).
 ---
 name: GRAPHTRAV_03_traverse_3a
 description: |
-  Return the services that `api` calls indirectly, via exactly one other service:
+  Get the services that `api` calls indirectly, via exactly one other service:
 dataset: serviceGraph
 ---
 FOR v IN 2..2 OUTBOUND "services/api" GRAPH "serviceGraph"

@@ -696,7 +696,7 @@ an error object is returned in the result array.
 ---
 name: documentsCollectionNameValidPlain
 description: |
-  Return a document using a document identifier:
+  Get a document using a document identifier:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});
@@ -708,7 +708,7 @@ db.example.document("example/2873916");
 ---
 name: documentsCollectionNameValidByKey
 description: |
-  Return a document using a document key:
+  Get a document using a document key:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});
@@ -720,7 +720,7 @@ db.example.document("2873916");
 ---
 name: documentsCollectionNameValidByObject
 description: |
-  Return a document using an object with a document identifier:
+  Get a document using an object with a document identifier:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});
@@ -732,7 +732,7 @@ db.example.document({_id: "example/2873916"});
 ---
 name: documentsCollectionNameValidMulti
 description: |
-  Return multiple documents using an array of document keys:
+  Get multiple documents using an array of document keys:
 ---
 ~db._create("example");
 ~var myid = db.example.insert({_key: "2873916"});

@@ -2034,7 +2034,7 @@ db._drop(cn);
 ```curl
 ---
 description: |
-  Return all plans the optimizer created instead of only the optimal one:
+  Get all plans the optimizer created instead of only the optimal one:
 name: RestExplainAllPlans
 ---
 var url = "/_api/explain";

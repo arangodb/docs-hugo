@@ -319,7 +319,7 @@ We start with an SQL-ish result set that has a separate tuple for each order.
 ---
 name: joinTuples
 description: |
-  Return the first name of the user and the order total for every order of the
+  Get the first name of the user and the order total for every order of the
   first four active users:
 dataset: usersOrdersDataset
 ---

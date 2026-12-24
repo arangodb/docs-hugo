@@ -542,7 +542,7 @@ RETURN POSITION( [2,4,6,8], 4 )
 ---
 name: aqlArrayPosition_2
 description: |
-  Return the position of the match, i.e. the array index, or `-1` if the value
+  Get the position of the match, i.e. the array index, or `-1` if the value
   is not contained in the array:
 ---
 RETURN POSITION( [2,4,6,8], 4, true )

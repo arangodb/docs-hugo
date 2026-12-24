@@ -30,7 +30,7 @@ Optionally omit system attributes and sort the array.
 ---
 name: aqlAttributes
 description: |
-  Return the attribute keys of an object:
+  Get the attribute keys of an object:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" } )
 ```
@@ -39,7 +39,7 @@ RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" } )
 ---
 name: aqlAttributesRemoveInternal
 description: |
-  Return the attribute keys of an object but omit system attributes:
+  Get the attribute keys of an object but omit system attributes:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" }, true )
 ```
@@ -48,7 +48,7 @@ RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" }, true )
 ---
 name: aqlAttributesSort
 description: |
-  Return the attribute keys of an object in alphabetic order:
+  Get the attribute keys of an object in alphabetic order:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" }, false, true )
 ```

@@ -33,7 +33,7 @@ To return pairs of attribute keys and values, see the [`ENTRIES()` function](#en
 ---
 name: aqlAttributes
 description: |
-  Return the attribute keys of an object:
+  Get the attribute keys of an object:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" } )
 ```
@@ -42,7 +42,7 @@ RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" } )
 ---
 name: aqlAttributesRemoveInternal
 description: |
-  Return the attribute keys of an object but omit system attributes:
+  Get the attribute keys of an object but omit system attributes:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" }, true )
 ```
@@ -51,7 +51,7 @@ RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" }, true )
 ---
 name: aqlAttributesSort
 description: |
-  Return the attribute keys of an object in alphabetic order:
+  Get the attribute keys of an object in alphabetic order:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" }, false, true )
 ```
@@ -94,7 +94,7 @@ To only return the attribute values, see the [`VALUES()` function](#values).
 ---
 name: aqlEntries
 description: |
-  Return the attributes of an object as pairs of keys and values:
+  Get the attributes of an object as pairs of keys and values:
 ---
 RETURN ENTRIES( { "foo": "bar", "number": 123 } )
 ```
