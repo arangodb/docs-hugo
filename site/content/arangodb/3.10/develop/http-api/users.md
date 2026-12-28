@@ -390,7 +390,7 @@ users.remove(theUser);
 
 ```openapi
 paths:
-  /_api/user/:
+  /_api/user:
     get:
       operationId: listUsers
       description: |
@@ -749,7 +749,7 @@ users.remove(theUser);
 
 ```openapi
 paths:
-  /_api/user/{user}/database/:
+  /_api/user/{user}/database:
     get:
       operationId: listUserDatabases
       description: |

@@ -520,8 +520,6 @@ paths:
                     description: |
                       An array of result documents (might be empty if query has no results).
                     type: array
-                    items:
-                      type: ''
                   hasMore:
                     description: |
                       A boolean indicator whether there are more results
