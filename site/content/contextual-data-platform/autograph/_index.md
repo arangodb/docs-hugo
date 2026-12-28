@@ -8,6 +8,10 @@ description: >-
   retrieval strategies, and AutoRAG deploys the retrievers that answer questions
   from it, providing AI copilots and agents with production-grade context
   infrastructure
+keywords:
+  - knowledge graph
+  - knowledge graph from documents
+  - GraphRAG
 ---
 {{< tag "Agentic AI Suite" >}}
 

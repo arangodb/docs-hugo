@@ -5,6 +5,13 @@ weight: 5
 description: >-
   Use the private endpoint feature to isolate your deployments and increase
   security
+keywords:
+  - private link
+  - AWS PrivateLink
+  - Azure Private Link
+  - VPC
+  - VPC peering
+  - private network
 ---
 This topic describes how to create a private endpoint deployment and
 securely deploy to various cloud providers such as Google Cloud Platform (GCP)

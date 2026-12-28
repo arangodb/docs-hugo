@@ -7,6 +7,10 @@ description: >-
   Data Platform with the Triton LLM Host and MLflow
 weight: 450
 draft: true # When publishing, redirect /agentic-ai-suite/private-llms/* and /agentic-ai-suite/reference/{mlflow,triton-inference-server}/ in site/_redirects back to these pages instead of llm-models
+keywords:
+  - self-hosted LLM
+  - local model
+  - GPU
 ---
 {{< tag "Agentic AI Suite" >}}
 

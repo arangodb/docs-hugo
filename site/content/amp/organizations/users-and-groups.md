@@ -4,6 +4,9 @@ menuTitle: Users & Groups
 weight: 5
 description: >-
    How to manage individual members and user groups in AMP
+keywords:
+  - invite user to organization
+  - add member
 ---
 ## Users, groups & members
 

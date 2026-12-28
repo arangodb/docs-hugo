@@ -5,6 +5,10 @@ weight: 210
 description: >-
   You can install ArangoDB on Linux by downloading and running the official
   packages, as well as run ArangoDB in containers on multiple operating systems
+keywords:
+  - download
+  - system requirements
+  - supported platforms
 ---
 To install ArangoDB on Linux, as a first step, please download a package from
 the official [Download](https://arango.ai/downloads/) page of the ArangoDB

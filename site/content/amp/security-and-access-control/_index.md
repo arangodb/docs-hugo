@@ -5,6 +5,11 @@ weight: 45
 description: >-
   This guide explains which access control concepts are available in
   AMP and how to use them
+keywords:
+  - IP whitelist
+  - allowlist
+  - roles
+  - policies
 ---
 The Arango Managed Platform (AMP) has a structured set of resources that are subject to security and
 access control:

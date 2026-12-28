@@ -4,6 +4,9 @@ menuTitle: SCIM Provisioning
 weight: 5
 description: >-
    How to enable SCIM provisioning with Okta for your AMP project
+keywords:
+  - user provisioning
+  - sync users
 ---
 The Arango Managed Platform (AMP) provides support to control and manage members
 access in AMP organizations with the

@@ -5,6 +5,10 @@ weight: 20
 description: >-
   Create and manage indexes programmatically for document collections using
   ArangoDB's JavaScript API
+keywords:
+  - create index
+  - drop index
+  - ensureIndex
 ---
 ## Index Identifiers
 

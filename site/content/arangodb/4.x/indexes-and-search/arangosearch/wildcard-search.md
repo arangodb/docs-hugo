@@ -4,6 +4,10 @@ menuTitle: Wildcard search
 weight: 30
 description: >-
   Search for strings with placeholders that stand for one or many arbitrary characters
+keywords:
+  - LIKE
+  - contains
+  - substring search
 ---
 You can use the `LIKE()` function and `LIKE` operator for this search technique
 to find strings that start with, contain, or end with a certain substring. You

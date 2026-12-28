@@ -5,6 +5,11 @@ weight: 10
 description: >-
   ArangoDB can divide collections into multiple shards to distribute the data
   across multiple cluster nodes
+keywords:
+  - shard key
+  - number of shards
+  - partitioning
+  - hot spot
 ---
 ArangoDB organizes its collection data in _shards_. Sharding allows you to use
 multiple machines to run a cluster of ArangoDB instances that together

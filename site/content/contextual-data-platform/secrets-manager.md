@@ -5,6 +5,10 @@ group: Operate
 weight: 440
 description: >-
   Store secrets like API keys for easy use across the Contextual Data Platform
+keywords:
+  - store API keys
+  - credentials
+  - OpenAI API key
 ---
 {{< tag "Platform Suite" >}}
 

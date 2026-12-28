@@ -6,6 +6,10 @@ description: >-
   The HTTP interface for collections lets you create and delete collections, get
   information about collections, and modify certain properties of existing
   collections
+keywords:
+  - rename collection
+  - truncate collection
+  - auto increment
 ---
 ## Addresses of collections
 

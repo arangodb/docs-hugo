@@ -5,6 +5,13 @@ weight: 30
 description: >-
   How to create user accounts in ArangoDB and grant them access levels that
   control which databases and collections they may access
+keywords:
+  - create user
+  - grant access to collection
+  - permissions
+  - roles
+  - privileges
+  - read-only user
 ---
 ArangoDB uses user accounts to authenticate requests and to control what the
 authenticated users are allowed to do. An account stores the credentials for

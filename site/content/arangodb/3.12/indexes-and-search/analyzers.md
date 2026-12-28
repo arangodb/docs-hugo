@@ -5,6 +5,11 @@ weight: 160
 description: >-
   Analyzers allow you to transform data, for sophisticated text processing and
   searching, either standalone or in combination with Views and inverted indexes
+keywords:
+  - stemming
+  - tokenizer
+  - n-gram
+  - stopwords
 ---
 While AQL string functions allow for basic text manipulation, true text
 processing including tokenization, language-specific word stemming, case

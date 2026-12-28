@@ -7,6 +7,10 @@ description: >-
   of the system
 pageToc:
   maxHeadlineLevel: 3
+keywords:
+  - Prometheus
+  - Grafana
+  - monitoring
 ---
 _arangod_ exports metrics in the
 [Prometheus format](https://prometheus.io/docs/instrumenting/exposition_formats/).

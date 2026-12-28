@@ -5,6 +5,13 @@ weight: 20
 description: >-
   AQL includes functions to work with dates as numeric timestamps and as
   ISO 8601 date time strings
+keywords:
+  - current time
+  - now
+  - timestamp
+  - date format
+  - timezone
+  - time zone
 ---
 ## Date and time representations
 

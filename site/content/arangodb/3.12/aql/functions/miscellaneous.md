@@ -4,6 +4,12 @@ menuTitle: Miscellaneous
 weight: 40
 description: >-
   AQL functions that do not fall into other categories are listed here
+keywords:
+  - current user
+  - check version
+  - assert
+  - fail
+  - lookup document by ID
 ---
 ## Control flow functions
 

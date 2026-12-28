@@ -409,16 +409,3 @@ test("back to top button appears after scrolling and scrolls up", async ({ page 
   await button.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
-
-test("search opens the search dialog", async ({ page }) => {
-  await open(page, "/arangodb/stable/");
-  // DocSearch is loaded from a CDN
-  test.skip(!(await page.evaluate(() => !!window.docsearch)), "DocSearch not available (offline?)");
-  const toggle = page.locator(".sidebar-toggle-navigation");
-  const button = page.locator(".DocSearch-Button");
-  if (!(await button.isVisible()) && await toggle.isVisible()) await toggle.click();
-  await button.click();
-  await expect(page.locator(".DocSearch-Modal")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".DocSearch-Modal")).toHaveCount(0);
-});

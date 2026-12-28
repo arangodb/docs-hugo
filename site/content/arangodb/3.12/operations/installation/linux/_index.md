@@ -4,6 +4,11 @@ menuTitle: Linux
 weight: 10
 description: >-
   Download an installation or tar package, or use a package manager
+keywords:
+  - install Ubuntu
+  - Debian
+  - Red Hat
+  - tar.gz package
 ---
 You can install ArangoDB on most common Linux distributions. The basic
 installation steps are:

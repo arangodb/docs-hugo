@@ -1,0 +1,10 @@
+{{- /* A search field, see assets/js/search.js. Its results show on the search
+       page (content/search.md), also without JavaScript submitting to it.
+       Parameters: class */ -}}
+{{- $client := site.SearchClient }}
+{{- if not hugo.IsDevelopment }}{{ $client = $client | minify | fingerprint }}{{ end -}}
+<form class="search-field {{ .class }}" role="search" action="/search/" data-search-client="{{ $client.RelPermalink }}">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 14l-2.9-2.9M12.667 7.333A5.333 5.333 0 1 1 2 7.333a5.333 5.333 0 0 1 10.667 0z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+  <kbd data-search-kbd aria-hidden="true">Ctrl K</kbd>
+</form>

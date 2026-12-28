@@ -4,6 +4,9 @@ menuTitle: Production Checklist
 weight: 45
 description: >-
   Important steps to perform before you go live with ArangoDB deployments
+keywords:
+  - best practices
+  - going live
 ---
 The following checklist can help to understand if important steps
 have been performed on your production system before you go live.

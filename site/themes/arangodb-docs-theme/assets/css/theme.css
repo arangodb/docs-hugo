@@ -2541,28 +2541,6 @@ nav.pagination > .next {
 }
 
 /* Algolia */
-.DocSearch.DocSearch-Container {
-    z-index: 9999;
-}
-.DocSearch.DocSearch-Container input {
-    appearance: none;
-    background: #0000;
-    border: 0;
-    color: var(--docsearch-text-color);
-    flex: 1;
-    font-size: 1.2em;
-    height: 100%;
-    outline: 0;
-    padding: 0 0 0 8px;
-    width: 80%;
-    margin: 0;
-}
-
-.DocSearch.DocSearch-Container input:focus {
-    outline: 0;
-    box-shadow: none;
-}
-
 .notfound-404 {
     display: flex;
     align-items: center;
@@ -2696,86 +2674,249 @@ nav.pagination > .next {
     background: var(--sidebar-hover);
 }
 
-/* Search (DocSearch renders its button into .docsearch) */
-.sidebar .docsearch {
+/* Search fields: in the sidebar, and wide on the home and search page */
+.search-field {
+    display: flex;
     flex: none;
-    /* Reserve the button's height so the nav doesn't shift once it renders */
-    min-height: 40px;
-}
-
-.sidebar .DocSearch-Button {
-    width: 100%;
-    letter-spacing: normal;
-    font-weight: 400;
+    align-items: center;
+    gap: 8px;
     height: 40px;
     margin: 0;
     padding: 0 8px 0 10px;
-    justify-content: space-between;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--search-line);
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.045);
-    box-shadow: none;
+    background: var(--search-background);
+    color: var(--search-muted);
+    cursor: text;
 }
 
-.sidebar .DocSearch-Button:is(:hover, :focus) {
-    background: rgba(255, 255, 255, 0.09);
-    box-shadow: none;
+.search-field:hover {
+    background: var(--search-background-hover);
 }
 
-/* DocSearch removes the outline on focus */
-.sidebar .DocSearch-Button:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+.search-field:focus-within {
+    outline: 2px solid var(--focus-ring, var(--color-link));
+    outline-offset: 1px;
 }
 
-/* Match the placeholder colour; DocSearch's own .DocSearch-Button rules
-   would otherwise make the icon near-black (and change it on hover) */
-.sidebar .DocSearch-Button .DocSearch-Search-Icon,
-.sidebar .DocSearch-Button:is(:hover, :focus, :active) .DocSearch-Search-Icon {
-    width: 16px;
-    height: 16px;
-    color: var(--sidebar-muted);
+.search-field > svg {
+    flex: none;
 }
 
-.sidebar .DocSearch-Button:is(:hover, :focus, :active) .DocSearch-Button-Placeholder {
-    color: var(--sidebar-muted);
-}
-
-.sidebar .DocSearch-Button-Placeholder {
-    display: block;
-    padding-left: 8px;
-    font-size: 0.9375rem;
-    color: var(--sidebar-muted);
-}
-
-.sidebar .DocSearch-Button-Keys {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+.search-field input[type=search] {
+    flex: 1;
     min-width: 0;
-    padding: 3px 7px;
-    border-radius: 4px;
-    background: rgba(0, 0, 0, 0.2);
-}
-
-.sidebar .DocSearch-Button-Key {
-    width: auto;
-    height: auto;
+    height: 100%;
     margin: 0;
     padding: 0;
-    top: 0;
     border: 0;
-    background: none;
+    outline: 0;
     box-shadow: none;
-    color: var(--sidebar-lime);
-    font-family: var(--font-content), -apple-system, system-ui, sans-serif;
-    font-size: 0.875rem;
+    background: none;
+    color: var(--search-text);
+    font-family: var(--font-content);
+    /* iOS zooms in on fields with a smaller font */
+    font-size: 1rem;
+    appearance: none;
+}
+
+.search-field input::placeholder {
+    color: var(--search-muted);
+    opacity: 1;
+}
+
+.search-field kbd {
+    flex: none;
+    margin: 0;
+    padding: 3px 7px;
+    border: 0;
+    border-radius: 4px;
+    box-shadow: none;
+    background: var(--search-key-background);
+    color: var(--search-key);
+    font-family: var(--font-content);
+    font-size: 0.8125rem;
     line-height: 1.2;
 }
 
-/* The ⌘ glyph sits small next to the letter at the same size */
-.sidebar .DocSearch-Button-Key:first-child {
-    font-size: 1rem;
+/* More room for the query */
+.search-field:focus-within kbd,
+.search-field input:not(:placeholder-shown) ~ kbd {
+    display: none;
+}
+
+.sidebar-search {
+    --search-line: rgba(255, 255, 255, 0.15);
+    --search-background: rgba(255, 255, 255, 0.045);
+    --search-background-hover: rgba(255, 255, 255, 0.09);
+    --search-text: var(--sidebar-text);
+    --search-muted: var(--sidebar-muted);
+    --search-key: var(--sidebar-lime);
+    --search-key-background: rgba(0, 0, 0, 0.2);
+}
+
+.sidebar-search input::-webkit-search-cancel-button {
+    filter: invert(1) grayscale(1);
+}
+
+@media screen and (min-width: 769px) {
+    .sidebar-search input[type=search] {
+        font-size: 0.9375rem;
+    }
+}
+
+.page-search {
+    --search-line: #CAD5E2;
+    --search-background: #ffffff;
+    --search-background-hover: #ffffff;
+    --search-text: var(--color-heading);
+    --search-muted: var(--color-muted);
+    --search-key: var(--color-muted);
+    --search-key-background: #F1F5F9;
+}
+
+@media (hover: none) {
+    .search-field kbd {
+        display: none;
+    }
+}
+
+/* Search page */
+article.search {
+    max-width: var(--content-width);
+    padding: 32px 0 80px;
+}
+
+.search-status {
+    margin: 16px 0;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+/* Replaced by a passage from the page, see search.js */
+.search-snippet[style*="--lines"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines);
+    line-clamp: var(--lines);
+    min-height: calc(var(--lines) * 1lh);
+    overflow: hidden;
+}
+
+.search-filters + .search-filters {
+    margin-top: 8px;
+}
+
+/* A single row that scrolls, up to the edges of the screen */
+@media screen and (max-width: 768px) {
+    .search-filters {
+        flex-wrap: nowrap;
+        margin-inline: calc(-1 * var(--page-gutter-narrow));
+        padding-inline: var(--page-gutter-narrow);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .search-filters button {
+        flex: none;
+    }
+}
+
+.search-filters[hidden] {
+    display: none;
+}
+
+.search-filters button {
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: var(--color-heading);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: normal;
+}
+
+.search-filters button:hover {
+    background: #E2E8F0;
+}
+
+.search-filters button[aria-pressed=true] {
+    background: var(--color-link);
+    color: #ffffff;
+}
+
+article.search .search-results,
+article.search .search-sections {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+article.search .search-results li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+article.search .search-results > li {
+    padding: 18px 0;
+    border-top: 1px solid var(--gray-300);
+}
+
+article.search .search-sections {
+    margin-top: 12px;
+    padding-left: 16px;
+    border-left: 2px solid #E2E8F0;
+}
+
+article.search .search-sections > li + li {
+    margin-top: 12px;
+}
+
+.search-results :is(.search-page, .search-section) {
+    overflow-wrap: anywhere;
+}
+
+.search-page {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.search-crumbs {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+article.search .search-snippet {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.search-results mark {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: var(--color-lime-tint);
+    color: inherit;
+    font-weight: 600;
+}
+
+.search-more {
+    margin-top: 16px;
 }
 
 /* Navigation */

@@ -5,6 +5,10 @@ weight: 6
 description: >-
   The `MATCH` operation finds all occurrences of a graph pattern that you sketch
   as text, with nodes in parentheses and edges as arrows, like `(a) -[e]-> (b)`
+keywords:
+  - graph pattern matching
+  - Cypher
+  - GQL
 ---
 {{< tag "Experimental" >}}
 

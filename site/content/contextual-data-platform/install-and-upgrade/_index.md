@@ -6,6 +6,10 @@ weight: 20
 description: >-
   How to set up and upgrade a self-managed Contextual Data Platform
   online or offline
+keywords:
+  - system requirements
+  - prerequisites
+  - on-premises
 ---
 ## Requirements for self-hosting
 

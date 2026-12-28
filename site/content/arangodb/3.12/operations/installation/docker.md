@@ -4,6 +4,14 @@ menuTitle: Docker
 weight: 5
 description: >-
   You can use Docker images to run ArangoDB in containers on Linux, macOS, and Windows
+keywords:
+  - macOS
+  - Windows
+  - install on Mac
+  - docker compose
+  - container image
+  - volume
+  - persist data
 ---
 The recommended way of using ArangoDB is via ArangoDB container images with,
 for instance, [Docker Desktop](https://www.docker.com/products/docker-desktop/). 

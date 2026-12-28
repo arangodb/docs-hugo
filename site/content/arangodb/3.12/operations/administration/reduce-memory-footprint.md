@@ -6,6 +6,12 @@ description: >-
   Learn how to fine-tune the memory and CPU usage of ArangoDB by configuring
   subsystems such as RocksDB buffers and caches, index caches,
   AQL queries, and V8
+keywords:
+  - out of memory
+  - OOM
+  - high memory usage
+  - RAM
+  - cache size
 ---
 {{< warning >}}
 The changes suggested here can be useful to reduce the memory usage of 

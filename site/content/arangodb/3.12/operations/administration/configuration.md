@@ -5,6 +5,11 @@ weight: 5
 description: >-
   How to use startup options on the command-line and in configuration files for
   ArangoDB and its client tools
+keywords:
+  - default port
+  - arangod.conf
+  - config file
+  - change port
 ---
 The [programs and tools](../../components/tools/_index.md) shipped in an
 ArangoDB package can be configured with various _startup options_.

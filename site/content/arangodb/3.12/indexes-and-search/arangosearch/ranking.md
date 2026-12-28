@@ -4,6 +4,12 @@ menuTitle: Ranking
 weight: 70
 description: >-
   You can query Views and return the most relevant results first based on their ranking score
+keywords:
+  - BM25
+  - TF-IDF
+  - relevance
+  - score
+  - boost
 ---
 ArangoSearch supports the two most popular ranking schemes:
 

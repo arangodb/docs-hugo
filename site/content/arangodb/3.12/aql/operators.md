@@ -5,6 +5,17 @@ weight: 15
 description: >-
   AQL supports a number of operators that can be used in expressions,
   such as for arithmetic, comparing values, and logically combining conditions
+keywords:
+  - if else
+  - ternary operator
+  - conditional
+  - CASE
+  - LIKE operator
+  - null coalescing
+  - IN
+  - AND
+  - OR
+  - NOT
 ---
 ## Comparison operators
 

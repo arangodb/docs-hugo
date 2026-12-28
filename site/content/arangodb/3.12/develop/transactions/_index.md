@@ -6,6 +6,13 @@ description: >-
   AQL queries can be transactional, you can execute supported operations as
   part of a client-controlled Stream Transaction, as well as run single-request
   JavaScript Transactions
+keywords:
+  - ACID
+  - isolation level
+  - consistency
+  - write-write conflict
+  - commit
+  - rollback
 ---
 ## Transaction Types
 

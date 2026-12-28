@@ -4,6 +4,15 @@ menuTitle: Numeric
 weight: 45
 description: >-
   AQL offers functions for numeric calculations
+keywords:
+  - sum
+  - average
+  - random number
+  - round
+  - min
+  - max
+  - percentile
+  - median
 ---
 ## ABS()
 

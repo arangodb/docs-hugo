@@ -6,6 +6,10 @@ description: >-
   X.509 certificates in AMP are utilized for encrypted remote administration.
   The communication with and between the servers of an AMP deployment is
   encrypted using the TLS protocol
+keywords:
+  - TLS certificate
+  - SSL
+  - Let's Encrypt
 ---
 X.509 certificates are digital certificates that are used to verify the
 authenticity of a website, user, or organization using a public key infrastructure

@@ -5,6 +5,13 @@ weight: 65
 description: >-
   ArangoDB is a native multi-model database with flexible data models
   for key-values, documents, and graphs
+keywords:
+  - relational
+  - NoSQL
+  - MongoDB
+  - document store
+  - key-value store
+  - multi-model
 ---
 ## Key-Value Model
 

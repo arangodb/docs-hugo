@@ -5,6 +5,10 @@ weight: 40
 description: >-
    AMP provides various built-in tools and integrations to help you
    monitor your deployment
+keywords:
+  - Prometheus
+  - Grafana
+  - alerts
 ---
 The Arango Managed Platform (AMP) provides integrated charts, metrics, and logs
 to help you monitor your deployment. This allows you to track your deployment's

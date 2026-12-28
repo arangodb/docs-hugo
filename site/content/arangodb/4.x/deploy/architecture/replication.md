@@ -5,6 +5,11 @@ weight: 20
 description: >-
   Replication synchronizes state between different machines, like the data of
   different cluster nodes
+keywords:
+  - replication factor
+  - leader
+  - follower
+  - failover
 ---
 Replication allows you to *replicate* data onto another machine. It
 forms the base of all scalability and failover features ArangoDB

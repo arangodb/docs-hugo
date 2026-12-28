@@ -4,6 +4,10 @@ menuTitle: Prefix matching
 weight: 20
 description: >-
   Search for strings or tokens that start with one or more substrings
+keywords:
+  - autocomplete
+  - starts with
+  - search as you type
 ---
 A typical use case for matching prefixes is to provide word completion
 (auto-complete). If the requirement is to find exact prefix matches only then

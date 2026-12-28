@@ -5,6 +5,10 @@ group: Query & explore
 weight: 210
 description: >-
   Visually explore and interact with your ArangoDB graphs through an intuitive interface
+keywords:
+  - graph viewer
+  - visualize graph
+  - explore graph
 ---
 {{< tag "Platform Suite" >}}
 

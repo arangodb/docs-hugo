@@ -5,6 +5,10 @@ weight: 10
 description: >-
   How to set up the Contextual Data Platform on your own hardware in an
   environment without internet access, including air-gapped environments
+keywords:
+  - airgapped installation
+  - air-gapped
+  - no internet access
 ---
 For offline installation and the special case of a fully air-gapped environment,
 you need another environment with internet access to download data and for

@@ -4,6 +4,12 @@ menuTitle: MCP Server
 weight: 10
 description: >-
   A Model Context Protocol server for generating and executing AQL queries using AI assistants like Claude and Cursor IDE
+keywords:
+  - Model Context Protocol
+  - Claude
+  - Cursor
+  - VS Code
+  - AI agent
 ---
 The ArangoDB MCP Server is a focused [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) implementation that enables AI assistants to generate and execute AQL queries based on natural language questions. It includes lightweight schema discovery and manuals to ground queries in actual database structure.
 

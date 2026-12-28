@@ -6,6 +6,12 @@ description: >-
   How the File Parser turns PDF, Office, and text files into the Markdown that
   AutoGraph and the Importer process, what it extracts from each format, and
   how to size it on a self-hosted cluster
+keywords:
+  - upload PDF
+  - PDF
+  - Word
+  - Markdown
+  - OCR
 ---
 {{< tag "Agentic AI Suite" >}}
 

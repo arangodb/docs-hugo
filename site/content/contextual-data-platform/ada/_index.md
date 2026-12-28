@@ -6,6 +6,10 @@ weight: 240
 description: >-
   Ask questions about your database in natural language with Ada, the ArangoDB
   AI Digital Assistant integrated into the Arango Contextual Data Platform
+keywords:
+  - AI assistant
+  - chatbot
+  - chat with data
 ---
 {{< tag "Agentic AI Suite" "Beta" >}}
 
