@@ -67,7 +67,7 @@ The Importer has **no** delete endpoint. Documents are removed from the
 knowledge graph through AutoGraph, which cleans up Layers 1 and 2 as well as the
 Layer 3 data of the document:
 
-{{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/graph/delete" >}}
+{{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/graph/delete" >}}
 
 Call it with the File Manager IDs in `file_ids`, or with `doc_names` as a
 fallback, and the `category` the documents belong to. The call is synchronous and
@@ -102,7 +102,7 @@ The Importer has no endpoint for updating a document in place either. Replacing
 the content of a document that is already in the graph is an AutoGraph
 operation:
 
-{{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/graph/update" >}}
+{{< endpoint "POST" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/graph/update" >}}
 
 It takes the new version from the File Manager by `file_id` and accepts no inline
 content. It removes the old version, including its Layer 3 data, and adds the new

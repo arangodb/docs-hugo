@@ -112,7 +112,7 @@ the following limits:
   long it still takes.
 - **Only knowledge graph builds can be cancelled**: Corpus builds and strategy
   generation always run until they end. See
-  [Cancel an orchestration](orchestration.md#cancel-an-orchestration).
+  [Cancel an orchestration](orchestration.md#cancel-a-knowledge-graph-build).
 - **Not every job survives a restart**: When the AutoGraph service restarts,
   strategy generation always fails, and a corpus build fails if it had not sent
   its files to be read yet. You have to start them again. See

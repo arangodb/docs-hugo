@@ -264,7 +264,7 @@ Otherwise, the request is rejected with HTTP status `400` and the `error_code`
 `EMBEDDING_CONFIG_IMMUTABLE`. See
 [Embedding identity is immutable](autograph/reference/project-operations.md#embedding-identity-is-immutable).
 
-{{< endpoint "PUT" "https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/projects/{project}/model-config/credentials" >}}
+{{< endpoint "PUT" "https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/{project}/model-config/credentials" >}}
 
 ```sh
 curl -X PUT -H "Authorization: bearer <TOKEN>" -H "Content-Type: application/json" \
@@ -277,14 +277,14 @@ curl -X PUT -H "Authorization: bearer <TOKEN>" -H "Content-Type: application/jso
     "embedding_model": "text-embedding-3-small",
     "embedding_secret_profile_id": "<embedding-profile-id>"
   }' \
-  https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/projects/your_project_name/model-config/credentials
+  https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/projects/your_project_name/model-config/credentials
 ```
 
 If a profile ID is missing or cannot be resolved, the request is rejected with
 HTTP status `400` and an `error_code` such as `SECRET_PROFILE_REQUIRED`,
 `SECRET_NOT_FOUND`, or `SECRET_RESOLUTION_ERROR`. For all request fields, the
 response, and the full list of error codes, see
-[Update Model Config Credentials](autograph/reference/project-operations.md#update-model-config-credentials).
+[Update Model Config Credentials](autograph/reference/project-operations.md#update-the-model-configuration-credentials).
 
 **Spread the chat load across multiple API keys**
 
@@ -309,7 +309,7 @@ curl -X POST -H "Authorization: bearer <TOKEN>" -H "Content-Type: application/js
     "chat_secret_profile_ids": ["<chat-profile-id-1>", "<chat-profile-id-2>"],
     "embedding_secret_profile_id": "<embedding-profile-id>"
   }' \
-  https://<EXTERNAL_ENDPOINT>:8529/autograph/v1/orchestrate
+  https://<EXTERNAL_ENDPOINT>:8529/autograph/{service_id_postfix}/v1/orchestrate
 ```
 
 Store each API key as a separate secret to get one profile ID per key.
