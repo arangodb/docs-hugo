@@ -20,11 +20,6 @@
     /* Intro */
     .hd h1 { font-family: var(--font-headlines); font-size: 2.25rem; line-height: 1.2; font-weight: 700; letter-spacing: -.5px; color: var(--color-link); margin: 0 0 12px; }
     .hd-sub { font-size: 1.0625rem; line-height: 1.5; color: var(--hd-muted); margin: 0 0 14px; }
-    .hd-search { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; margin: 0; padding: 0 8px 0 10px; background: #fff; border: 1px solid var(--hd-line); border-radius: 6px; cursor: text; text-align: left; letter-spacing: normal; font-weight: 400; transition: .12s; }
-    .hd-search:hover { border-color: #90A1B9; }
-    .hd-search svg { color: var(--hd-muted); flex: none; }
-    .hd-search span { flex: 1; color: var(--hd-muted); font-size: .9375rem; }
-    .hd-search kbd { font-family: var(--font-content); font-size: .6875rem; color: var(--hd-muted); background: var(--hd-soft); border: 0; border-radius: 4px; padding: 2px 5px; box-shadow: none; }
     .hd-popular { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
     .hd-popular .lbl { font-size: .875rem; color: var(--hd-muted); margin-right: 2px; }
     .hd-popular a { font-size: .9375rem; color: var(--hd-text); background: var(--hd-soft); border-radius: 999px; padding: 8px 16px; line-height: 1.2; }
@@ -87,10 +82,7 @@
   {{- /* The content lives in the front matter of content/_index.md */}}
   <h1>{{ .Title | markdownify }}</h1>
   <p class="hd-sub">{{ .Description | markdownify }}</p>
-  <button type="button" class="hd-search" data-open-search aria-label="Search the documentation">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 14l-2.9-2.9M12.667 7.333A5.333 5.333 0 1 1 2 7.333a5.333 5.333 0 0 1 10.667 0z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Search in the docs</span><kbd data-search-kbd>Ctrl K</kbd>
-  </button>
+  {{ partial "search-field.html" (dict "class" "page-search") }}
   <div class="hd-popular">
     <span class="lbl">Popular searches</span>
     {{- range $home.popular }}

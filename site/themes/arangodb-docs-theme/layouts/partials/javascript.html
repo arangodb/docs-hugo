@@ -15,7 +15,7 @@
   {{ end -}}
 {{ end -}}
 
-{{ range $file := slice "js/theme.js" -}}
+{{ range $file := slice "js/theme.js" "js/search.js" -}}
   {{ with resources.Get $file -}}
     {{ with . | minify | fingerprint "sha256" -}}
       <script src="{{ .RelPermalink }}" defer integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>

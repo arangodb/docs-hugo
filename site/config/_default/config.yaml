@@ -72,6 +72,46 @@ outputFormats:
     isHTML: true
     mediaType: text/html
 
+# Client-side search index and search client (/_search/)
+search:
+  enable: true
+  # A record for every headline to link to it
+  fragments: true
+  facets:
+    - params.searchversion
+    - params.searchgroup
+  excludes:
+    - path: "{/,/search}"
+    # Aliased versions are mounted twice, only search the alias (see below)
+    - path: "{/arangodb/4.x,/arangodb/4.x/**}"
+
+# The first match sets a parameter.
+# searchversion: The version (alias) of the version selector for which to find
+#   the pages, or "unversioned" to always find them. Add an entry for every
+#   version in data/versions.yaml (the build fails if one is missing).
+# searchgroup: The filters on the search page, see assets/js/search.js
+cascade:
+  - target: { path: "{/arangodb/stable,/arangodb/stable/**}" }
+    params: { searchversion: "stable" }
+  - target: { path: "{/arangodb/3.12,/arangodb/3.12/**}" }
+    params: { searchversion: "3.12" }
+  - target: { path: "{/arangodb/3.11,/arangodb/3.11/**}" }
+    params: { searchversion: "3.11" }
+  - target: { path: "{/arangodb/3.10,/arangodb/3.10/**}" }
+    params: { searchversion: "3.10" }
+  - target: { path: "/**" }
+    params: { searchversion: "unversioned" }
+  - target: { path: "{/**/release-notes,/**/release-notes/**}" }
+    params: { searchgroup: "release-notes" }
+  - target: { path: "{/arangodb,/arangodb/**}" }
+    params: { searchgroup: "arangodb" }
+  - target: { path: "{/contextual-data-platform,/contextual-data-platform/**}" }
+    params: { searchgroup: "contextual-data-platform" }
+  - target: { path: "{/amp,/amp/**}" }
+    params: { searchgroup: "amp" }
+  - target: { path: "/**" }
+    params: { searchgroup: "other" }
+
 outputs:
   home: ["HTML", "navigation", "redirects"]
 

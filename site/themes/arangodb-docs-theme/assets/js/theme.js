@@ -51,26 +51,6 @@ function showSidebarHandler() {
     document.querySelectorAll(".main-nav").forEach(el => el.classList.toggle("active"));
 }
 
-// Page-level search boxes (e.g. on the home page) open the DocSearch modal.
-// They are wired here because inline scripts in loaded page content don't run.
-const isMacPlatform = /Mac|iPhone|iPad/.test(navigator.platform);
-
-function openSearch() {
-    const btn = document.querySelector(".DocSearch-Button");
-    if (btn) {
-        btn.click();
-        return;
-    }
-    // Fallback: dispatch Ctrl/Cmd+K so DocSearch's global shortcut opens the modal
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK", keyCode: 75, metaKey: isMacPlatform, ctrlKey: !isMacPlatform, bubbles: true }));
-}
-
-function setSearchShortcutLabels() {
-    // The HTML default "Ctrl K" covers non-Mac platforms
-    if (!isMacPlatform) return;
-    document.querySelectorAll("[data-search-kbd]").forEach(el => el.textContent = "⌘ K");
-}
-
 function toggleSidebarCollapsed() {
     const collapsed = document.body.classList.toggle("sidebar-collapsed");
     try {
@@ -246,7 +226,9 @@ function scheduleSaveViewState() {
 window.addEventListener("scroll", scheduleSaveViewState, { passive: true });
 // details toggled (doesn't bubble), tabs and Show more clicked
 document.addEventListener("toggle", scheduleSaveViewState, true);
-document.addEventListener("click", scheduleSaveViewState);
+// Once the click has been handled. Not debounced, or a reload right after it
+// would restore the previous state (pagehide is too late to save it for reloads)
+document.addEventListener("click", () => setTimeout(saveViewState));
 
 // Also for the back/forward cache and reloads
 window.addEventListener("pagehide", saveViewState);
@@ -518,9 +500,6 @@ function loadPage(target) {
           flashTarget();
         }
       });
-      if (window.setupDocSearch) {
-        runPageStep("setupDocSearch", function() { window.setupDocSearch(getSelectedVersion()); });
-      }
       return true;
     })
     .catch(error => {
@@ -552,6 +531,9 @@ function updateActiveNavItem(pathname, scrollIntoView) {
   // Remove all existing active states
   document.querySelectorAll(".link-nav-active").forEach(el => el.classList.remove("link-nav-active"));
   document.querySelectorAll(".nav-section-current").forEach(el => el.classList.remove("nav-section-current"));
+
+  // Searching shouldn't collapse what is open
+  if (pathname === SEARCH_PATH) return;
 
   // Collapse all sections first
   closeAllEntries();
@@ -635,9 +617,6 @@ function setVersionMenuOpen(open) {
 
 function switchVersion(version) {
   localStorage.setItem('docs-version', version); // TODO: handle multiple
-  if (window.setupDocSearch) {
-    window.setupDocSearch(version);
-  }
   showVersion(document, version);
 
   const currentPath = window.location.pathname;
@@ -650,6 +629,7 @@ function switchVersion(version) {
   } else {
     // Potentially update links to versioned content on unversioned page
     linkToVersionedContent();
+    refreshSearch();
   }
 }
 
@@ -728,7 +708,7 @@ function initArticle(url) {
   linkToVersionedContent();
   updateActiveNavItem(window.location.pathname, false);
   updateVersionSelector();
-  setSearchShortcutLabels();
+  initSearch();
   initToc();
   observeBackToTop();
   renderMermaidDiagrams();
@@ -1435,12 +1415,6 @@ function handleDocumentClick(event) {
         return;
     }
 
-    // Page-level search boxes
-    if (closest('[data-open-search]')) {
-        openSearch();
-        return;
-    }
-
     // Desktop sidebar collapse/expand
     if (closest('.sidebar-collapse, .sidebar-expand')) {
         toggleSidebarCollapsed();
@@ -1475,9 +1449,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!restoreViewState()) {
       scrollToFragment();
       flashTarget();
-    }
-    if (window.setupDocSearch) {
-      window.setupDocSearch(getSelectedVersion());
     }
 
     // Add central click handler to document

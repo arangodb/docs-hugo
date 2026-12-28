@@ -36,7 +36,7 @@ RUN apk add --update --no-cache git curl bash
 # Hugo release (standard edition, statically linked; the site uses no features of
 # the extended edition). To update Hugo, change the version and rebuild the images
 # with the create-docs-images-amd64 and create-docs-images-arm64 workflows.
-ARG HUGO_VERSION=0.167.0
+ARG HUGO_VERSION=0.173.2
 RUN curl -fsSLO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-${ARCH}.tar.gz" \
  && curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_checksums.txt" \
     | grep " hugo_${HUGO_VERSION}_linux-${ARCH}.tar.gz$" | sha256sum -c - \

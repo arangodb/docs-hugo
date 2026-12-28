@@ -254,6 +254,23 @@ You can additionally set the `HUGO_URL` environment variable to
 `https://docs.arango.ai/` to create a production-like build that
 includes Google Analytics etc.
 
+#### Search
+
+The search uses the client-side search index that
+[Hugo generates](https://gohugo.io/configuration/search/) (experimental in Hugo)
+in `site/public/_search/`. It is part of every build, also of `hugo serve`, and
+doesn't need an external service. Browsers only load the parts of the index that
+a query needs.
+
+- `search` in `site/config/_default/config.yaml` configures the index, with a
+  record for every headline. `cascade` in the same file sets the page parameters
+  to filter by: `searchversion` for the version (alias) or `unversioned`, and
+  `searchgroup` for the filters on the search page.
+- `assets/js/search.js` of the theme is the user interface. It finds unversioned
+  pages and those of the version selected in the navigation. It ranks release
+  notes lower and ignores a word if there are no matches otherwise.
+- The search page is `site/content/search.md`. Any search field leads there.
+
 #### Frontend tests
 
 Browser tests with [Playwright](https://playwright.dev/) check the
@@ -1913,6 +1930,12 @@ It makes a warning show at the top of every page for that version.
       alias: "devel"
       deprecated: false
    ```
+
+   In the `site/config/_default/config.yaml` file, add an entry for the alias of
+   the new version under `cascade` for `searchversion` so that the
+   [search](#search) finds its pages if the version is selected. If you change
+   which version folder is mounted a second time for an alias like `stable`,
+   also adjust the path under `search.excludes`.
 
 2. Near the top of the `.circleci/config.yml` file under `parameters`, find the
    last entry with the format `arangodb-X_XX` where `X_XX` is a version number

@@ -30,7 +30,9 @@
   {{- end -}}
   <meta name="docsearch:version" content="{{ delimit $shortVersions "," }}">
 {{- end }}
-{{- if (hasPrefix .Path "/arangodb/") }}
+{{- if .Params.noindex }}
+  <meta name="robots" content="noindex">
+{{- else if (hasPrefix .Path "/arangodb/") }}
   {{- $noindex := or (.Page.Store.Get "deprecated") (.Page.Store.Get "inDevelopment") }}
   {{- if $noindex }}<meta name="robots" content="noindex">{{ end }}
   {{- if and (eq (.Page.Store.Get "alias") "stable") (not (hasPrefix .RelPermalink "/arangodb/stable/")) }}
