@@ -151,7 +151,7 @@ type: cluster
 db._create("example");
 db._query(`FOR i IN 0..9999 INSERT { value: i } INTO example`);
 var q = "FOR doc IN @@collection FILTER doc.value % 2 == 0 SORT doc.value ASC LIMIT 10 RETURN doc";
-db._explain(q, { "@collection": "example" }, {colors: false});
+db._explain(q, { "@collection": "example" });
 ~db._useDatabase("_system");
 ~removeIgnoreDatabase("oneShardDB");
 ```
@@ -176,7 +176,7 @@ db._properties();
 db._create("example", { numberOfShards: 5 });
 db._query(`FOR i IN 0..9999 INSERT { value: i } INTO example`);
 var q = "FOR doc IN @@collection FILTER doc.value % 2 == 0 SORT doc.value ASC LIMIT 10 RETURN doc";
-db._explain(q, { "@collection": "example" }, {colors: false});
+db._explain(q, { "@collection": "example" });
 ~db._useDatabase("_system");
 ```
 

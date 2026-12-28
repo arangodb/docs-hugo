@@ -13,15 +13,38 @@ To use this in an interactive fashion on the shell you can use
 `db._profileQuery(..)` in _arangosh_. Alternatively, there is a button
 _Profile_ in the Query tab of the web interface.
 
-The printed execution plan then contains three additional columns:
+The printed execution plan then contains the following additional columns:
 
-- **Call**: The number of times this query stage was executed
+- **Calls**: The number of times this query stage was executed
 - **Items**: The number of temporary result rows (outputs) at this stage
 - **Filtered**: The number of rows filtered away by this stage
-- **Runtime**: The total time spent in this stage 
+- **Runtime [s]**: The total time spent in this stage, in seconds
 
 Below the execution plan there are additional sections for the overall runtime
 statistics and the query profile.
+
+## Profile queries in _arangosh_
+
+`db._profileQuery(query [, bindVars [, options]])`
+
+Executes a query and prints the execution plan with the runtime statistics and
+the query profile. The query result is not returned.
+
+- `query` (string): The AQL query to execute and profile
+- `bindVars` (object, _optional_): The bind parameters for the query
+- `options` (object, _optional_): The [query sub options](../how-to-invoke-aql/with-arangosh.md#query-sub-options),
+  with one additional setting:
+  - `colors` (boolean, _optional_): Whether to print the output with syntax
+    highlighting. You can set it to `false` to save the output to a file, for
+    example. Default: `true`
+
+The `profile` option is always set to `2` and the `allPlans` option is always turned
+off, regardless of what you specify.
+
+{{< warning >}}
+The query is actually executed. If you profile a data-modification query, it
+changes the data.
+{{< /warning >}}
 
 ## Example: Simple AQL query
 
@@ -40,7 +63,7 @@ description: |
 db._profileQuery(`
   FOR doc IN acollection
     FILTER doc.value < 10
-    RETURN doc`, {}, {colors: false}
+    RETURN doc`
 );
 ~db._drop("acollection");
 ```
@@ -89,7 +112,7 @@ description: |
 db._profileQuery(`
   FOR doc IN acollection
     FILTER doc.value < 10
-    RETURN doc`, {}, {colors: false}
+    RETURN doc`
 );
 ~db._drop("acollection");
 ```
@@ -114,7 +137,7 @@ db._profileQuery(`
   LET list = (FOR doc in acollection FILTER doc.value > 90 RETURN doc)
   FOR a IN list 
     FILTER a.value < 91 
-    RETURN a`, {}, {colors: false, optimizer:{rules:["-all"]}}
+    RETURN a`, {}, {optimizer:{rules:["-all"]}}
 );
 ~db._drop("acollection");
 ```
@@ -151,7 +174,7 @@ db._profileQuery(`
       minAge, 
       maxAge,
       len
-    }`, {}, {colors: false}
+    }`
 );
 ~db._drop("myusers")
 ```

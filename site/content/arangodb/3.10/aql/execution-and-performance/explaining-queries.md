@@ -24,14 +24,24 @@ The `explain()` method of an `ArangoStatement` (`db._createStatement(...).explai
 creates very verbose output. To get a human-readable output of the query plan,
 you can use `db._explain()`.
 
+`db._explain(query [, bindVars [, options]])`
+
+- `query` (string): The AQL query to explain
+- `bindVars` (object, _optional_): The bind parameters for the query
+- `options` (object, _optional_): The options for explaining the query, like
+  `allPlans` and `optimizer` (see [Execution plans in detail](#execution-plans-in-detail)),
+  with one additional setting:
+  - `colors` (boolean, _optional_): Whether to print the output with syntax
+    highlighting. You can set it to `false` to save the output to a file, for
+    example. Default: `true`
+
 ```js
 ---
 name: 01_workWithAQL_databaseExplain
 description: |
-  Show the execution plan of a query. The `{ colors: false }` option disables
-  the syntax highlighting and is typically not needed:
+  Show the execution plan of a query:
 ---
-db._explain("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1", {}, {colors: false});
+db._explain("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1");
 ```
 
 The plan contains all execution nodes that are used during a query. These nodes represent different
@@ -56,13 +66,12 @@ To use this in an interactive fashion in the shell, you can call
 ---
 name: 01_workWithAQL_databaseProfileQuery
 description: |
-  Profile a query. The `{ colors: false }` option disables the syntax
-  highlighting and is typically not needed:
+  Profile a query:
 ---
-db._profileQuery("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1", {}, {colors: false});
+db._profileQuery("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1");
 ```
 
-For more information, see [Profiling Queries](query-profiling.md).
+For the options and more information, see [Profiling Queries](query-profiling.md).
 
 ## Execution plans in detail
 
@@ -166,7 +175,7 @@ stmt.explain({ allPlans: true }).plans.map(
 ```
 
 `explain()` also accepts the following additional options:
-- `maxPlans`: limits the maximum number of plans that are created by the AQL query optimizer
+- `maxNumberOfPlans`: limits the maximum number of plans that are created by the AQL query optimizer
 - `optimizer`:
   - `rules`: an array of to-be-included or to-be-excluded optimizer rules
     can be put into this attribute, telling the optimizer to include or exclude
@@ -190,11 +199,10 @@ The contents of an execution plan are meant to be machine-readable.
 ---
 name: 10_workWithAQL_statementsPlansOptimizer3
 description: |
-  Get a human-readable version of the execution plan. The `{ colors: false }`
-  option disables the syntax highlighting and is typically not needed:
+  Get a human-readable version of the execution plan:
 ---
 var query = "FOR doc IN mycollection FILTER doc.value > 42 RETURN doc";
-require("@arangodb/aql/explainer").explain(query, {colors:false});
+require("@arangodb/aql/explainer").explain(query);
 ```
 
 The above command prints the query's execution plan in the ArangoShell

@@ -1062,7 +1062,7 @@ See [`db._query()`](../../../aql/how-to-invoke-aql/with-arangosh.md#with-db_quer
 
 See [`db._query()`](../../../aql/how-to-invoke-aql/with-arangosh.md#with-db_query).
 
-### `db._explain(queryString)`
+### `db._explain(queryString [, bindVars [, options]])`
 
 See [`db._explain()`](../../../aql/execution-and-performance/explaining-queries.md).
 
@@ -1070,7 +1070,7 @@ See [`db._explain()`](../../../aql/execution-and-performance/explaining-queries.
 
 See [`db._parse()`](../../../aql/how-to-invoke-aql/with-arangosh.md#query-validation-with-db_parse).
 
-### `db._profileQuery(queryString [, bindVars [, options])`
+### `db._profileQuery(queryString [, bindVars [, options]])`
 
 See [`db._profileQuery()`](../../../aql/execution-and-performance/query-profiling.md).
 

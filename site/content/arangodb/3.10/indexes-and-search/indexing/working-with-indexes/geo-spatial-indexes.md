@@ -250,7 +250,7 @@ for (i = -90;  i <= 90;  i += 10) {
   }
 }
 var query = "FOR doc in geoSort SORT DISTANCE(doc.latitude, doc.longitude, 0, 0) LIMIT 5 RETURN doc"
-db._explain(query, {}, {colors: false});
+db._explain(query);
 db._query(query).toArray();
 ~db._drop("geoSort");
 ```
@@ -270,7 +270,7 @@ for (i = -90;  i <= 90;  i += 10) {
   }
 }
 var query = "FOR doc in geoFilter FILTER DISTANCE(doc.latitude, doc.longitude, 0, 0) < 2000 RETURN doc"
-db._explain(query, {}, {colors: false});
+db._explain(query);
 db._query(query).toArray();
 ~db._drop("geoFilter");
 ```

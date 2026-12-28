@@ -34,9 +34,7 @@ to generate a more human readable representation.
 ---
 name: AQLEXP_01_axplainer
 description: |
-  Explain a query that filters and sorts by an indexed attribute. The
-  `{ colors: false }` option disables the syntax highlighting and is typically
-  not needed:
+  Explain a query that filters and sorts by an indexed attribute:
 ---
 ~addIgnoreCollection("test")
 ~db._drop("test");
@@ -44,7 +42,7 @@ var coll = db._create("test");
 for (i = 0; i < 100; ++i) { db.test.save({ value: i }); }
 var idx = db.test.ensureIndex({ type: "persistent", fields: [ "value" ] });
 var explain = require("@arangodb/aql/explainer").explain;
-explain("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value", {colors:false});
+explain("FOR i IN test FILTER i.value > 97 SORT i.value RETURN i.value");
 ```
 
 ### Execution plans in detail

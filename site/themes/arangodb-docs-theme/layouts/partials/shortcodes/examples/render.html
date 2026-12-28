@@ -45,8 +45,15 @@
 {{ transform.Highlight $queryOptions "json" }}
 {{- end }}
 
-{{- $output := transform.Highlight $content.output $language }}
-{{- $outputHTML := $context.Page.RenderString $output }}
+{{- $outputHTML := "" }}
+{{- if in $content.output "\x1b" }}
+  {{- /* Terminal colors, e.g. from db._explain() in arangosh. Shown as they are
+         instead of highlighting the output as code of the example's language. */}}
+  {{- $outputHTML = printf `<div class="highlight"><pre class="terminal"><code>%s</code></pre></div>` (partial "shortcodes/examples/ansi-to-html.html" $content.output) | safeHTML }}
+{{- else }}
+  {{- $output := transform.Highlight $content.output $language }}
+  {{- $outputHTML = $context.Page.RenderString $output }}
+{{- end }}
 {{- with $content.warnings }}
 {{- $outputHTML = print $outputHTML "\n<strong>Warnings</strong>\n" (transform.Highlight . "json") | safeHTML }}
 {{- end }}

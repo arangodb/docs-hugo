@@ -30,7 +30,7 @@ type: cluster
 ---
 ~db._create("c1", {numberOfShards: 4});
 ~db._create("c2", {numberOfShards: 4});
-db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1`, {}, {colors: false});
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1`);
 ```
 
 This is the general query execution, and it makes sense if there is no further
@@ -124,7 +124,7 @@ description: |
   and there is only a single `RemoteNode` left:
 type: cluster
 ---
-db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1`, {}, {colors: false});
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1`);
 ~removeIgnoreCollection("c1");
 ~removeIgnoreCollection("c2");
 ~db._drop("c2");
@@ -150,7 +150,7 @@ db._create("c2", {shardKeys: ["parent"], distributeShardsLike: "c1"});
 db.c2.ensureIndex({ type: "persistent", fields: ["parent"] });
 db._query(`FOR i IN 0..99 INSERT { _key: CONCAT("test", i) } INTO c1`);
 db._query(`FOR i IN 0..99 FOR j IN 1..10 INSERT { parent: CONCAT("test", i) } INTO c2`);
-db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1`, {}, {colors: false});
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1`);
 ~db._drop("c2");
 ~db._drop("c1");
 ```
@@ -217,7 +217,7 @@ description: |
   Explain a join via the `smartJoinAttribute` of the second collection:
 type: cluster
 ---
-db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1`, {}, {colors: false});
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1`);
 ```
 
 ## Restricting SmartJoins to a single shard
@@ -233,7 +233,7 @@ description: |
   only one shard of each collection is accessed:
 type: cluster
 ---
-db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == 'test1' && doc1._key == doc2.parent RETURN doc1`, {}, {colors: false});
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == 'test1' && doc1._key == doc2.parent RETURN doc1`);
 ~removeIgnoreCollection("c1");
 ~removeIgnoreCollection("c2");
 ~db._drop("c2");
