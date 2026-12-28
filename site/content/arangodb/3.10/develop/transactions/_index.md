@@ -13,11 +13,11 @@ ArangoDB offers different types of transactions:
 - Stream Transactions
 - JavaScript Transactions
 
-<!-- TODO
+{{< comment >}} TODO
 ### AQL Queries
 
 read own writes (UPSERT?), intermediate commits
--->
+{{< /comment >}}
 
 ### Stream Transactions
 

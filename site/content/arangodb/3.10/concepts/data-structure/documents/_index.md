@@ -13,11 +13,11 @@ Each document has an immutable key that identifies it within a collection, and
 an identifier derived from the key that uniquely identifies it within a
 [database](../databases.md).
 
-<!-- TODO: better explain what they are used for and how
+{{< comment >}} TODO: better explain what they are used for and how
 Documents can be stored, updated, and retrieved using various database management techniques, such as indexing, querying, and aggregation. They provide a flexible and scalable way to organize and manage data, particularly for applications that deal with unstructured or semi-structured data, such as content management systems, social media platforms, and e-commerce websites.
 
 Maybe also: You can store unstructured data in the form of text as attribute values.
--->
+{{< /comment >}}
 
 ## Data types
 

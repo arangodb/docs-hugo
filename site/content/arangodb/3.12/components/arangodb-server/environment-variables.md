@@ -102,7 +102,7 @@ _arangod_ inspects the following list of environment variables:
   Path to a directory with stop word files for
   [ArangoSearch Text Analyzers](../../indexes-and-search/analyzers.md#text).
 
-<!-- ARANGODB_CONFIG_PATH, ICU_DATA, ICU_DATA_LEGACY, ... (TRI_GETENV, iresearch::getenv) -->
+{{< comment >}} ARANGODB_CONFIG_PATH, ICU_DATA, ICU_DATA_LEGACY, ... (TRI_GETENV, iresearch::getenv) {{< /comment >}}
 
 For Docker specific environment variables please refer to
 [Docker Hub](https://hub.docker.com/_/arangodb)

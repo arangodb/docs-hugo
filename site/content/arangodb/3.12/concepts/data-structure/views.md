@@ -365,10 +365,12 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: viewUsage_03
-description: ''
+description: |
+  Get the properties of the View called `myView`:
 ---
 var view = db._view("myView");
 view.properties();
@@ -492,10 +494,13 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: viewUsage_04
-description: ''
+description: |
+  Set properties of the `arangosearch` View called `myArangoSearchView` and the
+  `search-alias` View called `mySearchAliasView`:
 ---
 ~db._create("coll");
 var viewSearch = db._view("myArangoSearchView");
@@ -674,10 +679,12 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: viewUsage_08
-description: ''
+description: |
+  Drop the View called `myView`:
 ---
 ~removeIgnoreView("myView");
 ~removeIgnoreView("myArangoSearchView");

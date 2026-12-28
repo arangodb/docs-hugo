@@ -216,12 +216,13 @@ EnterpriseGraphs. To get started, follow the steps outlined below.
 ## Create an EnterpriseGraph using *arangosh*
 
 Compared to SmartGraphs, the option `isSmart: true` is required but the
-`smartGraphAttribute` is forbidden. 
+`smartGraphAttribute` is forbidden.
 
 ```js
 ---
 name: enterpriseGraphCreateGraphHowTo1
-description: ''
+description: |
+  Create an empty EnterpriseGraph with nine shards:
 type: cluster
 ---
 var graph_module = require("@arangodb/enterprise-graph");
@@ -241,7 +242,8 @@ without trouble however, as they have the correct sharding.
 ```js
 ---
 name: enterpriseGraphCreateGraphHowTo2
-description: ''
+description: |
+  Add three vertex collections to the graph:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/enterprise-graph");
@@ -263,7 +265,8 @@ correct sharding already).
 ```js
 ---
 name: enterpriseGraphCreateGraphHowTo3
-description: ''
+description: |
+  Add an edge definition for edges from the `shop` to the `customer` collection:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/enterprise-graph");
@@ -271,8 +274,8 @@ type: cluster
 ~graph._addVertexCollection("shop");
 ~graph._addVertexCollection("customer");
 ~graph._addVertexCollection("pet");
-var rel = graph_module._relation("isCustomer", ["shop"], ["customer"]);
-graph._extendEdgeDefinitions(rel);
+var relation = graph_module._relation("isCustomer", ["shop"], ["customer"]);
+graph._extendEdgeDefinitions(relation);
 graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
@@ -292,8 +295,6 @@ However, all vertex collections on one side of the relation have to be of
 the same type - either all satellite or all smart. This is because `_from`
 and `_to` can have different types based on the sharding pattern.
 
-In this example, both vertex collections are created as SatelliteCollections.
-
 {{< info >}}
 When providing a satellite collection that is not used in a relation,
 it is not created. If you create the collection in a following
@@ -303,12 +304,14 @@ request, only then the option counts.
 ```js
 ---
 name: enterpriseGraphCreateGraphHowTo4
-description: ''
+description: |
+  Create an EnterpriseGraph with both vertex collections as
+  SatelliteCollections:
 type: cluster
 ---
 var graph_module = require("@arangodb/enterprise-graph");
-var rel = graph_module._relation("isCustomer", "shop", "customer")
-var graph = graph_module._create("myGraph", [rel], [], {satellites: ["shop", "customer"], isSmart: true, numberOfShards: 9});
+var relation = graph_module._relation("isCustomer", "shop", "customer")
+var graph = graph_module._create("myGraph", [relation], [], {satellites: ["shop", "customer"], isSmart: true, numberOfShards: 9});
 graph;
 ~graph_module._drop("myGraph", true);
 ```

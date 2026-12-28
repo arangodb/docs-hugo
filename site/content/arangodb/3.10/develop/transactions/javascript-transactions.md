@@ -76,7 +76,7 @@ All collections participating in a transaction need to be declared
 beforehand. This is necessary to ensure proper locking and isolation.
 
 Collections can be used in a transaction in write mode or in read-only mode.
-<!-- TODO: exclusive -->
+{{< comment >}} TODO: exclusive {{< /comment >}}
 
 If any data modification operations are to be executed, the collection must be
 declared for use in write mode. The write mode allows modifying and reading data

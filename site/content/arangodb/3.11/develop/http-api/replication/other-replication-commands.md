@@ -41,11 +41,10 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the server ID:
 name: RestReplicationServerId
 ---
 var url = "/_api/replication/server-id";

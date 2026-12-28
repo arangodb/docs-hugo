@@ -186,7 +186,8 @@ reflects some possible train connections in Europe and North America.
 ```js
 ---
 name: GRAPHKP_01_create_graph
-description: ''
+description: |
+  Load the example graph and show its vertices and edges:
 ---
 ~addIgnoreCollection("places");
 ~addIgnoreCollection("connections");
@@ -196,12 +197,11 @@ db.places.toArray();
 db.connections.toArray();
 ```
 
-Suppose you want to query all routes from **Aberdeen** to **London**.
-
 ```aql
 ---
 name: GRAPHKP_01_Aberdeen_to_London
-description: ''
+description: |
+  Get all routes from **Aberdeen** to **London**:
 dataset: kShortestPathsGraph
 ---
 FOR p IN 1..10 OUTBOUND K_PATHS 'places/Aberdeen' TO 'places/London'
@@ -209,13 +209,12 @@ GRAPH 'kShortestPathsGraph'
     RETURN { places: p.vertices[*].label, travelTimes: p.edges[*].travelTime }
 ```
 
-If you ask for routes that don't exist, you get an empty result
-(from **Aberdeen** to **Toronto**):
-
 ```aql
 ---
 name: GRAPHKP_02_Aberdeen_to_Toronto
-description: ''
+description: |
+  If you ask for routes that don't exist, you get an empty result (from
+  **Aberdeen** to **Toronto**):
 dataset: kShortestPathsGraph
 ---
 FOR p IN 1..10 OUTBOUND K_PATHS 'places/Aberdeen' TO 'places/Toronto'
@@ -223,12 +222,11 @@ GRAPH 'kShortestPathsGraph'
     RETURN { places: p.vertices[*].label, travelTimes: p.edges[*].travelTime }
 ```
 
-And finally clean up by removing the named graph:
-
 ```js
 ---
 name: GRAPHKP_99_drop_graph
-description: ''
+description: |
+  Clean up by removing the named graph:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 examples.dropGraph("kShortestPathsGraph");

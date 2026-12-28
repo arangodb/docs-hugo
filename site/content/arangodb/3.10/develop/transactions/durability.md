@@ -11,14 +11,14 @@ The RocksDB storage engine applies operations of a transaction in main memory
 only until they are committed. In case of an a rollback the entire transaction
 is just cleared, no extra rollback steps are required.
 
-<!-- TODO: point out data loss (query accepted by server, but will be lost) -->
-<!-- TODO: intermediate commits?! -->
+{{< comment >}} TODO: point out data loss (query accepted by server, but will be lost)
+TODO: intermediate commits?! {{< /comment >}}
 
 In the event of a server crash, the storage engine scans the write-ahead log
 to restore certain meta-data like the number of documents in collection 
 or the selectivity estimates of secondary indexes.
 
-<!-- TODO: obsolete?
+{{< comment >}} TODO: obsolete?
 There is thus the potential risk of losing data between the commit of the 
 transaction and the actual (delayed) disk synchronization. This is the same as 
 writing into collections that have the `waitForSync` property set to `false`
@@ -63,4 +63,4 @@ only returns after the data of all modified collections has been synchronized
 to disk and the transaction has been made fully durable. This not only reduces the
 risk of losing data in case of a crash but also ensures consistency after a
 restart.
--->
+{{< /comment >}}

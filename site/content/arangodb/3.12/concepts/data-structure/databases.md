@@ -185,7 +185,8 @@ specified database, unless specified otherwise.
 ```js
 ---
 name: arangosh_use_database
-description: ''
+description: |
+  Switch to the database called `mydb`:
 ---
 ~db._useDatabase("_system");
 ~db._createDatabase("mydb");
@@ -289,10 +290,12 @@ a database is created. The creation of a database can therefore take a moment.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_create_database
-description: ''
+description: |
+  Create a database called `mydb` from within the `_system` database:
 ---
 var ok = db._useDatabase("_system"); // _system database context required
 db._createDatabase("mydb");
@@ -371,10 +374,12 @@ To switch to the desired database, see [Set the database context](#set-the-datab
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_get_database
-description: ''
+description: |
+  Switch to the database called `mydb` and get its properties:
 ---
 ~db._useDatabase("_system");
 ~db._createDatabase("mydb");
@@ -460,10 +465,12 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_list_databases
-description: ''
+description: |
+  List all databases from within the `_system` database:
 ---
 ~db._useDatabase("_system");
 ~db._createDatabase("mydb");
@@ -545,10 +552,12 @@ in the _python-arango_ documentation for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_delete_database
-description: ''
+description: |
+  Drop the database called `mydb` from within the `_system` database:
 ---
 ~db._useDatabase("_system");
 ~db._createDatabase("mydb");

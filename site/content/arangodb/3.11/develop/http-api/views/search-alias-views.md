@@ -181,11 +181,11 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create a `search-alias` View and add the inverted index `inv-idx` of the
+  `books` collection to it:
 name: RestViewPostViewSearchAlias
 ---
 var coll = db._create("books");
@@ -312,12 +312,13 @@ paths:
         - Views
 ```
 
-**Examples**
+{{< comment >}} The following examples are also in arangosearch-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. {{< /comment >}}
 
 ```curl
 ---
-description: |-
-  Using an identifier:
+description: |
+  Get the basic information about a View using its identifier:
 name: RestViewGetViewIdentifierArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -332,8 +333,8 @@ db._dropView("productsView");
 
 ```curl
 ---
-description: |-
-  Using a name:
+description: |
+  Get the basic information about a View using its name:
 name: RestViewGetViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -488,12 +489,10 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Using an identifier:
+description: |
+  Get the properties of a `search-alias` View using its identifier:
 name: RestViewGetViewPropertiesIdentifierSearchAlias
 ---
 var coll = db._create("books");
@@ -511,8 +510,8 @@ db._drop("books");
 
 ```curl
 ---
-description: |-
-  Using a name:
+description: |
+  Get the properties of a `search-alias` View using its name:
 name: RestViewGetViewPropertiesNameSearchAlias
 ---
 var coll = db._create("books");
@@ -604,12 +603,13 @@ paths:
         - Views
 ```
 
-**Examples**
+{{< comment >}} The following example is also in arangosearch-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. {{< /comment >}}
 
 ```curl
 ---
-description: |-
-  Return information about all Views:
+description: |
+  Get information about all Views:
 name: RestViewGetAllViews
 ---
 var viewSearchAlias = db._createView("productsView", "search-alias");
@@ -789,11 +789,11 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Replace the list of indexes. The View then only includes the `inv_descr` index
+  and no longer `inv_title`:
 name: RestViewPutPropertiesSearchAlias
 ---
 var coll = db._create("books");
@@ -984,11 +984,10 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Add the `inv_descr` index to the View and keep the existing `inv_title` index:
 name: RestViewPatchPropertiesSearchAlias
 ---
 var coll = db._create("books");
@@ -1165,11 +1164,13 @@ paths:
         - Views
 ```
 
-**Examples**
+{{< comment >}} The following example is also in arangosearch-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. {{< /comment >}}
 
 ```curl
 ---
-description: ''
+description: |
+  Rename a View from `productsView` to `catalogView`:
 name: RestViewPutRename
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -1301,12 +1302,13 @@ paths:
         - Views
 ```
 
-**Examples**
+{{< comment >}} The following examples are also in arangosearch-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. {{< /comment >}}
 
 ```curl
 ---
-description: |-
-  Using an identifier:
+description: |
+  Delete a View using its identifier:
 name: RestViewDeleteViewIdentifierArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -1319,8 +1321,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Using a name:
+description: |
+  Delete a View using its name:
 name: RestViewDeleteViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");

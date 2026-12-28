@@ -22,13 +22,14 @@ or via _arangosh_.
 
 The `explain()` method of an `ArangoStatement` (`db._createStatement(...).explain()`)
 creates very verbose output. To get a human-readable output of the query plan,
-you can use `db._explain()`. You can use it as follows (without disabling syntax
-highlighting with `{ colors: false }`):
+you can use `db._explain()`.
 
 ```js
 ---
 name: 01_workWithAQL_databaseExplain
-description: ''
+description: |
+  Show the execution plan of a query. The `{ colors: false }` option disables
+  the syntax highlighting and is typically not needed:
 ---
 db._explain("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1", {}, {colors: false});
 ```
@@ -49,13 +50,14 @@ additionally you get the query profile, [runtime statistics](query-statistics.md
 and per-node statistics.
 
 To use this in an interactive fashion in the shell, you can call
-`db._profileQuery()`, or use the web interface. You can use `db._profileQuery()`
-as follows (without disabling syntax highlighting with `{ colors: false }`):
+`db._profileQuery()`, or use the web interface.
 
 ```js
 ---
 name: 01_workWithAQL_databaseProfileQuery
-description: ''
+description: |
+  Profile a query. The `{ colors: false }` option disables the syntax
+  highlighting and is typically not needed:
 ---
 db._profileQuery("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1", {}, {colors: false});
 ```
@@ -83,24 +85,24 @@ Each plan in the result is an object with the following attributes:
 - `variables`: array of variables used in the query (note: this may contain
   internal variables created by the optimizer)
 
-Here is an example for retrieving the execution plan of a simple query:
-
 ```js
 ---
 name: 07_workWithAQL_statementsExplain
-description: ''
+description: |
+  Get the execution plan of a simple query:
 ---
 var stmt = db._createStatement("FOR user IN _users RETURN user");
 stmt.explain();
 ```
 
 As the output of `explain()` is very detailed, it is recommended to use some
-scripting to make the output less verbose:
+scripting to make the output less verbose.
 
 ```js
 ---
 name: 08_workWithAQL_statementsPlans
-description: ''
+description: |
+  Reduce the output to the estimated cost and the types of the execution nodes:
 ---
 var formatPlan = function (plan) {
   return { estimatedCost: plan.estimatedCost,
@@ -110,12 +112,13 @@ formatPlan(stmt.explain().plan);
 ```
 
 If a query contains bind parameters, they must be added to the statement **before**
-`explain()` is called:
+`explain()` is called.
 
 ```js
 ---
 name: 09_workWithAQL_statementsPlansBind
-description: ''
+description: |
+  Bind the values to the statement before explaining it:
 ---
 var stmt = db._createStatement(
   `FOR doc IN @@collection FILTER doc.user == @user RETURN doc`
@@ -129,29 +132,37 @@ only the plan with the lowest total estimated cost is kept, and the other plans 
 discarded. To retrieve all plans the optimizer has generated, `explain` can be called
 with the option `allPlans` set to `true`.
 
-In the following example, the optimizer has created two plans:
+For example, if a query iterates over two collections to join them, the optimizer can
+create one plan for each order in which the collections can be processed.
 
 ```js
 ---
 name: 10_workWithAQL_statementsPlansOptimizer0
-description: ''
+description: |
+  Get the number of plans that the optimizer has created for a query that joins
+  two collections:
 ---
+~db._create("orders");
+~db.orders.ensureIndex({ type: "persistent", fields: ["user"] });
 var stmt = db._createStatement(
-  "FOR user IN _users FILTER user.user == 'root' RETURN user");
+  "FOR user IN _users FOR order IN orders FILTER order.user == user.user RETURN { user, order }");
 stmt.explain({ allPlans: true }).plans.length;
+~db._drop("orders");
 ```
-
-To see a slightly more compact version of the plan, the following
-transformation can be applied:
 
 ```js
 ---
 name: 10_workWithAQL_statementsPlansOptimizer1
-description: ''
+description: |
+  Get a more compact version of the plans using the `formatPlan()` function from
+  above:
 ---
-~var stmt = db._createStatement("FOR user IN _users FILTER user.user == 'root' RETURN user");
+~db._create("orders");
+~db.orders.ensureIndex({ type: "persistent", fields: ["user"] });
+~var stmt = db._createStatement("FOR user IN _users FOR order IN orders FILTER order.user == user.user RETURN { user, order }");
 stmt.explain({ allPlans: true }).plans.map(
   function(plan) { return formatPlan(plan); });
+~db._drop("orders");
 ```
 
 `explain()` also accepts the following additional options:
@@ -162,26 +173,25 @@ stmt.explain({ allPlans: true }).plans.map(
     specific rules. To disable a rule, prefix its name with a `-`, to enable a rule, prefix it
     with a `+`. There is also a pseudo-rule `all`, which matches all optimizer rules.
 
-The following example disables all optimizer rules but `remove-redundant-calculations`:
-
 ```js
 ---
 name: 10_workWithAQL_statementsPlansOptimizer2
-description: ''
+description: |
+  Disable all optimizer rules but `remove-redundant-calculations`:
 ---
 ~var stmt = db._createStatement("FOR user IN _users FILTER user.user == 'root' RETURN user");
 stmt.explain({ optimizer: {
   rules: [ "-all", "+remove-redundant-calculations" ] } });
 ```
 
-The contents of an execution plan are meant to be machine-readable. To get a human-readable
-version of a query's execution plan, the following commands can be used
-(without disabling syntax highlighting with `{ colors: false }`):
+The contents of an execution plan are meant to be machine-readable.
 
 ```js
 ---
 name: 10_workWithAQL_statementsPlansOptimizer3
-description: ''
+description: |
+  Get a human-readable version of the execution plan. The `{ colors: false }`
+  option disables the syntax highlighting and is typically not needed:
 ---
 var query = "FOR doc IN mycollection FILTER doc.value > 42 RETURN doc";
 require("@arangodb/aql/explainer").explain(query, {colors:false});
@@ -211,12 +221,13 @@ You can specify the following parameters:
   - `anonymize` (boolean, _optional_): Whether all string attribute values of
     the sample documents shall be substituted with strings like `XXX`.
 
-The command stores all data in a file with a configurable filename:
+The command stores all data in a file with a configurable filename.
 
 ```js
 ---
 name: 10_workWithAQL_debugging1
-description: ''
+description: |
+  Create a debug package for a query:
 ---
 var query = "FOR doc IN mycollection FILTER doc.value > 42 RETURN doc";
 require("@arangodb/aql/explainer").debugDump("/tmp/query-debug-info", query);
@@ -230,13 +241,11 @@ You can also create debug packages using the web interface, see
 [Query debug packages](../../operations/troubleshooting/query-debug-packages.md).
 {{< /tip >}}
 
-If a query contains bind parameters, you need to specify them along with the query
-string:
-
 ```js
 ---
 name: 10_workWithAQL_debugging2
-description: ''
+description: |
+  If a query contains bind parameters, specify them along with the query string:
 ---
 var query = "FOR doc IN @@collection FILTER doc.value > @value RETURN doc";
 var bindVars = { value: 42, "@collection": "mycollection" };
@@ -250,12 +259,13 @@ options attribute, and should generally be kept low. The `anonymize` option repl
 the contents of string attributes in the examples with `XXX`. However, it does not 
 replace any other types of data (e.g. numeric values) or attribute names. Attribute
 names in the examples are always preserved because they may be indexed and used in
-queries:
+queries.
 
 ```js
 ---
 name: 10_workWithAQL_debugging3
-description: ''
+description: |
+  Include up to 10 example documents in an anonymized form:
 ---
 var query = "FOR doc IN @@collection FILTER doc.value > @value RETURN doc";
 var bind = { value: 42, "@collection": "mycollection" };

@@ -74,12 +74,14 @@ HTTP         | TCP with SSL/TLS | `https`, `http+ssl`, `ssl`
 ## Using *arangosh*
 
 To change the current database after the connection has been made, you
-can use the `db._useDatabase()` command in _arangosh_:
+can use the `db._useDatabase()` command in _arangosh_.
 
 ```js
 ---
 name: shellUseDB
-description: ''
+description: |
+  Create a database called `myapp`, switch to it and back to the `_system`
+  database, and then drop it:
 ---
 db._useDatabase("_system");
 db._createDatabase("myapp");

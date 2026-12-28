@@ -4,7 +4,7 @@ menuTitle: Limitations
 weight: 25
 description: ''
 ---
-<!-- TODO: Update for RocksDB -->
+{{< comment >}} TODO: Update for RocksDB {{< /comment >}}
 
 ## In General
 
@@ -61,7 +61,7 @@ attribute, the transaction aborts and ArangoDB throws error `1652`
 It is possible to not declare collections you only read from, but this should be
 avoided if possible to reduce the probability of deadlocks and non-repeatable reads.
 
-<!-- TODO: Update last sentence for RocksDB? -->
+{{< comment >}} TODO: Update last sentence for RocksDB? {{< /comment >}}
 
 ## In Clusters
 

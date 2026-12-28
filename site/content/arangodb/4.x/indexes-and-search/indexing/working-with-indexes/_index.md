@@ -69,14 +69,11 @@ The `indexes()` method is an alias for `getIndexes()`.
 
 Note that `_key` implicitly has an index assigned to it.
 
-**Examples**
-
-Get the index definitions for a collection:
-
 ```js
 ---
 name: collectionIndexes
-description: ''
+description: |
+  Get the index definitions of the collection called `test`:
 ---
 ~db._create("test");
 ~db.test.ensureIndex({ type: "persistent", fields: ["attribute"], unique: true });
@@ -86,12 +83,12 @@ db.test.indexes();
 ~db._drop("test");
 ```
 
-Get the index definitions for a collection, including figures and hidden indexes:
-
 ```js
 ---
 name: collectionIndexesStats
-description: ''
+description: |
+  Get the index definitions of the collection called `coll`, including figures
+  and hidden indexes:
 ---
 ~db._create("coll");
 ~db.coll.save({ attr: "foo" });
@@ -216,12 +213,12 @@ Other attributes may be necessary, depending on the index type.
 
 Also check the documentation of the specific index type for additional options.
 
-**Examples**
-
 ```js
 ---
 name: collectionEnsureIndex
-description: ''
+description: |
+  Create a sparse persistent index over the `a` attribute, and a unique
+  persistent index over the `a` and `b` attributes:
 ---
 ~db._create("test");
 db.test.ensureIndex({ type: "persistent", fields: [ "a" ], sparse: true });
@@ -250,7 +247,9 @@ Delete the specified index using an index identifier.
 ```js
 ---
 name: col_dropIndex
-description: ''
+description: |
+  Drop an index using an index object, and another one using an index
+  identifier:
 ---
 ~db._create("example");
 var idx1 = db.example.ensureIndex({ type: "persistent", fields: ["a", "b"] });
@@ -294,7 +293,8 @@ the stored index data.
 ```js
 ---
 name: loadIndexesIntoMemory
-description: ''
+description: |
+  Load the indexes of the `example` collection into memory:
 ---
 ~db._drop("example");
 ~db._createEdgeCollection("example");
@@ -313,7 +313,8 @@ Find and return the specified index, or `null` if no such index exists.
 ```js
 ---
 name: IndexIdentifier
-description: ''
+description: |
+  Get the primary index and a persistent index by their identifiers:
 ---
 ~db._create("example");
 db.example.ensureIndex({ type: "persistent", fields: [ "a", "b" ] });
@@ -342,7 +343,9 @@ Drop the specified index using an index identifier.
 ```js
 ---
 name: dropIndex
-description: ''
+description: |
+  Drop an index using an index object, and another one using an index
+  identifier:
 ---
 ~db._create("example");
 var idx1 = db.example.ensureIndex({ type: "persistent", fields: [ "a", "b" ] });
@@ -360,12 +363,14 @@ indexInfo = db.example.indexes();
 So you've created an index, and since its maintenance isn't for free,
 you definitely want to know whether your query can utilize it.
 
-You can use explain to verify that a certain index is used:
+You can use explain to verify that a certain index is used.
 
 ```js
 ---
 name: IndexVerify
-description: ''
+description: |
+  Explain a query to verify that it uses the persistent index over the `a` and
+  `b` attributes:
 ---
 ~db._create("example");
 var explain = require("@arangodb/aql/explainer").explain;

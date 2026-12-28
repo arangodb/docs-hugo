@@ -66,10 +66,14 @@ See [Schema validation properties](#schema-validation-properties) for details.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_set_collection_properties_schema
-description: ''
+description: |
+  Create a collection with a schema that requires a `nums` attribute with an
+  array of numbers no greater than 6, then set the same schema for an existing
+  collection:
 ---
 var schema = {
   rule: { 
@@ -258,10 +262,12 @@ To remove an existing schema from a collection, set a `schema` value of either
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_remove_collection_properties_schema
-description: ''
+description: |
+  Remove the schema from the collection called `schemaCollection`:
 ---
 ~var coll = db._collection("schemaCollection");
 db.schemaCollection.properties({ "schema": null });

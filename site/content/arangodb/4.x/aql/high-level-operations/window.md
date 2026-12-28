@@ -63,14 +63,13 @@ rows, following or preceding the current row. It is also possible to define
 that **all** preceding or following rows should be aggregated (`"unbounded"`).
 The number of rows has to be determined at query compile time.
 
-Below query demonstrates the use of window frames to compute **running totals**
-as well as **rolling averages** computed from the current row and the rows that
-immediately precede and follow it:
-
 ```aql
 ---
 name: windowAggregationRow
-description: ''
+description: |
+  Use window frames to compute **running totals** as well as **rolling
+  averages** from the current row and the rows that immediately precede and
+  follow it:
 dataset: observationsSampleDataset
 ---
 FOR t IN observations
@@ -116,15 +115,14 @@ row it is `10` + `0`, for the third `10` + `0` + `9`, and so on.
 | 2021-05-25 07:45:00 |   xh458 |  30 | [20, 30, 25] |             25 |         75 | [10, 0, 9, 10, 25, 5, 20, 30]     |           109 |
 | 2021-05-25 08:00:00 |   xh458 |  25 | [30, 25]     |           27.5 |         55 | [10, 0, 9, 10, 25, 5, 20, 30, 25] |           134 |
 
-The below query demonstrates the use of window frames to compute running totals
-within each `subject` group of `time`-ordered query rows, as well as rolling
-sums and averages computed from the current row and the rows that immediately
-precede and follow it, also per `subject` group and sorted by `time`:
-
 ```aql
 ---
 name: windowAggregationRowGrouped
-description: ''
+description: |
+  Use window frames to compute running totals within each `subject` group of
+  `time`-ordered query rows, as well as rolling sums and averages from the
+  current row and the rows that immediately precede and follow it, also per
+  `subject` group and sorted by `time`:
 dataset: observationsSampleDataset
 ---
 FOR t IN observations
@@ -184,15 +182,13 @@ automatically insert a `SORT` statement into the query in front of the `WINDOW`
 statement. The optimizer may be able to optimize away that `SORT` statement
 later if a sorted index is present on the group criteria.
 
-The following query demonstrates the use of window frames to compute totals as
-well as averages computed from the current document and the documents that have
-attribute values in `t.val` in the range of `[-10, +5]` (inclusive), preceding
-and following:
-
 ```aql
 ---
 name: windowAggregationRangeValue
-description: ''
+description: |
+  Use window frames to compute totals as well as averages from the current
+  document and the documents that have attribute values in `t.val` in the range
+  of `[-10, +5]` (inclusive), preceding and following:
 dataset: observationsSampleDataset
 ---
 FOR t IN observations
@@ -248,15 +244,13 @@ must be a number and is treated as numeric **timestamp in milliseconds**.
 The range is inclusive. If either bound is not specified, it is treated as an
 empty duration (i.e., `P0D`).
 
-The following query demonstrates the use of window frames to compute rolling
-sums and averages over observations in the last 30 minutes (inclusive), based
-on the document attribute `time` that is converted from a datetime string to a
-numeric timestamp:
-
 ```aql
 ---
 name: windowAggregationRangeDuration
-description: ''
+description: |
+  Use window frames to compute rolling sums and averages over observations in
+  the last 30 minutes (inclusive), based on the document attribute `time` that
+  is converted from a datetime string to a numeric timestamp:
 dataset: observationsSampleDataset
 ---
 FOR t IN observations

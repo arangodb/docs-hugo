@@ -629,6 +629,20 @@ the removal of JavaScript Transactions.
 
 The `db` object no longer has a `_path` method. It always returned `"none"`.
 
+### Collections and Views need to be referenced by name
+
+The following methods of the [`db` object](../../develop/javascript-api/@arangodb/db-object.md)
+no longer support identifiers for referencing collections and Views. Use the
+names of the collections and Views instead:
+
+- `db._collection()`
+- `db._truncate()`
+- `db._drop()`
+- `db._view()`
+- `db._dropView()`
+
+This is in line with the [HTTP API](#collections-and-views-cannot-be-referenced-by-id).
+
 ### Removed collection methods
 
 The following methods have been removed from

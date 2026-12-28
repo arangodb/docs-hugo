@@ -50,9 +50,9 @@ notable difference is probably the concept of loops in AQL, which makes it feel
 more like a programming language. It suits the schema-less model more naturally
 and makes the query language very powerful while remaining easy to read and write.
 
-<!-- TODO
+{{< comment >}} TODO
 To get started with AQL, check out the AQL vs. SQL comparison.
--->
+{{< /comment >}}
 
 ## In the Cloud or On-premises
 

@@ -60,8 +60,8 @@ db._createView("viewName", "search-alias", { indexes: [
 You would normally index the `dimensions` field and its sub-fields with an
 `arangosearch` View definition like the following:
 
-```json
-{
+```js
+db._createView("viewName", "arangosearch", {
   "links": {
     "<collection>": {
       "fields": {
@@ -73,9 +73,8 @@ You would normally index the `dimensions` field and its sub-fields with an
         }
       }
     }
-  },
-  ...
-}
+  }
+});
 ```
 {{< /tab >}}
 
@@ -143,8 +142,8 @@ db._createView("viewName", "search-alias", { indexes: [
 {{< tab "`arangosearch` View" >}}
 The required `arangosearch` View definition for this to work is as follows:
 
-```json
-{
+```js
+db._createView("viewName", "arangosearch", {
   "links": {
     "<collection>": {
       "fields": {
@@ -157,7 +156,7 @@ The required `arangosearch` View definition for this to work is as follows:
       }
     }
   }
-}
+});
 ```
 
 Note the usage of a `nested` property instead of a `fields` property.
@@ -269,8 +268,8 @@ db._createView("viewName", "search-alias", { indexes: [
 To index the array of dimension objects and the nested array of measurement
 objects, you can use an `arangosearch` View definition like the following:
 
-```json
-{
+```js
+db._createView("viewName", "arangosearch", {
   "links": {
     "<collection>": {
       "fields": {
@@ -293,7 +292,7 @@ objects, you can use an `arangosearch` View definition like the following:
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 

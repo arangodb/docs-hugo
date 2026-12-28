@@ -41,10 +41,10 @@ well as to authenticate requests to the [Engine API](#engine-api).
 - HTTP Basic Authentication
 - Access tokens
 - JWT session tokens
-<!-- TODO
+{{< comment >}} TODO
 - JWT superuser tokens?
 - Single Sign-On (SSO)
--->
+{{< /comment >}}
 
 If RBAC is enabled, you need a role and scope that grant the actions of the
 ACP and the Engine API. See
@@ -777,7 +777,7 @@ Parameters:
 - `use_cugraph`: Use cugraph (or regular pandas/pyarrow).
 
 The result depends on the algorithm. If multiple values are returned for a single
-node, a JSON object with multiple keys is stored. <!-- TODO: verify -->
+node, a JSON object with multiple keys is stored. {{< comment >}} TODO: verify {{< /comment >}}
 
 ```bash
 GRAPH_ID="234"

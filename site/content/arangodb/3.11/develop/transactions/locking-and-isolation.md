@@ -167,7 +167,7 @@ collection.
 
 ## Deadlocks and Deadlock detection
 
-<!-- TODO: Obsolete? -->
+{{< comment >}} TODO: Obsolete? {{< /comment >}}
 
 A deadlock is a situation in which two or more concurrent operations (user transactions
 or AQL queries) try to access the same resources (collections, documents) and need to 

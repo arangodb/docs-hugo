@@ -26,34 +26,29 @@ Optionally omit system attributes and sort the array.
 - returns **strArray** (array): the attribute keys of the input `document` as an
   array of strings
 
-**Examples**
-
-Return the attribute keys of an object:
-
 ```aql
 ---
 name: aqlAttributes
-description: ''
+description: |
+  Get the attribute keys of an object:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" } )
 ```
 
-Return the attribute keys of an object but omit system attributes:
-
 ```aql
 ---
 name: aqlAttributesRemoveInternal
-description: ''
+description: |
+  Get the attribute keys of an object but omit system attributes:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" }, true )
 ```
 
-Return the attribute keys of an object in alphabetic order:
-
 ```aql
 ---
 name: aqlAttributesSort
-description: ''
+description: |
+  Get the attribute keys of an object in alphabetic order:
 ---
 RETURN ATTRIBUTES( { "foo": "bar", "_key": "123", "_custom": "yes" }, false, true )
 ```
@@ -114,34 +109,29 @@ FILTER IS_NULL(doc, "name") // cannot use indexes
 FILTER doc.name == null     // can utilize non-sparse indexes
 ```
 
-**Examples**
-
-Check whether the example object has a `name` attribute key:
-
 ```aql
 ---
 name: aqlHas_1
-description: ''
+description: |
+  Check whether the example object has a `name` attribute key:
 ---
 RETURN HAS( { name: "Jane" }, "name" )
 ```
 
-Check whether the example object has an `age` attribute key:
-
 ```aql
 ---
 name: aqlHas_2
-description: ''
+description: |
+  Check whether the example object has an `age` attribute key:
 ---
 RETURN HAS( { name: "Jane" }, "age" )
 ```
 
-Falsy attribute values like `null` still count as the attribute being present:
-
 ```aql
 ---
 name: aqlHas_3
-description: ''
+description: |
+  Falsy attribute values like `null` still count as the attribute being present:
 ---
 RETURN HAS( { name: null }, "name" )
 ```
@@ -165,12 +155,12 @@ with the collection name part of the specified document.
   object without an `_id` attribute or anything other than a string or object,
   then `null` is returned and a warning is raised.
 
-**Examples**
-
 ```aql
 ---
 name: aqlIsSameCollection
-description: ''
+description: |
+  Compare a collection name with document identifiers, provided as strings and
+  by objects with an `_id` attribute. The first two match, the last two don't:
 ---
 RETURN [
   IS_SAME_COLLECTION( "_users", "_users/my-user" ),
@@ -195,48 +185,42 @@ To do the opposite, see [`UNSET()`](#unset).
 - returns **doc** (object): a document with only the specified attributes at
   the top-level
 
-**Examples**
-
-Keep the top-level `foo` attribute, preserving its nested object:
-
 ```aql
 ---
 name: aqlKeep_1
-description: ''
+description: |
+  Keep the top-level `foo` attribute, preserving its nested object:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP(doc, "foo")
 ```
 
-Keep the top-level `bar` attribute, which the example object does not have,
-resulting in an empty object:
-
 ```aql
 ---
 name: aqlKeep_2
-description: ''
+description: |
+  Keep the top-level `bar` attribute, which the example object does not have,
+  resulting in an empty object:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP(doc, "bar")
 ```
 
-Keep the top-level `baz` attribute:
-
 ```aql
 ---
 name: aqlKeep_3
-description: ''
+description: |
+  Keep the top-level `baz` attribute:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP(doc, "baz")
 ```
 
-Keep multiple top-level attributes (`foo` and `baz`):
-
 ```aql
 ---
 name: aqlKeep_4
-description: ''
+description: |
+  Keep multiple top-level attributes (`foo` and `baz`):
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP(doc, "foo", "baz")
@@ -251,15 +235,12 @@ RETURN KEEP(doc, "foo", "baz")
 - returns **doc** (object): a document with only the specified attributes at
   the top-level
 
-**Examples**
-
-Keep multiple top-level attributes (`foo` and `baz`), by passing an array of the
-attribute keys instead of individual arguments:
-
 ```aql
 ---
 name: aqlKeep_5
-description: ''
+description: |
+  Keep multiple top-level attributes (`foo` and `baz`), by passing an array of
+  the attribute keys instead of individual arguments:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP(doc, ["foo", "baz"])
@@ -280,74 +261,66 @@ To do the opposite, use [`UNSET_RECURSIVE()`](#unset_recursive).
 - returns **doc** (object): `document` with only the specified attributes at
   all levels (top-level as well as nested objects)
 
-**Examples**
-
-Recursively preserve `foo` attributes, but not nested attributes that have
-parents with other names:
-
 ```aql
 ---
 name: aqlKeepRecursive_1
-description: ''
+description: |
+  Recursively preserve `foo` attributes, but not nested attributes that have
+  parents with other names:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP_RECURSIVE(doc, "foo")
 ```
 
-Recursively preserve `bar` attributes, but there is none at the top-level, leading
-to an empty object:
-
 ```aql
 ---
 name: aqlKeepRecursive_2
-description: ''
+description: |
+  Recursively preserve `bar` attributes, but there is none at the top-level,
+  leading to an empty object:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP_RECURSIVE(doc, "bar")
 ```
 
-Recursively preserve `baz` attributes, but not nested attributes that have
-parents with other names:
-
 ```aql
 ---
 name: aqlKeepRecursive_3
-description: ''
+description: |
+  Recursively preserve `baz` attributes, but not nested attributes that have
+  parents with other names:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP_RECURSIVE(doc, "baz")
 ```
 
-Recursively preserve multiple attributes (`foo` and `bar`):
-
 ```aql
 ---
 name: aqlKeepRecursive_4
-description: ''
+description: |
+  Recursively preserve multiple attributes (`foo` and `bar`):
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP_RECURSIVE(doc, "foo", "bar")
 ```
 
-Recursively preserve multiple attributes (`foo` and `baz`), but not nested
-attributes that have parents with other names:
-
 ```aql
 ---
 name: aqlKeepRecursive_5
-description: ''
+description: |
+  Recursively preserve multiple attributes (`foo` and `baz`), but not nested
+  attributes that have parents with other names:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP_RECURSIVE(doc, "foo", "baz")
 ```
 
-Recursively preserve multiple attributes (`foo`, `bar`, and `baz`), preserving all
-attributes of the example object:
-
 ```aql
 ---
 name: aqlKeepRecursive_6
-description: ''
+description: |
+  Recursively preserve multiple attributes (`foo`, `bar`, and `baz`), preserving
+  all attributes of the example object:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP_RECURSIVE(doc, "foo", "bar", "baz")
@@ -362,15 +335,12 @@ RETURN KEEP_RECURSIVE(doc, "foo", "bar", "baz")
 - returns **doc** (object): *document* with only the specified attributes at
   all levels (top-level as well as nested objects)
 
-**Examples**
-
-Recursively preserve multiple attributes (`foo` and `baz`), by passing an array of the
-attribute keys instead of individual arguments:
-
 ```aql
 ---
 name: aqlKeepRecursive_7
-description: ''
+description: |
+  Recursively preserve multiple attributes (`foo` and `baz`), by passing an
+  array of the attribute keys instead of individual arguments:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN KEEP_RECURSIVE(doc, ["foo", "baz"])
@@ -394,12 +364,11 @@ the [character length](string.md#length) of a string.
 - returns **attrCount** (number): the number of attribute keys in `doc`, regardless
   of their values
 
-**Examples**
-
 ```aql
 ---
 name: aqlLengthObject
-description: ''
+description: |
+  Count the attributes of an object. Only top-level attributes are counted:
 ---
 RETURN LENGTH({ name: "Emma", age: 36, phone: { mobile: "..." } })
 ```
@@ -445,14 +414,11 @@ FOR doc IN coll
 - returns **match** (bool\|number): if `document` matches one of the examples, `true` is
   returned, otherwise `false`. A number is returned instead if `returnIndex` is enabled.
 
-**Examples**
-
-Check whether all attributes of the example are present in the document:
-
 ```aql
 ---
 name: aqlMatches_1
-description: ''
+description: |
+  Check whether all attributes of the example are present in the document:
 ---
 LET doc = {
   name: "jane",
@@ -462,13 +428,12 @@ LET doc = {
 RETURN MATCHES(doc, { age: 27, active: true } )
 ```
 
-Check whether one of the examples matches the document and return the index of
-the matching example:
-
 ```aql
 ---
 name: aqlMatches_2
-description: ''
+description: |
+  Check whether one of the examples matches the document and return the index of
+  the matching example:
 ---
 RETURN MATCHES(
   { "test": 1 },
@@ -495,14 +460,11 @@ merge sub-attributes, use [`MERGE_RECURSIVE()`](#merge_recursive) instead.
   multiple arguments (at least 2)
 - returns **mergedDocument** (object): a combined document
 
-**Examples**
-
-Two documents with distinct attribute names can easily be merged into one:
-
 ```aql
 ---
 name: aqlMerge_1
-description: ''
+description: |
+  Two documents with distinct attribute names can easily be merged into one:
 ---
 RETURN MERGE(
   { "user1": { "name": "Jane" } },
@@ -510,13 +472,12 @@ RETURN MERGE(
 )
 ```
 
-When merging documents with identical attribute names, the attribute values of the
-latter documents will be used in the end result:
-
 ```aql
 ---
 name: aqlMerge_2
-description: ''
+description: |
+  When merging documents with identical attribute names, the attribute values of
+  the latter documents will be used in the end result:
 ---
 RETURN MERGE(
   { "users": { "name": "Jane" } },
@@ -534,12 +495,12 @@ attributes of multiple objects in an array into a single object.
 - **docArray** (array): an array of documents, as sole argument
 - returns **mergedDocument** (object): a combined document
 
-**Examples**
-
 ```aql
 ---
 name: aqlMerge_3
-description: ''
+description: |
+  Merge an array of three objects into one. For the `foo` attribute, the value
+  of the last object is used:
 ---
 RETURN MERGE(
   [
@@ -591,15 +552,12 @@ of the documents contained later in the argument list.
   multiple arguments (at least 1)
 - returns **mergedDocument** (object): a combined document
 
-**Examples**
-
-Merge two documents with the same top-level attribute, combining the `name`,
-`age`, and `livesIn` sub-attributes:
-
 ```aql
 ---
 name: aqlMergeRecursive_1
-description: ''
+description: |
+  Merge two documents with the same top-level attribute, combining the `name`,
+  `age`, and `livesIn` sub-attributes:
 ---
 RETURN MERGE_RECURSIVE(
   { "user-1": { "name": "Jane", "livesIn": { "city": "LA" } } },
@@ -616,16 +574,13 @@ of the documents specified later in the list.
 - **documents** (array): an array with an arbitrary number of objects
 - returns **mergedDocument** (object): a combined document
 
-**Examples**
-
-Merge a list of two documents with the same top-level attribute, combining the
-`name` and `age` sub-attributes but overwriting the `city` value in the
-`livesIn` sub-attribute:
-
 ```aql
 ---
 name: aqlMergeRecursive_2
-description: ''
+description: |
+  Merge a list of two documents with the same top-level attribute, combining the
+  `name` and `age` sub-attributes but overwriting the `city` value in the
+  `livesIn` sub-attribute:
 ---
 RETURN MERGE_RECURSIVE(
   [
@@ -647,26 +602,22 @@ and separately return the collection name and the document key.
   or a document without an `_id` attribute results in an error.
 - returns **parts** (object): an object with the attributes `collection` and `key`
 
-**Examples**
-
-Parse a document identifier string and extract both the collection name and the
-document key:
-
 ```aql
 ---
 name: aqlParseIdentifier_1
-description: ''
+description: |
+  Parse a document identifier string and extract both the collection name and
+  the document key:
 ---
 RETURN PARSE_IDENTIFIER("_users/my-user")
 ```
 
-Parse the `_id` attribute of a document to extract both the collection name and
-the document key:
-
 ```aql
 ---
 name: aqlParseIdentifier_2
-description: ''
+description: |
+  Parse the `_id` attribute of a document to extract both the collection name
+  and the document key:
 ---
 RETURN PARSE_IDENTIFIER( { "_id": "mycollection/mykey", "value": "some value" } )
 ```
@@ -686,46 +637,40 @@ if specified. If no `defaultValue` is specified, `value` will be returned unchan
 - returns **mappedValue** (any): the encoded value, or the unaltered `value` or `defaultValue`
   (if supplied) in case it could not be mapped
 
-**Examples**
-
-Translate a country code to a country name:
-
 ```aql
 ---
 name: aqlTranslate_1
-description: ''
+description: |
+  Translate a country code to a country name:
 ---
 RETURN TRANSLATE("FR", { US: "United States", UK: "United Kingdom", FR: "France" } )
 ```
 
-The unaltered input value is returned if no match is found in the mapping:
-
 ```aql
 ---
 name: aqlTranslate_2
-description: ''
+description: |
+  The unaltered input value is returned if no match is found in the mapping:
 ---
 RETURN TRANSLATE(42, { foo: "bar", bar: "baz" } )
 ```
 
-If you specify a fallback value and no match is found in the mapping, then the
-fallback value returned instead of the input value:
-
 ```aql
 ---
 name: aqlTranslate_3
-description: ''
+description: |
+  If you specify a fallback value and no match is found in the mapping, then the
+  fallback value is returned instead of the input value:
 ---
 RETURN TRANSLATE(42, { foo: "bar", bar: "baz" }, "not found!")
 ```
 
-Note that any non-string input value is implicitly cast to a string before the
-lookup:
-
 ```aql
 ---
 name: aqlTranslate_4
-description: ''
+description: |
+  Note that any non-string input value is implicitly cast to a string before the
+  lookup:
 ---
 RETURN TRANSLATE(42, { "42": true } )
 ```
@@ -745,49 +690,43 @@ To do the opposite, see [`KEEP()`](#keep).
 - returns **doc** (object): `document` without the specified attributes at the
   top-level
 
-**Examples**
-
-Remove the top-level `foo` attribute, including its nested objects:
-
 ```aql
 ---
 name: aqlUnset_1
-description: ''
+description: |
+  Remove the top-level `foo` attribute, including its nested objects:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET(doc, "foo")
 ```
 
-Remove the top-level `bar` attribute, which the example object does not have,
-resulting in an unchanged object:
-
 ```aql
 ---
 name: aqlUnset_2
-description: ''
+description: |
+  Remove the top-level `bar` attribute, which the example object does not have,
+  resulting in an unchanged object:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET(doc, "bar")
 ```
 
-Remove the top-level `baz` attribute:
-
 ```aql
 ---
 name: aqlUnset_3
-description: ''
+description: |
+  Remove the top-level `baz` attribute:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET(doc, "baz")
 ```
 
-Remove multiple top-level attributes (`foo` and `baz`), resulting in an empty
-object in this example:
-
 ```aql
 ---
 name: aqlUnset_4
-description: ''
+description: |
+  Remove multiple top-level attributes (`foo` and `baz`), resulting in an empty
+  object in this example:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET(doc, "foo", "baz")
@@ -802,15 +741,12 @@ RETURN UNSET(doc, "foo", "baz")
 - returns **doc** (object): *document* without the specified attributes at the
   top-level
 
-**Examples**
-
-Remove multiple top-level attributes (`foo` and `baz`), by passing an array of the
-attribute keys instead of individual arguments:
-
 ```aql
 ---
 name: aqlUnset_5
-description: ''
+description: |
+  Remove multiple top-level attributes (`foo` and `bar`), by passing an array of
+  the attribute keys instead of individual arguments:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET(doc, ["foo", "bar"])
@@ -831,71 +767,63 @@ To do the opposite, use [`KEEP_RECURSIVE()`](#keep_recursive).
 - returns **doc** (object): `document` without the specified attributes at
   all levels (top-level as well as nested objects)
 
-**Examples**
-
-Recursively remove `foo` attributes:
-
 ```aql
 ---
 name: aqlUnsetRecursive_1
-description: ''
+description: |
+  Recursively remove `foo` attributes:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET_RECURSIVE(doc, "foo")
 ```
 
-Recursively remove `bar` attributes:
-
 ```aql
 ---
 name: aqlUnsetRecursive_2
-description: ''
+description: |
+  Recursively remove `bar` attributes:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET_RECURSIVE(doc, "bar")
 ```
 
-Recursively remove `baz` attributes:
-
 ```aql
 ---
 name: aqlUnsetRecursive_3
-description: ''
+description: |
+  Recursively remove `baz` attributes:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET_RECURSIVE(doc, "baz")
 ```
 
-Recursively remove multiple attributes (`foo` and `bar`):
-
 ```aql
 ---
 name: aqlUnsetRecursive_4
-description: ''
+description: |
+  Recursively remove multiple attributes (`foo` and `bar`):
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET_RECURSIVE(doc, "foo", "bar")
 ```
 
-Recursively remove multiple attributes (`foo` and `baz`), removing all
-attributes of the example object:
-
 ```aql
 ---
 name: aqlUnsetRecursive_5
-description: ''
+description: |
+  Recursively remove multiple attributes (`foo` and `baz`), removing all
+  attributes of the example object:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET_RECURSIVE(doc, "foo", "baz")
 ```
 
-Recursively remove multiple attributes (`foo`, `bar`, and `baz`), removing all
-attributes of the example object:
-
 ```aql
 ---
 name: aqlUnsetRecursive_6
-description: ''
+description: |
+  Recursively remove multiple attributes (`foo`, `bar`, and `baz`), removing all
+  attributes of the example object:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET_RECURSIVE(doc, "foo", "bar", "baz")
@@ -910,14 +838,12 @@ RETURN UNSET_RECURSIVE(doc, "foo", "bar", "baz")
 - returns **doc** (object): *document* without the specified attributes at
   all levels (top-level as well as nested objects)
 
-**Examples**
-
-Recursively remove `baz` attributes, by passing an array with the attribute key:
-
 ```aql
 ---
 name: aqlUnsetRecursive_7
-description: ''
+description: |
+  Recursively remove `baz` attributes, by passing an array with the attribute
+  key:
 ---
 LET doc = { foo: { bar: { foo: 1, baz: 2 }, baz: 3 }, baz: 4 }
 RETURN UNSET_RECURSIVE(doc, ["baz"])
@@ -935,26 +861,22 @@ Return the specified attribute value of the `document`.
   with numbers.
 - returns **value** (any): the selected value of `document`
 
-**Examples**
-
-Dynamically get the inner string, like `obj.foo.bar` would:
-
 ```aql
 ---
 name: aqlValue_1
-description: ''
+description: |
+  Dynamically get the inner string, like `obj.foo.bar` would:
 ---
 LET obj = { foo: { bar: "baz" } }
 RETURN VALUE(obj, ["foo", "bar"])
 ```
 
-Dynamically get the inner object of the second array element of a top-level
-attribute, like `obj.foo[1].bar` would:
-
 ```aql
 ---
 name: aqlValue_2
-description: ''
+description: |
+  Dynamically get the inner object of the second array element of a top-level
+  attribute, like `obj.foo[1].bar` would:
 ---
 LET obj = { foo: [ { bar: "baz" }, { bar: { inner: true } } ] }
 RETURN VALUE(obj, ["foo", 1, "bar"])
@@ -975,24 +897,20 @@ To return the attribute keys instead, see the [`ATTRIBUTES()` function](#attribu
   are removed from the result
 - returns **anyArray** (array): the values of `document` returned in any order
 
-**Examples**
-
-Get the attribute values of an object:
-
 ```aql
 ---
 name: aqlValues_1
-description: ''
+description: |
+  Get the attribute values of an object:
 ---
 RETURN VALUES( { "_id": "users/jane", "name": "Jane", "age": 35 } )
 ```
 
-Get the attribute values of an object, omitting system attributes:
-
 ```aql
 ---
 name: aqlValues_2
-description: ''
+description: |
+  Get the attribute values of an object, omitting system attributes:
 ---
 RETURN VALUES( { "_id": "users/jane", "name": "Jane", "age": 35 }, true )
 ```
@@ -1010,12 +928,12 @@ Return a document object assembled from the separate parameters `keys` and `valu
   attribute values
 - returns **doc** (object): a document with the keys and values assembled
 
-**Examples**
-
 ```aql
 ---
 name: aqlZip
-description: ''
+description: |
+  Create an object from an array of attribute names and an array of attribute
+  values:
 ---
 RETURN ZIP( [ "name", "active", "hobbies" ], [ "some user", true, [ "swimming", "riding" ] ] )
 ```

@@ -89,7 +89,7 @@ aliases:
 
 - [**Query Optimizer**](../aql/execution-and-performance/query-optimization.md):
   Cost-based query optimizer that takes index selectivity estimates into account.
-  <!-- TODO: Explain, batching?, lazy evaluation (stream)? -->
+  {{< comment >}} TODO: Explain, batching?, lazy evaluation (stream)? {{< /comment >}}
 
 - [**Query Profiling**](../aql/execution-and-performance/query-profiling.md):
   Show detailed runtime information for AQL queries.
@@ -180,7 +180,7 @@ aliases:
   Using cluster deployments, single-document operations are fully ACID, too.
   Multi-document queries in a cluster are not ACID, except for collections with
   a single shard. Multi-collection queries require the OneShard
-  feature to be ACID. <!-- TODO: can we put it like this? -->
+  feature to be ACID. {{< comment >}} TODO: can we put it like this? {{< /comment >}}
 
 ## Performance
 
@@ -257,7 +257,7 @@ aliases:
 
 - [**Geo-spatial Indexes**](../indexes-and-search/indexing/basics.md#geo-index):
   Accelerated geo-spatial queries for locations and GeoJSON objects, based on
-  the S2 library. <!-- TODO: list supported queries? Centroid-limitations? -->
+  the S2 library. {{< comment >}} TODO: list supported queries? Centroid-limitations? {{< /comment >}}
   Support for composable, distance-based geo-queries ("geo cursors").
 
 {{% comment %}} Experimental feature
@@ -278,7 +278,7 @@ aliases:
   Late document materialization to only fetch the relevant documents from
   SORT/LIMIT queries. Early pruning of non-matching documents in full
   collection scans. Inlining of certain subqueries to improve execution time.
-  <!-- TODO, move to Querying? -->
+  {{< comment >}} TODO, move to Querying? {{< /comment >}}
 
 - [**Parallel gather**](../release-notes/version-3.11/whats-new-in-3-11.md#parallel-gather):
   Fast, memory-efficient processing of cluster queries by combining

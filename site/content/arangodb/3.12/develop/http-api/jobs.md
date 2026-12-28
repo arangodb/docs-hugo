@@ -135,12 +135,10 @@ paths:
         - Jobs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Not providing a `job-id`:
+description: |
+  A missing job identifier raises an error:
 name: job_fetch_result_01
 ---
 var url = "/_api/job";
@@ -153,8 +151,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Providing a `job-id` for a non-existing job:
+description: |
+  Trying to get the result of a job that doesn't exist raises an error:
 name: job_fetch_result_02
 ---
 var url = "/_api/job/notthere";
@@ -167,8 +165,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Fetching the result of an HTTP GET job:
+description: |
+  Get the result of a job for a `GET` request:
 name: job_fetch_result_03
 ---
 var url = "/_api/version";
@@ -197,8 +195,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Fetching the result of an HTTP POST job that failed:
+description: |
+  Get the result of a job for a `PUT` request that failed:
 name: job_fetch_result_04
 ---
 var url = "/_api/collection";
@@ -346,11 +344,11 @@ paths:
         - Jobs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Start a long-running query as an async job, list the pending jobs, cancel the
+  job, and list the pending jobs again:
 name: job_cancel
 ---
 var url = "/_api/cursor";
@@ -521,12 +519,10 @@ paths:
         - Jobs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Deleting all jobs:
+description: |
+  Delete the results of all jobs:
 name: job_delete_01
 ---
 var url = "/_api/version";
@@ -544,8 +540,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Deleting expired jobs:
+description: |
+  Delete the results of expired jobs:
 name: job_delete_02
 ---
 var url = "/_api/version";
@@ -573,8 +569,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Deleting the result of a specific job:
+description: |
+  Delete the result of a specific job:
 name: job_delete_03
 ---
 var url = "/_api/version";
@@ -593,8 +589,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Deleting the result of a non-existing job:
+description: |
+  Trying to delete the result of a job that doesn't exist raises an error:
 name: job_delete_04
 ---
 url = '/_api/job/AreYouThere'
@@ -742,12 +738,10 @@ paths:
         - Jobs
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Querying the status of a done job:
+description: |
+  Get the status of a finished job:
 name: job_getStatusById_01
 ---
 var url = "/_api/version";
@@ -766,8 +760,8 @@ logRawResponse(response);
 
 ```curl
 ---
-description: |-
-  Querying the status of a pending job while a long-running job is executing:
+description: |
+  Get the status of a pending job while a long-running query is executing:
 name: job_getStatusById_02
 ---
 var url = "/_api/transaction";
@@ -792,8 +786,8 @@ logRawResponse(response);
 
 ```curl
 ---
-description: |-
-  Fetching the list of `done` jobs:
+description: |
+  Get the list of `done` jobs:
 name: job_getByType_01
 ---
 var url = "/_api/version";
@@ -811,8 +805,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Fetching the list of `pending` jobs:
+description: |
+  Get the list of `pending` jobs:
 name: job_getByType_02
 ---
 var url = "/_api/version";
@@ -830,9 +824,9 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Fetching the list of a `pending` jobs while a long-running job is executing
-  (and aborting it):
+description: |
+  Get the list of `pending` jobs while a long-running job is executing, then
+  cancel the job:
 name: job_getByType_03
 ---
 var url = "/_api/transaction";

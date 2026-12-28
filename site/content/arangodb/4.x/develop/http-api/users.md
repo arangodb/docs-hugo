@@ -104,11 +104,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create a user with a password:
 name: RestCreateUser
 ---
 try { require("@arangodb/users").remove("admin@example"); } catch (err) {}
@@ -197,11 +196,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Replace the data of a user, setting a new password:
 name: RestReplaceUser
 ---
 var users = require("@arangodb/users");
@@ -289,11 +287,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Change only the password of a user:
 name: RestUpdateUser
 ---
 var users = require("@arangodb/users");
@@ -359,11 +356,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Delete a user:
 name: RestDeleteUser
 ---
 var users = require("@arangodb/users");
@@ -429,11 +425,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the data of a specific user:
 name: RestFetchUser
 ---
 var users = require("@arangodb/users");
@@ -499,11 +494,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the data of all users:
 name: RestFetchAllUser
 ---
 var url = "/_api/user";
@@ -595,11 +589,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Grant a user read and write access to the `_system` database:
 name: RestGrantDatabase
 ---
 var users = require("@arangodb/users");
@@ -696,11 +689,11 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Grant a user read and write access to the `reports` collection in the
+  `_system` database:
 name: RestGrantCollection
 ---
 var users = require("@arangodb/users");
@@ -781,11 +774,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Clear the access level of a user for the `_system` database:
 name: RestRevokeDatabase
 ---
 var users = require("@arangodb/users");
@@ -869,11 +861,11 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Clear the access level of a user for the `reports` collection in the `_system`
+  database:
 name: RestRevokeCollection
 ---
 var users = require("@arangodb/users");
@@ -974,11 +966,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  List the databases a user can access, including the access levels:
 name: RestFetchUserDatabaseList
 ---
 var users = require("@arangodb/users");
@@ -997,8 +988,9 @@ users.remove(theUser);
 
 ```curl
 ---
-description: |-
-  With the full response format:
+description: |
+  List the databases and collections including the access levels, using the full
+  response format:
 name: RestFetchUserDatabaseListFull
 ---
 var users = require("@arangodb/users");
@@ -1070,11 +1062,10 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the access level of a user for the `_system` database:
 name: RestFetchUserDatabasePermission
 ---
 var users = require("@arangodb/users");
@@ -1153,11 +1144,11 @@ paths:
         - Users
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the access level of a user for the `_users` system collection. The result
+  is `none` even though the user has read and write access to the database:
 name: RestFetchUserCollectionPermission
 ---
 var users = require("@arangodb/users");

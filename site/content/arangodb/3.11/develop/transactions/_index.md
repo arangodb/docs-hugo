@@ -43,14 +43,14 @@ can make AQL queries non-transactional:
   situation. The client sees some kind of error, but this can be a timeout or
   connection loss.
 
-<!-- TODO
+{{< comment >}} TODO
 No atomic distributed transactions. Really bad for smart edge collections, where an edge is written into multiple collections.
 Atomic commits only guaranteed for certain groups of shards:
 Same sharding via distributeShardsLike, but then also just for all the 1st shards, separately all the 2nd shards, etc.
 With numberOfShards: 1, it's all of them, and this is utilized for OneShard databases.
 
 read own writes (UPSERT?) is unrelated to transactionality but might be worth mentioning nonetheless
--->
+{{< /comment >}}
 
 ### Stream Transactions
 

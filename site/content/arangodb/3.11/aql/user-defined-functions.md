@@ -225,8 +225,8 @@ module.exports = greeting;
 Then require it in the shell in order to register a user-defined function:
 
 ```js
-arangosh> var func = require("path/to/file.js");
-arangosh> aqlfunctions.register("HUMAN::GREETING", func, true);
+var func = require("path/to/file.js");
+aqlfunctions.register("HUMAN::GREETING", func, true);
 ```
 
 Note that a return value of `false` means that the function `HUMAN::GREETING`
@@ -304,18 +304,19 @@ invalid number of arguments for function '%s()', expected number of arguments: m
 ```
 
 In the example above, `%s` is replaced by `this.name` (the AQL function name),
-and both `%d` placeholders by `1` (number of expected arguments). If you call
-the function without an argument, you see this:
+and both `%d` placeholders by `1` (number of expected arguments).
 
 ```js
-arangosh> db._query("RETURN MYFUNCTIONS::TEMPERATURE::CELSIUSTOFAHRENHEIT()")
-[object ArangoQueryCursor, count: 1, hasMore: false, warning: 1541 - invalid
-number of arguments for function 'MYFUNCTIONS::TEMPERATURE::CELSIUSTOFAHRENHEIT()',
-expected number of arguments: minimum: 1, maximum: 1]
-
-[
-  null
-]
+---
+name: udfArgumentWarning
+description: |
+  Call the function without an argument. The query returns `null` and raises a
+  warning with the formatted message:
+---
+~var functionCode = 'function (celsius) { "use strict"; if (typeof celsius === "undefined") { const error = require("@arangodb").errors.ERROR_QUERY_FUNCTION_ARGUMENT_NUMBER_MISMATCH; AQL_WARNING(error.code, require("util").format(error.message, this.name, 1, 1)); } return celsius * 1.8 + 32; }';
+~require("@arangodb/aql/functions").register("MYFUNCTIONS::TEMPERATURE::CELSIUSTOFAHRENHEIT", functionCode, true);
+db._query("RETURN MYFUNCTIONS::TEMPERATURE::CELSIUSTOFAHRENHEIT()");
+~require("@arangodb/aql/functions").unregister("MYFUNCTIONS::TEMPERATURE::CELSIUSTOFAHRENHEIT");
 ```
 
 ### Deleting an existing AQL user function

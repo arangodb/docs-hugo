@@ -42,12 +42,12 @@ introduction to Views and how to search them.
 
 ## Create `search-alias` Views using the JavaScript API
 
-The following example shows how you can create a `search-alias` View in _arangosh_:
-
 ```js
 ---
 name: viewSearchAliasCreate
-description: ''
+description: |
+  Create a `search-alias` View called `products` that uses an inverted index
+  over the `title` attribute of the `books` collection:
 ---
 var coll = db._create("books");
 var idx = coll.ensureIndex({ type: "inverted", name: "inv-idx", fields: [ { name: "title", analyzer: "text_en" } ] });

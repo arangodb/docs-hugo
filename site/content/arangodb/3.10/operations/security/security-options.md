@@ -271,13 +271,14 @@ Specifying `^https?://arangodb\.org(:80|:443)?(/|$)` will match:
 You can test the allow-/denylisting in _arangosh_:
 
 ```
-arangosh --javascript.endpoints-allowlist "^https://arangodb\.org(:443)?/"
-127.0.0.1:8529@_system> require('internal').download('http://arangodb.org/file.zip')
-JavaScript exception: ArangoError 11: not allowed to connect to this URL: http://arangodb.org/file.zip
-...
+arangosh --javascript.endpoints-allowlist "^https://arangodb\.org(:443)?/"```
 
-127.0.0.1:8529@_system> require('internal').download('https://arangodb.org/file.zip')
-<request permitted by allowlist>
+```js
+require('internal').download('http://arangodb.org/file.zip');
+// JavaScript exception: ArangoError 11: not allowed to connect to this URL: http://arangodb.org/file.zip
+
+require('internal').download('https://arangodb.org/file.zip');
+// The request is permitted by the allowlist
 ```
 
 {{< warning >}}

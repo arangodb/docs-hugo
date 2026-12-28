@@ -191,7 +191,9 @@ details, including the index-identifier, is returned.
 ```js
 ---
 name: ensureTtlIndex
-description: ''
+description: |
+  Create a TTL index over the `creationDate` attribute to let documents expire
+  after 600 seconds, and save documents with the current time:
 ---
 ~db._create("test");
 db.test.ensureIndex({ type: "ttl", fields: [ "creationDate" ], expireAfter: 600 });

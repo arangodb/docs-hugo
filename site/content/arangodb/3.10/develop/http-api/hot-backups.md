@@ -94,11 +94,11 @@ paths:
         - Hot Backups
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create a backup with a custom label. The label becomes part of the backup
+  identifier:
 name: RestBackupCreateBackup
 ---
 var url = "/_admin/backup/create";
@@ -161,11 +161,10 @@ paths:
         - Hot Backups
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Restore a backup using its identifier:
 name: RestBackupRestoreBackup
 ---
 var backup = require("@arangodb/hotbackup").create();
@@ -245,11 +244,10 @@ paths:
         - Hot Backups
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Delete a backup using its identifier:
 name: RestBackupDeleteBackup
 ---
 var backup = require("@arangodb/hotbackup").create();
@@ -309,11 +307,10 @@ paths:
         - Hot Backups
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  List all backups:
 name: RestBackupListBackup
 ---
 var backup = require("@arangodb/hotbackup").create();
@@ -422,11 +419,11 @@ paths:
         - Hot Backups
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Start uploading a backup to a remote repository, here a local directory. You
+  can use the returned `uploadId` to check the progress:
 name: RestBackupUploadBackup
 ---
 try {
@@ -457,9 +454,9 @@ body = {
 
 ```curl
 ---
-description: |-
-  The `result` object of the body holds the `uploadId` string attribute which can
-  be used to follow the upload process.
+description: |
+  Check the progress of an upload using the `uploadId` returned when starting
+  it:
 name: RestBackupUploadBackupStarted
 ---
 try {
@@ -576,11 +573,11 @@ paths:
         - Hot Backups
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Start downloading a backup from a remote repository, here a local directory.
+  You can use the returned `downloadId` to check the progress:
 name: RestBackupDownloadBackup
 ---
 var hotbackup = require("@arangodb/hotbackup");
@@ -626,9 +623,9 @@ body = {
 
 ```curl
 ---
-description: |-
-  The `result` object of the body holds the `downloadId` string attribute which
-  can be used to follow the download process.
+description: |
+  Check the progress of a download using the `downloadId` returned when starting
+  it:
 name: RestBackupDownloadBackupStarted
 ---
 var hotbackup = require("@arangodb/hotbackup");

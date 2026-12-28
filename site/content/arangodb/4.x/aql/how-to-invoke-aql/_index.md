@@ -19,9 +19,9 @@ There are always calls to the server's API under the hood, but the web interface
 _arangosh_, drivers, and integrations abstract away the low-level
 communication details and are thus easier to use.
 
-<!-- TODO: New link/description
+{{< comment >}} TODO: New link/description
 The ArangoDB web interface has a specific section for [**Queries**](with-the-web-interface.md).
--->
+{{< /comment >}}
 
 You can run [AQL queries from the ArangoDB Shell](with-arangosh.md)
 with the [`db._query()`](with-arangosh.md#with-db_query) and

@@ -80,12 +80,10 @@ paths:
         - Indexes
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Return information about all indexes
+description: |
+  Get the descriptions of all indexes of a collection:
 name: RestIndexAllIndexes
 ---
 var cn = "products";
@@ -150,11 +148,10 @@ paths:
         - Indexes
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the description of the primary index of a collection:
 name: RestIndexPrimaryIndex
 ---
 var cn = "products";
@@ -332,11 +329,10 @@ paths:
         - Indexes
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Delete a persistent index using its identifier:
 name: RestIndexDeleteUniquePersistent
 ---
 var cn = "products";

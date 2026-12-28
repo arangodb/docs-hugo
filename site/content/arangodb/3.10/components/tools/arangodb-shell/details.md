@@ -7,12 +7,13 @@ description: ''
 ## Interaction
 
 You can paste multiple lines into _arangosh_, given the first line ends with an
-opening brace:
+opening brace.
 
 ```js
 ---
 name: shellPaste
-description: ''
+description: |
+  Run a loop that spans multiple lines:
 ---
 for (var i = 0; i < 10; i ++) {
   require("@arangodb").print("Hello world " + i + "!\n");
@@ -33,45 +34,49 @@ typing `quit<ENTER>`.
 ## Shell Output
 
 The ArangoDB shell prints the output of the last evaluated expression
-by default:
+by default.
 
 ```js
 ---
 name: lastExpressionResult
-description: ''
+description: |
+  Calculate a number and print the result:
 ---
 42 * 23
 ```
 
 In order to prevent printing the result of the last evaluated expression,
-the expression result can be captured in a variable, e.g.
+the expression result can be captured in a variable.
 
 ```js
 ---
 name: lastExpressionResultCaptured
-description: ''
+description: |
+  Assign the result to the `calculationResult` variable to not print it:
 ---
 var calculationResult = 42 * 23
 ```
 
 There is also the `print` function to explicitly print out values in the
-ArangoDB shell:
+ArangoDB shell.
 
 ```js
 ---
 name: printFunction
-description: ''
+description: |
+  Print an object:
 ---
 print({ a: "123", b: [1,2,3], c: "test" });
 ```
 
 By default, the ArangoDB shell uses a pretty printer when JSON documents are
-printed. This ensures documents are printed in a human-readable way:
+printed. This ensures documents are printed in a human-readable way.
 
 ```js
 ---
 name: usingToArray
-description: ''
+description: |
+  Create a collection called `five`, save five documents, and print them all:
 ---
 db._create("five")
 for (i = 0; i < 5; i++) {
@@ -114,12 +119,11 @@ _arangosh_ provides the `db` object by default, and this object can
 be used for switching to a different database and managing collections inside the
 current database.
 
-For a list of available methods for the `db` object, type
-
 ```js
 ---
 name: shellHelp
-description: ''
+description: |
+  List the available methods of the `db` object:
 ---
 db._help(); 
 ```

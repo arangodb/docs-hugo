@@ -75,11 +75,10 @@ paths:
         - Tasks
 ```
 
-**Examples**
-
 ```curl
 ---
-description: Fetching all tasks
+description: |
+  Get all tasks:
 name: RestTasksListAll
 ---
 var url = "/_api/tasks";
@@ -167,11 +166,10 @@ paths:
         - Tasks
 ```
 
-**Examples**
-
 ```curl
 ---
-description: Fetching a single task by its id
+description: |
+  Create a task and get it using its identifier:
 name: RestTasksListOne
 ---
 var url = "/_api/tasks";
@@ -186,7 +184,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: Trying to fetch a non-existing task
+description: |
+  Trying to get a task that doesn't exist raises an error:
 name: RestTasksListNonExisting
 ---
 var url = "/_api/tasks/non-existing-task";
@@ -301,11 +300,11 @@ paths:
         - Tasks
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create a task that runs every two seconds. The server generates the task
+  identifier:
 name: RestTasksCreate
 ---
 var url = "/_api/tasks/";
@@ -386,11 +385,11 @@ paths:
         - Tasks
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create a task that runs every two seconds, using the task identifier specified
+  in the URL:
 name: RestTasksPutWithId
 ---
 var url = "/_api/tasks/";
@@ -478,12 +477,10 @@ paths:
         - Tasks
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Try to delete a non-existent task:
+description: |
+  Trying to delete a task that doesn't exist raises an error:
 name: RestTasksDeleteFail
 ---
 var url = "/_api/tasks/NoTaskWithThatName";
@@ -497,8 +494,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Remove existing task:
+description: |
+  Delete a task:
 name: RestTasksDelete
 ---
 var url = "/_api/tasks/";

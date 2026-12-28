@@ -62,7 +62,8 @@ General Graphs. To get started, follow the steps outlined below.
 ```js
 ---
 name: generalGraphCreateGraphHowTo1
-description: ''
+description: |
+  Create an empty graph:
 ---
 var graph_module = require("@arangodb/general-graph");
 var graph = graph_module._create("myGraph");
@@ -75,7 +76,8 @@ graph;
 ```js
 ---
 name: generalGraphCreateGraphHowTo2
-description: ''
+description: |
+  Add three vertex collections to the graph:
 ---
 ~var graph_module = require("@arangodb/general-graph");
 ~var graph = graph_module._create("myGraph");
@@ -91,13 +93,14 @@ graph = graph_module._graph("myGraph");
 ```js
 ---
 name: generalGraphCreateGraphHowTo3
-description: ''
+description: |
+  Add an edge definition for edges from the `shop` to the `customer` collection:
 ---
 ~var graph_module = require("@arangodb/general-graph");
 ~var graph = graph_module._create("myGraph");
 ~graph._addVertexCollection("pet");
-var rel = graph_module._relation("isCustomer", ["shop"], ["customer"]);
-graph._extendEdgeDefinitions(rel);
+var relation = graph_module._relation("isCustomer", ["shop"], ["customer"]);
+graph._extendEdgeDefinitions(relation);
 graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```

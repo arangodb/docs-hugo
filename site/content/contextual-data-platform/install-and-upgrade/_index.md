@@ -80,10 +80,10 @@ Follow the guide for deploying the Arango Contextual Data Platform that matches 
 
 ## Upgrade the Contextual Data Platform
 
-<!-- TODO
+{{< comment >}} TODO
 - [**Upgrade from ArangoDB**](upgrade-from-arangodb.md): Migrate your existing
   ArangoDB deployment to a Kubernetes-managed Contextual Data Platform deployment.
--->
+{{< /comment >}}
 - [**Upgrade version**](upgrade-version.md): Upgrade to a newer version of the
   Arango Contextual Data Platform.
 

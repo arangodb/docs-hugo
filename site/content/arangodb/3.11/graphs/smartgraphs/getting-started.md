@@ -69,12 +69,14 @@ SmartGraphs. To get started, follow the steps outlined below.
 
 In contrast to General Graphs we have to add more options when creating the
 SmartGraph. The two options `smartGraphAttribute` and `numberOfShards` are
-required and cannot be modified later. 
+required and cannot be modified later.
 
 ```js
 ---
 name: smartGraphCreateGraphHowTo1
-description: ''
+description: |
+  Create an empty SmartGraph with nine shards that uses the `region` attribute
+  for sharding:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
@@ -87,12 +89,13 @@ graph;
 
 In contrast to regular SmartGraphs we have to add one option when creating the
 graph. The boolean option `isDisjoint` is required, needs to be set to `true`
-and cannot be modified later. 
+and cannot be modified later.
 
 ```js
 ---
 name: smartGraphCreateGraphHowToDisjoint1
-description: ''
+description: |
+  Create an empty Disjoint SmartGraph:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
@@ -113,7 +116,8 @@ without trouble however, as they will have the correct sharding.
 ```js
 ---
 name: smartGraphCreateGraphHowTo2
-description: ''
+description: |
+  Add three vertex collections to the graph:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/smart-graph");
@@ -135,7 +139,8 @@ correct sharding already).
 ```js
 ---
 name: smartGraphCreateGraphHowTo3
-description: ''
+description: |
+  Add an edge definition for edges from the `shop` to the `customer` collection:
 type: cluster
 ---
 ~var graph_module = require("@arangodb/smart-graph");
@@ -143,8 +148,8 @@ type: cluster
 ~graph._addVertexCollection("shop");
 ~graph._addVertexCollection("customer");
 ~graph._addVertexCollection("pet");
-var rel = graph_module._relation("isCustomer", ["shop"], ["customer"]);
-graph._extendEdgeDefinitions(rel);
+var relation = graph_module._relation("isCustomer", ["shop"], ["customer"]);
+graph._extendEdgeDefinitions(relation);
 graph = graph_module._graph("myGraph");
 ~graph_module._drop("myGraph", true);
 ```
@@ -166,8 +171,6 @@ However, all vertex collections on one side of the relation have to be of
 the same type - either all satellite or all smart. This is because `_from`
 and `_to` can have different types based on the sharding pattern.
 
-In this example, both vertex collections are created as SatelliteCollections.
-
 {{< info >}}
 When providing a satellite collection that is not used in a relation,
 it will not be created. If you create the collection in a following
@@ -177,12 +180,13 @@ request, only then the option will count.
 ```js
 ---
 name: hybridSmartGraphCreateGraphHowTo1
-description: ''
+description: |
+  Create a SmartGraph with both vertex collections as SatelliteCollections:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
-var rel = graph_module._relation("isCustomer", "shop", "customer")
-var graph = graph_module._create("myGraph", [rel], [], {satellites: ["shop", "customer"], smartGraphAttribute: "region", numberOfShards: 9});
+var relation = graph_module._relation("isCustomer", "shop", "customer")
+var graph = graph_module._create("myGraph", [relation], [], {satellites: ["shop", "customer"], smartGraphAttribute: "region", numberOfShards: 9});
 graph;
 ~graph_module._drop("myGraph", true);
 ```
@@ -190,18 +194,19 @@ graph;
 ### Create a Disjoint SmartGraph using SatelliteCollections
 
 The option `isDisjoint` needs to be set to `true` in addition to the other
-options for a SmartGraph using SatelliteCollections. Only the `shop` vertex collection is created
-as a SatelliteCollection in this example:
+options for a SmartGraph using SatelliteCollections.
 
 ```js
 ---
 name: hybridSmartGraphCreateGraphHowTo2
-description: ''
+description: |
+  Create a Disjoint SmartGraph with only the `shop` vertex collection as a
+  SatelliteCollection:
 type: cluster
 ---
 var graph_module = require("@arangodb/smart-graph");
-var rel = graph_module._relation("isCustomer", "shop", "customer")
-var graph = graph_module._create("myGraph", [rel], [], {satellites: ["shop"], smartGraphAttribute: "region", isDisjoint: true, numberOfShards: 9});
+var relation = graph_module._relation("isCustomer", "shop", "customer")
+var graph = graph_module._create("myGraph", [relation], [], {satellites: ["shop"], smartGraphAttribute: "region", isDisjoint: true, numberOfShards: 9});
 graph;
 ~graph_module._drop("myGraph", true);
 ```

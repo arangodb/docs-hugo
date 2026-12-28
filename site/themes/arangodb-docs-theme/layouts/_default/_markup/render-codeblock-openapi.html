@@ -9,7 +9,7 @@
 {{- $apiVersions := slice }}
 {{- $body := "" }}
 
-{{- $matches := findRESubmatch `(?ms)^---\r?\n(.*?)^---\r?\n(.*)$` .Inner 2 }}
+{{- $matches := findRESubmatch `(?ms)\A---\r?\n(.*?)^---\r?\n(.*)$` .Inner 2 }}
 {{- if $matches }}
   {{- $frontmatter := index (index $matches 0) 1 | transform.Unmarshal }}
   {{- $body = index (index $matches 0) 2 }}

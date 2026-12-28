@@ -29,10 +29,13 @@ plans to the cache. Otherwise, the plan cache is bypassed.
 {{< /tab >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_cache_query_plan
-description: ''
+description: |
+  Run a query twice with plan caching enabled. The first run adds the plan to
+  the cache and the second run uses it:
 ---
 ~db._create("coll");
 var query = "FOR doc IN coll FILTER doc.attr == @val RETURN doc";
@@ -168,10 +171,12 @@ on all collections and Views included in the query.
 {{< tabs "interfaces" >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_list_cached_query_plans
-description: ''
+description: |
+  Get the entries of the query plan cache:
 ---
 ~db._create("coll");
 ~db._query("RETURN 42", {}, { usePlanCache: true });
@@ -202,10 +207,12 @@ This requires write privileges for the current database.
 {{< tabs "interfaces" >}}
 
 {{< tab "arangosh" >}}
+
 ```js
 ---
 name: arangosh_clear_query_plan_cache
-description: ''
+description: |
+  Delete all entries of the query plan cache:
 ---
 var planCache = require("@arangodb/aql/plan-cache");
 planCache.clear();

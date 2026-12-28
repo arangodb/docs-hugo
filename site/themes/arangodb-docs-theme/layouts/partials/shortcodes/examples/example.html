@@ -6,8 +6,10 @@
 {{ $options := index $metadata 0 | transform.Unmarshal }}
 {{ $name := $options.name }}
 
-
-{{ $description := $options.description }}
+{{- /* Every example needs to say what it is about */}}
+{{ if not (strings.TrimSpace ($options.description | default "" | string)) }}
+  {{- errorf "Example %q has no description: %s" ($name | default "") $context.Position }}
+{{ end }}
 {{ $type := $options.type | default "single" }}
 {{ $cacheEntry := printf "%s_%s" $name $type }}
 {{ $pageVersion := $context.Page.Store.Get "versionShort" }}

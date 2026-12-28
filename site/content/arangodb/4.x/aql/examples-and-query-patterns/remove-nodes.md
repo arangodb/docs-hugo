@@ -24,12 +24,11 @@ When deleting node **eve** from the graph, we also want the edges
 The involved graph and its only edge collection has to be known. In this case it 
 is the graph **knows_graph** and the edge collection **knows**.
 
-This query will delete **eve** with its adjacent edges:
-
 ```aql
 ---
 name: GRAPHTRAV_removeVertex1
-description: ''
+description: |
+  Delete **eve** with its adjacent edges:
 dataset: knows_graph
 ---
 LET edgeKeys = (FOR v, e IN 1..1 ANY 'persons/eve' GRAPH 'knows_graph' RETURN e._key)
@@ -42,12 +41,12 @@ This query executed several actions:
 - remove all of these edges from the `knows` collection
 - remove node **eve** from the `persons` collection
 
-The following query shows a different design to achieve the same result:
-
 ```aql
 ---
 name: GRAPHTRAV_removeVertex2
-description: ''
+description: |
+  Achieve the same result with a different query design, removing the edges
+  directly in the traversal:
 dataset: knows_graph
 ---
 LET edgeKeys = (FOR v, e IN 1..1 ANY 'persons/eve' GRAPH 'knows_graph'
@@ -71,7 +70,9 @@ whenever a non existing key should be removed in a collection.
 ```aql
 ---
 name: GRAPHTRAV_removeVertex3
-description: ''
+description: |
+  Delete **Berlin** with its adjacent edges, ignoring the errors for keys that
+  don't exist in an edge collection:
 dataset: routeplanner
 ---
 LET edgeKeys = (FOR v, e IN 1..1 ANY 'germanCity/Berlin' GRAPH 'routeplanner' RETURN e._key)

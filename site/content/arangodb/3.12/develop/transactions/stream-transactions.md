@@ -216,13 +216,12 @@ The `db._createTransaction()` method returns an object that lets you run
 supported operations as part of the Stream Transaction, get the status information,
 and commit or abort the transaction.
 
-The following example shows how you can remove a document from a collection and
-create a new document in the same collection using a Stream Transaction:
-
 ```js
 ---
 name: jsStreamTransaction_1
-description: ''
+description: |
+  Remove a document from the `tasks` collection and create a new document in the
+  same collection using a Stream Transaction:
 ---
 ~db._create("tasks");
 ~db.tasks.save({ _key: "123", type: "sendEmail", date: "2022-07-07T15:20:00.000Z" });

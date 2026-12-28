@@ -106,11 +106,10 @@ paths:
         - Databases
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get information about the current database:
 name: RestDatabaseGetInfo
 ---
 var url = "/_api/database/current";
@@ -177,11 +176,10 @@ paths:
         - Databases
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the names of all databases the current user can access:
 name: RestDatabaseGetUser
 ---
 var url = "/_api/database/user";
@@ -226,11 +224,10 @@ paths:
         - Databases
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the names of all databases, using the `_system` database for the request:
 name: RestDatabaseGet
 ---
 var url = "/_db/_system/_api/database";
@@ -375,12 +372,11 @@ paths:
         - Databases
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Creating a database named `example`.
+description: |
+  Create a database called `example`. New collections use flexible sharding and
+  a replication factor of `3` by default:
 name: RestDatabaseCreate
 ---
 var url = "/_db/_system/_api/database";
@@ -408,10 +404,9 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Creating a database named `mydb` with two users, flexible sharding and
-  default replication factor of 3 for collections that will be part of
-  the newly created database.
+description: |
+  Create a database called `mydb` with an active user `admin` and an inactive
+  user `tester`:
 name: RestDatabaseCreateUsers
 ---
 var url = "/_db/_system/_api/database";
@@ -494,11 +489,11 @@ paths:
         - Databases
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Drop a database called `example`, using the `_system` database for the
+  request:
 name: RestDatabaseDrop
 ---
 var url = "/_db/_system/_api/database";

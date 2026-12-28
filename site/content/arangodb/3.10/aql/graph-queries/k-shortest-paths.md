@@ -192,7 +192,8 @@ reflects some possible train connections in Europe and North America.
 ```js
 ---
 name: GRAPHKSP_01_create_graph
-description: ''
+description: |
+  Load the example graph and show its vertices and edges:
 ---
 ~addIgnoreCollection("places");
 ~addIgnoreCollection("connections");
@@ -208,12 +209,11 @@ compare the outputs of `SHORTEST_PATH` and `K_SHORTEST_PATHS` with
 `LIMIT 1` should return a path of the same length (or weight), they do
 not need to return the same path.
 
-Using `SHORTEST_PATH`:
-
 ```aql
 ---
 name: GRAPHKSP_01_Aberdeen_to_London
-description: ''
+description: |
+  Get one shortest path using `SHORTEST_PATH`:
 dataset: kShortestPathsGraph
 ---
 FOR v, e IN OUTBOUND SHORTEST_PATH 'places/Aberdeen' TO 'places/London'
@@ -221,12 +221,11 @@ GRAPH 'kShortestPathsGraph'
     RETURN { place: v.label, travelTime: e.travelTime }
 ```
 
-Using `K_SHORTEST_PATHS`:
-
 ```aql
 ---
 name: GRAPHKSP_02_Aberdeen_to_London
-description: ''
+description: |
+  Get one shortest path using `K_SHORTEST_PATHS` with `LIMIT 1`:
 dataset: kShortestPathsGraph
 ---
 FOR p IN OUTBOUND K_SHORTEST_PATHS 'places/Aberdeen' TO 'places/London'
@@ -235,12 +234,11 @@ GRAPH 'kShortestPathsGraph'
     RETURN { places: p.vertices[*].label, travelTimes: p.edges[*].travelTime }
 ```
 
-With `K_SHORTEST_PATHS`, you can ask for more than one option for a route:
-
 ```aql
 ---
 name: GRAPHKSP_03_Aberdeen_to_London
-description: ''
+description: |
+  Get more than one option for a route using `K_SHORTEST_PATHS`:
 dataset: kShortestPathsGraph
 ---
 FOR p IN OUTBOUND K_SHORTEST_PATHS 'places/Aberdeen' TO 'places/London'
@@ -253,13 +251,12 @@ GRAPH 'kShortestPathsGraph'
     }
 ```
 
-If you ask for routes that don't exist, you get an empty result
-(from **Aberdeen** to **Toronto**):
-
 ```aql
 ---
 name: GRAPHKSP_04_Aberdeen_to_Toronto
-description: ''
+description: |
+  If you ask for routes that don't exist, you get an empty result (from
+  **Aberdeen** to **Toronto**):
 dataset: kShortestPathsGraph
 ---
 FOR p IN OUTBOUND K_SHORTEST_PATHS 'places/Aberdeen' TO 'places/Toronto'
@@ -275,14 +272,14 @@ GRAPH 'kShortestPathsGraph'
 You can use the `travelTime` attribute that connections have as edge weights to
 take into account which connections are quicker. A high default weight is set,
 to be used if an edge has no `travelTime` attribute (not the case with the
-example graph). This returns the top three routes with the fewest changes
-and favoring the least travel time for the connection **Saint Andrews**
-to **Cologne**:
+example graph).
 
 ```aql
 ---
 name: GRAPHKSP_05_StAndrews_to_Cologne
-description: ''
+description: |
+  Get the top three routes from **Saint Andrews** to **Cologne** with the least
+  total travel time:
 dataset: kShortestPathsGraph
 ---
 FOR p IN OUTBOUND K_SHORTEST_PATHS 'places/StAndrews' TO 'places/Cologne'
@@ -299,12 +296,11 @@ OPTIONS {
     }
 ```
 
-And finally clean up by removing the named graph:
-
 ```js
 ---
 name: GRAPHKSP_99_drop_graph
-description: ''
+description: |
+  Clean up by removing the named graph:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 examples.dropGraph("kShortestPathsGraph");

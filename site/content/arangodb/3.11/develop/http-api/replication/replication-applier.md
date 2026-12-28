@@ -140,11 +140,10 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the configuration of the replication applier:
 name: RestReplicationApplierGetConfig
 ---
 var url = "/_api/replication/applier-config";
@@ -366,11 +365,10 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Change the configuration of the replication applier:
 name: RestReplicationApplierSetConfig
 ---
 var re = require("@arangodb/replication");
@@ -457,11 +455,10 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Start the replication applier:
 name: RestReplicationApplierStart
 ---
 var re = require("@arangodb/replication");
@@ -524,11 +521,10 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Stop the replication applier:
 name: RestReplicationApplierStop
 ---
 var re = require("@arangodb/replication");
@@ -684,12 +680,10 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Fetching the state of an inactive applier:
+description: |
+  Get the state of an inactive applier:
 name: RestReplicationApplierStateNotRunning
 ---
 var re = require("@arangodb/replication");
@@ -704,12 +698,21 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Fetching the state of an active applier:
+description: |
+  Get the state of an active applier:
 name: RestReplicationApplierStateRunning
 ---
 var re = require("@arangodb/replication");
 re.applier.stop();
+// Nothing listens on this port. The applier remains active because it retries,
+// whereas it stops with an error if you let a server replicate from itself.
+re.applier.properties({
+  endpoint: "tcp://127.0.0.1:18529",
+  username: "replicationApplier",
+  password: "applier1234@foxx",
+  autoStart: false,
+  adaptivePolling: true
+});
 re.applier.start();
 
 var url = "/_api/replication/applier-state";
@@ -717,6 +720,7 @@ var response = logCurlRequest('GET', url);
 re.applier.stop();
 
 assert(response.code === 200);
+assert(response.parsedBody.state.running);
 logJsonResponse(response);
 ```
 

@@ -315,7 +315,7 @@ search criteria get optimized:
   apply optimizations. Removes redundant or overlapping conditions, but can
   take quite some time even for a low number of nested conditions.
 - `"none"`: search the index without optimizing the conditions.
-<!-- Internal only: nodnf, noneg -->
+{{< comment >}} Internal only: nodnf, noneg {{< /comment >}}
 
 See [Optimizing View and inverted index query performance](../../indexes-and-search/arangosearch/performance.md#condition-optimization-options)
 for an example.

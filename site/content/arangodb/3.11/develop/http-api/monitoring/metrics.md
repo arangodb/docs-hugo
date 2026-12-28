@@ -123,11 +123,10 @@ paths:
         - Monitoring
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the metrics in the Prometheus format:
 name: RestAdminMetricsV2
 ---
 var url = "/_admin/metrics/v2";
@@ -350,11 +349,10 @@ paths:
         - Monitoring
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the metrics in the Prometheus format:
 name: RestAdminMetrics
 ---
 var url = "/_admin/metrics";

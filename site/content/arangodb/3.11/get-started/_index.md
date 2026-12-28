@@ -50,13 +50,13 @@ notable difference is probably the concept of loops in AQL, which makes it feel
 more like a programming language. It suits the schema-less model more naturally
 and makes the query language very powerful while remaining easy to read and write.
 
-<!-- TODO
+{{< comment >}} TODO
 To get started with AQL, check out the AQL vs. SQL comparison.
--->
+{{< /comment >}}
 
 ## In the Cloud or On-premises
 
-<!-- TODO public cloud? -->
+{{< comment >}} TODO public cloud? {{< /comment >}}
 You can install ArangoDB locally or on your own server hardware.
 See [Install ArangoDB on-premises](on-premises-installation.md) for more details.
 

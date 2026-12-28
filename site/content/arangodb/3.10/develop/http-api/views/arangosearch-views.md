@@ -288,11 +288,10 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Create an `arangosearch` View with the default properties:
 name: RestViewPostViewArangoSearch
 ---
 var url = "/_api/view";
@@ -335,12 +334,13 @@ paths:
         - Views
 ```
 
-**Examples**
+{{< comment >}} The following examples are also in search-alias-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. {{< /comment >}}
 
 ```curl
 ---
-description: |-
-  Using an identifier:
+description: |
+  Get the basic information about a View using its identifier:
 name: RestViewGetViewIdentifierArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -355,8 +355,8 @@ db._dropView("productsView");
 
 ```curl
 ---
-description: |-
-  Using a name:
+description: |
+  Get the basic information about a View using its name:
 name: RestViewGetViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -400,12 +400,10 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Using an identifier:
+description: |
+  Get the properties of an `arangosearch` View using its identifier:
 name: RestViewGetViewPropertiesIdentifierArangoSearch
 ---
 var coll = db._create("books");
@@ -422,8 +420,8 @@ db._drop("books");
 
 ```curl
 ---
-description: |-
-  Using a name:
+description: |
+  Get the properties of an `arangosearch` View using its name:
 name: RestViewGetViewPropertiesNameArangoSearch
 ---
 var coll = db._create("books");
@@ -459,12 +457,13 @@ paths:
         - Views
 ```
 
-**Examples**
+{{< comment >}} The following example is also in search-alias-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. {{< /comment >}}
 
 ```curl
 ---
-description: |-
-  Return information about all Views:
+description: |
+  Get information about all Views:
 name: RestViewGetAllViews
 ---
 var viewSearchAlias = db._createView("productsView", "search-alias");
@@ -628,21 +627,46 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
 name: RestViewPutPropertiesArangoSearch
+description: |
+  Replace the properties of an `arangosearch` View including any links with new
+  properties. All mutable properties that are not specified are reset to their
+  default values:
 ---
-var view = db._createView("productsView", "arangosearch");
+db._create("users");
+db._create("products");
+var view = db._createView("productsView", "arangosearch", {
+  commitIntervalMsec: 1337,
+  links: {
+    users: {},
+    products: {}
+  }
+});
 
 var url = "/_api/view/"+ view.name() + "/properties";
-var response = logCurlRequest('PUT', url, { "locale": "en" });
+var body = {
+  cleanupIntervalStep: 12,
+  links: {
+    products: {
+      fields: {
+        description: {
+          analyzers: ["text_en"]
+        }
+      }
+    }
+  }
+};
+var response = logCurlRequest('PUT', url, body);
 assert(response.code === 200);
+assert(Object.keys(response.parsedBody.links).length === 1);
+assert(response.parsedBody.commitIntervalMsec !== 1337);
 logJsonResponse(response);
 
 db._dropView(view.name());
+db._drop("users");
+db._drop("products");
 ```
 
 ## Update the properties of an arangosearch View
@@ -794,21 +818,50 @@ paths:
         - Views
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
 name: RestViewPatchPropertiesArangoSearch
+description: |
+  Update the properties of an `arangosearch` View, only changing one setting
+  and removing a link. All other mutable properties that are not specified
+  keep their current values:
 ---
-var view = db._createView("productsView", "arangosearch");
+var coll = db._create("users");
+var coll = db._create("products");
+var view = db._createView("productsView", "arangosearch", {
+  cleanupIntervalStep: 666,
+  commitIntervalMsec: 666,
+  consolidationIntervalMsec: 666,
+  links: {
+    users: {
+      includeAllFields: true
+    },
+    products: {
+      fields: {
+        description: {
+          analyzers: ["text_en"]
+        }
+      }
+    }
+  }
+});
 
 var url = "/_api/view/"+ view.name() + "/properties";
-var response = logCurlRequest('PATCH', url, { "locale": "en" });
+var body = {
+  cleanupIntervalStep: 12,
+  links: {
+    products: null
+  }
+};
+var response = logCurlRequest('PATCH', url, body);
 assert(response.code === 200);
+assert(response.parsedBody.links.products === undefined);
+assert(response.parsedBody.links.users !== undefined);
 logJsonResponse(response);
 
 db._dropView("productsView");
+db._drop("users");
+db._drop("products");
 ```
 
 ## Rename a View
@@ -849,11 +902,13 @@ paths:
         - Views
 ```
 
-**Examples**
+{{< comment >}} The following example is also in search-alias-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. {{< /comment >}}
 
 ```curl
 ---
-description: ''
+description: |
+  Rename a View from `productsView` to `catalogView`:
 name: RestViewPutRename
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -899,12 +954,13 @@ paths:
         - Views
 ```
 
-**Examples**
+{{< comment >}} The following examples are also in search-alias-views.md with the same name on purpose to
+     share the saved output. Keep the code identical. {{< /comment >}}
 
 ```curl
 ---
-description: |-
-  Using an identifier:
+description: |
+  Delete a View using its identifier:
 name: RestViewDeleteViewIdentifierArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");
@@ -917,8 +973,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Using a name:
+description: |
+  Delete a View using its name:
 name: RestViewDeleteViewNameArangoSearch
 ---
 var view = db._createView("productsView", "arangosearch");

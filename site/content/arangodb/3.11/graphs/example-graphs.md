@@ -39,16 +39,14 @@ They have the following directed relations:
 - *Eve* knows *Alice*
 - *Eve* knows *Bob*
 
-Example of how to create the graph, inspect its vertices and edges, and delete
-it again:
-
 ```js
 ---
 name: graph_create_knows_sample
-description: ''
+description: |
+  Create the graph, inspect its vertices and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("knows_graph");
+var graph = examples.loadGraph("knows_graph");
 db.persons.toArray()
 db.knows.toArray();
 examples.dropGraph("knows_graph");
@@ -75,10 +73,11 @@ all its paths.
 ```js
 ---
 name: graph_create_traversal_sample
-description: ''
+description: |
+  Create the graph, inspect its vertices and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("traversalGraph");
+var graph = examples.loadGraph("traversalGraph");
 db.circles.toArray();
 db.edges.toArray();
 examples.dropGraph("traversalGraph");
@@ -106,47 +105,11 @@ Unlike the other example graphs, you cannot load the `serviceGraph` with
 `loadGraph()` or create it in the web interface. You can create it with the
 following code in _arangosh_:
 
-```js
----
-name: graph_create_service_sample
-description: ''
----
-var graphModule = require("@arangodb/general-graph");
-var graph = graphModule._create("serviceGraph", [
-  graphModule._relation("calls", "services", "services")
-]);
-var services = [
-  { _key: "web", tier: "frontend" },
-  { _key: "api", tier: "backend" },
-  { _key: "auth", tier: "backend" },
-  { _key: "catalog", tier: "backend" },
-  { _key: "orders", tier: "backend" },
-  { _key: "inventory", tier: "backend" },
-  { _key: "payments", tier: "backend" },
-  { _key: "cache", tier: "data" },
-  { _key: "db", tier: "data" },
-  { _key: "bank", tier: "external" }
-];
-var calls = [
-  { _from: "services/web", _to: "services/api", protocol: "https", latencyMs: 20 },
-  { _from: "services/api", _to: "services/auth", protocol: "grpc", latencyMs: 5 },
-  { _from: "services/api", _to: "services/catalog", protocol: "grpc", latencyMs: 8 },
-  { _from: "services/api", _to: "services/orders", protocol: "grpc", latencyMs: 6 },
-  { _from: "services/auth", _to: "services/db", protocol: "http", latencyMs: 25 },
-  { _from: "services/catalog", _to: "services/cache", protocol: "tcp", latencyMs: 1 },
-  { _from: "services/catalog", _to: "services/db", protocol: "http", latencyMs: 30 },
-  { _from: "services/orders", _to: "services/inventory", protocol: "grpc", latencyMs: 4 },
-  { _from: "services/orders", _to: "services/payments", protocol: "grpc", latencyMs: 10 },
-  { _from: "services/inventory", _to: "services/db", protocol: "http", latencyMs: 3 },
-  { _from: "services/payments", _to: "services/bank", protocol: "https", latencyMs: 120 },
-  { _from: "services/payments", _to: "services/orders", protocol: "https", latencyMs: 15 }
-];
-services.forEach(doc => db.services.save(doc));
-calls.forEach(doc => db.calls.save(doc));
-db.services.toArray();
-db.calls.toArray();
-~graphModule._drop("serviceGraph", true);
-```
+{{% dataset-code name="serviceGraph" action="create" %}}
+
+Remove the graph and its collections again:
+
+{{% dataset-code name="serviceGraph" action="remove" %}}
 
 ## k Shortest Paths Graph
 
@@ -163,10 +126,11 @@ See the [k Shortest Paths page](../aql/graph-queries/k-shortest-paths.md) for qu
 ```js
 ---
 name: graph_create_kshortestpaths_sample
-description: ''
+description: |
+  Create the graph, inspect its vertices and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("kShortestPathsGraph");
+var graph = examples.loadGraph("kShortestPathsGraph");
 db.places.toArray();
 db.connections.toArray();
 examples.dropGraph("kShortestPathsGraph");
@@ -188,16 +152,14 @@ get the shortest path *A* - *B* - *C* or *A* - *D* - *C*. With the
 [All Shortest Paths](../aql/graph-queries/all-shortest-paths.md) algorithm, both
 shortest paths are returned.
 
-Example of how to create the graph, inspect its vertices and edges, and delete
-it again:
-
 ```js
 ---
 name: graph_create_mps_sample
-description: ''
+description: |
+  Create the graph, inspect its vertices and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("mps_graph");
+var graph = examples.loadGraph("mps_graph");
 db.mps_verts.toArray();
 db.mps_edges.toArray();
 examples.dropGraph("mps_graph");
@@ -222,14 +184,16 @@ an anonymous graph (vertex and edge collections only) using the name
 ```js
 ---
 name: graph_create_world_sample
-description: ''
+description: |
+  Create the named graph, inspect its vertices and edges, and delete it again.
+  Then create and delete the anonymous graph:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("worldCountry");
+var graph = examples.loadGraph("worldCountry");
 db.worldVertices.toArray();
 db.worldEdges.toArray();
 examples.dropGraph("worldCountry");
-var g = examples.loadGraph("worldCountryUnManaged");
+var graph = examples.loadGraph("worldCountryUnManaged");
 examples.dropGraph("worldCountryUnManaged");
 ```
 
@@ -241,13 +205,11 @@ The edges are their connections and stored in the `relation` edge collection.
 
 {{< embed-svg "social-graph" >}}
 
-Example of how to create the graph, inspect its vertices and edges, and delete
-it again:
-
 ```js
 ---
 name: graph_create_social_sample
-description: ''
+description: |
+  Create the graph, inspect its vertices and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
 var graph = examples.loadGraph("social");
@@ -267,16 +229,14 @@ interconnections in several edge collections (`frenchHighway`, `germanHighway`,
 
 {{< embed-svg "city-graph" >}}
 
-Example of how to create the graph, inspect its edges and vertices, and delete
-it again:
-
 ```js
 ---
 name: graph_create_cities_sample
-description: ''
+description: |
+  Create the graph, inspect its vertices and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("routeplanner");
+var graph = examples.loadGraph("routeplanner");
 db.frenchCity.toArray();
 db.germanCity.toArray();
 db.germanHighway.toArray();
@@ -294,10 +254,11 @@ A small example graph comprised of `components` (vertices) and `connections` (ed
 ```js
 ---
 name: graph_create_connectedcomponentsgraph_sample
-description: ''
+description: |
+  Create the graph, inspect its vertices and edges, and delete it again:
 ---
 var examples = require("@arangodb/graph-examples/example-graph");
-var g = examples.loadGraph("connectedComponentsGraph");
+var graph = examples.loadGraph("connectedComponentsGraph");
 db.components.toArray();
 db.connections.toArray();
 examples.dropGraph("connectedComponentsGraph");
@@ -317,4 +278,5 @@ from Slovakia.
 
 ## More examples
 
+ - [Example datasets for AQL](../aql/examples-and-query-patterns/example-datasets.md) (not graphs)
  - [AQL Example Queries on an Actors and Movies Database](../aql/examples-and-query-patterns/actors-and-movies-dataset-queries.md)

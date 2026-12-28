@@ -80,7 +80,7 @@ traversals using ad-hoc sets of vertex and edge collections. These are called
 consistency. For example, removing a vertex removes all connected edges, too.
 Low-level operations can still cause dangling edges, nonetheless.
 
-<!--
+{{< comment >}}
 - [Graphs in data modeling - is the emperor naked?](https://medium.com/@neunhoef/graphs-in-data-modeling-is-the-emperor-naked-2e65e2744413#.x0a5z66ji)
 - [Index Free Adjacency or Hybrid Indexes for Graph Databases](https://www.arangodb.com/2016/04/index-free-adjacency-hybrid-indexes-graph-databases/)
--->
+{{< /comment >}}

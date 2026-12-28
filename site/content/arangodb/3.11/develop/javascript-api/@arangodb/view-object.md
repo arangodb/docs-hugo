@@ -23,14 +23,11 @@ Square brackets in function signatures denote optional arguments.
 
 Returns the name of the View.
 
-**Examples**
-
-Get View name:
-
 ```js
 ---
 name: viewName
-description: ''
+description: |
+  Get the name of a View:
 ---
 var view = db._view("demoView");
 view.name();
@@ -40,14 +37,11 @@ view.name();
 
 Returns the type of the View.
 
-**Examples**
-
-Get View type:
-
 ```js
 ---
 name: viewType
-description: ''
+description: |
+  Get the type of a View:
 ---
 var view = db._view("demoView");
 view.type();
@@ -60,14 +54,11 @@ view.type();
 Returns the properties of the View. The format of the result is specific to
 each of the supported [View Types](../../../concepts/data-structure/views.md).
 
-**Examples**
-
-Get View properties:
-
 ```js
 ---
 name: viewGetProperties
-description: ''
+description: |
+  Get the properties of a View:
 ---
 var view = db._view("demoView");
 view.properties();
@@ -89,14 +80,11 @@ For the available properties of the supported View types, see:
 - [`arangosearch` View Properties](../../../indexes-and-search/arangosearch/arangosearch-views-reference.md#view-properties)
 - [`search-alias` View Modification](../../../indexes-and-search/arangosearch/search-alias-views-reference.md#view-modification)
 
-**Examples**
-
-Modify `arangosearch` View properties:
-
 ```js
 ---
 name: viewModifyProperties
-description: ''
+description: |
+  Modify the properties of an `arangosearch` View:
 ---
 ~db._createView("example", "arangosearch");
 var view = db._view("example");
@@ -113,12 +101,11 @@ view.properties({links: {demo: null}})
 ~db._dropView("example");
 ```
 
-Add and remove inverted indexes from a `search-alias` View:
-
 ```js
 ---
 name: viewModifyPropertiesSearchAlias
-description: ''
+description: |
+  Add and remove inverted indexes from a `search-alias` View:
 ---
 ~db._create("coll");
 ~db.coll.ensureIndex({ name: "inv1", type: "inverted", fields: ["a"] });
@@ -152,12 +139,11 @@ If renaming fails for any reason, an error is thrown.
 The rename method is not available in clusters.
 {{< /info >}}
 
-**Examples**
-
 ```js
 ---
 name: viewRename
-description: ''
+description: |
+  Rename a View and compare the names:
 ---
 var view = db._createView("example", "arangosearch");
 view.name();
@@ -170,14 +156,11 @@ view.name();
 
 Drops a View and all its data.
 
-**Examples**
-
-Drop a View:
-
 ```js
 ---
 name: viewDrop
-description: ''
+description: |
+  Drop a View:
 ---
 var view = db._createView("example", "arangosearch");
 // or

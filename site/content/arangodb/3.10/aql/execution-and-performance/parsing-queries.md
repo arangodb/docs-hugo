@@ -22,7 +22,8 @@ will be returned without any optimizations applied to it.
 ```js
 ---
 name: 11_workWithAQL_parseQueries
-description: ''
+description: |
+  Parse a query that uses bind parameters for the collection and a value:
 ---
 var stmt = db._createStatement(
   "FOR doc IN @@collection FILTER doc.foo == @bar RETURN doc");

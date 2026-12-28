@@ -39,14 +39,12 @@ A vertex-centric has to be of the type [Persistent Index](persistent-indexes.md)
 and is created using its normal creation operations. However, in the list of
 fields used to create the index we have to include either `_from` or `_to`.
 
-Let us again explain this by an example.
-Assume we want to create an hash-based outbound vertex-centric index on the attribute `type`.
-This can be created with the following way:
-
 ```js
 ---
 name: ensureVertexCentricIndex
-description: ''
+description: |
+  Create a vertex-centric index over the `_from` and `type` attributes to
+  support traversals in the `OUTBOUND` direction that filter by `type`:
 ---
 ~db._createEdgeCollection("collection");
 db.collection.ensureIndex({ type: "persistent", fields: [ "_from", "type" ] })

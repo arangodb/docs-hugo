@@ -389,12 +389,10 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Return the version information
+description: |
+  Get the version information:
 name: RestVersion
 ---
 var response = logCurlRequest('GET', '/_api/version');
@@ -406,8 +404,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Return the version information with details
+description: |
+  Get the version information including details:
 name: RestVersionDetails
 ---
 var response = logCurlRequest('GET', '/_api/version?details=true');
@@ -552,12 +550,10 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Return the active storage engine:
+description: |
+  Get the active storage engine:
 name: RestEngine
 ---
 var response = logCurlRequest('GET', '/_api/engine');
@@ -959,11 +955,10 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the status information of a Coordinator in a cluster:
 name: RestAdminStatus
 type: cluster
 ---
@@ -1093,12 +1088,10 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Query support information from a single server
+description: |
+  Get the support information of a single server:
 name: RestAdminSupportInfo
 ---
 var url = "/_db/_system/_admin/support-info";
@@ -1110,8 +1103,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Query support information from a cluster
+description: |
+  Get the support information of a cluster:
 name: RestAdminSupportInfo
 type: cluster
 ---
@@ -1296,11 +1289,10 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the license information of a cluster:
 name: RestAdminLicenseGet
 type: cluster
 ---
@@ -1686,11 +1678,10 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Compact the data of all databases. The response is an empty object:
 name: RestAdminCompact
 ---
 var response = logCurlRequest('PUT', '/_admin/compact', '');
@@ -2021,11 +2012,10 @@ paths:
         - Administration
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get the endpoints of the server:
 name: RestEndpointGet
 ---
 var url = "/_db/_system/_api/endpoint";

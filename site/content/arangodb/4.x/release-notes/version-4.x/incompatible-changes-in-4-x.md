@@ -207,7 +207,7 @@ they had to be executed on Coordinators where all server-side JavaScript code
 was run. This caused them to perform poorly when a lot of data was involved
 that had to be transferred between cluster nodes.
 
-<!-- TODO: Hygenic macros for some use cases (once supported) -->
+{{< comment >}} TODO: Hygenic macros for some use cases (once supported) {{< /comment >}}
 
 The following startup option is now obsolete:
 
@@ -873,6 +873,13 @@ For more details, see [API changes in ArangoDB 4.x](api-changes-in-4-x.md#javasc
 ### Removed database method
 
 The `db` object no longer has a `_path` method. It always returned `"none"`.
+
+### Collections and Views need to be referenced by name
+
+The `_collection()`, `_truncate()`, `_drop()`, `_view()`, and `_dropView()`
+methods of the `db` object no longer support identifiers for referencing
+collections and Views. Use their names instead, like `db._collection("coll")` or
+`db._view("myView")`.
 
 ### Collection methods removed
 

@@ -66,14 +66,12 @@ and is created like any other index of the respective type. However, in the list
 of fields used to create the index over, you need to use either `_from` or `_to`
 as the first field.
 
-For example, if you want to create a vertex-centric index on the `type` attribute
-that supports traversing in the `OUTBOUND` direction, you would create the index
-over `["_from", "type"]` in the following way:
-
 ```js
 ---
 name: ensureVertexCentricIndex
-description: ''
+description: |
+  Create a vertex-centric index over the `_from` and `type` attributes to
+  support traversals in the `OUTBOUND` direction that filter by `type`:
 ---
 ~db._createEdgeCollection("edgeCollection");
 db.edgeCollection.ensureIndex({ type: "persistent", fields: [ "_from", "type" ] });
@@ -82,15 +80,13 @@ db.edgeCollection.ensureIndex({ type: "persistent", fields: [ "_from", "type" ] 
 
 For the `INBOUND` direction, you would create the index over `["_to", "type"]`.
 
-If you want to create a vertex-centric index on multi-dimensional data stored in
-the `x` and `y` attributes, with a `type` attribute as the prefix and you want
-to support traversing in the `INBOUND` direction, you would create the index
-over `["x", "y"]` and set the prefix to `["_to", "type"]` as follows:
-
 ```js
 ---
 name: ensureVertexCentricIndexMultidim
-description: ''
+description: |
+  Create a vertex-centric index for multi-dimensional data stored in the `x` and
+  `y` attributes, with `_to` and `type` as the prefix to support traversals in
+  the `INBOUND` direction that filter by `type`:
 ---
 ~db._createEdgeCollection("edgeCollection");
 db.edgeCollection.ensureIndex({

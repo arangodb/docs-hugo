@@ -695,7 +695,8 @@ Needs at least two longitude/latitude pairs.
 ```aql
 ---
 name: aqlGeoLineString_1
-description: ''
+description: |
+  Create a LineString from two coordinate pairs:
 ---
 RETURN GEO_LINESTRING([
     [35, 10], [45, 45]
@@ -715,7 +716,8 @@ Needs at least two elements consisting valid LineStrings coordinate arrays.
 ```aql
 ---
 name: aqlGeoMultiLineString_1
-description: ''
+description: |
+  Create a MultiLineString that is comprised of two lines:
 ---
 RETURN GEO_MULTILINESTRING([
     [[100.0, 0.0], [101.0, 1.0]],
@@ -735,7 +737,8 @@ Construct a GeoJSON LineString. Needs at least two longitude/latitude pairs.
 ```aql
 ---
 name: aqlGeoMultiPoint_1
-description: ''
+description: |
+  Create a MultiPoint from two coordinate pairs:
 ---
 RETURN GEO_MULTIPOINT([
     [35, 10], [45, 45]
@@ -755,7 +758,8 @@ Construct a valid GeoJSON Point.
 ```aql
 ---
 name: aqlGeoPoint_1
-description: ''
+description: |
+  Create a Point with a longitude of `1` and a latitude of `2`:
 ---
 RETURN GEO_POINT(1.0, 2.0)
 ```
@@ -778,24 +782,22 @@ A validation step is performed using the S2 geometry library. If the
 validation is not successful, an AQL warning is issued and `null` is
 returned.
 
-Simple Polygon:
-
 ```aql
 ---
 name: aqlGeoPolygon_1
-description: ''
+description: |
+  Create a simple Polygon:
 ---
 RETURN GEO_POLYGON([
     [0.0, 0.0], [7.5, 2.5], [0.0, 5.0], [0.0, 0.0]
 ])
 ```
 
-Advanced Polygon with a hole inside:
-
 ```aql
 ---
 name: aqlGeoPolygon_2
-description: ''
+description: |
+  Create a Polygon with a hole inside:
 ---
 RETURN GEO_POLYGON([
     [[35, 10], [45, 45], [15, 40], [10, 20], [35, 10]],
@@ -818,12 +820,12 @@ A validation step is performed using the S2 geometry library, if the
 validation is not successful, an AQL warning is issued and `null` is
 returned.
 
-MultiPolygon comprised of a simple Polygon and a Polygon with hole:
-
 ```aql
 ---
 name: aqlGeoMultiPolygon_1
-description: ''
+description: |
+  Create a MultiPolygon that is comprised of a simple Polygon and a Polygon with
+  a hole:
 ---
 RETURN GEO_MULTIPOLYGON([
     [

@@ -39,14 +39,18 @@ criteria specified in *expression*. In order to further process the results
 produced by `COLLECT`, a new variable (specified by *variableName*) is introduced. 
 This variable contains the group value.
 
-Here's an example query that find the distinct values in `u.city` and makes
-them available in variable `city`:
-
 ```aql
+---
+name: collectCity
+description: |
+  Find the distinct values of `u.city` and make them available in the variable
+  `city`:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT city = u.city
-  RETURN { 
-    "city" : city 
+  RETURN {
+    "city" : city
   }
 ```
 
@@ -63,11 +67,18 @@ note that it is possible that the optimizer moves `LET` statements out of `FOR`
 statements to improve performance.
 
 ```aql
+---
+name: collectInto
+description: |
+  Group the users by city and make the users of each city available in the
+  variable `groups`:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT city = u.city INTO groups
-  RETURN { 
-    "city" : city, 
-    "usersInCity" : groups 
+  RETURN {
+    "city" : city,
+    "usersInCity" : groups
   }
 ```
 
@@ -77,15 +88,21 @@ In the above example, the array `users` will be grouped by the attribute
 made available in the variable `groups`. This is due to the `INTO` clause.
 
 `COLLECT` also allows specifying multiple group criteria. Individual group
-criteria can be separated by commas:
+criteria can be separated by commas.
 
 ```aql
+---
+name: collectMultiple
+description: |
+  Group the users by country first and then by city:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT country = u.country, city = u.city INTO groups
-  RETURN { 
-    "country" : country, 
-    "city" : city, 
-    "usersInCity" : groups 
+  RETURN {
+    "country" : country,
+    "city" : city,
+    "usersInCity" : groups
   }
 ```
 
@@ -96,19 +113,25 @@ will be returned.
 ## Discarding obsolete variables
 
 The third form of `COLLECT` allows rewriting the contents of the *groupsVariable* 
-using an arbitrary *projectionExpression*:
+using an arbitrary *projectionExpression*.
 
 ```aql
+---
+name: collectProjection
+description: |
+  Only copy the first name of each user into the variable `groups`:
+dataset: usersOrdersDataset
+---
 FOR u IN users
-  COLLECT country = u.country, city = u.city INTO groups = u.name
-  RETURN { 
-    "country" : country, 
-    "city" : city, 
-    "userNames" : groups 
+  COLLECT country = u.country, city = u.city INTO groups = u.firstName
+  RETURN {
+    "country" : country,
+    "city" : city,
+    "userNames" : groups
   }
 ```
 
-In the above example, only the *projectionExpression* is `u.name`. Therefore,
+In the above example, only the *projectionExpression* is `u.firstName`. Therefore,
 only this attribute is copied into the *groupsVariable* for each document. 
 This is probably much more efficient than copying all variables from the scope into 
 the *groupsVariable* as it would happen without a *projectionExpression*.
@@ -119,27 +142,33 @@ the `PUSH()` function (introduced in v3.12.4):
 
 ```aql
 FOR u IN users
-  COLLECT country = u.country, city = u.city AGGREGATE groups = PUSH(u.name)
-  RETURN { 
-    "country" : country, 
-    "city" : city, 
-    "userNames" : groups 
+  COLLECT country = u.country, city = u.city AGGREGATE groups = PUSH(u.firstName)
+  RETURN {
+    "country" : country,
+    "city" : city,
+    "userNames" : groups
   }
 ```
 {{< /tip >}}
 
-The expression following `INTO` can also be used for arbitrary computations:
+The expression following `INTO` can also be used for arbitrary computations.
 
 ```aql
+---
+name: collectComputation
+description: |
+  Create an object with a subset of the attributes for each user in a group:
+dataset: usersOrdersDataset
+---
 FOR u IN users
-  COLLECT country = u.country, city = u.city INTO groups = { 
-    "name" : u.name, 
-    "isActive" : u.status == "active"
+  COLLECT country = u.country, city = u.city INTO groups = {
+    "name" : u.firstName,
+    "isActive" : u.active
   }
-  RETURN { 
-    "country" : country, 
-    "city" : city, 
-    "usersInCity" : groups 
+  RETURN {
+    "country" : country,
+    "city" : city,
+    "usersInCity" : groups
   }
 ```
 
@@ -150,18 +179,22 @@ sub-attributes into the *groupsVariable*.
 This is safe but can have a negative impact on performance if there 
 are many variables in scope or the variables contain massive amounts of data. 
 
-The following example limits the variables that are copied into the *groupsVariable*
-to just `name`. The variables `u` and `someCalculation` also present in the scope
-will not be copied into *groupsVariable* because they are not listed in the `KEEP` clause:
-
 ```aql
+---
+name: collectKeep
+description: |
+  Limit the variables that are copied into `groups` to just `name`. The
+  variables `u` and `someCalculation` are also in scope but not copied because
+  they are not listed in the `KEEP` clause:
+dataset: usersOrdersDataset
+---
 FOR u IN users
-  LET name = u.name
-  LET someCalculation = u.value1 + u.value2
-  COLLECT city = u.city INTO groups KEEP name 
-  RETURN { 
-    "city" : city, 
-    "userNames" : groups[*].name 
+  LET name = u.firstName
+  LET someCalculation = u.age + 1
+  COLLECT city = u.city INTO groups KEEP name
+  RETURN {
+    "city" : city,
+    "userNames" : groups[*].name
   }
 ```
 
@@ -175,29 +208,46 @@ variable names.
 determine the number of group members efficiently.
 
 The simplest form just returns the number of items that made it into the
-`COLLECT`:
+`COLLECT`.
 
 ```aql
+---
+name: collectCount
+description: |
+  Count all users with a `COLLECT` operation:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT WITH COUNT INTO length
   RETURN length
 ```
 
-The above is equivalent to, but less efficient than:
-
 ```aql
+---
+name: collectLength
+description: |
+  Count all users with the `LENGTH()` function, which is equivalent to the above
+  but more efficient:
+dataset: usersOrdersDataset
+---
 RETURN LENGTH(users)
 ```
 
 The `WITH COUNT` clause can also be used to efficiently count the number
-of items in each group:
+of items in each group.
 
 ```aql
+---
+name: collectGroupCount
+description: |
+  Count how many users there are of each age:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT age = u.age WITH COUNT INTO length
-  RETURN { 
-    "age" : age, 
-    "count" : length 
+  RETURN {
+    "age" : age,
+    "count" : length
   }
 ```
 
@@ -212,25 +262,37 @@ data per group, such as determining the minimum, maximum, and average values,
 the sums, and more.
 
 To only determine the group lengths, you can use the `WITH COUNT INTO` variant of
-`COLLECT` as described above. However, you can also express the same as an aggregation:
+`COLLECT` as described above. However, you can also express the same as an aggregation.
 
 ```aql
+---
+name: collectAggregateCount
+description: |
+  Count how many users there are of each age using an aggregation function:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT age = u.age AGGREGATE length = COUNT()  // or SUM(1)
   RETURN {
-    "age" : age, 
-    "count" : length 
+    "age" : age,
+    "count" : length
   }
 ```
 
 If you perform calculations on the results of a `COLLECT` operation, you may be
-able rewrite them to `COLLECT ... AGGREGATE`. The following example shows a
-post-aggregation where the calculation happens after grouping:
+able to rewrite them to `COLLECT ... AGGREGATE`.
 
 ```aql
+---
+name: collectPostAggregation
+description: |
+  Determine the minimum and maximum age for each age group with a
+  post-aggregation, where the calculation happens after the grouping:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT ageGroup = FLOOR(u.age / 5) * 5 INTO g
-  RETURN { 
+  RETURN {
     "ageGroup" : ageGroup,
     "minAge" : MIN(g[*].u.age),
     "maxAge" : MAX(g[*].u.age)
@@ -243,29 +305,40 @@ all groups, which can be inefficient.
 The special `AGGREGATE` variant of `COLLECT` allows building the aggregate values 
 incrementally during the collect operation, and is therefore often more efficient.
 
-With the `AGGREGATE` variant, the above query becomes the following:
-
 ```aql
+---
+name: collectAggregate
+description: |
+  Determine the minimum and maximum age for each age group with an `AGGREGATE`
+  clause, where the calculation happens during the grouping:
+dataset: usersOrdersDataset
+---
 FOR u IN users
-  COLLECT ageGroup = FLOOR(u.age / 5) * 5 
+  COLLECT ageGroup = FLOOR(u.age / 5) * 5
   AGGREGATE minAge = MIN(u.age), maxAge = MAX(u.age)
   RETURN {
-    ageGroup, 
-    minAge, 
-    maxAge 
+    ageGroup,
+    minAge,
+    maxAge
   }
 ```
 
 The `AGGREGATE` keyword can only be used after the `COLLECT` keyword. If used, it 
 must directly follow the declaration of the grouping keys. If no grouping keys 
-are used, it must follow the `COLLECT` keyword directly:
+are used, it must follow the `COLLECT` keyword directly.
 
 ```aql
+---
+name: collectAggregateAll
+description: |
+  Determine the minimum and maximum age of all users:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT AGGREGATE minAge = MIN(u.age), maxAge = MAX(u.age)
   RETURN {
-    minAge, 
-    maxAge 
+    minAge,
+    maxAge
   }
 ```
 
@@ -299,11 +372,23 @@ In order to make a result set unique, one can either use `COLLECT` or
 `RETURN DISTINCT`.
 
 ```aql
+---
+name: collectReturnDistinct
+description: |
+  Get the distinct ages of the users with `RETURN DISTINCT`:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   RETURN DISTINCT u.age
 ```
 
 ```aql
+---
+name: collectDistinct
+description: |
+  Get the distinct ages of the users with `COLLECT`:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   COLLECT age = u.age
   RETURN age

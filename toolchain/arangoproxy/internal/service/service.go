@@ -107,9 +107,7 @@ func (service AQLService) Execute(request models.Example, cacheChannel chan map[
 	}
 
 	if request.Options.Dataset != "" {
-		createDSCmd := models.Datasets[request.Options.Dataset].Create
-		removeDSCmd := models.Datasets[request.Options.Dataset].Remove
-		commands = removeDSCmd + "\n" + createDSCmd + "\n" + commands + "\n" + removeDSCmd
+		commands = models.Datasets[request.Options.Dataset].Wrap(commands)
 	}
 
 	arangoshResult := commonService.arangosh(request.Options.Name, commands, request.Options.Position, repository)

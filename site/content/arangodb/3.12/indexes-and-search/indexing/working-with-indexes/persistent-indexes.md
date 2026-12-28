@@ -183,12 +183,12 @@ account for uniqueness checks.
 In case that the index was successfully created, an object with the index
 details, including the index-identifier, is returned.
 
-**Examples**
-
 ```js
 ---
 name: ensureUniquePersistentSingle
-description: ''
+description: |
+  Create a unique persistent index over the `myId` attribute, so that trying to
+  save a duplicate value raises an error:
 ---
 ~db._create("ids");
 db.ids.ensureIndex({ type: "persistent", fields: [ "myId" ], unique: true });
@@ -202,7 +202,10 @@ db.ids.save({ "myId": 123 });  // expectedError(ERROR_ARANGO_UNIQUE_CONSTRAINT_V
 ```js
 ---
 name: ensureUniquePersistentMultiColmun
-description: ''
+description: |
+  Create a unique persistent index over the `name.first` and `name.last`
+  attributes, so that trying to save a duplicate combination of values raises an
+  error:
 ---
 ~db._create("ids");
 db.ids.ensureIndex({ type: "persistent", fields: [ "name.first", "name.last" ], unique: true });
@@ -231,7 +234,9 @@ details, including the index-identifier, is returned.
 ```js
 ---
 name: ensurePersistent
-description: ''
+description: |
+  Create a non-unique persistent index over the `first` attribute, which allows
+  duplicate values:
 ---
 ~db._create("names");
 db.names.ensureIndex({ type: "persistent", fields: [ "first" ] });

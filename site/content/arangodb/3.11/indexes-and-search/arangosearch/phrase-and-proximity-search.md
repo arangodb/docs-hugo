@@ -25,8 +25,8 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("imdb", "arangosearch", {
   "links": {
     "imdb_vertices": {
       "fields": {
@@ -38,7 +38,7 @@ db._createView("imdb", "search-alias", { indexes: [ { collection: "imdb_vertices
       }
     }
   }
-}
+});
 ```
 {{< /tab >}}
 

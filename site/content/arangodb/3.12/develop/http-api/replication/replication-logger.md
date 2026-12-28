@@ -92,12 +92,10 @@ paths:
         - Replication
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Returns the state of the replication logger.
+description: |
+  Get the state of the replication logger:
 name: RestReplicationLoggerStateActive
 ---
 var re = require("@arangodb/replication");

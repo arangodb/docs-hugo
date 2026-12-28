@@ -139,11 +139,10 @@ paths:
         - Queries
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Register a user-defined function that converts degrees Celsius to Fahrenheit:
 name: RestAqlfunctionCreate
 ---
 var url = "/_api/aqlfunction";
@@ -278,12 +277,10 @@ paths:
         - Queries
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  deletes a function:
+description: |
+  Delete a user-defined function:
 name: RestAqlfunctionDelete
 ---
 var url = "/_api/aqlfunction/square::x::y";
@@ -303,8 +300,8 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  function not found:
+description: |
+  Trying to delete a user-defined function that doesn't exist raises an error:
 name: RestAqlfunctionDeleteFails
 ---
 var url = "/_api/aqlfunction/myfunction::x::y";
@@ -416,18 +413,22 @@ paths:
         - Queries
 ```
 
-**Examples**
-
 ```curl
 ---
-description: ''
+description: |
+  Get all user-defined functions in the `myfunctions` namespace:
 name: RestAqlfunctionsGetAll
 ---
-var url = "/_api/aqlfunction/test";
+var aqlfunctions = require("@arangodb/aql/functions");
+var name = "myfunctions::temperature::celsiustofahrenheit";
+aqlfunctions.register(name, "function (celsius) { return celsius * 1.8 + 32; }", true);
+var url = "/_api/aqlfunction/myfunctions";
 
 var response = logCurlRequest('GET', url);
 
 assert(response.code === 200);
 
 logJsonResponse(response);
+
+aqlfunctions.unregister(name);
 ```

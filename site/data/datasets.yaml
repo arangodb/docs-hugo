@@ -1,0 +1,196 @@
+# The datasets that AQL examples can use with the `dataset` option in the front matter.
+#
+# title:  The name shown in the "Dataset" label above the examples.
+# link:   Where the dataset is described, relative to the root folder of an ArangoDB
+#         version (site/content/arangodb/<version>/).
+# create: The JavaScript code to create the dataset in arangosh. arangoproxy runs it
+#         before every example that uses the dataset, and the documentation shows the
+#         same code with the {{% dataset-code %}} shortcode. It needs to work in all
+#         ArangoDB versions.
+# remove: The JavaScript code to remove the dataset. arangoproxy runs it before
+#         `create`, in case there are leftovers, and after the example. Errors are
+#         ignored.
+
+traversalGraph:
+  title: Traversal Graph
+  link: graphs/example-graphs.md#traversal-graph
+  create: |
+    examples.loadGraph("traversalGraph");
+  remove: |
+    examples.dropGraph("traversalGraph");
+
+serviceGraph:
+  title: Service Graph
+  link: graphs/example-graphs.md#service-graph
+  create: |
+    var graphModule = require("@arangodb/general-graph");
+    graphModule._create("serviceGraph", [
+      graphModule._relation("calls", "services", "services")
+    ]);
+    db.services.save([
+      { _key: "web", tier: "frontend" },
+      { _key: "api", tier: "backend" },
+      { _key: "auth", tier: "backend" },
+      { _key: "catalog", tier: "backend" },
+      { _key: "orders", tier: "backend" },
+      { _key: "inventory", tier: "backend" },
+      { _key: "payments", tier: "backend" },
+      { _key: "cache", tier: "data" },
+      { _key: "db", tier: "data" },
+      { _key: "bank", tier: "external" }
+    ]);
+    db.calls.save([
+      { _from: "services/web", _to: "services/api", protocol: "https", latencyMs: 20 },
+      { _from: "services/api", _to: "services/auth", protocol: "grpc", latencyMs: 5 },
+      { _from: "services/api", _to: "services/catalog", protocol: "grpc", latencyMs: 8 },
+      { _from: "services/api", _to: "services/orders", protocol: "grpc", latencyMs: 6 },
+      { _from: "services/auth", _to: "services/db", protocol: "http", latencyMs: 25 },
+      { _from: "services/catalog", _to: "services/cache", protocol: "tcp", latencyMs: 1 },
+      { _from: "services/catalog", _to: "services/db", protocol: "http", latencyMs: 30 },
+      { _from: "services/orders", _to: "services/inventory", protocol: "grpc", latencyMs: 4 },
+      { _from: "services/orders", _to: "services/payments", protocol: "grpc", latencyMs: 10 },
+      { _from: "services/inventory", _to: "services/db", protocol: "http", latencyMs: 3 },
+      { _from: "services/payments", _to: "services/bank", protocol: "https", latencyMs: 120 },
+      { _from: "services/payments", _to: "services/orders", protocol: "https", latencyMs: 15 }
+    ]);
+  remove: |
+    var graphModule = require("@arangodb/general-graph");
+    graphModule._drop("serviceGraph", true);
+
+kShortestPathsGraph:
+  title: k Shortest Paths Graph
+  link: graphs/example-graphs.md#k-shortest-paths-graph
+  create: |
+    examples.loadGraph("kShortestPathsGraph");
+  remove: |
+    examples.dropGraph("kShortestPathsGraph");
+
+mps_graph:
+  title: Mps Graph
+  link: graphs/example-graphs.md#mps-graph
+  create: |
+    examples.loadGraph("mps_graph");
+  remove: |
+    examples.dropGraph("mps_graph");
+
+knows_graph:
+  title: Knows Graph
+  link: graphs/example-graphs.md#knows-graph
+  create: |
+    examples.loadGraph("knows_graph");
+  remove: |
+    examples.dropGraph("knows_graph");
+
+routeplanner:
+  title: City Graph
+  link: graphs/example-graphs.md#city-graph
+  create: |
+    examples.loadGraph("routeplanner");
+  remove: |
+    examples.dropGraph("routeplanner");
+
+connectedComponentsGraph:
+  title: Connected Components Graph
+  link: graphs/example-graphs.md#connected-components-graph
+  create: |
+    examples.loadGraph("connectedComponentsGraph");
+  remove: |
+    examples.dropGraph("connectedComponentsGraph");
+
+usersOrdersDataset:
+  title: Users and Orders
+  link: aql/examples-and-query-patterns/example-datasets.md#users-and-orders
+  create: |
+    db._create("users");
+    db._create("orders");
+    db.users.save([
+      { _key: "u101", firstName: "John", lastName: "Smith", age: 37, gender: "m", active: true, city: "London", country: "United Kingdom" },
+      { _key: "u102", firstName: "Sophia", lastName: "Müller", age: 37, gender: "f", active: true, city: "Berlin", country: "Germany" },
+      { _key: "u103", firstName: "Wei", lastName: "Chen", age: 36, gender: "m", active: true, city: "Singapore", country: "Singapore" },
+      { _key: "u104", firstName: "Emma", lastName: "Smith", age: 36, gender: "f", active: true, city: "London", country: "United Kingdom" },
+      { _key: "u105", firstName: "Olivia", lastName: "García", age: 35, gender: "f", active: false, city: "Madrid", country: "Spain" },
+      { _key: "u106", firstName: "Jacob", lastName: "Müller", age: 35, gender: "m", active: false, city: "Cologne", country: "Germany" },
+      { _key: "u107", firstName: "Madison", lastName: "Okafor", age: 34, gender: "x", active: true, city: "Lagos", country: "Nigeria" },
+      { _key: "u108", firstName: "Chloé", lastName: "Dubois", age: 33, gender: "f", active: true, city: "Paris", country: "France" },
+      { _key: "u109", firstName: "Michael", lastName: "Müller", age: 33, gender: "m", active: true, city: "Berlin", country: "Germany" },
+      { _key: "u110", firstName: "Alexander", lastName: "Novák", age: 32, gender: "m", active: true, city: "Prague", country: "Czechia" },
+      { _key: "u111", firstName: "Eva", lastName: "Schmidt", age: 32, gender: "f", active: false, city: "Cologne", country: "Germany" },
+      { _key: "u112", firstName: "Abigail", lastName: "Jones", age: 31, gender: "f", active: true, city: "London", country: "United Kingdom" },
+      { _key: "u113", firstName: "Daniel", lastName: "Kim", age: 31, gender: "m", active: true, city: "Seoul", country: "South Korea" },
+      { _key: "u114", firstName: "Wei", lastName: "Chen", age: 30, gender: "f", active: true, city: "Singapore", country: "Singapore" },
+      { _key: "u115", firstName: "Anthony", lastName: "Okafor", age: 30, gender: "m", active: false, city: "Lagos", country: "Nigeria" },
+      { _key: "u116", firstName: "Mary", lastName: "Jones", age: 29, gender: "f", active: true, city: "Manchester", country: "United Kingdom" },
+      { _key: "u117", firstName: "Diego", lastName: "García", age: 28, gender: "m", active: true, city: "Madrid", country: "Spain" },
+      { _key: "u118", firstName: "Priya", lastName: "Sharma", age: 27, gender: "f", active: true, city: "Mumbai", country: "India" },
+      { _key: "u119", firstName: "John", lastName: "Kim", age: 26, gender: "m", active: true, city: "Seoul", country: "South Korea" },
+      { _key: "u120", firstName: "Maria", lastName: "García", age: 25, gender: "f", active: true, city: "Barcelona", country: "Spain" }
+    ]);
+    db.orders.save([
+      { _key: "o1001", user: "u102", total: 49.9 },
+      { _key: "o1002", user: "u101", total: 120 },
+      { _key: "o1003", user: "u107", total: 15.5 },
+      { _key: "o1004", user: "u104", total: 80 },
+      { _key: "o1005", user: "u102", total: 210 },
+      { _key: "o1006", user: "u110", total: 34.9 },
+      { _key: "o1007", user: "u101", total: 9.9 },
+      { _key: "o1008", user: "u113", total: 75 },
+      { _key: "o1009", total: 60 },
+      { _key: "o1010", user: "u108", total: 42 },
+      { _key: "o1011", user: "u102", total: 18.5 },
+      { _key: "o1012", user: "u118", total: 99 },
+      { _key: "o1013", user: "u109", total: 150 },
+      { _key: "o1014", user: "u112", total: 27.9 },
+      { _key: "o1015", user: "u116", total: 310 }
+    ]);
+  remove: |
+    db._drop("users");
+    db._drop("orders");
+
+booksAuthorsDataset:
+  title: Books and Authors
+  link: aql/examples-and-query-patterns/example-datasets.md#books-and-authors
+  create: |
+    db._create("authors");
+    db._create("books");
+    db._createEdgeCollection("written");
+    db.authors.save([
+      { _key: "a101", firstName: "Maxima", lastName: "Musterfrau" },
+      { _key: "a102", firstName: "John", lastName: "Doe" },
+      { _key: "a103", firstName: "Amara", lastName: "Diallo" }
+    ]);
+    db.books.save([
+      { _key: "b101", title: "The Beauty of JOINS", authors: ["a102", "a101"] },
+      { _key: "b102", title: "Graphs in Practice", authors: ["a101"] },
+      { _key: "b103", title: "Proceedings of the Data Modeling Conference", authors: ["a103", "a102", "a101"] }
+    ]);
+    db.written.save([
+      { _from: "authors/a102", _to: "books/b101", pages: "1-10" },
+      { _from: "authors/a101", _to: "books/b101", pages: "11-20" },
+      { _from: "authors/a101", _to: "books/b102", pages: "1-180" },
+      { _from: "authors/a103", _to: "books/b103", pages: "1-14" },
+      { _from: "authors/a102", _to: "books/b103", pages: "15-32" },
+      { _from: "authors/a101", _to: "books/b103", pages: "33-40" }
+    ]);
+  remove: |
+    db._drop("written");
+    db._drop("books");
+    db._drop("authors");
+
+observationsSampleDataset:
+  title: Observations
+  link: aql/examples-and-query-patterns/example-datasets.md#observations
+  create: |
+    db._create("observations");
+    db.observations.save([
+      { time: "2021-05-25 07:00:00", subject: "st113", val: 10 },
+      { time: "2021-05-25 07:15:00", subject: "st113", val: 9 },
+      { time: "2021-05-25 07:30:00", subject: "st113", val: 25 },
+      { time: "2021-05-25 07:45:00", subject: "st113", val: 20 },
+      { time: "2021-05-25 07:00:00", subject: "xh458", val: 0 },
+      { time: "2021-05-25 07:15:00", subject: "xh458", val: 10 },
+      { time: "2021-05-25 07:30:00", subject: "xh458", val: 5 },
+      { time: "2021-05-25 07:45:00", subject: "xh458", val: 30 },
+      { time: "2021-05-25 08:00:00", subject: "xh458", val: 25 }
+    ]);
+  remove: |
+    db._drop("observations");

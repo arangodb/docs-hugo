@@ -94,12 +94,10 @@ paths:
         - Indexes
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Creating a multi-dimensional index
+description: |
+  Create a multi-dimensional index:
 name: RestIndexCreateNewZkd
 ---
 var cn = "intervals";

@@ -142,12 +142,10 @@ paths:
         - Transactions
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Executing a transaction on a single collection
+description: |
+  Execute a transaction that writes to a single collection:
 name: RestTransactionSingle
 ---
 var cn = "products";
@@ -170,8 +168,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Executing a transaction using multiple collections
+description: |
+  Execute a transaction that writes to multiple collections:
 name: RestTransactionMulti
 ---
 var cn1 = "materials";
@@ -207,8 +205,9 @@ db._drop(cn2);
 
 ```curl
 ---
-description: |-
-  Aborting a transaction due to an internal error
+description: |
+  An error inside of the transaction, here a unique constraint violation, aborts
+  the transaction:
 name: RestTransactionAbortInternal
 ---
 var cn = "products";
@@ -237,8 +236,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Aborting a transaction by explicitly throwing an exception
+description: |
+  Abort a transaction by explicitly throwing an exception:
 name: RestTransactionAbort
 ---
 var cn = "products";
@@ -262,8 +261,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Referring to a non-existing collection
+description: |
+  Referring to a collection that doesn't exist raises an error:
 name: RestTransactionNonExisting
 ---
 var cn = "products";

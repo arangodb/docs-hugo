@@ -8,47 +8,16 @@ description: >-
 ---
 ## Returning unaltered documents
 
-To return three complete documents from collection *users*, the following query can be used:
-
 ```aql
-FOR u IN users 
+---
+name: projectionsUnaltered
+description: |
+  Return three complete documents from the `users` collection:
+dataset: usersOrdersDataset
+---
+FOR u IN users
   LIMIT 0, 3
   RETURN u
-```
-
-```json
-[ 
-  { 
-    "_id" : "users/229886047207520", 
-    "_rev" : "229886047207520", 
-    "_key" : "229886047207520", 
-    "active" : true, 
-    "id" : 206, 
-    "age" : 31, 
-    "gender" : "f", 
-    "name" : "Abigail" 
-  }, 
-  { 
-    "_id" : "users/229886045175904", 
-    "_rev" : "229886045175904", 
-    "_key" : "229886045175904", 
-    "active" : true, 
-    "id" : 101, 
-    "age" : 36, 
-    "name" : "Fred", 
-    "gender" : "m" 
-  }, 
-  { 
-    "_id" : "users/229886047469664", 
-    "_rev" : "229886047469664", 
-    "_key" : "229886047469664", 
-    "active" : true, 
-    "id" : 208, 
-    "age" : 29, 
-    "name" : "Mary", 
-    "gender" : "f" 
-  }
-]
 ```
 
 Note that there is a `LIMIT` clause but no `SORT` clause. In this case it is not guaranteed
@@ -57,80 +26,40 @@ if no `SORT` clause is used, and you should not rely on the order in such querie
 
 ## Projections
 
-To return a projection from the collection *users* use a modified `RETURN` instruction:
-
 ```aql
-FOR u IN users 
+---
+name: projectionsObject
+description: |
+  Return a projection of the user documents by constructing a new object in the
+  `RETURN` operation:
+dataset: usersOrdersDataset
+---
+FOR u IN users
   LIMIT 0, 3
-  RETURN { 
-    "user" : { 
-      "isActive" : u.active ? "yes" : "no", 
-      "name" : u.name 
-    } 
+  RETURN {
+    "user" : {
+      "isActive" : u.active ? "yes" : "no",
+      "name" : u.firstName
+    }
   }
-```
-
-```json
-[ 
-  { 
-    "user" : { 
-      "isActive" : "yes", 
-      "name" : "John" 
-    } 
-  }, 
-  { 
-    "user" : { 
-      "isActive" : "yes", 
-      "name" : "Anthony" 
-    } 
-  }, 
-  { 
-    "user" : { 
-      "isActive" : "yes", 
-      "name" : "Fred" 
-    } 
-  }
-]
 ```
 
 ## Filters
 
-To return a filtered projection from collection *users*, you can use the
-`FILTER` keyword. Additionally, a `SORT` clause is used to have the result
-returned in a specific order:
-
 ```aql
-FOR u IN users 
+---
+name: projectionsFiltered
+description: |
+  Use the `FILTER` operation to return a projection of the matching users only.
+  The `SORT` operation ensures that the result is returned in a specific order:
+dataset: usersOrdersDataset
+---
+FOR u IN users
   FILTER u.active == true && u.age >= 30
-  SORT u.age DESC
+  SORT u.age DESC, u.firstName
   LIMIT 0, 5
-  RETURN { 
-    "age" : u.age, 
-    "name" : u.name 
+  RETURN {
+    "age" : u.age,
+    "name" : u.firstName
   }
-```
-
-```json
-[ 
-  { 
-    "age" : 37, 
-      "name" : "Sophia" 
-  }, 
-  { 
-    "age" : 37, 
-    "name" : "John" 
-  }, 
-  { 
-    "age" : 36, 
-    "name" : "Emma" 
-  }, 
-  { 
-    "age" : 36, 
-    "name" : "Fred" 
-  }, 
-  { 
-    "age" : 34, 
-    "name" : "Madison" 
-  } 
-]
 ```

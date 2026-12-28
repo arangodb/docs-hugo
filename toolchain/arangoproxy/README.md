@@ -36,7 +36,7 @@ A configuration file is made of (taken from `local.json`):
 {
     "webserver": ":8080",   // url+port the arangoproxy will be reachable
     "logFile": "log.txt",   // where to write logs
-    "datasetsFile": "",     // Where datasets examples for aql are stored
+    "datasetsFile": "",     // The datasets for AQL examples (site/data/datasets.yaml)
     // OpenApi module configuration
     "openapi": {            
         // Filepath to write the Swagger/OpenAPI spec for the web interface team

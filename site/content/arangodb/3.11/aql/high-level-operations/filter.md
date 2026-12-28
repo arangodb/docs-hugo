@@ -22,8 +22,14 @@ See [Operators](../operators.md) for a list of comparison operators, logical
 operators etc. that you can use in conditions.
 
 ```aql
+---
+name: filterLogicalAnd
+description: |
+  Get the users who are active and younger than 30:
+dataset: usersOrdersDataset
+---
 FOR u IN users
-  FILTER u.active == true && u.age < 39
+  FILTER u.active == true && u.age < 30
   RETURN u
 ```
 
@@ -33,15 +39,21 @@ combined with a logical `AND`, meaning all filter conditions must be true to
 include an element.
 
 ```aql
+---
+name: filterMultiple
+description: |
+  Express the same conditions using two `FILTER` operations:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   FILTER u.active == true
-  FILTER u.age < 39
+  FILTER u.age < 30
   RETURN u
 ```
 
 In the above example, all array elements of `users` that have an attribute
 `active` with value `true` and that have an attribute `age` with a value less
-than `39` (including `null` ones) will be included in the result. All other
+than `30` (including `null` ones) will be included in the result. All other
 elements of `users` will be skipped and not be included in the result produced
 by `RETURN`.
 
@@ -61,30 +73,47 @@ RETURN ASSERT(false, "never reached")
 ## Order of operations
 
 Note that the positions of `FILTER` statements can influence the result of a query.
-There are 16 active users in the [test data](../examples-and-query-patterns/_index.md#example-data)
-for instance:
+There are 16 active users in the
+[Users and Orders](../examples-and-query-patterns/example-datasets.md#users-and-orders)
+dataset for instance.
 
 ```aql
+---
+name: filterActiveUsers
+description: |
+  Get all active users:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   FILTER u.active == true
   RETURN u
 ```
 
-We can limit the result set to 5 users at most:
-
 ```aql
+---
+name: filterLimit
+description: |
+  Limit the result to five active users at most:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   FILTER u.active == true
   LIMIT 5
   RETURN u
 ```
 
-This may return the user documents of Jim, Diego, Anthony, Michael and Chloe for
+This may return the user documents of John, Sophia, Wei, Emma, and Madison for
 instance. Which ones are returned is undefined, since there is no `SORT` statement
-to ensure a particular order. If we add a second `FILTER` statement to only return
-women...
+to ensure a particular order.
 
 ```aql
+---
+name: filterLimitFilter
+description: |
+  Add a second `FILTER` operation after the `LIMIT` operation to only return
+  women:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   FILTER u.active == true
   LIMIT 5
@@ -92,13 +121,19 @@ FOR u IN users
   RETURN u
 ```
 
-... it might just return the Chloe document, because the `LIMIT` is applied before
+This might just return the documents of Sophia and Emma, because the `LIMIT` is applied before
 the second `FILTER`. No more than 5 documents arrive at the second `FILTER` block,
 and not all of them fulfill the gender criterion, even though there are more than
 5 active female users in the collection. A more deterministic result can be achieved
-by adding a `SORT` block:
+by adding a `SORT` block.
 
 ```aql
+---
+name: filterSortLimitFilter
+description: |
+  Sort the active users by age before the `LIMIT` operation:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   FILTER u.active == true
   SORT u.age ASC
@@ -107,11 +142,18 @@ FOR u IN users
   RETURN u
 ```
 
-This will return the users *Mariah*, *Mary*, and *Isabella*. If sorted by age in
+This will return the users *Maria*, *Priya*, and *Mary*. If sorted by age in
 `DESC` order, then the *Sophia* and *Emma* documents are returned. A `FILTER` after a
-`LIMIT` is not very common however, and you probably want such a query instead:
+`LIMIT` is not very common however, and you probably want to apply all filter
+conditions first instead.
 
 ```aql
+---
+name: filterCombined
+description: |
+  Get the five youngest active women by filtering before sorting and limiting:
+dataset: usersOrdersDataset
+---
 FOR u IN users
   FILTER u.active == true AND u.gender == "f"
   SORT u.age ASC

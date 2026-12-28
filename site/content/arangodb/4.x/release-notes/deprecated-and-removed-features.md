@@ -166,7 +166,7 @@ detailed information about breaking changes before upgrading.
   The ability to register custom functions for the AQL query language written
   in JavaScript has been removed.
 
-  <!-- TODO: Hygenic macros for some use cases (once supported) -->
+  {{< comment >}} TODO: Hygenic macros for some use cases (once supported) {{< /comment >}}
 
 - **Emergency console**:\
   The ArangoDB server process could be started in an interactive command-line

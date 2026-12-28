@@ -108,8 +108,8 @@ inverted index standalone.
 
 {{< youtube id="bKeKzexInm0" >}}
 
-```json
-{
+```js
+db._createView("viewName", "arangosearch", {
   "links": {
     "coll1": {
       "fields": {
@@ -120,15 +120,15 @@ inverted index standalone.
       "fields": {
         "text": {}
       }
-    },
-    "primarySort": [
-      {
-        "field": "date",
-        "direction": "desc"
-      }
-    ]
-  }
-}
+    }
+  },
+  "primarySort": [
+    {
+      "field": "date",
+      "direction": "desc"
+    }
+  ]
+});
 ```
 
 You can only set the `primarySort` option and the related
@@ -167,8 +167,8 @@ Execution plan:
 To define more than one attribute to sort by, use multiple sub-objects in the
 `primarySort` array:
 
-```json
-{
+```js
+db._createView("viewName", "arangosearch", {
   "links": {
     "coll1": {
       "fields": {
@@ -179,19 +179,19 @@ To define more than one attribute to sort by, use multiple sub-objects in the
       "fields": {
         "text": {}
       }
+    }
+  },
+  "primarySort": [
+    {
+      "field": "date",
+      "direction": "desc"
     },
-    "primarySort": [
-      {
-        "field": "date",
-        "direction": "desc"
-      },
-      {
-        "field": "text",
-        "direction": "asc"
-      }
-    ]
-  }
-}
+    {
+      "field": "text",
+      "direction": "asc"
+    }
+  ]
+});
 ```
 {{< /tab >}}
 
@@ -244,8 +244,8 @@ db._createView("myView", "search-alias", { indexes: [
 Set the [`primarySortCache` View property](arangosearch-views-reference.md#view-properties)
 to `true`.
 
-```json
-{
+```js
+db._createView("myView", "arangosearch", {
   "links": {
     "coll1": {
       "fields": {
@@ -257,20 +257,20 @@ to `true`.
       "fields": {
         "text": {}
       }
+    }
+  },
+  "primarySort": [
+    {
+      "field": "date",
+      "direction": "desc"
     },
-    "primarySort": [
-      {
-        "field": "date",
-        "direction": "desc"
-      },
-      {
-        "field": "text",
-        "direction": "asc"
-      }
-    ],
-    "primarySortCache": true
-  }
-}
+    {
+      "field": "text",
+      "direction": "asc"
+    }
+  ],
+  "primarySortCache": true
+});
 ```
 {{< /tab >}}
 
@@ -315,8 +315,8 @@ db._createView("articlesView", "search-alias", { indexes: [
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("articlesView", "arangosearch", {
   "links": {
     "articles": {
       "fields": {
@@ -330,7 +330,7 @@ db._createView("articlesView", "search-alias", { indexes: [
   "storedValues": [
     { "fields": [ "title", "categories" ] }
   ]
-}
+});
 ```
 {{< /tab >}}
 
@@ -407,8 +407,8 @@ db._createView("articlesView", "search-alias", { indexes: [
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("articlesView", "arangosearch", {
   "links": {
     "articles": {
       "fields": {
@@ -422,7 +422,7 @@ db._createView("articlesView", "search-alias", { indexes: [
   "storedValues": [
     { "fields": [ "title", "categories" ], "compression": "none" }
   ]
-}
+});
 ```
 {{< /tab >}}
 
@@ -464,8 +464,8 @@ for details.
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("articlesView", "arangosearch", {
   "links": {
     "articles": {
       "fields": {
@@ -479,7 +479,7 @@ for details.
   "storedValues": [
     { "fields": [ "title", "categories" ], "cache": true }
   ]
-}
+});
 ```
 
 See the [`storedValues` View property](arangosearch-views-reference.md#view-properties)
@@ -588,8 +588,8 @@ See the [inverted index `cache` property](../../develop/http-api/indexes/inverte
 {{< /tab >}}
 
 {{< tab "`arangosearch` View" >}}
-```json
-{
+```js
+db._createView("myView", "arangosearch", {
   "links": {
     "coll1": {
       "fields": {
@@ -605,7 +605,7 @@ See the [inverted index `cache` property](../../develop/http-api/indexes/inverte
       "cache": true
     }
   }
-}
+});
 ```
 
 See the [`cache` Link property](arangosearch-views-reference.md#link-properties)
@@ -656,8 +656,8 @@ To enable this feature for `arangosearch` Views, set the
 [`primaryKeyCache` View property](arangosearch-views-reference.md#view-properties)
 to `true` on View creation.
 
-```json
-{
+```js
+db._createView("articlesView", "arangosearch", {
   "links": {
     "articles": {
       "fields": {
@@ -666,7 +666,7 @@ to `true` on View creation.
     }
   },
   "primaryKeyCache": true
-}
+});
 ```
 {{< /tab >}}
 

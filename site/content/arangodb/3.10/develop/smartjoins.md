@@ -19,26 +19,20 @@ For example, with two collections `c1` and `c2` with 4 shards each, the Coordina
 initially contacts the 4 shards of `c1`. In order to perform the join, the DB-Server nodes 
 which manage the actual data of `c1` need to pull the data from the other collection, `c2`.
 This causes extra roundtrips via the Coordinator, which then pulls the data for `c2` 
-from the responsible shards:
+from the responsible shards.
 
 ```js
-arangosh> db._explain("FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1");
-
-Query String:
-  FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1
-
-Execution plan:
-  Id   NodeType                  Site  Est.   Comment
-   1   SingletonNode             DBS      1   * ROOT
-   3   EnumerateCollectionNode   DBS      0     - FOR doc2 IN c2   /* full collection scan, 4 shard(s) */
-  14   RemoteNode                COOR     0       - REMOTE
-  15   GatherNode                COOR     0       - GATHER
-   8   ScatterNode               COOR     0       - SCATTER
-   9   RemoteNode                DBS      0       - REMOTE
-   7   IndexNode                 DBS      0       - FOR doc1 IN c1   /* primary index scan, 4 shard(s) */
-  10   RemoteNode                COOR     0         - REMOTE
-  11   GatherNode                COOR     0         - GATHER
-   6   ReturnNode                COOR     0         - RETURN doc1
+---
+name: smartJoinsWithout
+description: |
+  Explain a join of two collections that are sharded independently. Each
+  `RemoteNode` in the execution plan stands for data being sent between the
+  Coordinator and the DB-Servers:
+type: cluster
+---
+~db._create("c1", {numberOfShards: 4});
+~db._create("c2", {numberOfShards: 4});
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1`, {}, {colors: false});
 ```
 
 This is the general query execution, and it makes sense if there is no further
@@ -60,85 +54,60 @@ The first step is thus to make the two collections shard their data alike. This 
 be achieved by making the `distributeShardsLike` attribute of one of the collections
 refer to the other collection.
 
-Here is an example setup for this, using arangosh:
-
 ```js
-arangosh> db._create("c1", {numberOfShards: 4, shardKeys: ["_key"]});
-arangosh> db._create("c2", {shardKeys: ["_key"], distributeShardsLike: "c1"});
+---
+name: smartJoinsSetup
+description: |
+  Create two collections with the same sharding by setting
+  `distributeShardsLike` for the second collection, using _arangosh_:
+type: cluster
+---
+db._create("c1", {numberOfShards: 4, shardKeys: ["_key"]});
+db._create("c2", {shardKeys: ["_key"], distributeShardsLike: "c1"});
+~addIgnoreCollection("c1");
+~addIgnoreCollection("c2");
 ```
 
 Now the collections `c1` and `c2` not only have the same shard keys, but they
 also locate their data for the same shard keys values on the same server.
 
-Let's check how the data actually gets distributed now. We first confirm that the
-two collections have 4 shards each, which in this example are evenly distributed
-across two servers:
- 
-```js
-arangosh> db.c1.shards(true)
-{ 
-  "s2011661" : [ 
-    "PRMR-64d19f43-3aa0-4abb-81f6-4b9966d32175" 
-  ], 
-  "s2011662" : [ 
-    "PRMR-5f30caa0-4c93-4fdd-98f3-a2130c1447df" 
-  ], 
-  "s2011663" : [ 
-    "PRMR-64d19f43-3aa0-4abb-81f6-4b9966d32175" 
-  ], 
-  "s2011664" : [ 
-    "PRMR-5f30caa0-4c93-4fdd-98f3-a2130c1447df" 
-  ] 
-}
+Let's check how the data actually gets distributed now.
 
-arangosh> db.c2.shards(true)
-{ 
-  "s2011666" : [ 
-    "PRMR-64d19f43-3aa0-4abb-81f6-4b9966d32175" 
-  ], 
-  "s2011667" : [ 
-    "PRMR-5f30caa0-4c93-4fdd-98f3-a2130c1447df" 
-  ], 
-  "s2011668" : [ 
-    "PRMR-64d19f43-3aa0-4abb-81f6-4b9966d32175" 
-  ], 
-  "s2011669" : [ 
-    "PRMR-5f30caa0-4c93-4fdd-98f3-a2130c1447df" 
-  ] 
-}
+```js
+---
+name: smartJoinsShards
+description: |
+  Confirm that the two collections have four shards each. The output shows which
+  DB-Server is responsible for each of the shards:
+type: cluster
+---
+db.c1.shards(true);
+db.c2.shards(true);
 ```
 
 Because we have told both collections that distribute their data alike, their
-shards are now also populated alike:
+shards are now also populated alike.
 
 ```js
-arangosh> for (i = 0; i < 100; ++i) { 
-  db.c1.insert({ _key: "test" + i }); 
-  db.c2.insert({ _key: "test" + i }); 
-}
-
-arangosh> db.c1.count(true);
-{
-  "s2011664" : 22,
-  "s2011661" : 21,
-  "s2011663" : 27,
-  "s2011662" : 30
-}
-
-arangosh> db.c2.count(true);
-{
-  "s2011669" : 22,
-  "s2011666" : 21,
-  "s2011668" : 27,
-  "s2011667" : 30
-}
+---
+name: smartJoinsCounts
+description: |
+  Insert 100 documents with the same document keys into both collections and
+  count the documents per shard:
+type: cluster
+---
+db._query(`FOR i IN 0..99 INSERT { _key: CONCAT("test", i) } INTO c1`);
+db._query(`FOR i IN 0..99 INSERT { _key: CONCAT("test", i) } INTO c2`);
+db.c1.count(true);
+db.c2.count(true);
 ```
 
-We can see that shard 1 of `c1` ("s2011664") has the same number of documents as
-shard 1 of `c2` ("s20116692), that shard 2 of `c1` ("s2011661") has the same
-number of documents as shard2 of `c2` ("s2011666") etc.
+If you match up the shards of the two collections in the order of the shard names,
+you can see that the first shard of `c1` has the same number of documents as the
+first shard of `c2`, that the second shard of `c1` has the same number of documents
+as the second shard of `c2`, etc.
 Additionally, we can see from the shard-to-server distribution above that the
-corresponding shards from `c1` and `c2` always reside on the same node.
+corresponding shards from `c1` and `c2` always reside on the same DB-Server node.
 This is a precondition for running joins locally, and thanks to the effects of
 `distributeShardsLike` it is now satisfied!
 
@@ -147,54 +116,45 @@ This is a precondition for running joins locally, and thanks to the effects of
 With the two collections in place like this, an AQL query that uses a FILTER condition
 that refers from the shard key of the one collection to the shard key of the other collection
 and compares the two shard key values by equality is eligible for the query
-optimizer's "smart-joins" optimization:
+optimizer's "smart-joins" optimization.
 
 ```js
-arangosh> db._explain("FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1");
-
-Query String:
-  FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1
-
-Execution plan:
-  Id   NodeType                  Site  Est.   Comment
-   1   SingletonNode             DBS      1   * ROOT
-   3   EnumerateCollectionNode   DBS      0     - FOR doc2 IN c2   /* full collection scan, 4 shard(s) */
-   7   IndexNode                 DBS      0       - FOR doc1 IN c1   /* primary index scan, 4 shard(s) */
-  10   RemoteNode                COOR     0         - REMOTE
-  11   GatherNode                COOR     0         - GATHER 
-   6   ReturnNode                COOR     0         - RETURN doc1
+---
+name: smartJoinsDistributeShardsLike
+description: |
+  Explain a join on the shard keys. The `smart-joins` optimizer rule is applied
+  and there is only a single `RemoteNode` left:
+type: cluster
+---
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2._key RETURN doc1`, {}, {colors: false});
+~removeIgnoreCollection("c1");
+~removeIgnoreCollection("c2");
+~db._drop("c2");
+~db._drop("c1");
 ```
 
 As can be seen above, the extra hop via the Coordinator is gone here, which means
 less cluster-internal traffic and a faster response time.
 
 SmartJoins also work if the shard key of the second collection is not `_key`,
-and even for non-unique shard key values, e.g.:
+and even for non-unique shard key values.
 
 ```js
-arangosh> db._create("c1", {numberOfShards: 4, shardKeys: ["_key"]});
-arangosh> db._create("c2", {shardKeys: ["parent"], distributeShardsLike: "c1"});
-arangosh> db.c2.ensureIndex({ type: "hash", fields: ["parent"] });
-arangosh> for (i = 0; i < 100; ++i) { 
-  db.c1.insert({ _key: "test" + i }); 
-  for (j = 0; j < 10; ++j) {
-    db.c2.insert({ parent: "test" + i });
-  }
-}
-
-arangosh> db._explain("FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1");
-
-Query String:
-  FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1
-
-Execution plan:
-  Id   NodeType                  Site  Est.   Comment
-   1   SingletonNode             DBS      1   * ROOT
-   3   EnumerateCollectionNode   DBS   2000     - FOR doc2 IN c2   /* full collection scan, 4 shard(s) */
-   7   IndexNode                 DBS   2000       - FOR doc1 IN c1   /* primary index scan, 4 shard(s) */
-  10   RemoteNode                COOR  2000         - REMOTE
-  11   GatherNode                COOR  2000         - GATHER 
-   6   ReturnNode                COOR  2000         - RETURN doc1
+---
+name: smartJoinsOtherShardKey
+description: |
+  Use `parent` as the shard key of the second collection, with ten documents for
+  each `parent` value, and explain a join on this attribute:
+type: cluster
+---
+db._create("c1", {numberOfShards: 4, shardKeys: ["_key"]});
+db._create("c2", {shardKeys: ["parent"], distributeShardsLike: "c1"});
+db.c2.ensureIndex({ type: "persistent", fields: ["parent"] });
+db._query(`FOR i IN 0..99 INSERT { _key: CONCAT("test", i) } INTO c1`);
+db._query(`FOR i IN 0..99 FOR j IN 1..10 INSERT { parent: CONCAT("test", i) } INTO c2`);
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1`, {}, {colors: false});
+~db._drop("c2");
+~db._drop("c1");
 ```
 
 {{< tip >}}
@@ -217,69 +177,69 @@ and must always contain a string value. The value of the `_key` attribute for ea
 document must consist of the value of the `smartJoinAttribute`, a colon character
 and then some other user-defined key component.
 
-The setup thus becomes:
-
 ```js
-arangosh> db._create("c1", {numberOfShards: 4, shardKeys: ["_key"]});
-arangosh> db._create("c2", {shardKeys: ["_key:"], smartJoinAttribute: "parent", distributeShardsLike: "c1"});
-arangosh> db.c2.ensureIndex({ type: "hash", fields: ["parent"] });
-arangosh> for (i = 0; i < 100; ++i) { 
-  db.c1.insert({ _key: "test" + i }); 
-  db.c2.insert({ _key: "test" + i + ":" + "ownKey" + i, parent: "test" + i }); 
-}
+---
+name: smartJoinAttributeSetup
+description: |
+  Create the second collection with `parent` as the `smartJoinAttribute`. Note
+  the colon at the end of the shard key, and that the document keys start with
+  the `parent` value followed by a colon:
+type: cluster
+---
+db._create("c1", {numberOfShards: 4, shardKeys: ["_key"]});
+db._create("c2", {shardKeys: ["_key:"], smartJoinAttribute: "parent", distributeShardsLike: "c1"});
+db.c2.ensureIndex({ type: "persistent", fields: ["parent"] });
+db._query(`FOR i IN 0..99 INSERT { _key: CONCAT("test", i) } INTO c1`);
+db._query(`FOR i IN 0..99 INSERT { _key: CONCAT("test", i, ":ownKey", i), parent: CONCAT("test", i) } INTO c2`);
+~addIgnoreCollection("c1");
+~addIgnoreCollection("c2");
 ```
 
 Failure to populate the `smartJoinAttribute` with a string or not at all leads
 to a document being rejected on insert, update or replace. Similarly, failure to
 prefix a document's `_key` attribute value with the value of the `smartJoinAttribute`
-also leads to the document being rejected:
+also leads to the document being rejected.
 
 ```js
-arangosh> db.c2.insert({ parent: 123 });
-JavaScript exception in file './js/client/modules/@arangodb/arangosh.js' at 99,7: ArangoError 4008: SmartJoin attribute not given or invalid
-
-arangosh> db.c2.insert({ _key: "123:test1", parent: "124" });
-JavaScript exception in file './js/client/modules/@arangodb/arangosh.js' at 99,7: ArangoError 4007: shard key value must be prefixed with the value of the SmartJoin attribute
+---
+name: smartJoinAttributeInvalid
+description: |
+  Try to insert a document with a `parent` value that isn't a string, and a
+  document with a key that doesn't start with the `parent` value:
+type: cluster
+---
+db.c2.insert({ parent: 123 }); // expectedError(ERROR_NO_SMART_JOIN_ATTRIBUTE)
+db.c2.insert({ _key: "123:test1", parent: "124" }); // expectedError(ERROR_KEY_MUST_BE_PREFIXED_WITH_SMART_JOIN_ATTRIBUTE)
 ```
 
-The join can now be performed via the collection's `smartJoinAttribute`:
-
 ```js
-arangosh> db._explain("FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1")
-
-Query String:
-  FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1
-
-Execution plan:
-  Id   NodeType                  Site  Est.   Comment
-   1   SingletonNode             DBS      1   * ROOT
-   3   EnumerateCollectionNode   DBS    101     - FOR doc2 IN c2   /* full collection scan, 4 shard(s) */
-   7   IndexNode                 DBS    101       - FOR doc1 IN c1   /* primary index scan, 4 shard(s) */
-  10   RemoteNode                COOR   101         - REMOTE
-  11   GatherNode                COOR   101         - GATHER 
-   6   ReturnNode                COOR   101         - RETURN doc1
+---
+name: smartJoinAttributeJoin
+description: |
+  Explain a join via the `smartJoinAttribute` of the second collection:
+type: cluster
+---
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == doc2.parent RETURN doc1`, {}, {colors: false});
 ```
 
 ## Restricting SmartJoins to a single shard
 
 If a FILTER condition is used on one of the shard keys, the optimizer also tries
-to restrict the queries to just the required shards:
+to restrict the queries to just the required shards.
 
 ```js
-arangosh> db._explain("FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == 'test' && doc1._key == doc2.value RETURN doc1");
-
-Query String:
-FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == 'test' && doc1._key == doc2.value 
-RETURN doc1
-
-Execution plan:
-Id   NodeType        Site  Est.   Comment
- 1   SingletonNode   DBS      1   * ROOT
- 8   IndexNode       DBS      1     - FOR doc1 IN c1   /* primary index scan, shard: s2010246 */
- 7   IndexNode       DBS      1       - FOR doc2 IN c2   /* primary index scan, scan only, shard: s2010253 */
-12   RemoteNode      COOR     1         - REMOTE
-13   GatherNode      COOR     1         - GATHER 
- 6   ReturnNode      COOR     1         - RETURN doc1
+---
+name: smartJoinsSingleShard
+description: |
+  Explain a join for a single shard key value. The execution plan shows that
+  only one shard of each collection is accessed:
+type: cluster
+---
+db._explain(`FOR doc1 IN c1 FOR doc2 IN c2 FILTER doc1._key == 'test1' && doc1._key == doc2.parent RETURN doc1`, {}, {colors: false});
+~removeIgnoreCollection("c1");
+~removeIgnoreCollection("c2");
+~db._drop("c2");
+~db._drop("c1");
 ```
 
 ## Limitations

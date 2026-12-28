@@ -235,12 +235,10 @@ paths:
         - Import
 ```
 
-**Examples**
-
 ```curl
 ---
-description: |-
-  Importing documents with heterogenous attributes from an array of JSON objects:
+description: |
+  Import documents with heterogenous attributes from an array of JSON objects:
 name: RestImportJsonList
 ---
 db._flushCache();
@@ -268,8 +266,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Importing documents using JSON objects separated by new lines (JSONL):
+description: |
+  Import documents using JSON objects separated by new lines (JSONL):
 name: RestImportJsonLines
 ---
 db._flushCache();
@@ -296,8 +294,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Using the `auto` type detection:
+description: |
+  Import documents using the `auto` type detection:
 name: RestImportJsonType
 ---
 db._flushCache();
@@ -325,8 +323,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Importing JSONL into an edge collection, with `_from`, `_to` and `name`
+description: |
+  Import JSONL into an edge collection, with `_from`, `_to`, and `name`
   attributes:
 name: RestImportJsonEdge
 ---
@@ -356,9 +354,9 @@ db._drop("products");
 
 ```curl
 ---
-description: |-
-  Importing an array of JSON objects into an edge collection,
-  omitting `_from` or `_to`:
+description: |
+  Trying to import an edge from an array of JSON objects without `_from` and
+  `_to` attributes. The edge is not created and counted as an error:
 name: RestImportJsonEdgeInvalid
 ---
 db._flushCache();
@@ -382,8 +380,9 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Violating a unique constraint, but allowing partial imports:
+description: |
+  Violate a unique constraint but allow partial imports. Only the first document
+  is created:
 name: RestImportJsonUniqueContinue
 ---
 var cn = "products";
@@ -408,8 +407,9 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Violating a unique constraint, not allowing partial imports:
+description: |
+  Violating a unique constraint raises an error if partial imports are not
+  allowed (`complete=true`):
 name: RestImportJsonUniqueFail
 ---
 var cn = "products";
@@ -430,8 +430,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Using a non-existing collection:
+description: |
+  Trying to import into a collection that doesn't exist raises an error:
 name: RestImportJsonInvalidCollection
 ---
 var cn = "products";
@@ -448,8 +448,9 @@ logJsonResponse(response);
 
 ```curl
 ---
-description: |-
-  Using a malformed body with an array of JSON objects being expected:
+description: |
+  A malformed body raises an error, here because an array of JSON objects is
+  expected:
 name: RestImportJsonInvalidBody
 ---
 var cn = "products";
@@ -469,8 +470,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Importing two documents using the JSON arrays format. The documents have a
+description: |
+  Import two documents using the JSON arrays format. The documents have a
   `_key`, `value1`, and `value2` attribute each. One line in the import data is
   empty and skipped:
 name: RestImportCsvExample
@@ -496,8 +497,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Importing JSON arrays into an edge collection, with `_from`, `_to`, and `name`
+description: |
+  Import JSON arrays into an edge collection, with `_from`, `_to`, and `name`
   attributes:
 name: RestImportCsvEdge
 ---
@@ -525,8 +526,9 @@ db._drop("products");
 
 ```curl
 ---
-description: |-
-  Importing JSON arrays into an edge collection, omitting `_from` or `_to`:
+description: |
+  Trying to import edges from JSON arrays without `_from` and `_to` attributes.
+  The edges are not created and counted as errors:
 name: RestImportCsvEdgeInvalid
 ---
 var cn = "links";
@@ -548,8 +550,8 @@ db._drop(cn);
 
 ```curl
 ---
-description: |-
-  Using a malformed body with JSON arrays being expected:
+description: |
+  A malformed body raises an error, here because JSON arrays are expected:
 name: RestImportCsvInvalidBody
 ---
 var cn = "products";

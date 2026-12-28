@@ -40,77 +40,51 @@ db._create("satellite", {"replicationFactor": "satellite"});
 ## A full example
 
 ```js
-arangosh> var explain = require("@arangodb/aql/explainer").explain
-arangosh> db._create("satellite", {"replicationFactor": "satellite"})
-arangosh> db._create("nonsatellite", {numberOfShards: 8})
-arangosh> db._create("nonsatellite2", {numberOfShards: 8})
+---
+name: satelliteCollectionsSetup
+description: |
+  Create a SatelliteCollection and two regular collections with eight shards
+  each:
+type: cluster
+---
+db._create("satellite", {replicationFactor: "satellite"});
+db._create("nonsatellite", {numberOfShards: 8});
+db._create("nonsatellite2", {numberOfShards: 8});
+~addIgnoreCollection("satellite");
+~addIgnoreCollection("nonsatellite");
+~addIgnoreCollection("nonsatellite2");
 ```
 
-Let's analyze a normal join not involving SatelliteCollections:
-
 ```js
-arangosh> explain("FOR doc in nonsatellite FOR doc2 in nonsatellite2 RETURN 1")
-
-Query string:
- FOR doc in nonsatellite FOR doc2 in nonsatellite2 RETURN 1
-
-Execution plan:
- Id   NodeType                  Site       Est.   Comment
-  1   SingletonNode             DBS           1   * ROOT
-  4   CalculationNode           DBS           1     - LET #2 = 1   /* json expression */   /* const assignment */
-  2   EnumerateCollectionNode   DBS           0     - FOR doc IN nonsatellite   /* full collection scan */
- 12   RemoteNode                COOR          0       - REMOTE
- 13   GatherNode                COOR          0       - GATHER
-  6   ScatterNode               COOR          0       - SCATTER
-  7   RemoteNode                DBS           0       - REMOTE
-  3   EnumerateCollectionNode   DBS           0       - FOR doc2 IN nonsatellite2   /* full collection scan */
-  8   RemoteNode                COOR          0         - REMOTE
-  9   GatherNode                COOR          0         - GATHER
-  5   ReturnNode                COOR          0         - RETURN #2
-
-Indexes used:
- none
-
-Optimization rules applied:
- Id   RuleName
-  1   move-calculations-up
-  2   scatter-in-cluster
-  3   remove-unnecessary-remote-scatter
+---
+name: satelliteCollectionsNormalJoin
+description: |
+  Explain a join that doesn't involve SatelliteCollections. Each `RemoteNode` in
+  the execution plan stands for data being sent between the Coordinator and the
+  DB-Servers:
+type: cluster
+---
+db._explain(`FOR doc IN nonsatellite FOR doc2 IN nonsatellite2 RETURN 1`, {}, {colors: false});
 ```
 
 All shards involved querying the `nonsatellite` collection fan out via the
 Coordinator to the shards of `nonsatellite`. In sum, 8 shards open 8 connections
 to the Coordinator, asking for the results of the `nonsatellite2` join. The Coordinator
-fans out to the 8 shards of `nonsatellite2`. So there us quite some
+fans out to the 8 shards of `nonsatellite2`. So there is quite some
 network traffic.
 
-Let's now have a look at the same using SatelliteCollections:
-
 ```js
-arangosh> db._query("FOR doc in nonsatellite FOR doc2 in satellite RETURN 1")
-
-Query string:
- FOR doc in nonsatellite FOR doc2 in satellite RETURN 1
-
-Execution plan:
- Id   NodeType                  Site       Est.   Comment
-  1   SingletonNode             DBS           1   * ROOT
-  4   CalculationNode           DBS           1     - LET #2 = 1   /* json expression */   /* const assignment */
-  2   EnumerateCollectionNode   DBS           0     - FOR doc IN nonsatellite   /* full collection scan */
-  3   EnumerateCollectionNode   DBS           0       - FOR doc2 IN satellite   /* full collection scan, satellite */
-  8   RemoteNode                COOR          0         - REMOTE
-  9   GatherNode                COOR          0         - GATHER
-  5   ReturnNode                COOR          0         - RETURN #2
-
-Indexes used:
- none
-
-Optimization rules applied:
- Id   RuleName
-  1   move-calculations-up
-  2   scatter-in-cluster
-  3   remove-unnecessary-remote-scatter
-  4   remove-satellite-joins
+---
+name: satelliteCollectionsSatelliteJoin
+description: |
+  Explain the same join but with a SatelliteCollection. There is only a single
+  `RemoteNode` left, for sending the result to the Coordinator:
+type: cluster
+---
+db._explain(`FOR doc IN nonsatellite FOR doc2 IN satellite RETURN 1`, {}, {colors: false});
+~removeIgnoreCollection("satellite");
+~removeIgnoreCollection("nonsatellite");
+~removeIgnoreCollection("nonsatellite2");
 ```
 
 In this scenario all shards of `nonsatellite` are contacted. However,
