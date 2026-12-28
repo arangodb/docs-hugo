@@ -31,9 +31,10 @@ See [Job progress](../autograph/reference/job-progress.md).
 
 #### Other changes
 
-- A corpus build in which some files cannot be read now ends with the status
-  `completed` and the code `FILE_PARSER_PARTIAL_FAILURE`, instead of `failed`.
-  The operations list shows which files were skipped.
+- A corpus build no longer fails if only some files cannot be read. It skips
+  them and ends with the status `completed` and the code
+  `FILE_PARSER_PARTIAL_FAILURE`. From v4.1.1 to v4.3.0, such a build failed
+  without writing any data. The operations list shows which files were skipped.
 - `POST /v1/corpus/builds`, `POST /v1/rag-strategizer/analyze`, and
   `POST /v1/orchestrate` return an `operationId` that you can look up in the
   operations list.
@@ -95,8 +96,8 @@ See [Job progress](../autograph/reference/job-progress.md).
     provider, model, or secret profile, needs `ai:autograph.config.manage`.
 - If the authentication or authorization service cannot be reached, requests
   are rejected with `503` instead of `401`.
-- `triton` is no longer a supported chat or embedding provider. Use `openai` or
-  `custom` instead. See
+- The only supported chat and embedding providers are `openai` and `custom`. Any
+  other value is rejected. See
   [Supported providers](../autograph/llm-configuration.md#supported-providers).
 - `DELETE /v1/projects/{project}/categories/{category}` answers `404` if
   `{project}` is not the project that the AutoGraph service is deployed for.
@@ -136,19 +137,22 @@ See [Job progress](../autograph/reference/job-progress.md).
 - If the authorization service cannot be reached, requests are rejected with
   `503`.
 - `GET /v1/health` no longer requires a token.
-- `POST /v1/graphrag-query-stream` answers `403` instead of `SEARCH_ERROR` if
-  you have no access to the database, the same as `POST /v1/graphrag-query`.
-- `triton` is no longer a supported chat or embedding provider. Use `openai` or
-  `custom` instead.
+- If you have no access to the database, `POST /v1/graphrag-query-stream` is now
+  rejected with the HTTP status `403`, like `POST /v1/graphrag-query`.
+  Previously, it returned `200` and reported `SEARCH_ERROR` in the `errorCode`
+  field of the stream.
+- The only supported chat and embedding providers are `openai` and `custom`. Any
+  other value is rejected.
 
 ### AQLizer (v0.0.19 to v0.0.21)
 
 {{< tag "Agentic AI Suite" >}}
 
-- The default chat model changed from `gpt-5.4-nano` to `gpt-5.4-mini`, because
-  OpenAI deprecated `gpt-5.4-nano`. A service installed with `gpt-5.4-nano`
-  fails every request with `Model not found`. Install it again with
-  `gpt-5.4-mini` or another supported model. See
+- The default chat model changed from `gpt-5.4-nano` to `gpt-5.4-mini`, which
+  costs more per token. OpenAI deprecated `gpt-5.4-nano` and shuts it down on
+  April 1, 2027, but the AQLizer already no longer supports it: a service
+  installed with it fails every request with `Model not found`. Install it again
+  with `gpt-5.4-mini` or another supported model. See
   [Language model](../aqlizer/_index.md#language-model).
 - `POST /query`, `POST /txt2aql`, and `POST /query/permission` require the
   `ai:reasoner.query` permission on the database. A request is rejected with
@@ -171,7 +175,10 @@ See [Job progress](../autograph/reference/job-progress.md).
   `503` if the authorization service cannot be reached. Creating, changing,
   and deleting secrets requires the `secret-admin` role. See
   [RBAC for the Arango Control Plane](../control-plane-acp/rbac.md).
-- `POST /v1/list_services` only returns the services you are allowed to see.
+- With role-based access control enabled, `POST /v1/list_services` only returns
+  the services for which you have the `ai:acp.service.read` permission, on the
+  database or on the shared service type. See
+  [Listing services](../control-plane-acp/rbac.md#listing-services).
 - The `ai-user` and `ai-developer` roles now include access to AutoGraph, the
   Importer, the MCP Server, the AQLizer, MLflow, GraphML, and Graph Analytics.
   See [What the AI roles grant](../access-control/rbac.md#what-the-ai-roles-grant).
@@ -242,7 +249,8 @@ See [Generate a query](../aqlizer/api-reference.md#generate-a-query).
 
 {{< tag "Platform Suite" >}}
 
-- Services can run on both `amd64` and `arm64` nodes.
+- Services can run on Kubernetes nodes with either the `amd64` or the `arm64`
+  architecture.
 
 ## v4.1.1 (October 2026)
 
@@ -256,9 +264,10 @@ See [Generate a query](../aqlizer/api-reference.md#generate-a-query).
 
 {{< tag "Agentic AI Suite" >}}
 
-- If the File Parser cannot read some of the files, a corpus build fails with
-  `FILE_PARSER_PARTIAL_FAILURE`, or with `FILE_PARSER_NO_SUCCESS` if it cannot
-  read any of them. No data is written in either case.
+- If the File Parser cannot read some of the files, a corpus build now fails
+  with `FILE_PARSER_PARTIAL_FAILURE` instead of completing without them. If it
+  cannot read any of them, the build fails with `FILE_PARSER_NO_SUCCESS`. No
+  data is written in either case.
 - `GET /v1/rag-strategizer/jobs/{strategize_job_id}` returns a `message` field
   that explains why a job failed.
 - A RAG Strategizer job fails if one of its `categories` does not exist, and
