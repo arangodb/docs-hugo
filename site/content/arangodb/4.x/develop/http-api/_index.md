@@ -5,6 +5,11 @@ weight: 275
 description: >-
   All functionality of ArangoDB servers is provided via an HTTP API, and you
   can call the API endpoints directly, via database drivers, or other tools
+keywords:
+  - REST API
+  - OpenAPI
+  - Swagger
+  - curl
 ---
 ArangoDB servers expose an application programming interface (API) for managing
 the database system. It is based on the HTTP protocol that powers the

@@ -269,15 +269,36 @@ a query needs.
 - `assets/js/search.js` of the theme is the user interface. It finds unversioned
   pages and those of the version selected in the navigation. It ranks release
   notes lower, and pages and AQL functions higher if the query is their name. It
-  corrects typos and ignores a word if there are hardly any matches otherwise.
+  corrects typos and leaves out a word if there are hardly any matches otherwise.
   Snippets are from the index, or from the page if they lack words of the query.
 - `site/data/search_synonyms.yaml` maps words that users may search for to the
-  terms we use. To find a particular page with a word, you can add the word to
-  `keywords` in the front matter of the page instead.
+  terms we use, for all pages.
 - The content type to filter by (`searchtype`) depends on the path, see
   `cascade`. You can set it to `guide`, `reference`, `http-api`, or
   `release-notes` in the front matter of a page to override it.
 - The search page is `site/content/search.md`. Any search field leads there.
+
+To make a page easier to find:
+
+- Use the words that users search for in the `title`, headlines, and
+  `description`. Matches in them count more than in the text.
+- Add `keywords` to the front matter for words that don't fit in the text, like
+  the terms of other products, abbreviations, tasks, and problems. They aren't
+  visible on the page. If a query is exactly one of the keywords, the page is
+  among the first results, unless other pages have this name.
+
+  ```yaml
+  title: How to reset the root password
+  keywords:
+    - forgot password
+    - lost password
+  ```
+
+  Only add what the page has an answer for, and to the one or two best pages.
+  No need for different endings, typos, or words that are in the title already.
+  Quote words with a special meaning in YAML, like `'null'`.
+  Remember to add them to all relevant versions of a page.
+- Use the synonyms file if it's about a term in general, not about a page.
 
 #### Frontend tests
 

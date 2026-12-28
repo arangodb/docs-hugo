@@ -5,6 +5,10 @@ group: Query & explore
 weight: 200
 description: >-
   Write, run, and analyze AQL queries using an IDE-like interface
+keywords:
+  - run query
+  - saved queries
+  - query history
 ---
 {{< tag "Platform Suite" >}}
 

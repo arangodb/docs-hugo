@@ -10,6 +10,10 @@ aliases:
   - ../../arangodb/stable/develop/integrations/arangodb-datasource-for-apache-spark
   - ../../arangodb/4.x/develop/integrations/arangodb-datasource-for-apache-spark
   - ../../arangodb/devel/develop/integrations/arangodb-datasource-for-apache-spark
+keywords:
+  - PySpark
+  - Databricks
+  - DataFrame
 ---
 ArangoDB Datasource for Apache Spark allows batch reading and writing Spark DataFrame data from and to ArangoDB, by implementing the Spark Data Source V2 API.
 

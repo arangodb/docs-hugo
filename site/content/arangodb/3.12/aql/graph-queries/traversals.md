@@ -5,6 +5,13 @@ weight: 10
 description: >-
   You can traverse named graphs and anonymous graphs with a native AQL
   language construct
+keywords:
+  - neighbors
+  - depth
+  - BFS
+  - DFS
+  - PRUNE
+  - recursive query
 ---
 A graph traversal starts at a vertex and follows the edges connected to it, then
 the edges of the vertices it reaches, and so on, up to a maximum depth. In AQL,

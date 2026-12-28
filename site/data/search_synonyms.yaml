@@ -6,7 +6,7 @@
 # - Not necessary for different endings or upper and lower case, for omitted
 #   underscores (geodistance), or for typos.
 # - To find a single page with a particular word, add it to the `keywords` in
-#   the front matter of the page instead.
+#   the front matter of the page instead (see the README).
 
 # Data model
 vertex: [node]

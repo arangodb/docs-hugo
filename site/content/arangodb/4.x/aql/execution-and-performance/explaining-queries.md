@@ -9,6 +9,10 @@ description: >-
 # Undocumented on purpose:
 #   require("@arangodb/aql/explainer").explainRegisters(data, options, shouldPrint);
 #   require("@arangodb/aql/explainer").debug(query, bindVars, options);
+keywords:
+  - query plan
+  - EXPLAIN
+  - is index used
 ---
 If it is unclear how a given query will perform, clients can retrieve a query's execution plan 
 from the AQL query optimizer without actually executing the query. Getting the query execution 

@@ -5,6 +5,11 @@ weight: 10
 description: >-
   You can configure collections to generate document attributes when documents
   are created or modified, using an AQL expression
+keywords:
+  - default value
+  - created timestamp
+  - generated column
+  - trigger
 ---
 <small>Introduced in: v3.10.0</small>
 

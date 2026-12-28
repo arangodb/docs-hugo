@@ -11,6 +11,9 @@ aliases:
   - ../../arangodb/stable/develop/integrations/kafka-connect-arangodb-sink-connector
   - ../../arangodb/4.x/develop/integrations/kafka-connect-arangodb-sink-connector
   - ../../arangodb/devel/develop/integrations/kafka-connect-arangodb-sink-connector
+keywords:
+  - streaming
+  - Confluent
 ---
 {{< info >}}
 Check out the [connector demo](https://github.com/arangodb/kafka-connect-arangodb/tree/main/demo)

@@ -4,6 +4,10 @@ menuTitle: Case-sensitivity and Diacritics
 weight: 25
 description: >-
   You can normalize values for case-insensitive matching and to ignore diacritics, also in combination with other search techniques
+keywords:
+  - case-insensitive search
+  - accents
+  - umlauts
 ---
 ## Normalizing a Single Token
 

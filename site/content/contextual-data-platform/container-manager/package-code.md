@@ -4,6 +4,9 @@ menuTitle: Package Code
 weight: 10
 description: >-
   Package your application code for deployment in Container Manager
+keywords:
+  - Dockerfile
+  - Python app
 ---
 {{< tag "Platform Suite" >}}
 

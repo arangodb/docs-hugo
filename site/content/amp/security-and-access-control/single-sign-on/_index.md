@@ -5,6 +5,12 @@ weight: 10
 description: >-
   AMP supports **Single Sign-On** (SSO) authentication using
   **Security Assertion Markup language 2.0** (SAML 2.0)
+keywords:
+  - Okta
+  - Microsoft Entra ID
+  - Azure AD
+  - identity provider
+  - IdP
 ---
 {{< info >}}
 To enable the Single Sign-On (SSO) feature, get in touch with the

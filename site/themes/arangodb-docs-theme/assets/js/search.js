@@ -42,6 +42,9 @@ const RELEASE_NOTES_WEIGHT = 0.6;
 const ABOUT_CHANGES = /\b(release|new|change[sd]?|changelog|incompatib\w*|known issues?|v?\d+\.\d+)\b/i;
 // Results for synonyms rank lower than for the words of the query
 const SYNONYM_WEIGHT = 0.8;
+// If fewer pages have all words, also show the ones without one of the words
+const FEW_PAGES = 5;
+const PARTIAL_WEIGHT = 0.8;
 // The query is the name of a page or function, like "for" of the FOR operation
 const NAME_WEIGHT = 2.5;
 // Say what kind of thing is searched for, not part of its name
@@ -97,13 +100,17 @@ function getSearchNames(alias) {
     const names = new Map();
     const titles = new Map();
     const entries = data.names.map(entry => entry.split("\t"));
-    entries.forEach(([name, url]) => {
+    // A keyword in the front matter is like a name, but names come first
+    const addName = ([name, url]) => {
       const key = squash(name);
       if (!names.has(key)) names.set(key, []);
-      names.get(key).push({ name: name.replace(/[`*]/g, ""), url });
+      names.get(key).push({ name: plainText(name), url });
       // The title comes before the shorter menu title
-      if (!titles.has(url)) titles.set(url, name);
-    });
+      if (!titles.has(url)) titles.set(url, plainText(name));
+    };
+    entries.forEach(addName);
+    data.keywords.map(entry => entry.split("\t")).filter(([keyword]) => !names.has(squash(keyword)))
+      .forEach(addName);
     const words = new Set(data.words.split(" "));
     entries.forEach(([name]) => name.toLowerCase().match(/[a-z0-9]{3,}/g)?.forEach(word => words.add(word)));
     const synonyms = Object.entries(data.synonyms).map(([term, others]) => [singular(term), others]);
@@ -284,24 +291,34 @@ async function searchDocs(query, selected, limit) {
     }
   }
 
-  // Nothing has all of the words: leave out the one without which the others match best
+  // Hardly anything has all of the words: leave out the one without which the others match best
   const words = relevantWords(query);
-  if (!pageCount(result) && words.length > 1 && words.length <= 8) {
+  const pages = pageCount(result);
+  if (pages < FEW_PAGES && words.length > 1 && words.length <= 8 && !query.includes('"')) {
     let best = null;
     for (const word of words) {
       const rest = words.filter(other => other !== word);
-      if (!rest.length) continue;
       const candidate = await searchOnce(client, rest.join(" "), nothing, 1);
       const score = Math.max(0, ...candidate.hits.map(hit => hit.score));
       if (score > (best?.score ?? 0)) best = { score, word, rest };
     }
     if (best) {
-      result = { ...await searchAll(client, [[best.rest.join(" "), 1]], selected, limit), ignored: best.word };
-      also = [];
+      const partial = await searchAll(client, [[best.rest.join(" "), 1]], selected, limit);
+      if (!pages) {
+        result = partial;
+        also = [];
+      } else {
+        // The pages with all words are among them
+        const ids = new Set(result.hits.map(hit => hit.id));
+        const hits = partial.hits.filter(hit => !ids.has(hit.id)).map(hit => ({ ...hit, score: hit.score * PARTIAL_WEIGHT }));
+        result = { ...partial, hits: [...result.hits, ...hits], words: result.words };
+      }
+      result.ignored = best.word;
+      result.allWords = pages;
     }
   }
 
-  if (!result.ignored) await boostNames(client, query, selected, result, names);
+  if (!result.ignored || result.allWords) await boostNames(client, query, selected, result, names);
   result.hits = result.hits.sort((a, b) => b.score - a.score).slice(0, limit);
   return { ...result, also };
 }
@@ -329,12 +346,17 @@ function wordPattern(stems) {
   return new RegExp(`(?<![\\p{L}\\p{N}])((?:${stems.join("|")})[\\p{L}\\p{N}]*)`, "giu");
 }
 
-// Titles can contain Markdown for code and emphasis, but _key isn't emphasized
-const plainTitle = title => title.replace(/`/g, "").replace(/(?<![\p{L}\p{N}_])_([^_\s][^_]*)_(?![\p{L}\p{N}_])/gu, "$1");
+// Code, bold, emphasis, links, and escaped characters. Not _key or a * b.
+const MARKDOWN = /`([^`]+)`|\*\*(?=\S)(.+?)\*\*|(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*]+)\*(?![\p{L}\p{N}*])|(?<![\p{L}\p{N}_])_(?=[^\s_])([^_]+)_(?![\p{L}\p{N}_])|\[([^\]]+)\]\([^)\s]+\)|\\([!-/:-@[-`{-~])/gu;
+
+/** The titles and descriptions of pages are Markdown in the index, unlike the text of sections. */
+function plainText(markdown) {
+  return markdown.replace(MARKDOWN, (_, code, bold, emphasis, underscored, link, escaped) =>
+    code ?? escaped ?? plainText(bold ?? emphasis ?? underscored ?? link));
+}
 
 // Text with the words of the query marked, as nodes because it can contain <
 function markWords(text, words) {
-  text = plainTitle(text);
   const stems = wordStems(words);
   if (!stems.length) return [text];
   // Every other item is a match
@@ -443,7 +465,7 @@ function observeSnippets(words) {
 }
 
 function searchSnippet(hit, words) {
-  const el = searchElement("p", "search-snippet", ...markWords(hit.snippet, words));
+  const el = searchElement("p", "search-snippet", ...markWords(hit.anchor ? hit.snippet : plainText(hit.snippet), words));
   el.dataset.url = hit.url;
   return el;
 }
@@ -460,13 +482,13 @@ function renderHits(hits, words) {
   hits.forEach(hit => pages.set(hit.pageId, [...(pages.get(hit.pageId) || []), hit]));
   return [...pages.values()].map(pageHits => {
     const { pageUrl, pageCrumbs } = pageHits[0];
-    const item = searchElement("li", "", searchLink("search-page", pageUrl, pageCrumbs.at(-1), words));
+    const item = searchElement("li", "", searchLink("search-page", pageUrl, plainText(pageCrumbs.at(-1)), words));
     const crumbs = pageCrumbs.slice(0, -1);
     // The version instead of the title of its home page
     const version = getVersionInfo(pageUrl.match(/^\/arangodb\/([^/]+)\/./)?.[1]);
     if (version && crumbs.length > 1) crumbs.splice(0, 2, `ArangoDB ${version.name}`);
     if (crumbs.length) {
-      item.append(searchElement("div", "search-crumbs", crumbs.map(plainTitle).join(" › ")));
+      item.append(searchElement("div", "search-crumbs", crumbs.map(plainText).join(" › ")));
     }
     const page = pageHits.find(hit => !hit.anchor);
     if (page?.snippet) item.append(searchSnippet(page, words));
@@ -552,7 +574,10 @@ async function runSearch() {
   const pages = sumCounts(Object.fromEntries(Object.entries(found.counts.type)
     .filter(([type]) => !selected.type.length || selected.type.includes(type))));
   let text = found.hits.length ? `${pages}${found.atLeast ? "+" : ""} ${pages === 1 ? "page" : "pages"} ${scope}` : `No matches for “${query}” ${scope}`;
-  if (found.ignored) text = `Nothing matches all words. Without “${found.ignored}”: ${text}`;
+  if (found.ignored) {
+    const count = found.allWords;
+    text = `${count ? `Only ${count} ${count === 1 ? "page has" : "pages have"}` : "Nothing matches"} all words. Without “${found.ignored}”: ${text}`;
+  }
   if (found.also.length && found.hits.length) text += `, also for ${found.also.map(other => `“${other}”`).join(", ")}`;
   show(text, renderHits(found.hits, found.words), found.more);
   observeSnippets(found.words);

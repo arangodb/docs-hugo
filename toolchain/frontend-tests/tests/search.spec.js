@@ -142,6 +142,27 @@ test("finds functions and operations by name", async ({ page }) => {
   }
 });
 
+test("finds pages by the keywords in the front matter", async ({ page }) => {
+  for (const [query, url] of [
+    ["forgot password", "/arangodb/stable/operations/security/change-root-password/"],
+    ["neo4j", "/contextual-data-platform/cypher-to-aql/"],
+  ]) {
+    await open(page, `/search/?q=${query}`);
+    await expect(links(page).first()).toHaveAttribute("href", url);
+  }
+});
+
+test("titles and descriptions don't show Markdown", async ({ page }) => {
+  await open(page, "/search/?q=oasisctl");
+  await expect(page.locator(".search-results")).toContainText("The oasisctl tool for AMP");
+  await expect(page.locator(".search-results")).not.toContainText("_oasisctl_");
+  await open(page, "/search/?q=single sign-on");
+  await expect(page.locator(".search-results")).toContainText("AMP supports Single Sign-On (SSO)");
+  // But underscores and asterisks in text and names remain
+  expect(await page.evaluate(() => ["`_key` and _from", "a * b * c", "**c**reate [x](y)", "The _db_ object"].map(plainText)))
+    .toEqual(["_key and _from", "a * b * c", "create x", "The db object"]);
+});
+
 test("finds the terms we use for synonyms", async ({ page }) => {
   await open(page, "/search/?q=group by");
   await expect(links(page).first()).toHaveAttribute("href", "/arangodb/stable/aql/high-level-operations/collect/");

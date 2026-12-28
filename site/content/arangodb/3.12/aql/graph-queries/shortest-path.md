@@ -4,6 +4,10 @@ menuTitle: Shortest Path
 weight: 15
 description: >-
   Find one path of shortest length or lowest weight between two nodes
+keywords:
+  - Dijkstra
+  - distance between nodes
+  - weighted path
 ---
 ## General query idea
 

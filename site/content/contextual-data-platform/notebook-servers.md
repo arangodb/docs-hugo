@@ -5,6 +5,10 @@ group: Develop & extend
 weight: 320
 description: >-
   Colocated Jupyter Notebooks within the Arango Contextual Data Platform
+keywords:
+  - Jupyter
+  - JupyterLab
+  - notebook
 ---
 {{< tag "Agentic AI Suite" >}}
 

@@ -4,6 +4,9 @@ menuTitle: ArangoDB Datasets
 weight: 40
 description: >-
   `arango-datasets` is a Python package for loading sample datasets into ArangoDB
+keywords:
+  - sample data
+  - example data
 ---
 You can use the `arango-datasets` package in conjunction with the `python-arango`
 driver to load example data into your ArangoDB deployments. The data is hosted

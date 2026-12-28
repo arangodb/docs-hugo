@@ -5,6 +5,11 @@ weight: 5
 description: >-
   Query types, whitespace, comments, keywords, and names in the AQL language
   explained
+keywords:
+  - comments
+  - whitespace
+  - keywords
+  - case-sensitive
 ---
 ## Query types
 

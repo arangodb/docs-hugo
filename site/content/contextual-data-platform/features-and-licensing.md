@@ -6,6 +6,11 @@ weight: 10
 description: >-
   The two suites the Arango Contextual Data Platform is licensed as, and
   which services and features each of them includes
+keywords:
+  - editions
+  - Enterprise Edition
+  - Community Edition
+  - pricing
 ---
 The Arango Contextual Data Platform is licensed as two suites. The
 **Platform Suite** is always included and provides the services for working

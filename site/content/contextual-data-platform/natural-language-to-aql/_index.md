@@ -6,6 +6,11 @@ weight: 230
 description: >-
   The deprecated Natural Language to AQL service, the previous version of the
   AQLizer, translates plain language into AQL queries using generative AI
+keywords:
+  - text to AQL
+  - text to SQL
+  - text2aql
+  - natural language query
 ---
 {{< tag "Agentic AI Suite" "Beta" >}}
 

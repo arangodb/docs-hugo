@@ -5,6 +5,10 @@ weight: 20
 description: >-
   How to activate a deployment, obtain and apply a license key, and check the
   licensing status of an ArangoDB deployment
+keywords:
+  - license key
+  - activate license
+  - license expired
 ---
 The Enterprise Edition of ArangoDB requires a license so that you can use
 ArangoDB for commercial purposes and have a dataset size over 100 GiB. See

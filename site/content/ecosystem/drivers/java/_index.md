@@ -10,6 +10,10 @@ aliases:
   - ../../arangodb/stable/develop/drivers/java
   - ../../arangodb/4.x/develop/drivers/java
   - ../../arangodb/devel/develop/drivers/java
+keywords:
+  - Java client
+  - Maven
+  - Kotlin
 ---
 - Repository: <https://github.com/arangodb/arangodb-java-driver>
 - [Code examples](https://github.com/arangodb/arangodb-java-driver/tree/main/test-non-functional/src/test/java/example)

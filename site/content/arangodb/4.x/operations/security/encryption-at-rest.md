@@ -5,6 +5,9 @@ weight: 15
 description: >-
   You can secure the physical storage media of an ArangoDB deployment by letting
   it encrypt the database directories
+keywords:
+  - encrypt data
+  - encryption key
 ---
 When you store sensitive data in your ArangoDB database, you want to protect
 that data under all circumstances. At runtime you will protect it with SSL

@@ -5,6 +5,11 @@ group: Operate
 weight: 460
 description: >-
   Monitor your Arango Contextual Data Platform deployment with integrated Grafana and Prometheus dashboards
+keywords:
+  - Prometheus
+  - Grafana
+  - dashboards
+  - alerts
 ---
 {{< tag "Platform Suite" >}}
 

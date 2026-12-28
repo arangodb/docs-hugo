@@ -4,6 +4,10 @@ menuTitle: Counting
 weight: 10
 description: >-
   You can count the documents of a collection in different ways
+keywords:
+  - count documents
+  - number of documents
+  - total
 ---
 ## Amount of documents in a collection
 

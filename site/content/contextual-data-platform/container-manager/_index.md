@@ -6,6 +6,10 @@ weight: 300
 description: >-
   Deploy and manage custom services within the Arango Contextual Data Platform using
   your own code packages or Docker images
+keywords:
+  - deploy custom container
+  - bring your own code
+  - custom service
 ---
 {{< tag "Platform Suite" >}}
 

@@ -5,6 +5,9 @@ weight: 215
 description: >-
   Physical backups, logical backups with _arangodump_ and _arangorestore_,
   hot backups with _arangobackup_
+keywords:
+  - snapshot
+  - disaster recovery
 ---
 ArangoDB supports three backup methods:
 

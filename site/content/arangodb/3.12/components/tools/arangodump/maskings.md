@@ -5,6 +5,10 @@ weight: 15
 description: >-
   _arangodump_ supports obfuscating and redacting information when dumping, to
   allow you sharing dumps without sensitive data with third parties
+keywords:
+  - anonymize data
+  - obfuscate
+  - GDPR
 ---
 The masking feature allows you to define how sensitive data shall be dumped.
 It is possible to exclude collections entirely, limit the dump to the

@@ -5,6 +5,12 @@ weight: 5
 description: >-
   Recommendations regarding file systems, memory settings, and other options for
   running ArangoDB on Linux
+keywords:
+  - vm.max_map_count
+  - ulimit
+  - too many open files
+  - transparent huge pages
+  - swap
 ---
 {{< tip >}}
 The most important suggestions listed in this section can be

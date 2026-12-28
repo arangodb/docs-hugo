@@ -10,6 +10,8 @@ aliases:
   - /arangodb/stable/data-science/llm-knowledge-graphs # 3.10, 3.11
   - /arangodb/4.x/data-science/llm-knowledge-graphs # 3.10, 3.11
   - /arangodb/devel/data-science/llm-knowledge-graphs # 3.10, 3.11
+keywords:
+  - entity extraction
 ---
 {{< tag "Agentic AI Suite" >}}
 

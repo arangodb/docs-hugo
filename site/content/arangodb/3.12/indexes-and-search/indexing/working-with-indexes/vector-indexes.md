@@ -5,6 +5,13 @@ weight: 40
 description: >-
   You can index vector embeddings to allow queries to quickly find semantically
   similar documents
+keywords:
+  - embeddings
+  - semantic search
+  - nearest neighbor
+  - kNN
+  - ANN
+  - FAISS
 ---
 <small>Introduced in: v3.12.4</small>
 

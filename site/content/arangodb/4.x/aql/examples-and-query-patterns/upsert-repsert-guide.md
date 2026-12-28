@@ -6,6 +6,9 @@ description: >-
   AQL offers an `UPSERT` operation and an `INSERT` operation with different
   overwrite modes, and you can alternatively use the Document API, each having
   different features and performance characteristics
+keywords:
+  - insert or update
+  - create if not exists
 ---
 A common requirement when ingesting data is to ensure that certain documents
 exist in a collection. Oftentimes when running a command it is unclear whether

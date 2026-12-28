@@ -4,6 +4,10 @@ menuTitle: Billing
 weight: 10
 description: >-
    How to manage billing details and payment methods in AMP
+keywords:
+  - invoice
+  - credit card
+  - change payment method
 ---
 ## How to add billing details
 

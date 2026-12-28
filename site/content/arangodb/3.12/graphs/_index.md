@@ -7,6 +7,10 @@ description: >-
   vertices and edges, to naturally model knowledge, social networks, cash flows,
   supply chains, and other information webs, and to extract valuable insights by
   analyzing this connected data
+keywords:
+  - graph database
+  - nodes and edges
+  - property graph
 ---
 Graphs are information networks composed of **nodes** and **edges**. Nodes
 can represent objects, entities, abstract concepts, or ideas. edges between

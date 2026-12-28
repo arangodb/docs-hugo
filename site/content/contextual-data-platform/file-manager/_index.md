@@ -6,6 +6,9 @@ weight: 310
 description: >-
   View and manage container service files and RAG input files stored by the
   Arango Contextual Data Platform
+keywords:
+  - upload files
+  - upload PDF
 ---
 {{< tag "Platform Suite" >}}
 

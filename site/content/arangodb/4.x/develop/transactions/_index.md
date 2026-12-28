@@ -9,6 +9,13 @@ aliases:
   - transactions/locking-and-isolation # 3.12 -> 4.x
   - transactions/durability # 3.12 -> 4.x
   - transactions/limitations # 3.12 -> 4.x
+keywords:
+  - ACID
+  - isolation level
+  - consistency
+  - write-write conflict
+  - commit
+  - rollback
 ---
 ## Transaction Types
 

@@ -5,6 +5,10 @@ weight: 30
 description: >-
   The ArangoDB Kubernetes Operator (`kube-arangodb`) is a set of operators that
   you can deploy in your Kubernetes cluster
+keywords:
+  - kube-arangodb
+  - operator
+  - Helm
 ---
 The Kubernetes operator lets you do the following:
 

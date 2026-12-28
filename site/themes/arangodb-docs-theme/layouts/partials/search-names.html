@@ -1,10 +1,12 @@
 {{- /* Publishes what assets/js/search.js needs in addition to Hugo's search index
        to be more lenient, for a version (alias) and the unversioned pages:
        - names: name and URL, separated by a tab, of pages and AQL functions
-       - words: The words in titles and descriptions, to correct typos
+       - keywords: The same for the keywords in the front matter
+       - words: The words in titles, descriptions, and keywords, to correct typos
        - synonyms: See data/search_synonyms.yaml
        Returns the URL of the JSON file. */ -}}
 {{- $names := slice }}
+{{- $keywords := slice }}
 {{- $text := slice }}
 {{- range where site.Pages "Params.searchversion" "in" (slice . "unversioned") }}
   {{- $page := . }}
@@ -14,6 +16,10 @@
       {{- range slice .Title .Params.menuTitle | uniq }}
         {{- with . }}{{ $names = $names | append (printf "%s\t%s" (. | plainify) $page.RelPermalink) }}{{ end }}
       {{- end }}
+    {{- end }}
+    {{- range .Keywords }}
+      {{- $keywords = $keywords | append (printf "%s\t%s" . $page.RelPermalink) }}
+      {{- $text = $text | append . }}
     {{- end }}
     {{- if in .Path "/aql/functions/" }}
       {{- range $id, $heading := .Fragments.HeadingsMap }}
@@ -26,6 +32,6 @@
   {{- end }}
 {{- end }}
 {{- $words := findRE `[a-z0-9]{4,}` (delimit $text " " | lower) | uniq | sort }}
-{{- $data := dict "names" $names "words" (delimit $words " ") "synonyms" hugo.Data.search_synonyms }}
+{{- $data := dict "names" $names "keywords" $keywords "words" (delimit $words " ") "synonyms" hugo.Data.search_synonyms }}
 {{- $file := $data | jsonify | resources.FromString (printf "search-names/%s.json" .) | fingerprint }}
 {{- return $file.RelPermalink }}

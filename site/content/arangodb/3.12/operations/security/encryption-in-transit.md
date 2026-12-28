@@ -5,6 +5,12 @@ weight: 12
 description: >-
   Protect the connections to and between ArangoDB servers with TLS, including
   post-quantum key exchange and CNSA 2.0 settings
+keywords:
+  - TLS
+  - SSL
+  - HTTPS
+  - certificate
+  - SNI
 ---
 Encryption in transit protects data while it travels over the network, between
 clients and ArangoDB, and between the servers of a cluster. ArangoDB uses

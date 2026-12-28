@@ -7,6 +7,12 @@ description: >-
   Which LLM providers and models the AI services of the Arango Contextual Data
   Platform support, how OpenAI-compatible endpoints are reached, and where each
   service is configured
+keywords:
+  - OpenAI
+  - Anthropic
+  - Gemini
+  - OpenRouter
+  - choose model
 ---
 {{< tag "Agentic AI Suite" >}}
 

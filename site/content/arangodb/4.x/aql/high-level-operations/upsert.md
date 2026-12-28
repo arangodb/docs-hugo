@@ -5,6 +5,9 @@ weight: 70
 description: >-
   An `UPSERT` operation either modifies an existing document, or creates a new
   document if it does not exist
+keywords:
+  - insert or update
+  - MERGE
 ---
 `UPSERT` looks up a single document that matches the provided example or filter
 conditions. If there is no match, an insert operation is executed to create a

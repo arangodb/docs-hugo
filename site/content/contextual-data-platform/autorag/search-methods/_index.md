@@ -4,6 +4,10 @@ menuTitle: Search Methods
 description: >-
   Understand the different search methods available in AutoRAG
 weight: 30
+keywords:
+  - hybrid search
+  - retrieval
+  - semantic search
 ---
 {{< tag "Agentic AI Suite" >}}
 

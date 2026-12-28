@@ -5,6 +5,11 @@ weight: 15
 description: >-
   Every server log message has a log level that classifies the severity of the
   reported event and ranges from debug information to fatal errors
+keywords:
+  - increase log level
+  - debug logging
+  - verbose logging
+  - log topics
 ---
 The log levels in ArangoDB are, from most to least severe:
 

@@ -4,6 +4,10 @@ menuTitle: Import
 weight: 70
 description: >-
   The HTTP interface for data import allows you to load JSON data in bulk into ArangoDB
+keywords:
+  - bulk insert
+  - batch insert
+  - bulk import
 ---
 ## Import JSON data as documents
 

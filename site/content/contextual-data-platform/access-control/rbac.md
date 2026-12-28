@@ -5,6 +5,10 @@ weight: 10
 description: >-
   Control who can do what in the Arango Contextual Data Platform by assigning
   roles to users and scoping each role to the resources it may act on
+keywords:
+  - roles
+  - permissions
+  - policies
 ---
 Role-based access control (RBAC) governs what every user of the
 Arango Contextual Data Platform is allowed to do. Instead of granting

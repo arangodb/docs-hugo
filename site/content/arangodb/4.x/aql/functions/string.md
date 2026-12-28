@@ -4,6 +4,14 @@ menuTitle: String
 weight: 50
 description: >-
   AQL offers functions for string processing
+keywords:
+  - UUID
+  - regex
+  - hash
+  - split
+  - substring
+  - lowercase
+  - base64
 ---
 ## CHAR_LENGTH()
 

@@ -10,6 +10,9 @@ aliases:
   - ../../arangodb/stable/develop/drivers/go
   - ../../arangodb/4.x/develop/drivers/go
   - ../../arangodb/devel/develop/drivers/go
+keywords:
+  - Golang
+  - go-driver
 ---
 The official Go driver in version 2 is the recommended client for interacting
 with ArangoDB using the Go programming language.

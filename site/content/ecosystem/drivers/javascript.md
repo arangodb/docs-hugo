@@ -11,6 +11,12 @@ aliases:
   - ../../arangodb/stable/develop/drivers/javascript
   - ../../arangodb/4.x/develop/drivers/javascript
   - ../../arangodb/devel/develop/drivers/javascript
+keywords:
+  - Node.js
+  - nodejs
+  - TypeScript
+  - npm
+  - arangojs
 ---
 The official ArangoDB low-level JavaScript client.
 

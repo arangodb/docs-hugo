@@ -5,6 +5,11 @@ weight: 60
 description: >-
   The functions for vector search let you quickly find semantically similar
   documents utilizing indexed vector embeddings
+keywords:
+  - cosine similarity
+  - L2 distance
+  - inner product
+  - nearest neighbor
 ---
 <small>Introduced in: v3.12.4</small>
 

@@ -4,6 +4,12 @@ menuTitle: Administration
 weight: 10
 description: >-
   Learn about replication, sharding, rebalancing, and managing ArangoDB cluster nodes
+keywords:
+  - add DB-Server
+  - add server
+  - remove server
+  - scale out
+  - rebalance shards
 ---
 This section includes information related to the administration of an ArangoDB Cluster.
 

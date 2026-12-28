@@ -4,6 +4,10 @@ menuTitle: Deployments
 weight: 20
 description: >-
    How to create and manage deployments in AMP
+keywords:
+  - create deployment
+  - resize deployment
+  - pause deployment
 ---
 An Arango Managed Platform (AMP) deployment is an ArangoDB cluster or
 single server, configured as you choose.

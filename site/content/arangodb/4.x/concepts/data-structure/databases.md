@@ -5,6 +5,11 @@ weight: 5
 description: >-
   Databases let you create fully isolated sets of collections for multi-tenancy
   applications
+keywords:
+  - create database
+  - multi-tenancy
+  - schema
+  - drop database
 ---
 ArangoDB can handle multiple databases in the same server instance. Databases
 can be used to logically group and separate data, such as for multi-tenancy

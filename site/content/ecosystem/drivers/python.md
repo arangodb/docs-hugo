@@ -11,6 +11,11 @@ aliases:
   - ../../arangodb/stable/develop/drivers/python
   - ../../arangodb/4.x/develop/drivers/python
   - ../../arangodb/devel/develop/drivers/python
+keywords:
+  - Python client
+  - python-arango
+  - pip
+  - asyncio
 ---
 The Python-Arango driver is the recommended driver for using ArangoDB as the
 database backend from Python. It is maintained by ArangoDB and the community.

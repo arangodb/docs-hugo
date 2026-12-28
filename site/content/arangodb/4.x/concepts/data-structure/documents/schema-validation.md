@@ -5,6 +5,10 @@ weight: 5
 description: >-
   How to enforce attributes and their data types for documents of individual
   collections using JSON Schema
+keywords:
+  - JSON Schema
+  - required fields
+  - validate documents
 ---
 While ArangoDB is schema-less, it allows you to enforce certain document structures
 on the collection level. You can describe the desired structure in the popular

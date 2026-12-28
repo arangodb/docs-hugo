@@ -5,6 +5,10 @@ weight: 5
 description: >-
   How to set up the Contextual Data Platform on your own hardware in an
   environment with internet access
+keywords:
+  - install platform
+  - Helm
+  - Helm chart
 ---
 ## Step 1: Get the installation information
 

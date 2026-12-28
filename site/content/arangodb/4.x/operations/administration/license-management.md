@@ -7,6 +7,10 @@ description: >-
   licensing status of an ArangoDB deployment
 aliases:
   - ../upgrading/community-to-enterprise-upgrade # 3.12 -> 4.x
+keywords:
+  - license key
+  - activate license
+  - license expired
 ---
 The Enterprise Edition of ArangoDB requires a license so that you can use
 ArangoDB for commercial purposes and have a dataset size over 100 GiB. See

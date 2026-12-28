@@ -4,6 +4,10 @@ menuTitle: TTL Indexes
 weight: 15
 description: >-
   You can use time-to-live indexes to remove expired documents from collections
+keywords:
+  - expire documents
+  - automatically delete old documents
+  - expiration
 ---
 ## Introduction to TTL (time-to-live) Indexes
 

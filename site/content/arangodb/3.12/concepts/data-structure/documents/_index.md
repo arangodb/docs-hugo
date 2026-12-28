@@ -5,6 +5,12 @@ weight: 15
 description: >-
   Documents are self-contained units of information, each typically representing
   a single record or instance of an entity
+keywords:
+  - JSON
+  - primary key
+  - _key
+  - _id
+  - _rev
 ---
 Documents in ArangoDB are JSON objects that contain structured or semi-structured
 data. They are stored in [collections](../collections.md).

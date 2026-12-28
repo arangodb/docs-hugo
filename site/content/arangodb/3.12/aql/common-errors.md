@@ -5,6 +5,10 @@ weight: 55
 description: >-
   Avoid injection vulnerabilities and avoid pitfalls like incorrect operator
   usage performance issues when using ArangoDB's query language
+keywords:
+  - SQL injection
+  - unexpected null
+  - common mistakes
 ---
 ## Trailing semicolons in query strings
 

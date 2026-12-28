@@ -6,6 +6,11 @@ weight: 250
 description: >-
   Translate Cypher queries to AQL for use with ArangoDB using the
   `arango-cypher2aql` service, available for the Arango Contextual Data Platform
+keywords:
+  - Neo4j
+  - convert Cypher
+  - openCypher
+  - migrate from Neo4j
 ---
 {{< tag "Platform Suite" >}}
 

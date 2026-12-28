@@ -6,6 +6,10 @@ description: >-
   How to log in to the Contextual Data Platform web interface and how to
   authenticate requests to its services as well as to the ArangoDB core
   database system
+keywords:
+  - login
+  - token
+  - JWT
 ---
 Every request to the Arango Contextual Data Platform has to prove which
 ArangoDB user account it is made on behalf of. How you do so depends on whether

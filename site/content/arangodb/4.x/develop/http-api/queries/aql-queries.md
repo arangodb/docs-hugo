@@ -5,6 +5,10 @@ weight: 5
 description: >-
   The HTTP interface for AQL queries lets you to execute, track, kill, explain, and
   validate queries written in ArangoDB's query language
+keywords:
+  - kill query
+  - running queries
+  - pagination
 ---
 ## Cursors
 
