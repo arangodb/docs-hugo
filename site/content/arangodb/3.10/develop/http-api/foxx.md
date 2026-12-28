@@ -639,7 +639,6 @@ paths:
                   description: |
                     An arbitrary JSON value that will be parsed and passed to the
                     script as its first argument.
-                  type: json
       parameters:
         - name: name
           in: path

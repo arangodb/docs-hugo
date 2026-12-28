@@ -1534,14 +1534,9 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - documents
-              properties:
-                documents:
-                  description: |
-                    An array of documents to retrieve.
-                  type: json
+              description: |
+                An array of documents to retrieve.
+              type: array
       responses:
         '200':
           description: |
@@ -1767,14 +1762,11 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - documents
-              properties:
-                documents:
-                  description: |
-                    An array of documents to create.
-                  type: json
+              description: |
+                An array of documents to create.
+              type: array
+              items:
+                type: object
       responses:
         '201':
           description: |
@@ -1926,15 +1918,12 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - documents
-              properties:
-                documents:
-                  description: |
-                    A JSON representation of an array of documents.
-                    Each element has to contain a `_key` attribute.
-                  type: json
+              description: |
+                An array of documents.
+                Each element has to contain a `_key` attribute.
+              type: array
+              items:
+                type: object
       parameters:
         - name: collection
           in: path
@@ -2098,15 +2087,12 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - documents
-              properties:
-                documents:
-                  description: |
-                    A JSON representation of an array of document updates as objects. 
-                    Each element has to contain a `_key` attribute.
-                  type: json
+              description: |
+                An array of document updates as objects.
+                Each element has to contain a `_key` attribute.
+              type: array
+              items:
+                type: object
       parameters:
         - name: collection
           in: path
@@ -2266,15 +2252,11 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - documents
-              properties:
-                documents:
-                  description: |
-                    A JSON representation of an array of document updates as objects. 
-                    Each element has to contain a `_key` attribute.
-                  type: json
+              description: |
+                An array of document selectors. A selector can be a string
+                (document key or identifier) or an object that has to contain a
+                `_key` attribute with the document key.
+              type: array
       parameters:
         - name: collection
           in: path

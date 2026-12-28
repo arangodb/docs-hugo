@@ -36,7 +36,8 @@ A plain build is sufficient for the following types of changes:
 
 - Adding a new or editing an existing HTTP API endpoint description, as long as no
   accompanying `` ```curl `` examples are added or modified. The `plain-build` workflow
-  includes validation at each run using [swagger-cli](https://apitools.dev/swagger-cli/).
+  includes validation at each run using the [Redocly CLI](https://redocly.com/docs/cli/)
+  (see [`redocly.yaml`](redocly.yaml) for the rules).
 
 The build report including OpenAPI syntax validation can be found in the
 `generate-summary` check in GitHub.

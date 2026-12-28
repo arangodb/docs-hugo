@@ -10,7 +10,7 @@ description: >-
 
 ```openapi
 paths:
-  /_api/tasks/:
+  /_api/tasks:
     get:
       operationId: listTasks
       description: |

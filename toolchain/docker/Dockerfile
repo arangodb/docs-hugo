@@ -11,7 +11,11 @@ ENV PATH="/usr/local/go/bin:${PATH}"
 RUN apk add --update --no-cache nodejs npm bash curl docker-cli
 
 RUN wget -q https://github.com/mikefarah/yq/releases/latest/download/yq_linux_$ARCH -O /usr/bin/yq && chmod +x /usr/bin/yq
-RUN npm install -g @apidevtools/swagger-cli
+
+# Redocly CLI to validate the generated OpenAPI files. Pinned because new versions
+# can add rules. start_arangoproxy.sh reads the version from here, too.
+ARG REDOCLY_VERSION=2.99.0
+RUN npm install -g @redocly/cli@${REDOCLY_VERSION}
 
 # JSON form, so that the script gets the stop signal (as PID 1)
 WORKDIR /home/toolchain/scripts
