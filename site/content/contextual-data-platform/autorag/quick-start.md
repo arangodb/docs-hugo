@@ -34,7 +34,7 @@ OpenAI-compatible providers, `openai` and `custom`.
 {
   "env": {
     "db_name": "your_database_name",
-    "project_name": "your_project_name",
+    "genai_project_name": "your_project_name",
     "chat_api_provider": "openai",
     "chat_api_key": "your_openai_api_key",
     "embedding_api_provider": "openai",
