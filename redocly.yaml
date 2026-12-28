@@ -1,10 +1,21 @@
-# Configuration file for Redocly CLI:
-#   redocly lint ./site/data/3.xx/api-docs.json
+# Configuration of the Redocly CLI, which validates the generated OpenAPI files
+# (see lintOpenapiFile() in toolchain/arangoproxy/internal/service/redocly.go).
+# Errors fail the build, warnings are only listed in the build report.
+#
+# To run it manually after a build:
+#   npx @redocly/cli lint site/data/3.12/openapi-v0.json
+#
+# Rules: https://redocly.com/docs/cli/rules/built-in-rules
 
 extends:
   - recommended
 
+telemetry: off
+
 rules:
   no-empty-servers: off
   security-defined: off
+  info-license: off # Not specified for services other than ArangoDB
   operation-4xx-response: off # Known issue: Error replies are inconsistently documented
+  no-ambiguous-paths: off # /_db/_system/... overlaps with /_db/{database-name}/... by design
+  spec-no-invalid-parameter-combinations: error # E.g. path parameters without "required: true"

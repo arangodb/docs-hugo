@@ -55,6 +55,12 @@ if [ "$HUGO_ENV" != "prod" ] && [ "$HUGO_ENV" != "frontend" ]; then
   done
 fi
 
+# Older arangoproxy images lack the Redocly CLI (added to the Dockerfile)
+if ! command -v redocly &> /dev/null; then
+  echo "Installing Redocly CLI"
+  npm install -g "@redocly/cli@$(sed -n 's/^ARG REDOCLY_VERSION=//p' /home/toolchain/docker/Dockerfile)"
+fi
+
 cd /home/toolchain/arangoproxy/cmd
 go build -mod=vendor -o arangoproxy
 # exec so that arangoproxy gets the stop signal (docker stop) directly

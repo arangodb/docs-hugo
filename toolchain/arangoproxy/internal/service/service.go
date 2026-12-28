@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"os/exec"
 	"reflect"
 	"slices"
 	"strings"
@@ -793,27 +792,13 @@ func (service OpenapiService) ValidateArangoDBFile(version string, apiVersion st
 		return err
 	}
 
-	cmd := exec.Command("swagger-cli", "validate", path)
-	var out, er bytes.Buffer
-	cmd.Stdout = &out
-	cmd.Stderr = &er
-	err := cmd.Run()
-	models.Logger.Printf("%s\n%s", out.String(), er.String())
-
+	err := lintOpenapiFile(path, version, fileName)
 	if err != nil {
-		if exitError, ok := err.(*exec.ExitError); ok {
-			models.Logger.Error("OpenAPI", version, fileName, "", fmt.Sprintf("swagger-cli validation failed (exit code %d):\n%s", exitError.ExitCode(), er.String()))
-			models.Logger.Summary("- %s %s ❌", version, fileName)
-		} else {
-			models.Logger.Printf("[ERROR] swagger-cli failed for %s/%s: %v\nstdout: %s\nstderr: %s", version, fileName, err, out.String(), er.String())
-		}
 		OpenapiValidationErrorMutex.Lock()
 		if OpenapiValidationError == nil {
-			OpenapiValidationError = fmt.Errorf("swagger-cli validation failed for %s/%s: %w", version, fileName, err)
+			OpenapiValidationError = err
 		}
 		OpenapiValidationErrorMutex.Unlock()
-	} else {
-		models.Logger.Summary("- %s %s ✓", version, fileName)
 	}
 	return err
 }
@@ -850,27 +835,13 @@ func (service OpenapiService) ValidateServiceFile(serviceName string, wg *sync.W
 		return err
 	}
 
-	cmd := exec.Command("swagger-cli", "validate", path)
-	var out, er bytes.Buffer
-	cmd.Stdout = &out
-	cmd.Stderr = &er
-	err := cmd.Run()
-	models.Logger.Printf("%s\n%s", out.String(), er.String())
-
+	err := lintOpenapiFile(path, "", serviceName)
 	if err != nil {
-		if exitError, ok := err.(*exec.ExitError); ok {
-			models.Logger.Error("OpenAPI", "", serviceName, "", fmt.Sprintf("swagger-cli validation failed (exit code %d):\n%s", exitError.ExitCode(), er.String()))
-			models.Logger.Summary("- %s ❌", serviceName)
-		} else {
-			models.Logger.Printf("[ERROR] swagger-cli failed for service %s: %v\nstdout: %s\nstderr: %s", serviceName, err, out.String(), er.String())
-		}
 		OpenapiValidationErrorMutex.Lock()
 		if OpenapiValidationError == nil {
-			OpenapiValidationError = fmt.Errorf("swagger-cli validation failed for service %s: %w", serviceName, err)
+			OpenapiValidationError = err
 		}
 		OpenapiValidationErrorMutex.Unlock()
-	} else {
-		models.Logger.Summary("- %s ✓", serviceName)
 	}
 	return err
 }
