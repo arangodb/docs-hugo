@@ -265,10 +265,18 @@ a query needs.
 - `search` in `site/config/_default/config.yaml` configures the index, with a
   record for every headline. `cascade` in the same file sets the page parameters
   to filter by: `searchversion` for the version (alias) or `unversioned`, and
-  `searchgroup` for the filters on the search page.
+  `searchproduct` and `searchtype` for the filters on the search page.
 - `assets/js/search.js` of the theme is the user interface. It finds unversioned
   pages and those of the version selected in the navigation. It ranks release
-  notes lower and ignores a word if there are no matches otherwise.
+  notes lower, and pages and AQL functions higher if the query is their name. It
+  corrects typos and ignores a word if there are hardly any matches otherwise.
+  Snippets are from the index, or from the page if they lack words of the query.
+- `site/data/search_synonyms.yaml` maps words that users may search for to the
+  terms we use. To find a particular page with a word, you can add the word to
+  `keywords` in the front matter of the page instead.
+- The content type to filter by (`searchtype`) depends on the path, see
+  `cascade`. You can set it to `guide`, `reference`, `http-api`, or
+  `release-notes` in the front matter of a page to override it.
 - The search page is `site/content/search.md`. Any search field leads there.
 
 #### Frontend tests

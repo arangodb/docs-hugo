@@ -13,12 +13,26 @@
 // Function declarations and var, shared with theme.js
 var SEARCH_PATH = "/search/";
 
-const SEARCH_GROUPS = {
-  "arangodb": "ArangoDB",
-  "contextual-data-platform": "Contextual Data Platform",
-  "amp": "Managed Platform (AMP)",
-  "other": "Get started & Ecosystem",
-  "release-notes": "Release notes",
+// Filters by URL parameter: the facet and the labels of its values
+const SEARCH_FILTERS = {
+  in: {
+    facet: "params.searchproduct",
+    values: {
+      "arangodb": "ArangoDB",
+      "contextual-data-platform": "Contextual Data Platform",
+      "amp": "Managed Platform (AMP)",
+      "other": "Get started & Ecosystem",
+    },
+  },
+  type: {
+    facet: "params.searchtype",
+    values: {
+      "guide": "Guides",
+      "reference": "Reference",
+      "http-api": "HTTP API",
+      "release-notes": "Release notes",
+    },
+  },
 };
 const SEARCH_PAGE_SIZE = 20;
 // The release notes mention everything and have short headlines, so that they
@@ -26,6 +40,12 @@ const SEARCH_PAGE_SIZE = 20;
 const RELEASE_NOTES_WEIGHT = 0.6;
 // ...which is fine if the query is about changes
 const ABOUT_CHANGES = /\b(release|new|change[sd]?|changelog|incompatib\w*|known issues?|v?\d+\.\d+)\b/i;
+// Results for synonyms rank lower than for the words of the query
+const SYNONYM_WEIGHT = 0.8;
+// The query is the name of a page or function, like "for" of the FOR operation
+const NAME_WEIGHT = 2.5;
+// Say what kind of thing is searched for, not part of its name
+const GENERIC_WORDS = /\b(aql|arangodb|operations?|functions?|statements?|keywords?|clauses?|commands?|tools?|docs|documentation|reference)\b/gi;
 // Ignored in lower case if there are other words, because all words need to
 // match. In upper case, they can be AQL keywords.
 const STOP_WORDS = new Set("a an and are as at be by can do does for from how i in is it of on or that the this to using what when where which why with".split(" "));
@@ -59,63 +79,231 @@ function searchVersion() {
 }
 
 /*
+ * Names, words, and synonyms of a version (layouts/partials/search-names.html)
+ */
+
+const searchNamesPromises = {};
+
+// "GEO_DISTANCE()", "geodistance" and "Geo Distance" are the same, and so are singular and plural
+const squash = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/s\b/g, "").replace(/[\s_-]+/g, "");
+const singular = text => text.toLowerCase().replace(/(?<=\w{2})s\b/g, "");
+
+function getSearchNames(alias) {
+  searchNamesPromises[alias] ??= (async () => {
+    const urls = JSON.parse(document.querySelector("article.search").dataset.searchNames);
+    const response = await fetch(urls[alias]);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const names = new Map();
+    const titles = new Map();
+    const entries = data.names.map(entry => entry.split("\t"));
+    entries.forEach(([name, url]) => {
+      const key = squash(name);
+      if (!names.has(key)) names.set(key, []);
+      names.get(key).push({ name: name.replace(/[`*]/g, ""), url });
+      // The title comes before the shorter menu title
+      if (!titles.has(url)) titles.set(url, name);
+    });
+    const words = new Set(data.words.split(" "));
+    entries.forEach(([name]) => name.toLowerCase().match(/[a-z0-9]{3,}/g)?.forEach(word => words.add(word)));
+    const synonyms = Object.entries(data.synonyms).map(([term, others]) => [singular(term), others]);
+    return { names, titles, words, synonyms };
+  })().catch(error => {
+    // The search works without, only less lenient
+    console.warn("Failed to load the names for the search:", error);
+    delete searchNamesPromises[alias];
+    return { names: new Map(), titles: new Map(), words: new Set(), synonyms: [] };
+  });
+  return searchNamesPromises[alias];
+}
+
+/** Number of typos (missing, additional, different, or swapped letters), or Infinity if more than max. */
+function typos(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return Infinity;
+  let before, previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+    }
+    if (Math.min(...row) > max) return Infinity;
+    [before, previous] = [previous, row];
+  }
+  return previous[b.length] <= max ? previous[b.length] : Infinity;
+}
+
+function correctWord(word, known) {
+  const lower = word.toLowerCase();
+  if (!/^[a-z]{4,}$/.test(lower) || known.has(lower)) return word;
+  let best = word;
+  let max = lower.length < 7 ? 1 : 2;
+  for (const candidate of known) {
+    // The beginning of a word isn't a typo
+    if (candidate.startsWith(lower)) return word;
+    const count = typos(lower, candidate, max);
+    // The first letter is rarely wrong
+    const cost = count + (candidate[0] === lower[0] ? 0 : 0.5);
+    if (cost <= max) {
+      best = candidate;
+      max = cost - 0.01;
+    }
+  }
+  return best;
+}
+
+/*
  * Query
  */
 
-function searchWords(query) {
-  // Quoted phrases stay together
-  const words = query.match(/"[^"]+"|[^"\s]+/g) || [];
+const splitQuery = query => query.match(/"[^"]+"|[^"\s]+/g) || []; // Quoted phrases stay together
+
+function relevantWords(query) {
+  const words = splitQuery(query);
   const relevant = words.filter(word => !STOP_WORDS.has(word));
   return relevant.length ? relevant : words;
 }
 
-async function searchOnce(client, query, group, limit) {
-  const run = (groups, limit) => client.search(query, {
-    limit,
-    filters: { "params.searchversion": [searchVersion().alias, "unversioned"], "params.searchgroup": groups },
-  });
-  // The other groups are only for the numbers on the filters
-  const docs = Object.keys(SEARCH_GROUPS).filter(name => name !== "release-notes");
-  const all = !SEARCH_GROUPS[group];
-  const [main, notes] = await Promise.all([
-    run(docs, all ? limit : 0),
-    run(["release-notes"], all || group === "release-notes" ? limit : 0),
-  ]);
-  const counts = { ...main.facets?.["params.searchgroup"], ...notes.facets?.["params.searchgroup"] };
-  let hits, total;
-  if (all) {
-    const weight = ABOUT_CHANGES.test(query) ? 1 : RELEASE_NOTES_WEIGHT;
-    hits = [...main.results, ...notes.results.map(hit => ({ ...hit, score: hit.score * weight }))]
-      .sort((a, b) => b.score - a.score).slice(0, limit);
-    total = main.total + notes.total;
-  } else {
-    const result = group === "release-notes" ? notes : await run([group], limit);
-    hits = result.results;
-    total = result.total;
+/** Other queries whose results to show as well, as [query, weight]. */
+function queryVariants(query, { names, synonyms }) {
+  if (query.includes('"')) return [];
+  const variants = [];
+
+  // Omitted underscores or spaces: geodistance, smart graph
+  const spelled = splitQuery(query).map(word => {
+    const name = word.length > 4 && /^[a-z0-9]+$/i.test(word) && names.get(squash(word))?.find(({ name }) => /[\s_]/.test(name));
+    return name ? name.name : word;
+  }).join(" ");
+  if (spelled !== query) variants.push([spelled, 1]);
+
+  const normalized = singular(query);
+  for (const [term, others] of synonyms) {
+    const match = normalized.match(new RegExp(`(?<![\\p{L}\\p{N}_-])${term}(?![\\p{L}\\p{N}_-])`, "u"));
+    if (match) others.forEach(other => variants.push([normalized.replace(match[0], () => other), SYNONYM_WEIGHT]));
   }
-  return { hits, total, counts };
+  return variants.slice(0, 4);
 }
 
-const hasMatches = result => Object.keys(result.counts).length > 0;
+const sumCounts = counts => Object.values(counts).reduce((sum, count) => sum + count, 0);
 
-async function searchDocs(query, group, limit) {
-  const client = await getSearchClient();
-  const words = searchWords(query);
-  const result = { ...await searchOnce(client, words.join(" "), group, limit), words };
-  if (hasMatches(result) || words.length < 2 || words.length > 8) return result;
+/** Runs one query. The counts of a filter ignore what is selected in this filter. */
+async function searchOnce(client, query, selected, limit) {
+  const filtersFor = except => {
+    const filters = { "params.searchversion": [searchVersion().alias, "unversioned"] };
+    for (const [param, { facet }] of Object.entries(SEARCH_FILTERS)) {
+      if (param !== except && selected[param].length) filters[facet] = selected[param];
+    }
+    return filters;
+  };
+  const typeFacet = SEARCH_FILTERS.type.facet;
+  const types = selected.type.length ? selected.type : Object.keys(SEARCH_FILTERS.type.values);
+  const mainTypes = types.filter(type => type !== "release-notes");
+  const run = types => types.length ? client.search(query, { limit, filters: { ...filtersFor(), [typeFacet]: types } }) : null;
+  const [main, notes] = await Promise.all([run(mainTypes), run(types.filter(type => type === "release-notes"))]);
+  const weight = !mainTypes.length || ABOUT_CHANGES.test(query) ? 1 : RELEASE_NOTES_WEIGHT;
+  const hits = [...main?.results ?? [], ...(notes?.results ?? []).map(hit => ({ ...hit, score: hit.score * weight }))];
 
-  // Nothing has all of the words: leave out the one without which the others match best
-  let best = null;
-  for (const word of words) {
-    const rest = words.filter(other => other !== word);
-    if (!rest.length) continue;
-    const candidate = await searchOnce(client, rest.join(" "), "", 1);
-    if (hasMatches(candidate) && (!best || candidate.hits[0].score > best.score)) {
-      best = { score: candidate.hits[0].score, word, rest };
+  const counts = {};
+  for (const [param, { facet }] of Object.entries(SEARCH_FILTERS)) {
+    const { facets } = await client.search(query, { limit: 0, filters: filtersFor(param) });
+    counts[param] = facets?.[facet] ?? {};
+  }
+  return { hits, total: (main?.total ?? 0) + (notes?.total ?? 0), counts };
+}
+
+/** Runs several queries, as [query, weight], and merges the results. */
+async function searchAll(client, queries, selected, limit) {
+  const found = await Promise.all(queries.map(async ([query, weight]) => {
+    const result = await searchOnce(client, relevantWords(query).join(" "), selected, limit);
+    return { ...result, hits: result.hits.map(hit => ({ ...hit, score: hit.score * weight })) };
+  }));
+  const hits = new Map();
+  found.flatMap(result => result.hits).forEach(hit => {
+    if (!(hits.get(hit.id)?.score >= hit.score)) hits.set(hit.id, hit);
+  });
+  // The results of the queries overlap, so there are at least as many as for one of them
+  const counts = {};
+  for (const param in SEARCH_FILTERS) {
+    counts[param] = {};
+    found.forEach(result => Object.entries(result.counts[param]).forEach(([value, count]) => {
+      counts[param][value] = Math.max(counts[param][value] || 0, count);
+    }));
+  }
+  return {
+    hits: [...hits.values()],
+    counts,
+    total: Math.max(...found.map(result => result.total)),
+    more: found.some(result => result.total > limit),
+    atLeast: found.filter(result => result.total).length > 1,
+    words: queries.flatMap(([query]) => relevantWords(query)),
+  };
+}
+
+const pageCount = result => Math.max(...Object.values(result.counts).map(sumCounts));
+
+/** Moves pages and functions up whose name is the query, also if their many matches make them rank too low. */
+async function boostNames(client, query, selected, result, { names, titles, synonyms }) {
+  if (query.includes('"')) return;
+  const find = text => names.get(squash(text)) || names.get(squash(text.replace(GENERIC_WORDS, " ")));
+  // Also if it's called differently, like "group by" for COLLECT
+  const others = synonyms.find(([term]) => term === singular(query))?.[1] || [];
+  const target = find(query) || others.flatMap(other => find(other) || []);
+  if (!target.length) return;
+  // More specific than the name to search for
+  const urls = new Map(target.map(({ url }) => [url, titles.get(url)]));
+  await Promise.all([...urls].map(async ([url, name]) => {
+    // Names of many pages, like RBAC, don't tell which one is meant
+    if (urls.size > 4 || result.hits.some(hit => hit.url === url)) return;
+    const found = await searchOnce(client, name, selected, 60);
+    const hit = found.hits.find(hit => hit.url === url);
+    if (hit) result.hits.push(hit);
+  }));
+  const top = Math.max(0, ...result.hits.filter(hit => !urls.has(hit.url)).map(hit => hit.score));
+  result.hits = result.hits.map(hit => urls.has(hit.url)
+    ? { ...hit, score: Math.max(hit.score * NAME_WEIGHT, top * 1.01 + hit.score / 1000) } : hit);
+}
+
+async function searchDocs(query, selected, limit) {
+  const [client, names] = await Promise.all([getSearchClient(), getSearchNames(searchVersion().alias)]);
+  const nothing = { in: [], type: [] };
+  let queries = [[query, 1], ...queryVariants(query, names)];
+  let result = await searchAll(client, queries, selected, limit);
+  let also = queries.slice(1).map(([variant]) => variant);
+
+  // Hardly any results: could be a typo, which some pages may also have
+  if (pageCount(result) < 3 && !query.includes('"')) {
+    const corrected = splitQuery(query).map(word => correctWord(word, names.words)).join(" ");
+    if (corrected !== query) {
+      queries = [[corrected, 1], ...queries];
+      const better = await searchAll(client, queries, selected, limit);
+      if (pageCount(better) > pageCount(result)) {
+        result = better;
+        also = [corrected];
+        query = corrected;
+      }
     }
   }
-  if (!best) return result;
-  return { ...await searchOnce(client, best.rest.join(" "), group, limit), words: best.rest, ignored: best.word };
+
+  // Nothing has all of the words: leave out the one without which the others match best
+  const words = relevantWords(query);
+  if (!pageCount(result) && words.length > 1 && words.length <= 8) {
+    let best = null;
+    for (const word of words) {
+      const rest = words.filter(other => other !== word);
+      if (!rest.length) continue;
+      const candidate = await searchOnce(client, rest.join(" "), nothing, 1);
+      const score = Math.max(0, ...candidate.hits.map(hit => hit.score));
+      if (score > (best?.score ?? 0)) best = { score, word, rest };
+    }
+    if (best) {
+      result = { ...await searchAll(client, [[best.rest.join(" "), 1]], selected, limit), ignored: best.word };
+      also = [];
+    }
+  }
+
+  if (!result.ignored) await boostNames(client, query, selected, result, names);
+  result.hits = result.hits.sort((a, b) => b.score - a.score).slice(0, limit);
+  return { ...result, also };
 }
 
 /*
@@ -129,18 +317,135 @@ function searchElement(tag, className, ...children) {
   return el;
 }
 
-// Text with the words of the query marked, as nodes because it can contain <
-function markWords(text, words) {
-  // Titles can contain Markdown
-  text = text.replace(/`/g, "");
+// The beginnings of the words to look for
+function wordStems(words) {
   const parts = words.flatMap(word => word.match(/[\p{L}\p{N}]+/gu) || [])
     // Roughly like the stemming of the index, to also mark singular and plural
-    .map(part => part.length > 4 ? part.replace(/(es|s|ing|ed)$/i, "") : part)
-    .sort((a, b) => b.length - a.length);
-  if (!parts.length) return [text];
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])((?:${parts.join("|")})[\\p{L}\\p{N}]*)`, "giu");
+    .map(part => (part.length > 4 ? part.replace(/(es|s|ing|ed)$/i, "") : part).toLowerCase());
+  return [...new Set(parts)].sort((a, b) => b.length - a.length);
+}
+
+function wordPattern(stems) {
+  return new RegExp(`(?<![\\p{L}\\p{N}])((?:${stems.join("|")})[\\p{L}\\p{N}]*)`, "giu");
+}
+
+// Titles can contain Markdown for code and emphasis, but _key isn't emphasized
+const plainTitle = title => title.replace(/`/g, "").replace(/(?<![\p{L}\p{N}_])_([^_\s][^_]*)_(?![\p{L}\p{N}_])/gu, "$1");
+
+// Text with the words of the query marked, as nodes because it can contain <
+function markWords(text, words) {
+  text = plainTitle(text);
+  const stems = wordStems(words);
+  if (!stems.length) return [text];
   // Every other item is a match
-  return text.split(pattern).map((part, i) => i % 2 ? searchElement("mark", "", part) : part);
+  return text.split(wordPattern(stems)).map((part, i) => i % 2 ? searchElement("mark", "", part) : part);
+}
+
+/*
+ * Snippets: the index only has the beginning of every section. For the results
+ * in view, get the passage with the words from the page if they aren't in it.
+ */
+
+const SNIPPET_LENGTH = 170;
+const snippetPages = new Map();
+let snippetObserver = null;
+
+function countStems(text, stems) {
+  const found = new Set();
+  for (const [match] of text.matchAll(wordPattern(stems))) {
+    const lower = match.toLowerCase();
+    stems.forEach(stem => { if (lower.startsWith(stem)) found.add(stem); });
+  }
+  return found.size;
+}
+
+/** The text between a headline (or the beginning of the page) and the next headline. */
+function sectionText(doc, anchor) {
+  const body = doc.querySelector(".article-body");
+  const heading = anchor ? doc.getElementById(anchor) : null;
+  if (!body || (anchor && !heading)) return "";
+  const walker = doc.createTreeWalker(body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  if (heading) walker.currentNode = heading;
+  let text = "";
+  let block = null;
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.id && node.matches("h1, h2, h3, h4, h5, h6")) break;
+      continue;
+    }
+    if (heading?.contains(node) || node.parentElement.closest("script, style, button, svg")) continue;
+    const nodeBlock = node.parentElement.closest("p, li, td, th, pre, div, summary, dt, dd, blockquote");
+    text += (nodeBlock !== block ? " " : "") + node.data;
+    block = nodeBlock;
+  }
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function bestPassage(text, stems) {
+  let best = { count: 0 };
+  for (const match of text.matchAll(wordPattern(stems))) {
+    // Some text before it, from the beginning of a word
+    let start = Math.max(0, match.index - 40);
+    if (start) start = text.indexOf(" ", start) + 1;
+    if (start > match.index) start = match.index;
+    const passage = text.slice(start, start + SNIPPET_LENGTH);
+    const count = countStems(passage, stems);
+    if (count > best.count) best = { count, start, passage };
+    if (count === stems.length) break;
+  }
+  if (!best.count) return null;
+  let { start, passage } = best;
+  const end = start + passage.length;
+  if (end < text.length) passage = passage.replace(/\s\S*$/, "") + "…";
+  return { count: best.count, text: (start ? "…" : "") + passage };
+}
+
+async function improveSnippet(el, words) {
+  const url = new URL(el.dataset.url, window.location.href);
+  if (!snippetPages.has(url.pathname)) {
+    snippetPages.set(url.pathname, fetch(url.pathname).then(async response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return new DOMParser().parseFromString(await response.text(), "text/html");
+    }));
+    // Pages can be large, don't keep all of them
+    if (snippetPages.size > 30) snippetPages.delete(snippetPages.keys().next().value);
+  }
+  try {
+    const stems = wordStems(words);
+    const text = sectionText(await snippetPages.get(url.pathname), url.hash.slice(1) && decodeURIComponent(url.hash.slice(1)));
+    const passage = bestPassage(text, stems);
+    if (passage && el.isConnected && passage.count > countStems(el.textContent, stems)) {
+      // Keep the height so that the results don't move
+      const lines = Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight));
+      if (lines) el.style.setProperty("--lines", lines);
+      el.replaceChildren(...markWords(passage.text, words));
+    }
+  } catch (error) {
+    // The snippet from the index remains
+    snippetPages.delete(url.pathname);
+  }
+}
+
+function observeSnippets(words) {
+  snippetObserver?.disconnect();
+  if (navigator.connection?.saveData) return;
+  const stems = wordStems(words);
+  if (!stems.length) return;
+  const observer = snippetObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    observer.unobserve(entry.target);
+    improveSnippet(entry.target, words);
+  }), { rootMargin: "200px" });
+  document.querySelectorAll(".search-snippet").forEach(el => {
+    if (countStems(el.textContent, stems) < stems.length) observer.observe(el);
+  });
+}
+
+function searchSnippet(hit, words) {
+  const el = searchElement("p", "search-snippet", ...markWords(hit.snippet, words));
+  el.dataset.url = hit.url;
+  return el;
 }
 
 function searchLink(className, href, text, words) {
@@ -161,13 +466,13 @@ function renderHits(hits, words) {
     const version = getVersionInfo(pageUrl.match(/^\/arangodb\/([^/]+)\/./)?.[1]);
     if (version && crumbs.length > 1) crumbs.splice(0, 2, `ArangoDB ${version.name}`);
     if (crumbs.length) {
-      item.append(searchElement("div", "search-crumbs", crumbs.join(" › ").replace(/`/g, "")));
+      item.append(searchElement("div", "search-crumbs", crumbs.map(plainTitle).join(" › ")));
     }
     const page = pageHits.find(hit => !hit.anchor);
-    if (page?.snippet) item.append(searchElement("p", "search-snippet", ...markWords(page.snippet, words)));
+    if (page?.snippet) item.append(searchSnippet(page, words));
     const sections = pageHits.filter(hit => hit.anchor).map(hit => {
       const section = searchElement("li", "", searchLink("search-section", hit.url, hit.localCrumbs.join(" › "), words));
-      if (hit.snippet) section.append(searchElement("p", "search-snippet", ...markWords(hit.snippet, words)));
+      if (hit.snippet) section.append(searchSnippet(hit, words));
       return section;
     });
     if (sections.length) item.append(searchElement("ul", "search-sections", ...sections));
@@ -175,19 +480,31 @@ function renderHits(hits, words) {
   });
 }
 
-function renderFilters(filters, counts, selected) {
-  const names = Object.keys(SEARCH_GROUPS).filter(name => counts[name] || name === selected);
-  filters.hidden = !names.length;
-  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
-  const focused = filters.contains(document.activeElement) ? document.activeElement.value : null;
-  filters.replaceChildren(...["", ...names].map(name => {
-    const button = searchElement("button", "", `${name ? SEARCH_GROUPS[name] : "All"} (${name ? counts[name] || 0 : total})`);
-    button.type = "button";
-    button.value = name;
-    button.setAttribute("aria-pressed", name === selected);
-    return button;
-  }));
-  if (focused !== null) [...filters.children].find(button => button.value === focused)?.focus();
+function renderFilters(article, counts, selected, atLeast) {
+  article.querySelectorAll(".search-filters").forEach(filters => {
+    const param = filters.dataset.filter;
+    const { values } = SEARCH_FILTERS[param];
+    const names = Object.keys(values).filter(name => counts?.[param][name] || selected[param].includes(name));
+    filters.hidden = !counts || !names.length;
+    if (filters.hidden) return;
+    const focused = filters.contains(document.activeElement) ? document.activeElement.value : null;
+    filters.replaceChildren(...["", ...names].map(name => {
+      const count = name ? counts[param][name] || 0 : sumCounts(counts[param]);
+      const button = searchElement("button", "", `${values[name] || "All"} (${count}${atLeast && count ? "+" : ""})`);
+      button.type = "button";
+      button.value = name;
+      button.setAttribute("aria-pressed", name ? selected[param].includes(name) : !selected[param].length);
+      return button;
+    }));
+    if (focused !== null) [...filters.children].find(button => button.value === focused)?.focus();
+  });
+}
+
+/** The selected values by filter, from the URL. */
+function selectedFilters() {
+  const params = new URLSearchParams(window.location.search);
+  return Object.fromEntries(Object.entries(SEARCH_FILTERS).map(([param, { values }]) =>
+    [param, (params.get(param) || "").split(",").filter(value => values[value])]));
 }
 
 /** Shows the results for the URL. Returns whether they have been rendered. */
@@ -195,11 +512,11 @@ async function runSearch() {
   if (!isSearchPage()) return false;
   const run = ++searchRun;
   const article = document.querySelector("article.search");
-  const [filters, status, results, more] = [".search-filters", ".search-status", ".search-results", ".search-more"]
+  const [status, results, more] = [".search-status", ".search-results", ".search-more"]
     .map(selector => article.querySelector(selector));
   const params = new URLSearchParams(window.location.search);
   const query = (params.get("q") || "").trim();
-  const group = SEARCH_GROUPS[params.get("in")] ? params.get("in") : "";
+  const selected = selectedFilters();
   const limit = historyState().searchLimit || SEARCH_PAGE_SIZE;
 
   const show = (text, items = [], showMore = false) => {
@@ -209,7 +526,7 @@ async function runSearch() {
   };
   const version = `ArangoDB ${searchVersion().name}`;
   if (query.length < 2) {
-    filters.hidden = true;
+    renderFilters(article, null, selected);
     show(`Searches ${version} and the documentation of all other products. Select another version in the navigation. Use "double quotes" for exact phrases.`);
     return true;
   }
@@ -217,11 +534,11 @@ async function runSearch() {
 
   let found;
   try {
-    found = await searchDocs(query, group, limit);
+    found = await searchDocs(query, selected, limit);
   } catch (error) {
     console.error("Search failed:", error);
     if (run === searchRun) {
-      filters.hidden = true;
+      renderFilters(article, null, selected);
       show("The search is currently not available. Check your connection and try again.");
     }
     return false;
@@ -229,12 +546,16 @@ async function runSearch() {
   // Only the latest search counts, and only on the page it was started on
   if (run !== searchRun || !article.isConnected) return false;
 
-  renderFilters(filters, found.counts, group);
+  renderFilters(article, found.counts, selected, found.atLeast);
   const scope = `in ${version} and unversioned content`;
-  const pages = group ? found.counts[group] : Object.values(found.counts).reduce((sum, count) => sum + count, 0);
-  let text = found.total ? `${pages} ${pages === 1 ? "page" : "pages"} ${scope}` : `No matches for “${query}” ${scope}`;
+  // The number of pages for the selection
+  const pages = sumCounts(Object.fromEntries(Object.entries(found.counts.type)
+    .filter(([type]) => !selected.type.length || selected.type.includes(type))));
+  let text = found.hits.length ? `${pages}${found.atLeast ? "+" : ""} ${pages === 1 ? "page" : "pages"} ${scope}` : `No matches for “${query}” ${scope}`;
   if (found.ignored) text = `Nothing matches all words. Without “${found.ignored}”: ${text}`;
-  show(text, renderHits(found.hits, found.words), found.total > found.hits.length);
+  if (found.also.length && found.hits.length) text += `, also for ${found.also.map(other => `“${other}”`).join(", ")}`;
+  show(text, renderHits(found.hits, found.words), found.more);
+  observeSnippets(found.words);
   return true;
 }
 
@@ -247,11 +568,14 @@ function refreshSearch() {
  * Search fields
  */
 
-function searchUrl(query, group) {
+function searchUrl(query, selected = {}) {
   const params = new URLSearchParams();
   if (query) params.set("q", query);
-  if (group) params.set("in", group);
-  const search = params.toString();
+  let search = params.toString();
+  // Without encoding the comma
+  for (const [param, values] of Object.entries(selected)) {
+    if (values.length) search += `${search && "&"}${param}=${values.join(",")}`;
+  }
   return SEARCH_PATH + (search ? "?" + search : "");
 }
 
@@ -269,9 +593,8 @@ function updateSearch(url, limit = SEARCH_PAGE_SIZE) {
 function submitSearch(input) {
   clearTimeout(searchTimer);
   const query = input.value.trim();
-  const group = isSearchPage() ? new URLSearchParams(window.location.search).get("in") : "";
   if (isSearchPage()) {
-    updateSearch(searchUrl(query, group));
+    updateSearch(searchUrl(query, selectedFilters()));
   } else if (query && window.location.pathname !== SEARCH_PATH) {
     updateHistory(searchUrl(query));
   }
@@ -306,7 +629,7 @@ function initSearch() {
 
   // The results come after the position has been restored (back button)
   const { scrollY, searchLimit } = historyState();
-  updateSearch(pending ? searchUrl(query.trim(), params.get("in")) : window.location.href, searchLimit).then(rendered => {
+  updateSearch(pending ? searchUrl(query.trim(), selectedFilters()) : window.location.href, searchLimit).then(rendered => {
     if (rendered && !pending && scrollY) window.scrollTo(window.scrollX, scrollY);
   });
 }
@@ -345,9 +668,14 @@ document.addEventListener("focusin", event => {
 
 document.addEventListener("click", event => {
   const filter = event.target.closest(".search-filters button");
-  const query = () => new URLSearchParams(window.location.search);
   if (filter) {
-    updateSearch(searchUrl(query().get("q"), filter.value));
+    // Any number of values, or all
+    const selected = selectedFilters();
+    const param = filter.closest(".search-filters").dataset.filter;
+    const { value } = filter;
+    selected[param] = !value ? [] : selected[param].includes(value)
+      ? selected[param].filter(other => other !== value) : [...selected[param], value];
+    updateSearch(searchUrl(new URLSearchParams(window.location.search).get("q"), selected));
   } else if (event.target.closest(".search-more")) {
     updateSearch(window.location.href, (historyState().searchLimit || SEARCH_PAGE_SIZE) + SEARCH_PAGE_SIZE);
   }

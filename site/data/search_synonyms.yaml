@@ -1,0 +1,71 @@
+# Words for which the search also shows the results of other words, for example
+# the terms of other database systems and abbreviations, mapped to the terms we
+# use. Only from left to right, so add both directions if necessary.
+#
+# - Lowercase, singular or plural doesn't matter. Can be multiple words.
+# - Not necessary for different endings or upper and lower case, for omitted
+#   underscores (geodistance), or for typos.
+# - To find a single page with a particular word, add it to the `keywords` in
+#   the front matter of the page instead.
+
+# Data model
+vertex: [node]
+relationship: [edge]
+relation: [edge]
+table: [collection]
+row: [document]
+record: [document]
+column: [attribute]
+field: [attribute]
+foreign key: [join]
+nested: [sub-attribute]
+
+# Queries
+select: [RETURN]
+where clause: [FILTER]
+order by: [SORT]
+group by: [COLLECT]
+delete: [REMOVE]
+merge: [UPSERT]
+cte: [subquery]
+explain plan: [query plan]
+stored procedure: [Foxx]
+paging: [cursor, LIMIT]
+pagination: [cursor, LIMIT]
+pathfinding: [shortest path]
+regex: [regular expression]
+
+# Search and AI
+fulltext: [ArangoSearch]
+full-text: [ArangoSearch]
+fuzzy: [Levenshtein]
+autocomplete: [prefix search]
+ann: [vector index]
+similarity search: [vector index]
+graphrag: [AutoGraph, AutoRAG]
+rag: [AutoRAG]
+text to aql: [AQLizer]
+text2aql: [AQLizer]
+
+# Deployment and operation
+k8s: [Kubernetes]
+high availability: [cluster]
+ha: [cluster]
+env var: [environment variable]
+config file: [configuration file]
+cli: [startup options]
+ttl: [time-to-live]
+dump: [arangodump]
+restore: [arangorestore]
+import csv: [arangoimport]
+shell: [arangosh]
+gui: [web interface]
+web ui: [web interface]
+dashboard: [web interface]
+login: [authentication]
+jwt: [token]
+ssl: [TLS]
+permission: [access control]
+oasis: [Arango Managed Platform]
+arangograph: [Arango Managed Platform]
+byoc: [Container Manager]

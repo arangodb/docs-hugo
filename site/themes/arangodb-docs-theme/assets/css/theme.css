@@ -2800,6 +2800,39 @@ article.search {
     margin-top: 16px;
 }
 
+/* Replaced by a passage from the page, see search.js */
+.search-snippet[style*="--lines"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines);
+    line-clamp: var(--lines);
+    min-height: calc(var(--lines) * 1lh);
+    overflow: hidden;
+}
+
+.search-filters + .search-filters {
+    margin-top: 8px;
+}
+
+/* A single row that scrolls, up to the edges of the screen */
+@media screen and (max-width: 768px) {
+    .search-filters {
+        flex-wrap: nowrap;
+        margin-inline: calc(-1 * var(--page-gutter-narrow));
+        padding-inline: var(--page-gutter-narrow);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .search-filters button {
+        flex: none;
+    }
+}
+
+.search-filters[hidden] {
+    display: none;
+}
+
 .search-filters button {
     height: auto;
     min-height: 0;

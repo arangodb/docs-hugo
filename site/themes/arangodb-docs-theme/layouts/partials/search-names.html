@@ -1,0 +1,31 @@
+{{- /* Publishes what assets/js/search.js needs in addition to Hugo's search index
+       to be more lenient, for a version (alias) and the unversioned pages:
+       - names: name and URL, separated by a tab, of pages and AQL functions
+       - words: The words in titles and descriptions, to correct typos
+       - synonyms: See data/search_synonyms.yaml
+       Returns the URL of the JSON file. */ -}}
+{{- $names := slice }}
+{{- $text := slice }}
+{{- range where site.Pages "Params.searchversion" "in" (slice . "unversioned") }}
+  {{- $page := . }}
+  {{- if and .Title (not .IsHome) (not .Params.noindex) (not (hasPrefix .Path "/arangodb/4.x")) }}
+    {{- $text = $text | append .Title .Description }}
+    {{- if ne .Params.searchtype "release-notes" }}
+      {{- range slice .Title .Params.menuTitle | uniq }}
+        {{- with . }}{{ $names = $names | append (printf "%s\t%s" (. | plainify) $page.RelPermalink) }}{{ end }}
+      {{- end }}
+    {{- end }}
+    {{- if in .Path "/aql/functions/" }}
+      {{- range $id, $heading := .Fragments.HeadingsMap }}
+        {{- $title := $heading.Title | plainify }}
+        {{- if findRE `^[A-Z][A-Z0-9_]+\(\)$` $title }}
+          {{- $names = $names | append (printf "%s\t%s#%s" (strings.TrimSuffix "()" $title) $page.RelPermalink $id) }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- $words := findRE `[a-z0-9]{4,}` (delimit $text " " | lower) | uniq | sort }}
+{{- $data := dict "names" $names "words" (delimit $words " ") "synonyms" hugo.Data.search_synonyms }}
+{{- $file := $data | jsonify | resources.FromString (printf "search-names/%s.json" .) | fingerprint }}
+{{- return $file.RelPermalink }}

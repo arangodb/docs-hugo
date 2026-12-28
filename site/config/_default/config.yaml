@@ -79,7 +79,8 @@ search:
   fragments: true
   facets:
     - params.searchversion
-    - params.searchgroup
+    - params.searchproduct
+    - params.searchtype
   excludes:
     - path: "{/,/search}"
     # Aliased versions are mounted twice, only search the alias (see below)
@@ -89,7 +90,8 @@ search:
 # searchversion: The version (alias) of the version selector for which to find
 #   the pages, or "unversioned" to always find them. Add an entry for every
 #   version in data/versions.yaml (the build fails if one is missing).
-# searchgroup: The filters on the search page, see assets/js/search.js
+# searchproduct, searchtype: The filters on the search page, see
+#   assets/js/search.js. A page can set a different searchtype in its front matter.
 cascade:
   - target: { path: "{/arangodb/stable,/arangodb/stable/**}" }
     params: { searchversion: "stable" }
@@ -101,16 +103,30 @@ cascade:
     params: { searchversion: "3.10" }
   - target: { path: "/**" }
     params: { searchversion: "unversioned" }
-  - target: { path: "{/**/release-notes,/**/release-notes/**}" }
-    params: { searchgroup: "release-notes" }
   - target: { path: "{/arangodb,/arangodb/**}" }
-    params: { searchgroup: "arangodb" }
+    params: { searchproduct: "arangodb" }
   - target: { path: "{/contextual-data-platform,/contextual-data-platform/**}" }
-    params: { searchgroup: "contextual-data-platform" }
+    params: { searchproduct: "contextual-data-platform" }
   - target: { path: "{/amp,/amp/**}" }
-    params: { searchgroup: "amp" }
+    params: { searchproduct: "amp" }
   - target: { path: "/**" }
-    params: { searchgroup: "other" }
+    params: { searchproduct: "other" }
+  - target: { path: "{/**/release-notes,/**/release-notes/**}" }
+    params: { searchtype: "release-notes" }
+  - target: { path: "{/arangodb/*/develop/http-api,/arangodb/*/develop/http-api/**,/amp/api,/amp/api/**}" }
+    params: { searchtype: "http-api" }
+  - target: { path: "/contextual-data-platform/**/{api,api-reference,deploy-api}" }
+    params: { searchtype: "http-api" }
+  - target: { path: "{/contextual-data-platform/autograph/reference,/contextual-data-platform/autograph/reference/**}" }
+    params: { searchtype: "http-api" }
+  - target: { path: "/arangodb/*/aql/{operators,functions,functions/**,high-level-operations,high-level-operations/**}" }
+    params: { searchtype: "reference" }
+  - target: { path: "/arangodb/*/develop/{error-codes,exit-codes,javascript-api,javascript-api/**}" }
+    params: { searchtype: "reference" }
+  - target: { path: "{/arangodb/*/components/**/options,/**/*reference,/**/*reference*/**,/amp/oasisctl,/amp/oasisctl/**}" }
+    params: { searchtype: "reference" }
+  - target: { path: "/**" }
+    params: { searchtype: "guide" }
 
 outputs:
   home: ["HTML", "navigation", "redirects"]

@@ -50,8 +50,9 @@ test("results link to headlines, and going back restores them", async ({ page })
   await open(page, "/search/?q=date_add");
   const link = page.locator('.search-section[href$="/aql/functions/date/#date_add"]');
   await expect(link).toBeVisible();
+  const before = await links(page).count();
   await page.locator(".search-more").click();
-  await expect.poll(() => links(page).count()).toBeGreaterThan(20);
+  await expect.poll(() => links(page).count()).toBeGreaterThan(before);
   const count = await links(page).count();
   const last = links(page).last();
   await last.scrollIntoViewIfNeeded();
@@ -111,9 +112,64 @@ test("filter by product", async ({ page }) => {
   expect((await resultPaths(page)).length).toBeGreaterThan(0);
 });
 
+test("filter by one or more content types", async ({ page }) => {
+  await open(page, "/search/?q=shortest path");
+  const button = value => page.locator(`.search-filters button[value="${value}"]`);
+  await button("release-notes").click();
+  await expect(page.locator('.search-results a:not([href*="/release-notes/"])')).toHaveCount(0);
+  await button("guide").click();
+  await expect(page).toHaveURL(/type=release-notes,guide$/);
+  await button("release-notes").click();
+  await expect(page).toHaveURL(/type=guide$/);
+  await expect(page.locator('.search-results a[href*="/release-notes/"]')).toHaveCount(0);
+  expect((await resultPaths(page)).length).toBeGreaterThan(0);
+
+  await open(page, "/search/?q=index&type=reference,http-api");
+  for (const path of await resultPaths(page)) {
+    expect(path).toMatch(/\/(functions|high-level-operations|operators|options|javascript-api|oasisctl|http-api|api|[^/]*reference[^/]*|error-codes|exit-codes)(\/|$)/);
+  }
+});
+
+test("finds functions and operations by name", async ({ page }) => {
+  for (const [query, url] of [
+    ["for", "/aql/high-level-operations/for/"],
+    ["aql with", "/aql/high-level-operations/with/"],
+    ["dateadd", "/aql/functions/date/#date_add"],
+    ["Regex Replace", "/aql/functions/string/#regex_replace"],
+  ]) {
+    await open(page, `/search/?q=${query}`);
+    await expect(results(page).first().locator(`a[href="/arangodb/stable${url}"]`)).toBeVisible();
+  }
+});
+
+test("finds the terms we use for synonyms", async ({ page }) => {
+  await open(page, "/search/?q=group by");
+  await expect(links(page).first()).toHaveAttribute("href", "/arangodb/stable/aql/high-level-operations/collect/");
+  await expect(page.locator(".search-status")).toContainText("also for “COLLECT”");
+  // Not for exact phrases
+  await open(page, '/search/?q="group by"');
+  await expect(results(page).first()).toBeVisible();
+  await expect(page.locator(".search-status")).not.toContainText("also for");
+});
+
+test("snippets show the passage with the words", async ({ page }) => {
+  await open(page, "/search/?q=memory limit&type=guide");
+  // The beginning of the section, which is in the index, has only one of the words
+  const section = page.locator(".search-results li").filter({
+    has: page.locator('> a[href$="/reduce-memory-footprint/#aql-query-memory-usage"]'),
+  }).last();
+  const snippet = section.locator(".search-snippet").first();
+  await snippet.scrollIntoViewIfNeeded();
+  await expect(snippet.locator("mark", { hasText: "limit" }).first()).toBeVisible();
+  await expect(snippet).toContainText("memory limit");
+});
+
 test("lenient with typos and words that don't match", async ({ page }) => {
   await open(page, "/search/?q=trasnaction");
   expect(await resultPaths(page)).toContain("/arangodb/stable/develop/transactions/");
+  await open(page, "/search/?q=fitler");
+  expect(await resultPaths(page)).toContain("/arangodb/stable/aql/high-level-operations/filter/");
+  await expect(page.locator(".search-status")).toContainText("also for “filter”");
   await open(page, "/search/?q=vector index qzxwvjk");
   await expect(page.locator(".search-status")).toContainText("Without “qzxwvjk”");
   expect(await resultPaths(page)).toContain("/arangodb/stable/indexes-and-search/indexing/working-with-indexes/vector-indexes/");

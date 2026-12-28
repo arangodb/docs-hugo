@@ -9,10 +9,16 @@
     {{- end }}
   {{- end }}
 {{- end -}}
-<article class="search">
+{{- /* Names of pages and AQL functions, and other words, per version, see search-names.html */}}
+{{- $names := dict }}
+{{- range index hugo.Data.versions "/arangodb/" }}
+  {{- $names = merge $names (dict .alias (partial "search-names.html" .alias)) }}
+{{- end -}}
+<article class="search" data-search-names="{{ $names | jsonify }}">
   <hgroup><h1>{{ .Title }}</h1></hgroup>
   {{ partial "search-field.html" (dict "class" "page-search") }}
-  <div class="search-filters" role="group" aria-label="Filter by" hidden></div>
+  <div class="search-filters" role="group" aria-label="Filter by product" data-filter="in" hidden></div>
+  <div class="search-filters" role="group" aria-label="Filter by content type" data-filter="type" hidden></div>
   <p class="search-status" role="status"></p>
   <ol class="search-results"></ol>
   <button type="button" class="search-more" hidden>Show more results</button>
