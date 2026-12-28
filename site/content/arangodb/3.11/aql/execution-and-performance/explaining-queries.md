@@ -27,14 +27,18 @@ The `explain()` method of an `ArangoStatement` (`db._createStatement(...).explai
 creates very verbose output. To get a human-readable output of the query plan,
 you can use `db._explain()`.
 
+The output has syntax highlighting in _arangosh_. To disable it, for example, to
+save the output to a file, set the `colors` option to `false`, like
+`db._explain(query, bindVars, { colors: false })`. This also works for
+`db._profileQuery()`.
+
 ```js
 ---
 name: 01_workWithAQL_databaseExplain
 description: |
-  Show the execution plan of a query. The `{ colors: false }` option disables
-  the syntax highlighting and is typically not needed:
+  Show the execution plan of a query:
 ---
-db._explain("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1", {}, {colors: false});
+db._explain("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1");
 ```
 
 The plan contains all execution nodes that are used during a query. These nodes represent different
@@ -59,10 +63,9 @@ To use this in an interactive fashion in the shell, you can call
 ---
 name: 01_workWithAQL_databaseProfileQuery
 description: |
-  Profile a query. The `{ colors: false }` option disables the syntax
-  highlighting and is typically not needed:
+  Profile a query:
 ---
-db._profileQuery("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1", {}, {colors: false});
+db._profileQuery("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1");
 ```
 
 For more information, see [Profiling Queries](query-profiling.md).
@@ -193,11 +196,10 @@ The contents of an execution plan are meant to be machine-readable.
 ---
 name: 10_workWithAQL_statementsPlansOptimizer3
 description: |
-  Get a human-readable version of the execution plan. The `{ colors: false }`
-  option disables the syntax highlighting and is typically not needed:
+  Get a human-readable version of the execution plan:
 ---
 var query = "FOR doc IN mycollection FILTER doc.value > 42 RETURN doc";
-require("@arangodb/aql/explainer").explain(query, {colors:false});
+require("@arangodb/aql/explainer").explain(query);
 ```
 
 The above command prints the query's execution plan in the ArangoShell

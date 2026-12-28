@@ -375,8 +375,9 @@ description: |
 ~db._create("example");
 var explain = require("@arangodb/aql/explainer").explain;
 var idx = db.example.ensureIndex({ type: "persistent", fields: [ "a", "b" ] });
-explain("FOR doc IN example FILTER doc.a < 23 RETURN doc", {colors: false});
+explain("FOR doc IN example FILTER doc.a < 23 RETURN doc");
 ~db._drop("example");
 ```
 
-You can omit `colors: false` to get syntax highlighting in _arangosh_.
+The output has syntax highlighting in _arangosh_. You can set the `colors` option
+to `false` to disable it, for example, `explain(query, {colors: false})`.

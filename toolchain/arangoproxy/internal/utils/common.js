@@ -266,6 +266,20 @@ var formatPlan = function (plan) {
 
 internal.startPrettyPrint(true);
 internal.stopColorPrint(true);
+// The query explainer and profiler use the terminal colors of arangosh regardless
+// of the above, but arangosh leaves them empty if its output isn't a terminal, like
+// here. Define them with the same escape sequences as in a terminal
+// (lib/ApplicationFeatures/ShellColorsFeature.cpp of arangodb/arangodb). They are
+// read-only properties of an object that the modules hold on to, so they need to be
+// redefined. The ansi-to-html.html partial of the theme converts them to HTML.
+var terminalColors = { BRIGHT: '1', RESET: '0' };
+['BLACK', 'RED', 'GREEN', 'YELLOW', 'BLUE', 'MAGENTA', 'CYAN', 'WHITE'].forEach(function (name, i) {
+  terminalColors[name] = '3' + i;
+  terminalColors['BOLD_' + name] = '1;3' + i;
+});
+Object.keys(terminalColors).forEach(function (name) {
+  Object.defineProperty(internal.COLORS, 'COLOR_' + name, { value: '\x1b[' + terminalColors[name] + 'm' });
+});
 var appender = function(text) {
   output += text;
 };

@@ -1,0 +1,68 @@
+{{- /* Converts text with ANSI escape sequences (terminal output) to HTML.
+
+       Takes the text and returns escaped HTML with <span class="ansi-..."> elements
+       for bold text and the 16 foreground colors, which is what arangosh uses (see
+       .terminal in theme.css). Works like a terminal: the style stays the same until
+       a sequence changes it, also across lines, and a sequence can have multiple
+       codes. Everything else that is not text gets removed: other styles, cursor
+       movements, hyperlinks, incomplete sequences, and control characters. */ -}}
+{{- $colors := slice "black" "red" "green" "yellow" "blue" "magenta" "cyan" "white" }}
+{{- $foreground := dict "39" "" }}
+{{- range $i, $color := $colors }}
+  {{- $foreground = merge $foreground (dict (printf "3%d" $i) $color (printf "9%d" $i) (printf "bright-%s" $color)) }}
+{{- end }}
+
+{{- /* Sequences with a string argument (like hyperlinks), up to the terminator */}}
+{{- $text := replaceRE `\x1b[\]PX^_][^\x07\x1b]*(?:\x07|\x1b\\)?` "" . }}
+{{- $text = replaceRE `[\x00-\x08\x0b-\x1a\x1c-\x1f\x7f]` "" $text }}
+
+{{- $bold := false }}
+{{- $color := "" }}
+{{- $html := slice }}
+{{- range $i, $part := split $text "\x1b" }}
+  {{- if gt $i 0 }}
+    {{- /* The part starts with the rest of an escape sequence: [ parameters,
+           intermediate characters, and a final character, or a short one without [ */}}
+    {{- $match := index (findRESubmatch `(?s)\A(?:\[([0-?]*)[ -/]*([@-~]|\z)|[ -/]*[0-Z\\-~])?(.*)\z` $part 1) 0 }}
+    {{- $part = index $match 3 }}
+    {{- /* Only m sets the style. Parameters with <=>? are private sequences. */}}
+    {{- if and (eq (index $match 2) "m") (not (findRE `[<=>?]` (index $match 1) 1)) }}
+      {{- $extended := false }}
+      {{- $skip := 0 }}
+      {{- range split (index $match 1) ";" }}
+        {{- $code := replaceRE `^0+(.)` "$1" . | default "0" }}
+        {{- if gt $skip 0 }}
+          {{- $skip = sub $skip 1 }}
+        {{- else if $extended }}
+          {{- /* 5;index or 2;red;green;blue, don't mistake the arguments for codes */}}
+          {{- $extended = false }}
+          {{- $skip = cond (eq $code "5") 1 (cond (eq $code "2") 3 0) }}
+        {{- else if in (slice "38" "48" "58") $code }}
+          {{- $extended = true }}
+          {{- if eq $code "38" }}{{ $color = "" }}{{ end }}
+        {{- else if eq $code "0" }}
+          {{- $bold = false }}
+          {{- $color = "" }}
+        {{- else if eq $code "1" }}
+          {{- $bold = true }}
+        {{- else if eq $code "22" }}
+          {{- $bold = false }}
+        {{- else if isset $foreground $code }}
+          {{- $color = index $foreground $code }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+
+  {{- with $part }}
+    {{- $classes := slice }}
+    {{- if $bold }}{{ $classes = $classes | append "ansi-bold" }}{{ end }}
+    {{- with $color }}{{ $classes = $classes | append (printf "ansi-%s" .) }}{{ end }}
+    {{- $escaped := transform.HTMLEscape . }}
+    {{- if $classes }}
+      {{- $escaped = printf `<span class="%s">%s</span>` (delimit $classes " ") $escaped }}
+    {{- end }}
+    {{- $html = $html | append $escaped }}
+  {{- end }}
+{{- end }}
+{{- return (delimit $html "" | safeHTML) }}

@@ -43,6 +43,23 @@ test.describe("code block copy button", () => {
   });
 });
 
+test("terminal output is shown on a dark background and copied without color codes", async ({ page }) => {
+  await open(page, "/arangodb/3.12/aql/execution-and-performance/explaining-queries/");
+  const pre = page.locator("article pre.terminal").first();
+  test.skip(await pre.count() === 0, "The examples have not been regenerated with colors yet");
+  await pre.evaluate(el => { el.closest("details").open = true; });
+  await expect(pre).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(pre.locator(".ansi-bold.ansi-blue").first()).toHaveText(/^Query String/);
+
+  await pre.scrollIntoViewIfNeeded();
+  await pre.hover();
+  await pre.locator(".copy-to-clipboard-button").click();
+  const text = await copied(page);
+  expect(text).toMatch(/^Query String/);
+  expect(text).toContain("Execution plan:");
+  expect(text).not.toMatch(/\x1b|\[\d+(;\d+)*m/);
+});
+
 test.describe("endpoint copy button", () => {
   test("appears when hovering the endpoint and copies its path", async ({ page }) => {
     await open(page, ENDPOINT_PAGE);

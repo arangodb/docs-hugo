@@ -209,7 +209,7 @@ and a SatelliteGraph traversal query:
    ~general_graph_module._create("normalGraph", [ general_graph_module._relation("edges", "nodes", "nodes") ], [], {});
    ~satellite_graph_module._create("satelliteGraph", [ satellite_graph_module._relation("satEdges", "satNodes", "satNodes") ], [], {});
    ~db._create("collection", {numberOfShards: 8});
-   db._explain(`FOR doc in collection FOR v,e,p IN OUTBOUND "nodes/start" GRAPH "normalGraph" RETURN [doc,v,e,p]`, {}, {colors: false});
+   db._explain(`FOR doc in collection FOR v,e,p IN OUTBOUND "nodes/start" GRAPH "normalGraph" RETURN [doc,v,e,p]`);
    ~db._drop("collection");
    ~satellite_graph_module._drop("satelliteGraph", true);
    ~general_graph_module._drop("normalGraph", true);
@@ -233,7 +233,7 @@ and a SatelliteGraph traversal query:
    ~general_graph_module._create("normalGraph", [ general_graph_module._relation("edges", "nodes", "nodes") ], [], {});
    ~satellite_graph_module._create("satelliteGraph", [ satellite_graph_module._relation("satEdges", "satNodes", "satNodes") ], [], {});
    ~db._create("collection", {numberOfShards: 8});
-   db._explain(`FOR doc in collection FOR v,e,p IN OUTBOUND "nodes/start" GRAPH "satelliteGraph" RETURN [doc,v,e,p]`, {}, {colors: false});
+   db._explain(`FOR doc in collection FOR v,e,p IN OUTBOUND "nodes/start" GRAPH "satelliteGraph" RETURN [doc,v,e,p]`);
    ~db._drop("collection");
    ~satellite_graph_module._drop("satelliteGraph", true);
    ~general_graph_module._drop("normalGraph", true);

@@ -1858,6 +1858,52 @@ pre > code {
     font-size: 1rem;
 }
 
+/* Output with terminal colors (see ansi-to-html.html). Always light on dark, like
+   in a terminal, with the unmodified default colors of the VS Code terminal. */
+pre.terminal {
+    --ansi-black: #000000;
+    --ansi-red: #cd3131;
+    --ansi-green: #0dbc79;
+    --ansi-yellow: #e5e510;
+    --ansi-blue: #2472c8;
+    --ansi-magenta: #bc3fbc;
+    --ansi-cyan: #11a8cd;
+    --ansi-white: #e5e5e5;
+    --ansi-bright-black: #666666;
+    --ansi-bright-red: #f14c4c;
+    --ansi-bright-green: #23d18b;
+    --ansi-bright-yellow: #f5f543;
+    --ansi-bright-blue: #3b8eea;
+    --ansi-bright-magenta: #d670d6;
+    --ansi-bright-cyan: #29b8db;
+    --ansi-bright-white: #e5e5e5;
+    background: #000;
+    print-color-adjust: exact;
+}
+
+pre.terminal > code {
+    color: #ccc;
+}
+
+.ansi-bold { font-weight: bold; }
+.ansi-black { color: var(--ansi-black); }
+.ansi-red { color: var(--ansi-red); }
+.ansi-green { color: var(--ansi-green); }
+.ansi-yellow { color: var(--ansi-yellow); }
+.ansi-blue { color: var(--ansi-blue); }
+.ansi-magenta { color: var(--ansi-magenta); }
+.ansi-cyan { color: var(--ansi-cyan); }
+.ansi-white { color: var(--ansi-white); }
+/* Terminals commonly show bold text in the bright variant of the color */
+.ansi-bright-black, .ansi-bold.ansi-black { color: var(--ansi-bright-black); }
+.ansi-bright-red, .ansi-bold.ansi-red { color: var(--ansi-bright-red); }
+.ansi-bright-green, .ansi-bold.ansi-green { color: var(--ansi-bright-green); }
+.ansi-bright-yellow, .ansi-bold.ansi-yellow { color: var(--ansi-bright-yellow); }
+.ansi-bright-blue, .ansi-bold.ansi-blue { color: var(--ansi-bright-blue); }
+.ansi-bright-magenta, .ansi-bold.ansi-magenta { color: var(--ansi-bright-magenta); }
+.ansi-bright-cyan, .ansi-bold.ansi-cyan { color: var(--ansi-bright-cyan); }
+.ansi-bright-white, .ansi-bold.ansi-white { color: var(--ansi-bright-white); }
+
 .code-long {
     max-height: calc(15 * 1.8rem);
     /* clip, not hidden: hidden is a scroll container and so gets a useless tab stop */

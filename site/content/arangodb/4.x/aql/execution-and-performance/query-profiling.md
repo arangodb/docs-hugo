@@ -44,7 +44,7 @@ description: |
 db._profileQuery(`
   FOR doc IN coll
     FILTER doc.value < 10
-    RETURN doc`, {}, {colors: false}
+    RETURN doc`
 );
 ```
 
@@ -90,7 +90,7 @@ description: |
 db._profileQuery(`
   FOR doc IN coll
     FILTER doc.value < 10
-    RETURN doc`, {}, {colors: false}
+    RETURN doc`
 );
 ```
 
@@ -112,7 +112,7 @@ db._profileQuery(`
   LET list = (FOR doc in coll FILTER doc.value > 90 RETURN doc)
   FOR a IN list 
     FILTER a.value < 91 
-    RETURN a`, {}, {colors: false, optimizer:{rules:["-all"]}}
+    RETURN a`, {}, {optimizer:{rules:["-all"]}}
 );
 ~removeIgnoreCollection("coll");
 ~db._drop("coll");
@@ -150,7 +150,7 @@ db._profileQuery(`
       minAge, 
       maxAge,
       len
-    }`, {}, {colors: false}
+    }`
 );
 ~db._drop("myusers")
 ```

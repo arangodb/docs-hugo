@@ -2563,6 +2563,10 @@ front matter. The output is the same as of `db._explain()` in arangosh:
 explain: true
 ```
 
+The output of `db._explain()` and `db._profileQuery()` is shown in color on a dark
+background, like in a terminal. This is automatic for output with terminal colors.
+Don't set the `colors` option to `false` in examples.
+
 Then the actual AQL query follows, e.g.
 
 ```

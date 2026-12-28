@@ -143,18 +143,13 @@ func jsStringLiteral(s string) string {
 // like `maxRuntime` or `optimizer`). arangosh's db._query() and db._explain()
 // send their third argument as this object.
 //
-// With explain set, the execution plan is printed (without terminal colors)
-// instead of running the query. The query options are forwarded so that they
-// can affect the plan, and so that features that need to be enabled with an
-// option can be explained.
+// With explain set, the execution plan is printed (with terminal colors, which
+// the theme converts to HTML) instead of running the query. The query options are
+// forwarded so that they can affect the plan, and so that features that need to be
+// enabled with an option can be explained.
 func (formatter AQLFormatter) FormatRequestCode(code string, bindVars, queryOptions map[string]interface{}, explain bool) string {
 	if explain {
-		explainOptions := map[string]interface{}{}
-		for key, value := range queryOptions {
-			explainOptions[key] = value
-		}
-		explainOptions["colors"] = false
-		return fmt.Sprintf("db._explain(%s, %s, %s);", jsStringLiteral(code), jsonValue(bindVars), jsonValue(explainOptions))
+		return fmt.Sprintf("db._explain(%s, %s, %s);", jsStringLiteral(code), jsonValue(bindVars), jsonValue(queryOptions))
 	}
 
 	commands := fmt.Sprintf("__docsQuery(db._query(%s", jsStringLiteral(code))

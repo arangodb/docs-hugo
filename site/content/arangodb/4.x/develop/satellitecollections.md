@@ -62,7 +62,7 @@ description: |
   DB-Servers:
 type: cluster
 ---
-db._explain(`FOR doc IN nonsatellite FOR doc2 IN nonsatellite2 RETURN 1`, {}, {colors: false});
+db._explain(`FOR doc IN nonsatellite FOR doc2 IN nonsatellite2 RETURN 1`);
 ```
 
 All shards involved querying the `nonsatellite` collection fan out via the
@@ -79,7 +79,7 @@ description: |
   `RemoteNode` left, for sending the result to the Coordinator:
 type: cluster
 ---
-db._explain(`FOR doc IN nonsatellite FOR doc2 IN satellite RETURN 1`, {}, {colors: false});
+db._explain(`FOR doc IN nonsatellite FOR doc2 IN satellite RETURN 1`);
 ~removeIgnoreCollection("satellite");
 ~removeIgnoreCollection("nonsatellite");
 ~removeIgnoreCollection("nonsatellite2");

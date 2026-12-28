@@ -40,7 +40,7 @@ description: |
 db._profileQuery(`
   FOR doc IN acollection
     FILTER doc.value < 10
-    RETURN doc`, {}, {colors: false}
+    RETURN doc`
 );
 ~db._drop("acollection");
 ```
@@ -89,7 +89,7 @@ description: |
 db._profileQuery(`
   FOR doc IN acollection
     FILTER doc.value < 10
-    RETURN doc`, {}, {colors: false}
+    RETURN doc`
 );
 ~db._drop("acollection");
 ```
@@ -114,7 +114,7 @@ db._profileQuery(`
   LET list = (FOR doc in acollection FILTER doc.value > 90 RETURN doc)
   FOR a IN list 
     FILTER a.value < 91 
-    RETURN a`, {}, {colors: false, optimizer:{rules:["-all"]}}
+    RETURN a`, {}, {optimizer:{rules:["-all"]}}
 );
 ~db._drop("acollection");
 ```
@@ -151,7 +151,7 @@ db._profileQuery(`
       minAge, 
       maxAge,
       len
-    }`, {}, {colors: false}
+    }`
 );
 ~db._drop("myusers")
 ```
