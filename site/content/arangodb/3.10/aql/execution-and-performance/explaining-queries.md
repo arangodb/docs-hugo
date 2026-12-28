@@ -24,10 +24,16 @@ The `explain()` method of an `ArangoStatement` (`db._createStatement(...).explai
 creates very verbose output. To get a human-readable output of the query plan,
 you can use `db._explain()`.
 
-The output has syntax highlighting in _arangosh_. To disable it, for example, to
-save the output to a file, set the `colors` option to `false`, like
-`db._explain(query, bindVars, { colors: false })`. This also works for
-`db._profileQuery()`.
+`db._explain(query [, bindVars [, options]])`
+
+- `query` (string): The AQL query to explain
+- `bindVars` (object, _optional_): The bind parameters for the query
+- `options` (object, _optional_): The options for explaining the query, like
+  `allPlans` and `optimizer` (see [Execution plans in detail](#execution-plans-in-detail)),
+  with one additional setting:
+  - `colors` (boolean, _optional_): Whether to print the output with syntax
+    highlighting. You can set it to `false` to save the output to a file, for
+    example. Default: `true`
 
 ```js
 ---
@@ -65,7 +71,7 @@ description: |
 db._profileQuery("LET s = SLEEP(0.25) LET t = SLEEP(0.5) RETURN 1");
 ```
 
-For more information, see [Profiling Queries](query-profiling.md).
+For the options and more information, see [Profiling Queries](query-profiling.md).
 
 ## Execution plans in detail
 
@@ -169,7 +175,7 @@ stmt.explain({ allPlans: true }).plans.map(
 ```
 
 `explain()` also accepts the following additional options:
-- `maxPlans`: limits the maximum number of plans that are created by the AQL query optimizer
+- `maxNumberOfPlans`: limits the maximum number of plans that are created by the AQL query optimizer
 - `optimizer`:
   - `rules`: an array of to-be-included or to-be-excluded optimizer rules
     can be put into this attribute, telling the optimizer to include or exclude
