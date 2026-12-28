@@ -273,8 +273,8 @@ This comprehensive example demonstrates all available import parameters for the 
   "shard_count": 1,
   "is_disjoint": false,
   "satellite_collections": [
-    "sat_col_1",
-    "sat_col_2"
+    "myproject_sat_col_1",
+    "myproject_sat_col_2"
   ],
   "partition_id": "my_partition_id_001"
 }
