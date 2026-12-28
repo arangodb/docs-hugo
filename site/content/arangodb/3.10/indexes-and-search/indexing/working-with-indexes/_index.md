@@ -375,6 +375,3 @@ var idx = db.example.ensureIndex({ type: "persistent", fields: [ "a", "b" ] });
 explain("FOR doc IN example FILTER doc.a < 23 RETURN doc");
 ~db._drop("example");
 ```
-
-The output has syntax highlighting in _arangosh_. You can set the `colors` option
-to `false` to disable it, for example, `explain(query, {colors: false})`.
