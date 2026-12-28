@@ -361,7 +361,10 @@ These parameters configure ArangoDB graph features for distributed deployments.
   graph already exists.
 - `is_disjoint`: Whether the graphs must be disjoint. Must be `false` when
   creating a new sharded enterprise graph with a positive `shard_count`.
-- `satellite_collections`: An array of collection names to create as Satellite Collections.
+- `satellite_collections`: An array of collection names to create as
+  Satellite Collections. Every name must start with the project name followed by
+  `_`, for example, `myproject_lookup` for a project called `myproject`. Other
+  names are rejected with `400`.
 
 **Example:**
 
@@ -370,7 +373,7 @@ These parameters configure ArangoDB graph features for distributed deployments.
   "smart_graph_attribute": "partition_id",
   "shard_count": 1,
   "is_disjoint": false,
-  "satellite_collections": ["entities"]
+  "satellite_collections": ["myproject_lookup"]
 }
 ```
 
