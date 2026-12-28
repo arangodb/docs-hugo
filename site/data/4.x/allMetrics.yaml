@@ -1303,6 +1303,135 @@
     several factors, such as the type of operation (single or multi-document operation),
     replication factor, network latency etc.
 
+- name: arangodb_collection_sample_duration
+  introducedIn: "4.1.0"
+  help: |
+    Duration of collection sample requests.
+  unit: seconds
+  type: histogram
+  category: Statistics
+  complexity: advanced
+  exposedBy:
+    - coordinator
+    - dbserver
+    - single
+  description: |
+    Histogram of the time in seconds that this server needed to draw the
+    sample for a request to `POST /_api/collection/{name}/sample`. The
+    measurement starts after the request was parsed and the transaction was
+    started, and ends when the sample is complete.
+  
+    On a Coordinator, the duration includes the shard requests to the
+    DB-Servers.
+
+- name: arangodb_collection_sample_memory_limit_reached_total
+  introducedIn: "4.1.0"
+  help: |
+    Number of times the collection sample memory limit was reached.
+  unit: number
+  type: counter
+  category: Statistics
+  complexity: advanced
+  exposedBy:
+    - coordinator
+    - dbserver
+    - single
+  description: |
+    Number of times a request to `POST /_api/collection/{name}/sample`
+    could not reserve memory on this server, because the running sample
+    requests together would have used more than
+    `--collection-sample.max-memory-usage`. The request then fails with
+    HTTP 503 and error 32 (resource limit exceeded).
+  
+    In a cluster, the counter increases on the server whose limit was
+    reached. A Coordinator does not count the failures of its DB-Servers.
+  troubleshoot: |
+    If the counter increases often, clients request large samples
+    concurrently. Increase `--collection-sample.max-memory-usage` if the
+    server has enough memory, or ask the clients to use smaller counts.
+
+- name: arangodb_collection_sample_memory_usage
+  introducedIn: "4.1.0"
+  help: |
+    Memory reserved by collection sample requests.
+  unit: bytes
+  type: gauge
+  category: Statistics
+  complexity: advanced
+  exposedBy:
+    - coordinator
+    - dbserver
+    - single
+  description: |
+    Memory that the running requests to
+    `POST /_api/collection/{name}/sample` on this server have reserved.
+    Requests reserve memory in chunks of 256 KiB, so the value is a
+    multiple of the chunk size and can be a little larger than the memory
+    in use.
+  
+    The value cannot exceed `--collection-sample.max-memory-usage`.
+  troubleshoot: |
+    If the value is often close to `--collection-sample.max-memory-usage`,
+    sample requests fail with HTTP 503. Check
+    `arangodb_collection_sample_memory_limit_reached_total`, and either
+    increase the limit or reduce the sample counts or the number of
+    concurrent sample requests.
+
+- name: arangodb_collection_sample_requested_count
+  introducedIn: "4.1.0"
+  help: |
+    Requested count of collection sample requests.
+  unit: number
+  type: histogram
+  category: Statistics
+  complexity: advanced
+  exposedBy:
+    - coordinator
+    - dbserver
+    - single
+  description: |
+    Histogram of the `count` attribute of the requests to
+    `POST /_api/collection/{name}/sample` that this server answered.
+    The histogram also exposes the number of answered requests and the sum
+    of the requested counts.
+  
+    On a Coordinator, each client request contributes one measurement. On a
+    DB-Server, each shard request contributes one measurement, with the share
+    of the count that the Coordinator assigned to the shard.
+  
+    Requests that fail, for example because the count is larger than
+    `--collection-sample.max-count`, are not measured.
+  troubleshoot: |
+    A high request rate together with large counts means that clients use
+    the sample API heavily. Compare with
+    `arangodb_collection_sample_scanned_entries_total` to see the read load
+    that the requests cause.
+
+- name: arangodb_collection_sample_scanned_entries_total
+  introducedIn: "4.1.0"
+  help: |
+    Primary index entries read by collection sample requests.
+  unit: number
+  type: counter
+  category: Statistics
+  complexity: advanced
+  exposedBy:
+    - coordinator
+    - dbserver
+    - single
+  description: |
+    Total number of primary index entries that requests to
+    `POST /_api/collection/{name}/sample` read on this server.
+  
+    Every sample request reads the whole primary index of the collection or
+    shard, also for a small `count`. This metric therefore grows with the
+    number of requests times the number of documents, not with the number
+    of returned documents.
+  
+    Coordinators read no index for sample requests, so the counter stays at
+    0 there.
+  troubleshoot: |
+    If this counter grows fast, clients sample large collections often.
 - name: arangodb_collection_truncate_time
   introducedIn: "3.8.0"
   help: |
