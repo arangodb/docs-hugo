@@ -972,8 +972,11 @@ paths:
                               required:
                                 - id
                                 - calls
+                                - parallel
                                 - items
+                                - filtered
                                 - runtime
+                                - fetching
                               properties:
                                 id:
                                   description: |
@@ -984,14 +987,30 @@ paths:
                                   description: |
                                     The number of calls to this node.
                                   type: integer
+                                parallel:
+                                  description: |
+                                    The number of calls to this node that were executed in parallel
+                                    (asynchronous prefetching).
+                                  type: integer
                                 items:
                                   description: |
                                     The number of items returned by this node. Items are the temporary results
                                     returned at this stage.
                                   type: integer
+                                filtered:
+                                  description: |
+                                    The number of rows filtered away by this node. Only some types of
+                                    nodes report this, it is `0` for others.
+                                  type: integer
                                 runtime:
                                   description: |
-                                    The execution time of this node in seconds.
+                                    The execution time of this node in seconds, including the time
+                                    spent on fetching data from the preceding nodes (`fetching`).
+                                  type: number
+                                fetching:
+                                  description: |
+                                    The time in seconds that this node spent on fetching data from
+                                    the preceding nodes.
                                   type: number
                       profile:
                         description: |
@@ -1093,6 +1112,10 @@ paths:
                           estimatedNrItems:
                             description: |
                               The estimated number of results.
+                            type: integer
+                          asyncPrefetchNodes:
+                            description: |
+                              The number of execution nodes that can prefetch data asynchronously.
                             type: integer
                           isModificationQuery:
                             description: |
@@ -1785,8 +1808,11 @@ paths:
                               required:
                                 - id
                                 - calls
+                                - parallel
                                 - items
+                                - filtered
                                 - runtime
+                                - fetching
                               properties:
                                 id:
                                   description: |
@@ -1797,14 +1823,30 @@ paths:
                                   description: |
                                     The number of calls to this node.
                                   type: integer
+                                parallel:
+                                  description: |
+                                    The number of calls to this node that were executed in parallel
+                                    (asynchronous prefetching).
+                                  type: integer
                                 items:
                                   description: |
                                     The number of items returned by this node. Items are the temporary results
                                     returned at this stage.
                                   type: integer
+                                filtered:
+                                  description: |
+                                    The number of rows filtered away by this node. Only some types of
+                                    nodes report this, it is `0` for others.
+                                  type: integer
                                 runtime:
                                   description: |
-                                    The execution time of this node in seconds.
+                                    The execution time of this node in seconds, including the time
+                                    spent on fetching data from the preceding nodes (`fetching`).
+                                  type: number
+                                fetching:
+                                  description: |
+                                    The time in seconds that this node spent on fetching data from
+                                    the preceding nodes.
                                   type: number
                       profile:
                         description: |
@@ -1906,6 +1948,10 @@ paths:
                           estimatedNrItems:
                             description: |
                               The estimated number of results.
+                            type: integer
+                          asyncPrefetchNodes:
+                            description: |
+                              The number of execution nodes that can prefetch data asynchronously.
                             type: integer
                           isModificationQuery:
                             description: |
@@ -2339,8 +2385,11 @@ paths:
                               required:
                                 - id
                                 - calls
+                                - parallel
                                 - items
+                                - filtered
                                 - runtime
+                                - fetching
                               properties:
                                 id:
                                   description: |
@@ -2351,14 +2400,30 @@ paths:
                                   description: |
                                     The number of calls to this node.
                                   type: integer
+                                parallel:
+                                  description: |
+                                    The number of calls to this node that were executed in parallel
+                                    (asynchronous prefetching).
+                                  type: integer
                                 items:
                                   description: |
                                     The number of items returned by this node. Items are the temporary results
                                     returned at this stage.
                                   type: integer
+                                filtered:
+                                  description: |
+                                    The number of rows filtered away by this node. Only some types of
+                                    nodes report this, it is `0` for others.
+                                  type: integer
                                 runtime:
                                   description: |
-                                    The execution time of this node in seconds.
+                                    The execution time of this node in seconds, including the time
+                                    spent on fetching data from the preceding nodes (`fetching`).
+                                  type: number
+                                fetching:
+                                  description: |
+                                    The time in seconds that this node spent on fetching data from
+                                    the preceding nodes.
                                   type: number
                       profile:
                         description: |
@@ -2460,6 +2525,10 @@ paths:
                           estimatedNrItems:
                             description: |
                               The estimated number of results.
+                            type: integer
+                          asyncPrefetchNodes:
+                            description: |
+                              The number of execution nodes that can prefetch data asynchronously.
                             type: integer
                           isModificationQuery:
                             description: |
@@ -3923,7 +3992,233 @@ paths:
             If the query is valid, the server will respond with *HTTP 200* and
             return the optimal execution plan in the `plan` attribute of the response.
             If option `allPlans` was set in the request, an array of plans will be returned
-            in the `allPlans` attribute instead.
+            in the `plans` attribute instead.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                  - code
+                  - warnings
+                  - stats
+                properties:
+                  error:
+                    description: |
+                      A flag indicating that no error occurred (`false`).
+                    type: boolean
+                    example: false
+                  code:
+                    description: |
+                      The HTTP response status code.
+                    type: integer
+                    example: 200
+                  plan:
+                    description: |
+                      The optimal execution plan. Not present if the `allPlans` option is
+                      set to `true`.
+                    type: object
+                    required:
+                      - nodes
+                      - rules
+                      - collections
+                      - variables
+                      - estimatedCost
+                      - estimatedNrItems
+                      - isModificationQuery
+                    properties:
+                      nodes:
+                        description: |
+                          A list of the execution nodes of the plan.
+                        type: array
+                        items:
+                          type: object
+                      rules:
+                        description: |
+                          A list with the names of the applied optimizer rules.
+                        type: array
+                        items:
+                          type: string
+                      collections:
+                        description: |
+                          A list of the collections involved in the query. The list only includes the
+                          collections that can statically be determined at query compile time.
+                        type: array
+                        items:
+                          type: object
+                          required:
+                            - name
+                            - type
+                          properties:
+                            name:
+                              description: |
+                                The collection name.
+                              type: string
+                            type:
+                              description: |
+                                How the collection is used.
+                              type: string
+                              enum: [read, write, exclusive]
+                      variables:
+                        description: |
+                          All of the query variables, including user-created and internal ones.
+                        type: array
+                        items:
+                          type: object
+                      estimatedCost:
+                        description: |
+                          The total estimated cost of the plan.
+                        type: number
+                      estimatedNrItems:
+                        description: |
+                          The estimated number of results.
+                        type: integer
+                      asyncPrefetchNodes:
+                        description: |
+                          The number of execution nodes that can prefetch data asynchronously.
+                        type: integer
+                      isModificationQuery:
+                        description: |
+                          Whether the query contains write operations.
+                        type: boolean
+                  plans:
+                    description: |
+                      The execution plans that the optimizer created. Only present if the
+                      `allPlans` option is set to `true`.
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - nodes
+                        - rules
+                        - collections
+                        - variables
+                        - estimatedCost
+                        - estimatedNrItems
+                        - isModificationQuery
+                      properties:
+                        nodes:
+                          description: |
+                            A list of the execution nodes of the plan.
+                          type: array
+                          items:
+                            type: object
+                        rules:
+                          description: |
+                            A list with the names of the applied optimizer rules.
+                          type: array
+                          items:
+                            type: string
+                        collections:
+                          description: |
+                            A list of the collections involved in the query. The list only includes the
+                            collections that can statically be determined at query compile time.
+                          type: array
+                          items:
+                            type: object
+                            required:
+                              - name
+                              - type
+                            properties:
+                              name:
+                                description: |
+                                  The collection name.
+                                type: string
+                              type:
+                                description: |
+                                  How the collection is used.
+                                type: string
+                                enum: [read, write, exclusive]
+                        variables:
+                          description: |
+                            All of the query variables, including user-created and internal ones.
+                          type: array
+                          items:
+                            type: object
+                        estimatedCost:
+                          description: |
+                            The total estimated cost of the plan.
+                          type: number
+                        estimatedNrItems:
+                          description: |
+                            The estimated number of results.
+                          type: integer
+                        asyncPrefetchNodes:
+                          description: |
+                            The number of execution nodes that can prefetch data asynchronously.
+                          type: integer
+                        isModificationQuery:
+                          description: |
+                            Whether the query contains write operations.
+                          type: boolean
+                  cacheable:
+                    description: |
+                      Whether the query results can be cached if the query results cache is
+                      used. Not present if the `allPlans` option is set to `true`.
+                    type: boolean
+                  planCacheKey:
+                    description: |
+                      The key of the plan cache entry. Only present if the query is
+                      explained using a cached query plan. Introduced in v3.12.4.
+                    type: string
+                  warnings:
+                    description: |
+                      A list of the warnings that occurred during the optimization or the
+                      creation of the execution plan.
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - code
+                        - message
+                      properties:
+                        code:
+                          description: |
+                            An error code.
+                          type: integer
+                        message:
+                          description: |
+                            A description of the problem.
+                          type: string
+                  stats:
+                    description: |
+                      Statistics about the optimization.
+                    type: object
+                    required:
+                      - rulesExecuted
+                      - rulesSkipped
+                      - plansCreated
+                      - peakMemoryUsage
+                    properties:
+                      rulesExecuted:
+                        description: |
+                          The number of optimizer rules that were executed.
+                        type: integer
+                      rulesSkipped:
+                        description: |
+                          The number of optimizer rules that were skipped.
+                        type: integer
+                      plansCreated:
+                        description: |
+                          The number of execution plans that the optimizer created.
+                        type: integer
+                      rules:
+                        description: |
+                          The time in seconds it took to process each optimizer rule, with the
+                          names of the rules as the attribute keys. Only populated if the
+                          `profile` option is set to `2`.
+                        type: object
+                        additionalProperties:
+                          type: number
+                      peakMemoryUsage:
+                        description: |
+                          The maximum memory usage for explaining the query in bytes.
+                        type: integer
+                      executionTime:
+                        description: |
+                          The time it took to explain the query in seconds. Not present if a
+                          cached query plan is used.
+                        type: number
         '400':
           description: |
             The request is malformed or the query contains a parse error.
