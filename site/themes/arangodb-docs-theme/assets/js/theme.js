@@ -732,6 +732,31 @@ function initArticle(url) {
   initToc();
   observeBackToTop();
   renderMermaidDiagrams();
+  initAqlHighlighter();
+}
+
+// The script of the aql-highlighter shortcode, only loaded if a page uses it
+let _aqlHighlighter = null;
+
+async function initAqlHighlighter() {
+  const root = document.querySelector("article .aql-highlighter");
+  if (!root) return;
+  try {
+    _aqlHighlighter ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = root.dataset.script;
+      script.integrity = root.dataset.integrity;
+      script.crossOrigin = "anonymous";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Failed to load " + script.src));
+      document.head.append(script);
+    });
+    await _aqlHighlighter;
+    window.AqlHighlighter.init(root);
+  } catch (e) {
+    _aqlHighlighter = null;
+    console.error("Failed to initialize the AQL highlighter:", e);
+  }
 }
 
 

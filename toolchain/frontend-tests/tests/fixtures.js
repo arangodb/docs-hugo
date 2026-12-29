@@ -8,10 +8,16 @@ const test = base.test.extend({
     await page.addInitScript(() => {
       window.__copied = [];
       const record = async text => { window.__copied.push(text); };
+      // Rich content: an object with the text per MIME type
+      const recordItems = async ([item]) => {
+        const entries = item.types.map(async type => [type, await (await item.getType(type)).text()]);
+        window.__copied.push(Object.fromEntries(await Promise.all(entries)));
+      };
       try {
-        Object.defineProperty(navigator, "clipboard", { value: { writeText: record }, configurable: true });
+        Object.defineProperty(navigator, "clipboard", { value: { writeText: record, write: recordItems }, configurable: true });
       } catch (e) {
         navigator.clipboard.writeText = record;
+        navigator.clipboard.write = recordItems;
       }
     });
     await use(page);
@@ -34,7 +40,7 @@ async function open(page, path) {
   await waitForApp(page);
 }
 
-/** The text most recently written to the clipboard. */
+/** The text (or object of rich content) most recently written to the clipboard. */
 async function copied(page) {
   return page.evaluate(() => window.__copied[window.__copied.length - 1]);
 }

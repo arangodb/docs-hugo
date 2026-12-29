@@ -1,0 +1,38 @@
+{{- /*
+  Reads the light and dark syntax highlighting styles from the stylesheets, for
+  use outside of the docs' own code blocks.
+
+  Expects one rule per line, with either a single class or a list in :is().
+  The dark stylesheet only has the colors, the rest comes from the light one.
+
+  @returns {map} "light" and "dark", each a map from the Chroma class to a map
+    with "color" (string), "bold", and "italic" (bool).
+*/ -}}
+{{- $palettes := dict -}}
+{{- $light := dict -}}
+{{- range $theme := slice "light" "dark" -}}
+  {{- $file := cond (eq $theme "light") "css/chroma.css" "css/chroma-dark.css" -}}
+  {{- $css := (resources.Get $file).Content -}}
+  {{- $palette := dict -}}
+  {{- range findRESubmatch `(?m)\.chroma (?::is\(([^)]+)\)|\.(\w+)) \{([^}]*)\}` $css -}}
+    {{- $rule := index . 3 -}}
+    {{- $classes := split (index . 1 | default (printf ".%s" (index . 2))) "," -}}
+    {{- range findRESubmatch `(?:^|[;\s])color: ([^;]+?)\s*(?:;|$)` $rule 1 -}}
+      {{- $color := index . 1 -}}
+      {{- if not (findRE `^#[0-9a-fA-F]{6}$` $color) -}}
+        {{- errorf "Expected a color like #ff0000 in %s but got %q" $file $color -}}
+      {{- end -}}
+      {{- range $classes -}}
+        {{- $class := strings.TrimLeft " ." . -}}
+        {{- $base := index $light $class | default (dict
+          "bold" (in $rule "font-weight: bold")
+          "italic" (in $rule "font-style: italic")
+        ) -}}
+        {{- $palette = merge $palette (dict $class (merge $base (dict "color" $color))) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq $theme "light" }}{{ $light = $palette }}{{ end -}}
+  {{- $palettes = merge $palettes (dict $theme $palette) -}}
+{{- end -}}
+{{- return $palettes -}}

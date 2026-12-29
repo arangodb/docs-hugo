@@ -1890,6 +1890,139 @@ pre > .code-show-more.expanded::after {
 }
 /* end Codeblocks */
 
+/* AQL highlighter shortcode */
+
+.aql-highlighter {
+    margin: 1.5rem 0;
+}
+
+.aql-highlighter > label,
+.aql-highlighter-label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--color-heading);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: default;
+}
+
+.aql-highlighter-input,
+.aql-highlighter-preview {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--gray-300);
+    border-radius: 7px;
+    font-family: var(--font-code);
+    font-size: 14px;
+    line-height: 1.5;
+    tab-size: 4;
+}
+
+.aql-highlighter-input {
+    min-height: 120px;
+    background: var(--neutral-white);
+    color: var(--gray-950);
+    resize: vertical;
+}
+
+/* Only an example of a background, it is not copied */
+.aql-highlighter > .aql-highlighter-preview {
+    min-height: 54px;
+    margin: 0;
+    word-break: normal;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+}
+
+.aql-highlighter-preview[data-palette="light"] {
+    background: #ffffff;
+}
+
+.aql-highlighter-preview[data-palette="dark"] {
+    background: #0f172b;
+}
+
+.aql-highlighter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 12px 0 20px;
+}
+
+.aql-highlighter-toolbar button {
+    margin: 0;
+    padding: 7px 12px;
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    background: var(--neutral-white);
+    color: var(--color-heading);
+    font-family: var(--font-content);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: normal;
+}
+
+.aql-highlighter-toolbar button:hover {
+    background: var(--gray-100);
+}
+
+.aql-highlighter-toolbar button.primary {
+    border-color: var(--color-link);
+    background: var(--color-link);
+    color: #f8fafc;
+}
+
+.aql-highlighter-toolbar button.primary:hover {
+    background: var(--color-teal-ink);
+}
+
+.aql-highlighter-toolbar button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.aql-highlighter-palette {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+}
+
+.aql-highlighter-palette legend {
+    float: left; /* Lets it take part in the flex layout */
+    padding: 0;
+}
+
+.aql-highlighter-palette label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.aql-highlighter-palette input {
+    accent-color: var(--color-link);
+}
+
+.aql-highlighter-status {
+    color: var(--state-success-dark);
+    font-size: 14px;
+}
+
+.aql-highlighter-status.error {
+    color: var(--state-danger-dark);
+}
+/* end AQL highlighter shortcode */
+
 
 
 
