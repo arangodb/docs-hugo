@@ -1,0 +1,17 @@
+/* Syntax highlighting for dark backgrounds. The font weights and styles are the
+   ones of chroma.css.
+
+   Not included in the pages, as the docs have no dark mode. The aql-highlighter
+   shortcode reads the colors, see partials/chroma-palette.html. They must be
+   literal values because they get copied to other applications. */
+:root[data-theme="dark"] .chroma :is(.x, .n, .nc, .no, .nf, .fm, .nn, .py, .nv, .vc, .vg, .vi, .vm, .l, .ld, .g, .ge, .go, .gs, .gl, .p) { color: #e2e8f0; }
+:root[data-theme="dark"] .chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow, .nb, .bp, .nx) { color: #ff6467; }
+:root[data-theme="dark"] .chroma :is(.s, .sa, .sb, .sc, .dl, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .nt) { color: #74d4ff; }
+:root[data-theme="dark"] .chroma :is(.nd, .na) { color: #c4b4ff; }
+:root[data-theme="dark"] .chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .o, .ni, .nl) { color: #8ec5ff; }
+:root[data-theme="dark"] .chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf, .sd, .gp) { color: #90a1b9; }
+:root[data-theme="dark"] .chroma :is(.err, .gd, .gt, .ne, .gr) { color: #ff6467; }
+:root[data-theme="dark"] .chroma .gi { color: #05df72; }
+:root[data-theme="dark"] .chroma :is(.gh, .gu) { color: #e2e8f0; }
+:root[data-theme="dark"] .chroma .hl { background-color: rgb(248 250 252 / 0.05); }
+:root[data-theme="dark"] .chroma :is(.lnt, .ln) { color: #62748e; }

@@ -1187,6 +1187,14 @@ The following shortcodes also exist but are rarely used:
   and `{{< youtube-playlist id="PL0tn-TSss6NV45d1HnLA57VJFH6h1SeH7" >}}`
   for a YouTube playlist.
 
+- `{{< aql-highlighter >}}` is used once to render a tool for formatting AQL
+  queries and copying them with syntax highlighting. The inner content is the
+  initial query. The colors come from `chroma.css` and `chroma-dark.css` in
+  `site/themes/arangodb-docs-theme/assets/css/`. The lexer in
+  `assets/js/aql-highlighter.js` is a port of the AQL lexer of
+  [Chroma](https://github.com/alecthomas/chroma), which Hugo uses. If the
+  frontend tests report differences after a Hugo update, adjust the rules in it.
+
 - `{{% optimizer-rules %}}` is used once to render the list of AQL optimizer
   rules from a JSON source file.
 

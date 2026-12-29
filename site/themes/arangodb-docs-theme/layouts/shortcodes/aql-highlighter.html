@@ -1,0 +1,37 @@
+{{- /* A tool to highlight, format, and copy AQL queries, see js/aql-highlighter.js.
+       The inner content is the initial query. */ -}}
+{{- $classes := slice "bp" "c1" "cm" "err" "kc" "kd" "kp" "kr" "m" "n" "nf" "nl" "nv" "o" "p" "s1" "s2" "vg" -}}
+{{- $palettes := dict -}}
+{{- range $theme, $palette := partialCached "chroma-palette.html" . -}}
+  {{- $used := dict -}}
+  {{- range $class := $classes -}}
+    {{- with index $palette $class -}}
+      {{- $used = merge $used (dict $class .) -}}
+    {{- else -}}
+      {{- errorf "No %s color for the syntax highlighting class %q" $theme $class -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $palettes = merge $palettes (dict $theme $used) -}}
+{{- end -}}
+{{- $script := resources.Get "js/aql-highlighter.js" | minify | fingerprint "sha256" -}}
+<div class="aql-highlighter" data-script="{{ $script.RelPermalink }}" data-integrity="{{ $script.Data.Integrity }}">
+  <label for="aql-highlighter-input">AQL query</label>
+  <textarea id="aql-highlighter-input" class="aql-highlighter-input" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off">
+{{ trim .Inner "\n" }}</textarea>
+  <div class="aql-highlighter-toolbar">
+    <button type="button" data-action="format" disabled>Format</button>
+    <fieldset class="aql-highlighter-palette">
+      <legend>Colors for</legend>
+      <label><input type="radio" name="aql-highlighter-palette" value="light" checked>Light background</label>
+      <label><input type="radio" name="aql-highlighter-palette" value="dark">Dark background</label>
+    </fieldset>
+  </div>
+  <div class="aql-highlighter-label" id="aql-highlighter-preview-label">Preview</div>
+  <pre class="aql-highlighter-preview" role="region" aria-labelledby="aql-highlighter-preview-label" data-palette="light"></pre>
+  <div class="aql-highlighter-toolbar">
+    <button type="button" class="primary" data-action="copy" disabled>Copy with colors</button>
+    <button type="button" data-action="copy-html" disabled>Copy HTML source code</button>
+    <span class="aql-highlighter-status" role="status"></span>
+  </div>
+  <script type="application/json" class="aql-highlighter-palettes">{{ $palettes | jsonify | safeJS }}</script>
+</div>
