@@ -478,30 +478,65 @@ containers start. The other tools and packages of the images use the latest
 versions when the images are built, so also run the workflows regularly to get
 security updates.
 
-The workflows build from the `toolchain/docker/Dockerfile` of the branch you
-trigger them on, cloned from GitHub, so push your changes first. They overwrite
-the images that all builds use (every branch, PRs, plain builds, releases),
-however. Building from a feature branch therefore affects everyone immediately.
-Test changes locally first, then merge them into `main` and build from `main`:
+All builds use the default images (every branch, PRs, plain builds, releases),
+unless you set a tag with the `toolchain-image-tag` parameter:
 
-1. Build the images locally with the official names and test them (see the
-   [README](README.md#update-the-toolchain-dependencies)).
-2. Merge the changes to the `Dockerfile` into `main`.
-3. In CircleCI, select the `docs-hugo` project and the `main` branch.
-4. Click **Trigger Pipeline** and add the parameter below with the value
-   `create-docs-images-amd64`, then trigger another pipeline with
-   `create-docs-images-arm64`.
-5. To use the new images locally, pull them (e.g.
-   `docker pull arangodb/docs-hugo:site-amd64`), as images that exist locally
-   aren't updated automatically.
-6. Let the other docs contributors know that they need to pull the new images,
-   too. Otherwise, they keep using their older local images, which may not be
-   compatible with the content anymore (e.g. if it relies on a newer Hugo
-   version). See the [README](README.md#scheduled-and-example-generation-build) for the commands.
+| `workflow` | `toolchain-image-tag` | Effect |
+|:-----------|:----------------------|:-------|
+| `create-docs-images-amd64`, `create-docs-images-arm64` | a tag, e.g. `hugo-0.173.2` | Creates images for evaluation (`site-amd64-hugo-0.173.2` etc.). Doesn't affect other builds. |
+| `create-docs-images-amd64`, `create-docs-images-arm64` | empty (default) | Backs up the default images and replaces them with new ones. Affects everyone immediately. |
+| `promote-docs-images` | a tag | Backs up the default images and replaces them with the images that have this tag, without building them again. Affects everyone immediately. |
+| `plain-build`, `generate`, etc. | a tag | Uses the images with this tag. |
 
-| Parameter type | Name | Value |
-|:---------------|:-----|:------|
-| string | `workflow` | `create-docs-images-amd64` or `create-docs-images-arm64` |
+The `create-docs-images-*` workflows build from the `toolchain/docker/Dockerfile`
+of the branch you trigger them on, cloned from GitHub, so push your changes first.
+To trigger a workflow in CircleCI, select the `docs-hugo` project and the branch,
+click **Trigger Pipeline**, and add the parameters (type string).
+
+### Evaluate and publish new images
+
+1. Create a PR with the changes to the `Dockerfile`. In the same PR, set the
+   `default` of the `toolchain-image-tag` parameter in `.circleci/config.yml` to a
+   new tag, e.g. `hugo-0.173.2`. All workflows of this branch then use this tag,
+   including the plain builds that start automatically and `/generate`.
+   The builds fail until the images exist.
+2. Trigger `create-docs-images-amd64` on the branch of the PR (and
+   `create-docs-images-arm64` for people with ARM computers). Because of the
+   default you set, they create images with the tag.
+3. Rerun the plain build, check the deploy preview, and run `/generate`. Trigger
+   the workflow again if you change the `Dockerfile`, which replaces the images
+   with this tag. To use the images locally, see the
+   [README](README.md#update-the-toolchain-dependencies).
+4. Make sure that `main` can be built with the new images, too, as well as other
+   open PRs. For example, trigger `plain-build` on the `main` branch with
+   `toolchain-image-tag` set to the tag, and `deploy-url` to e.g. `new-images`
+   so that it only creates a preview.
+5. Trigger `promote-docs-images` on the branch of the PR.
+6. Set the `default` of `toolchain-image-tag` back to `""` and merge the PR.
+7. Let the other docs contributors know that they need to pull the new images,
+   as images that exist locally aren't updated automatically. Otherwise, they
+   keep using their older local images, which may not be compatible with the
+   content anymore (e.g. if it relies on a newer Hugo version). See the
+   [README](README.md#scheduled-and-example-generation-build) for the commands.
+
+If the `Dockerfile` doesn't change, for example, to only get security updates,
+you can also trigger the `create-docs-images-*` workflows on `main` without a tag.
+
+### Go back to the previous images
+
+Replacing the default images creates backups of them first. All images of a run
+get the same tag with the date and time (UTC), e.g.
+`site-amd64-backup-20261229-103000`. You can find the tag at the end of the
+backup in the output of the job, or on
+[Docker Hub](https://hub.docker.com/r/arangodb/docs-hugo/tags?name=backup).
+
+To restore a backup, trigger `promote-docs-images` with `toolchain-image-tag` set
+to its tag, e.g. `backup-20261229-103000`. An architecture without images with
+this tag keeps its current images, because `create-docs-images-amd64` and
+`create-docs-images-arm64` create separate backups.
+
+Backups and images for evaluation aren't deleted automatically. You can delete
+them on Docker Hub if they are no longer needed.
 
 ## Troubleshooting
 

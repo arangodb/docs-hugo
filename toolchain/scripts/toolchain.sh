@@ -58,8 +58,8 @@ echo "[INIT] Toolchain setup"
 ## (shell variables take precedence, set a variable to an empty string to clear it).
 ## Local runs write the effective settings back to that .env file
 ## ($TOOLCHAIN_ENV_FILE), so they only need to be specified once. OVERRIDE,
-## HUGO_URL, HUGO_ENV, and ENV are only used for the current run and not saved
-## (e.g. OVERRIDE=".*" would save the output of all examples in every run).
+## TOOLCHAIN_IMAGE_TAG, HUGO_URL, HUGO_ENV, and ENV are only used for the
+## current run and not saved (e.g. OVERRIDE=".*" would save the output of all examples in every run).
 ##
 ## - GENERATORS: space-separated list, all generators if empty
 ## - ARANGODB_BRANCH_<VERSION>: image or arangodb/arangodb branch to use for a docs
@@ -68,6 +68,8 @@ echo "[INIT] Toolchain setup"
 ##   metrics, error-codes, and exit-codes generators (mounted by docker compose)
 ## - ARANGODB_STARTER: Starter executable (host path) for the cluster of local
 ##   builds instead of the version of the source tree (see LOCAL BUILDS)
+## - TOOLCHAIN_IMAGE_TAG: use the toolchain images with this tag instead of the
+##   default ones, to evaluate new images (see CIRCLECI.md)
 ## - EXAMPLES_SCOPE: "changed" to only run the examples of pages with changed
 ##   examples (others use the saved output), "all" to run all examples. Defaults
 ##   to "changed" locally and "all" in CI. OVERRIDE implies "all".
@@ -98,6 +100,7 @@ echo "  GENERATORS=$GENERATORS"
 echo "  ARANGODB_STARTER=$ARANGODB_STARTER"
 echo "  EXAMPLES_SCOPE=$EXAMPLES_SCOPE (effective: $effective_examples_scope)"
 echo "  OVERRIDE=$OVERRIDE (not saved)"
+echo "  TOOLCHAIN_IMAGE_TAG=$TOOLCHAIN_IMAGE_TAG (not saved)"
 for version in "${DOCS_VERSIONS[@]}"; do
   suffix=$(version_var_suffix "$version")
   branch_var=ARANGODB_BRANCH_$suffix
@@ -114,7 +117,7 @@ function persist_settings() {
     echo "# Written by the toolchain (toolchain.sh) with the settings of the last run."
     echo "# Environment variables of the shell take precedence over these values."
     echo "# Set a variable to an empty string to clear it, or edit this file."
-    echo "# OVERRIDE, HUGO_URL, HUGO_ENV, and ENV aren't saved, set them in the shell for a run."
+    echo "# OVERRIDE, TOOLCHAIN_IMAGE_TAG, HUGO_URL, HUGO_ENV, and ENV aren't saved, set them in the shell for a run."
     echo "GENERATORS=\"$GENERATORS\""
     echo "ARANGODB_STARTER=\"$ARANGODB_STARTER\""
     echo "EXAMPLES_SCOPE=\"$EXAMPLES_SCOPE\""
@@ -306,6 +309,9 @@ function run_arangoproxy_and_site() {
     arch="arm64"
   fi
 
+  ## The same images as in the compose files
+  image_suffix="${TOOLCHAIN_IMAGE_TAG:+-$TOOLCHAIN_IMAGE_TAG}"
+
   set +e
   
   cd ../../
@@ -324,7 +330,7 @@ function run_arangoproxy_and_site() {
       -p 1313:1313 \
       --volumes-from toolchain \
       --log-opt tag="{{.Name}}" \
-      arangodb/docs-hugo:site-"$arch"
+      arangodb/docs-hugo:site-"$arch$image_suffix"
 
     # arangoproxy uses the Docker socket (from --volumes-from toolchain) to run
     # arangosh via "docker exec", so it needs the same super-privileged SELinux
@@ -339,7 +345,7 @@ function run_arangoproxy_and_site() {
       -v docs_go_cache:/root/.cache/go-build \
       --volumes-from toolchain \
       --log-opt tag="{{.Name}}" \
-      arangodb/docs-hugo:arangoproxy-"$arch"
+      arangodb/docs-hugo:arangoproxy-"$arch$image_suffix"
   fi
 }
 

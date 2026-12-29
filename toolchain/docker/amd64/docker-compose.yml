@@ -3,7 +3,8 @@ services:
     container_name: toolchain
     # Time to remove the containers started by the toolchain on stop (see toolchain.sh)
     stop_grace_period: 30s
-    image: arangodb/docs-hugo:toolchain-amd64
+    # TOOLCHAIN_IMAGE_TAG selects other images than the default ones (see CIRCLECI.md)
+    image: arangodb/docs-hugo:toolchain-amd64${TOOLCHAIN_IMAGE_TAG:+-${TOOLCHAIN_IMAGE_TAG}}
     # Run in super-privileged container domain to use Docker socket
     security_opt:
       - label=type:spc_t
@@ -30,6 +31,7 @@ services:
       GENERATORS: ${GENERATORS:-}
       ARANGODB_STARTER: ${ARANGODB_STARTER:-}
       EXAMPLES_SCOPE: ${EXAMPLES_SCOPE:-}
+      TOOLCHAIN_IMAGE_TAG: ${TOOLCHAIN_IMAGE_TAG:-}
       ARANGODB_SRC_3_10: ${ARANGODB_SRC_3_10:-}
       ARANGODB_SRC_3_11: ${ARANGODB_SRC_3_11:-}
       ARANGODB_SRC_3_12: ${ARANGODB_SRC_3_12:-}

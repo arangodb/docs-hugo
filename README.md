@@ -74,24 +74,32 @@ orchestrate builds. The following containers are created:
 
 - **Hugo**: Change `HUGO_VERSION` in
   [`toolchain/docker/Dockerfile`](toolchain/docker/Dockerfile) to the desired
-  release of <https://github.com/gohugoio/hugo/releases> and rebuild the
-  images with the `create-docs-images-amd64` and `create-docs-images-arm64`
-  CircleCI workflows (see [CIRCLECI.md](CIRCLECI.md#toolchain-images)). Check the
-  release notes for breaking changes and test a build locally first (see below).
-- **Testing image changes locally**: The compose files and the toolchain use the
-  images by name, so build them with the official names to replace your local
-  copies. Changes to the `Dockerfile` can affect all three images (the stages
-  `hugo`, `arangoproxy`, and `toolchain`), so rebuild all of them, e.g. in the
+  release of <https://github.com/gohugoio/hugo/releases>. Check the release notes
+  for breaking changes and test a build locally (see below). You can then create
+  images for evaluation in CircleCI before you make them the default ones, see
+  [CIRCLECI.md](CIRCLECI.md#toolchain-images).
+- **Testing image changes locally**: Build the images with a tag of your choice
+  at the end and set `TOOLCHAIN_IMAGE_TAG` to it to use them. Changes
+  to the `Dockerfile` can affect all three images (the stages `hugo`,
+  `arangoproxy`, and `toolchain`), so rebuild all of them, e.g. in the
   `toolchain/docker` folder (use `arm64` on ARM):
 
   ```sh
-  docker build --target hugo -t arangodb/docs-hugo:site-amd64 .
-  docker build --target arangoproxy -t arangodb/docs-hugo:arangoproxy-amd64 .
-  docker build --target toolchain -t arangodb/docs-hugo:toolchain-amd64 .
+  docker build --target hugo -t arangodb/docs-hugo:site-amd64-test .
+  docker build --target arangoproxy -t arangodb/docs-hugo:arangoproxy-amd64-test .
+  docker build --target toolchain -t arangodb/docs-hugo:toolchain-amd64-test .
   ```
 
-  Then run a plain build and an example generation. To go back to the published
-  images, pull them again (e.g. `docker pull arangodb/docs-hugo:site-amd64`).
+  Then run a plain build and an example generation with these images, e.g. in the
+  `toolchain/docker/amd64` folder:
+
+  ```sh
+  TOOLCHAIN_IMAGE_TAG=test docker compose -f docker-compose.plain-build.yml up
+  TOOLCHAIN_IMAGE_TAG=test docker compose up
+  ```
+
+  This also works with images for evaluation from Docker Hub, e.g.
+  `TOOLCHAIN_IMAGE_TAG=hugo-0.173.2`. Without it, the default images are used.
 - **Go modules of arangoproxy**: arangoproxy is compiled from the source code in
   the repository when its container starts, so updating the modules doesn't
   require new images:
@@ -331,6 +339,9 @@ The toolchain is configured with environment variables:
   changed or new examples, and to show the saved output for all other pages,
   or `all` to run all examples. The default is `changed` for local builds and
   `all` in CI. `OVERRIDE` implies `all`.
+- `TOOLCHAIN_IMAGE_TAG`: use the images of the toolchain with this tag instead of
+  the default ones (see [Update the toolchain dependencies](#update-the-toolchain-dependencies)).
+  It only applies to the current run and isn't saved to the `.env` file (see below).
 - `OVERRIDE`: only save the output of the examples that match these
   comma-separated regular expressions, whether the example code changed or not.
   They are matched against the example name (e.g. `HttpGharialCreate`) and the
@@ -380,10 +391,10 @@ ARANGODB_BRANCH_3_12= docker compose up   # Bash and Fish
 
 You can also edit the `.env` file directly. It isn't committed to the repository.
 
-Exceptions are `OVERRIDE`, `HUGO_URL`, `HUGO_ENV`, and `ENV`: they only apply to
-the run you set them for and aren't saved, so that, for example, `OVERRIDE=".*"`
-doesn't save the output of all examples again in every later run. Set them in
-the shell, not in the `.env` file: each run rewrites the file with the saved
+Exceptions are `OVERRIDE`, `TOOLCHAIN_IMAGE_TAG`, `HUGO_URL`, `HUGO_ENV`, and
+`ENV`: they only apply to the run you set them for and aren't saved, so that, for
+example, `OVERRIDE=".*"` doesn't save the output of all examples again in every
+later run. Set them in the shell, not in the `.env` file: each run rewrites the file with the saved
 settings only, so these variables would only take effect once. Variables that
 you `export` (Bash) or `set -x` (Fish) stay set for the rest of the shell
 session, unset them afterwards (`unset OVERRIDE` or `set -e OVERRIDE`), or set

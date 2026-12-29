@@ -9,7 +9,7 @@ orbs:
 parameters:
   workflow:
     type: enum
-    enum: [no-op, plain-build, generate, release, compile, generate-scheduled, commit-generated, generate-oasisctl, create-docs-images-amd64, create-docs-images-arm64]
+    enum: [no-op, plain-build, generate, release, compile, generate-scheduled, commit-generated, generate-oasisctl, create-docs-images-amd64, create-docs-images-arm64, promote-docs-images]
     default: no-op
   
   deploy-url:
@@ -26,6 +26,13 @@ parameters:
 
   # "all" or "changed" (see EXAMPLES_SCOPE in the README), empty for the default
   examples-scope:
+    type: string
+    default: ""
+
+  # Tag of the toolchain images to create, use, or promote instead of the default
+  # ones. Change the default in a pull request to evaluate new images with it
+  # (see "Toolchain images" in CIRCLECI.md)
+  toolchain-image-tag:
     type: string
     default: ""
 
@@ -95,6 +102,7 @@ jobs:
       PARAM_GENERATORS: << pipeline.parameters.generators >>
       PARAM_OVERRIDE: << pipeline.parameters.override >>
       PARAM_EXAMPLES_SCOPE: << pipeline.parameters.examples-scope >>
+      PARAM_TOOLCHAIN_IMAGE_TAG: << pipeline.parameters.toolchain-image-tag >>
       PARAM_DEPLOY_URL: << pipeline.parameters.deploy-url >>
       PARAM_PR_BRANCH: << pipeline.parameters.pr-branch >>
     steps:
@@ -145,6 +153,7 @@ jobs:
               --generators="$PARAM_GENERATORS" \
               --override="$PARAM_OVERRIDE" \
               --examples-scope="$PARAM_EXAMPLES_SCOPE" \
+              --toolchain-image-tag="$PARAM_TOOLCHAIN_IMAGE_TAG" \
               --deploy-url="$PARAM_DEPLOY_URL" \
               --pr-branch="$PARAM_PR_BRANCH"
 
