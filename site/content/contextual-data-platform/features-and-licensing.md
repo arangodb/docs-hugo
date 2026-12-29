@@ -84,7 +84,7 @@ Alongside these components, you also get the following additional features:
   Contextual Data Platform for hosting interactive notebooks for experimentation and
   development of applications that use ArangoDB as their backend.
 - **LLM support**: Use large language models (LLMs) through OpenAI-compatible
-  APIs. See [Supported LLM providers and models](llm-models.md).
+  APIs. See [Supported LLM providers and models](llm-models/_index.md).
 - **Application Programming Interfaces (APIs)**: Use the underlying APIs of the
   Agentic AI Suite and build your own integrations. See the
   [API references](reference.md) for details.

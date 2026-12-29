@@ -21,7 +21,7 @@ instead; the Importer detects this and falls back automatically (see
 
 The following models are validated for use with the Importer service. For the full
 list across all services, see
-[Supported LLM and embedding models](../../llm-models.md).
+[Supported LLM and embedding models](../../llm-models/_index.md).
 
 The recommended provider is `openai` with the OpenAI models below. That is the
 combination ArangoDB tests, so prefer it where you can; other endpoints can
@@ -34,6 +34,9 @@ that is not on the list. Configure these with the `custom` provider and the
 [Using OpenAI-compatible APIs](#using-openai-compatible-apis). Models beyond the
 list below are outside ArangoDB's testing, so validate them in your own
 environment.
+
+To try it out with models on your own machine, follow the tutorial
+[Build and query a Context Graph with self-hosted LLMs](../../llm-models/self-hosted-llms.md).
 
 {{% llm-models "importer" %}}
 
