@@ -359,24 +359,33 @@ jobs:
           name: Clone docs repo
           command: |
             git clone --depth 1 https://github.com/arangodb/docs-hugo.git --branch $CIRCLE_BRANCH
-      - run: 
-          name: Create docker images
+      - run:
+          name: Create and push docker images
+          # As environment variables so that they aren't parsed by the shell
+          environment:
+            ARCHITECTURE: << parameters.architecture >>
+            TOOLCHAIN_IMAGE_TAG: << pipeline.parameters.toolchain-image-tag >>
           command: |
-            cd docs-hugo/toolchain/docker
-            export DOCKER_BUILDKIT=1
-            docker build -t arangodb/docs-hugo:site-<< parameters.architecture >> --target hugo .
-            docker build -t arangodb/docs-hugo:arangoproxy-<< parameters.architecture >> --target arangoproxy .
-            docker build -t arangodb/docs-hugo:toolchain-<< parameters.architecture >> --target toolchain .
-
-      - run: 
-          name: Push docker images
-          command: |
-            cd docs-hugo/toolchain/docker
             echo "$DOCKERHUB_PASS" | docker login -u "$DOCKERHUB_USER" --password-stdin
+            export DOCKER_BUILDKIT=1
+            docs-hugo/toolchain/docker/images.sh create "$ARCHITECTURE" "$TOOLCHAIN_IMAGE_TAG"
 
-            docker push arangodb/docs-hugo:site-<< parameters.architecture >>
-            docker push arangodb/docs-hugo:arangoproxy-<< parameters.architecture >>
-            docker push arangodb/docs-hugo:toolchain-<< parameters.architecture >>
+  promote-docs-images:
+    machine:
+      image: default
+    resource_class: medium
+    steps:
+      - run:
+          name: Clone docs repo
+          command: |
+            git clone --depth 1 https://github.com/arangodb/docs-hugo.git --branch $CIRCLE_BRANCH
+      - run:
+          name: Make images the default ones
+          environment:
+            TOOLCHAIN_IMAGE_TAG: << pipeline.parameters.toolchain-image-tag >>
+          command: |
+            echo "$DOCKERHUB_PASS" | docker login -u "$DOCKERHUB_USER" --password-stdin
+            docs-hugo/toolchain/docker/images.sh promote "$TOOLCHAIN_IMAGE_TAG"
 
 
   plain-build:
@@ -481,6 +490,7 @@ jobs:
             export ENV="circleci"
             export HUGO_URL=<< parameters.url >>
             export HUGO_ENV=frontend
+            export TOOLCHAIN_IMAGE_TAG='<< pipeline.parameters.toolchain-image-tag >>'
 
             cd /home/circleci/project/docs-hugo/toolchain/docker/amd64
             docker compose -f docker-compose.plain-build.yml up --exit-code-from site-frontend
@@ -931,6 +941,10 @@ workflows:
       - create-docs-images:
           architecture: "arm64"
           executor: "arm.medium"
+  promote-docs-images:
+    when: { equal: [ promote-docs-images, << pipeline.parameters.workflow >> ] }
+    jobs:
+      - promote-docs-images
   plain:
     when: { equal: [ plain-build, << pipeline.parameters.workflow >> ] }
     jobs:

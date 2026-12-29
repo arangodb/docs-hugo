@@ -52,6 +52,9 @@ parser.add_argument(
     "--examples-scope", nargs="?", help="The pipeline parameter (validated only)", type=str
 )
 parser.add_argument(
+    "--toolchain-image-tag", nargs="?", help="The pipeline parameter (validated only)", type=str
+)
+parser.add_argument(
     "--deploy-url", nargs="?", help="The pipeline parameter (validated only)", type=str
 )
 parser.add_argument(
@@ -97,6 +100,8 @@ OVERRIDE_PATTERN = re.compile(r"^[A-Za-z0-9_.*+?^$()[\]{}|,\\-]*$")
 BRANCH_PATTERN = re.compile(r"^([A-Za-z0-9._/-]|\$CIRCLE_BUILD_NUM)*$")
 # Netlify deploy alias, $CIRCLE_BRANCH by default
 DEPLOY_URL_PATTERN = re.compile(r"^(\$CIRCLE_BRANCH|[A-Za-z0-9._/-]+)$")
+# Part of a Docker tag (same as in toolchain/docker/images.sh)
+IMAGE_TAG_PATTERN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]{0,99})?$")
 ARANGODB_VERSION_PATTERN = re.compile(r"^(\d+\.\d+\.\d+([.-][A-Za-z0-9.-]+)?)?$")
 
 
@@ -113,6 +118,7 @@ def validate_parameters():
         check("arangodb-branch", args.arangodb_branch, REF_PATTERN)
     check("override", args.override, OVERRIDE_PATTERN)
     check("pr-branch", args.pr_branch, BRANCH_PATTERN)
+    check("toolchain-image-tag", args.toolchain_image_tag, IMAGE_TAG_PATTERN)
     check("deploy-url", args.deploy_url, DEPLOY_URL_PATTERN)
     check("arangodb-version", args.arangodb_version, ARANGODB_VERSION_PATTERN)
     if args.examples_scope not in (None, "", "all", "changed"):
@@ -484,6 +490,7 @@ def launch_servers_shell(servers):
 
 
 def launch_toolchain(config, env, servers):
+    env = env + ["export TOOLCHAIN_IMAGE_TAG='<< pipeline.parameters.toolchain-image-tag >>'"]
     lines = env + launch_servers_shell(servers) + [
         "cd docs-hugo/toolchain/docker/amd64",
         "docker compose up --exit-code-from toolchain",
