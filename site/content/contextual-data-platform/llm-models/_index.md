@@ -21,7 +21,7 @@ A model is listed as supported only if it works seamlessly across
 the Importer, AutoRAG, and AutoGraph services. Individual services may also
 work with additional models. For the full list available to a specific
 service, see that service's own documentation (for example,
-[AutoGraph LLM Configuration](autograph/llm-configuration.md#supported-models)).
+[AutoGraph LLM Configuration](../autograph/llm-configuration.md#supported-models)).
 
 {{% llm-models %}}
 
@@ -52,7 +52,7 @@ detect this and fall back automatically.
   supported**.
 - **AQLizer**: Takes a provider ID such as `openai` or `anthropic` and reaches
   other OpenAI-compatible endpoints through `chat_api_url`, see
-  [AQLizer language model](aqlizer/_index.md#language-model).
+  [AQLizer language model](../aqlizer/_index.md#language-model).
 
 ## AI services with self-hosted models
 
@@ -69,6 +69,9 @@ vLLM, Ollama, NVIDIA Triton Inference Server (“Triton”) with its
 OpenAI-compatible frontend and NVIDIA Dynamo. This lets you choose the inference
 server, models and hardware that fit your environment, without packaging models
 in an Arango-specific format.
+
+For a hands-on introduction, follow the tutorial
+[Build and query a Context Graph with self-hosted LLMs](self-hosted-llms.md).
 
 Arango tests the platform against the OpenAI models listed on this page. Other
 providers and self-hosted servers use the same interface but are outside
@@ -98,12 +101,12 @@ date yet.
 
 The provider and model are set per service, because their parameters differ:
 
-- [AutoGraph service](autograph/llm-configuration.md)
-- [Importer](autograph/importer/llm-configuration.md)
-- [AutoRAG](autorag/llm-configuration.md)
-- [AQLizer](aqlizer/_index.md#language-model)
-- [Natural Language to AQL](natural-language-to-aql/setup.md) (deprecated)
-- [Ada](ada/llm-configuration.md)
+- [AutoGraph service](../autograph/llm-configuration.md)
+- [Importer](../autograph/importer/llm-configuration.md)
+- [AutoRAG](../autorag/llm-configuration.md)
+- [AQLizer](../aqlizer/_index.md#language-model)
+- [Natural Language to AQL](../natural-language-to-aql/setup.md) (deprecated)
+- [Ada](../ada/llm-configuration.md)
 
-API keys are stored once in the [Secrets Manager](secrets-manager.md) and
+API keys are stored once in the [Secrets Manager](../secrets-manager.md) and
 selected in each service's configuration.

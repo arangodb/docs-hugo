@@ -21,6 +21,8 @@ current database.
      and Gemini 2.5 Flash.
    - **Custom Endpoint**: Enter the **Model ID** (for example, `claude-sonnet-4-6`)
      and a **Base URL** pointing to your OpenAI-compatible API endpoint.
+     If you run your own models, see
+     [AI services with self-hosted models](../llm-models/_index.md#ai-services-with-self-hosted-models).
 
    For the OpenAI, Anthropic, and OpenRouter providers, you can also enter a
    model identifier not listed in the dropdown using the **Use custom model ID**

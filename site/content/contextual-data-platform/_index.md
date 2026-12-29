@@ -122,3 +122,4 @@ To try out the data platform, follow the tutorials:
 
 - [Tutorial 1: Install and try it out](../get-started/contextual-data-platform/quickstart/_index.md)
 - [Tutorial 2: From documents to answers](../get-started/contextual-data-platform/build-with-autograph.md)
+- [Tutorial: Use self-hosted LLMs](llm-models/self-hosted-llms.md)
