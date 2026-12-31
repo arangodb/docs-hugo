@@ -3,11 +3,11 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { findCodeBlocks } = require('../src/lib/blocks');
-const { OpenapiService } = require('../src/lib/openapi');
+const { YamlService } = require('../src/lib/yaml-service');
 const { Site } = require('../src/lib/site');
 const { SITE, pages } = require('./helpers');
 
-const service = new OpenapiService(new Site(SITE));
+const service = new YamlService(new Site(SITE));
 
 function split(input) {
   const before = input.slice(0, input.indexOf('|~')).split('\n');
@@ -55,17 +55,17 @@ test('positions', async () => {
 
 test('validation', async () => {
   const valid = ['operationId: x', 'description: x', 'responses:', "  '200':", '    description: x'];
-  assert.deepEqual(await service.validate(operation(...valid)), []);
-  const problems = await service.validate(operation(...valid, 'tags: [Unknown]', 'parameter: []'));
+  assert.deepEqual(await service.validateOpenapi(operation(...valid)), []);
+  const problems = await service.validateOpenapi(operation(...valid, 'tags: [Unknown]', 'parameter: []'));
   assert.deepEqual(problems.map(({ range }) => range.start.line).sort(), [11, 12]);
-  const syntax = await service.validate(operation(...valid, 'tags: [Documents'));
+  const syntax = await service.validateOpenapi(operation(...valid, 'tags: [Documents'));
   assert.ok(syntax.length > 0);
 });
 
 test('tags are only checked for ArangoDB', async () => {
   const lines = ['paths:', '  /x:', '    get:', '      operationId: x', '      description: x', "      responses: { '200': { description: x } }", '      tags: [Other]'];
-  assert.equal((await service.validate(block(...lines))).length, 1);
-  assert.deepEqual(await service.validate(block('---', 'service: rbac', '---', ...lines)), []);
+  assert.equal((await service.validateOpenapi(block(...lines))).length, 1);
+  assert.deepEqual(await service.validateOpenapi(block('---', 'service: rbac', '---', ...lines)), []);
 });
 
 test('no false positives in the pages', async () => {
@@ -73,7 +73,7 @@ test('no false positives in the pages', async () => {
   for (const { name, text } of pages()) {
     // Known mistakes like `type: json` in the deprecated version
     if (/^arangodb[\\/]3\.10/.test(name) || !text.includes('```openapi')) continue;
-    for (const { message, range } of await service.validate(text)) problems.push(`${name}:${range.start.line + 1} ${message}`);
+    for (const { message, range } of await service.validateOpenapi(text)) problems.push(`${name}:${range.start.line + 1} ${message}`);
   }
   assert.deepEqual(problems, []);
 });

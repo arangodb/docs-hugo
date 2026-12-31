@@ -1,6 +1,9 @@
 'use strict';
 
-// JSON Schema for the content of `openapi` code blocks. The official OpenAPI
+// JSON Schemas for the content and front matter of `openapi` code blocks, and for
+// the front matter of pages.
+//
+// The official OpenAPI
 // schema isn't applicable because the code blocks only contain the `paths`, and
 // it knows neither the conventions of the documentation (like operation IDs and
 // a single tag being required) nor the `x-rbac-*` extensions.
@@ -371,4 +374,59 @@ function frontMatterSchema({ apiVersions, services }) {
   };
 }
 
-module.exports = { openapiSchema, frontMatterSchema };
+/**
+ * Schema for the front matter of pages
+ *
+ * @param {string[]} groups Navigation groups that exist in the section already
+ */
+function pageSchema(groups) {
+  return {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    type: 'object',
+    required: ['title', 'menuTitle', 'weight'],
+    additionalProperties: false,
+    properties: {
+      title: { type: 'string', minLength: 1, description: 'The level 1 headline of the page. Also the title in search results, followed by the product name.' },
+      menuTitle: { type: 'string', minLength: 1, description: 'Short title for the navigation menu, the breadcrumbs, and lists of pages.' },
+      weight: {
+        type: 'integer',
+        minimum: 1,
+        description: 'Position in the navigation within the section, from low to high. The weight of an `_index.md` file is the position of its folder.',
+      },
+      description: {
+        type: 'string',
+        description:
+          'Lead paragraph below the headline, and the description in search results. Summarize what the page is about ' +
+          'with the most important information first, in 50 to 160 characters. No links and no period at the end.',
+      },
+      group: {
+        type: 'string',
+        minLength: 1,
+        description:
+          'Label in the navigation above the first page of the group. Either all or none of the pages in a section ' +
+          'need a group, and the pages of a group need to be adjacent by weight.',
+        ...(groups.length ? { examples: groups } : {}),
+      },
+      aliases: {
+        type: 'array',
+        description:
+          'Former URL paths of the page that redirect to it, like `old-name` or `../old-folder/old-name`. They are ' +
+          'relative to the parent folder of the page. For an `_index.md` file, this is the parent of its folder.',
+        items: { type: 'string', minLength: 1 },
+        uniqueItems: true,
+      },
+      pageToc: {
+        type: 'object',
+        description: 'Settings for the table of contents.',
+        additionalProperties: false,
+        properties: {
+          maxHeadlineLevel: { type: 'integer', minimum: 1, maximum: 6, description: 'Omit headlines with a higher level, e.g. 4 to 6 if set to 3.' },
+        },
+      },
+      draft: { type: 'boolean', description: 'Whether to exclude the page from the website.' },
+      home: { type: 'object', description: 'The content of the home page.' },
+    },
+  };
+}
+
+module.exports = { openapiSchema, frontMatterSchema, pageSchema };

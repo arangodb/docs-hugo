@@ -3,14 +3,15 @@
 const { getLanguageService } = require('yaml-language-server/out/src/languageservice/yamlLanguageService.js');
 const { TextDocument } = require('vscode-languageserver-textdocument');
 const { parse } = require('yaml');
-const { findCodeBlocks, partAtLine } = require('./blocks');
-const { openapiSchema, frontMatterSchema } = require('./openapi-schema');
+const { findCodeBlocks, findPageFrontMatter, partAtLine } = require('./blocks');
+const { openapiSchema, frontMatterSchema, pageSchema } = require('./schemas');
 
 /**
- * YAML language features for `openapi` code blocks. Every block (and its front
- * matter) is a separate YAML document. All positions are positions in the page.
+ * YAML language features for `openapi` code blocks and the front matter of pages.
+ * Every block (and its front matter) is a separate YAML document. All positions
+ * are positions in the page.
  */
-class OpenapiService {
+class YamlService {
   /** @param {import('./site').Site} site */
   constructor(site) {
     this.site = site;
@@ -29,13 +30,11 @@ class OpenapiService {
 
   /** Schemas depend on data files, so check if they changed every time */
   schemaFor(documentUri) {
-    const [, kind, service] = /^openapi-block:\/\/(\w+)\/([^/]*)\//.exec(documentUri) ?? [];
+    // The variant is the service, or the navigation groups for the front matter of pages
+    const [, kind, variant] = /^docs-yaml:\/\/(\w+)\/([^/]*)\//.exec(documentUri) ?? [];
     if (!kind) return undefined;
-    const uri = kind === 'body' ? `docs-schema://body/${service}.json` : 'docs-schema://frontmatter/all.json';
-    const schema = JSON.stringify(
-      kind === 'body'
-        ? openapiSchema(this.site.tags(decodeURIComponent(service)))
-        : frontMatterSchema({ apiVersions: this.site.apiVersions(), services: this.site.openapiServices() }));
+    const uri = `docs-schema://${kind}/${variant}.json`;
+    const schema = JSON.stringify(this.createSchema(kind, decodeURIComponent(variant)));
     if (this.schemas.get(uri) !== schema) {
       this.schemas.set(uri, schema);
       this.yaml.resetSchema(uri);
@@ -43,17 +42,28 @@ class OpenapiService {
     return uri;
   }
 
-  virtualDocument(block, kind) {
-    let service = 'arangodb';
+  createSchema(kind, variant) {
+    switch (kind) {
+      case 'page':
+        return pageSchema(JSON.parse(variant));
+      case 'body':
+        return openapiSchema(this.site.tags(variant));
+      default:
+        return frontMatterSchema({ apiVersions: this.site.apiVersions(), services: this.site.openapiServices() });
+    }
+  }
+
+  virtualDocument(block, kind, groups = []) {
+    let variant = kind === 'page' ? JSON.stringify(groups) : 'arangodb';
     if (kind === 'body' && block.frontMatter) {
       try {
         const name = parse(block.frontMatter.lines.join('\n'), { logLevel: 'error' })?.service;
-        if (typeof name === 'string') service = name;
+        if (typeof name === 'string') variant = name;
       } catch { /* Reported by the validation of the front matter */ }
     }
     // The language service caches parsed documents by URI until the version
     // changes. Reuse the URIs to not keep every state of every code block.
-    const uri = `openapi-block://${kind.toLowerCase()}/${encodeURIComponent(service)}/block.yaml`;
+    const uri = `docs-yaml://${kind.toLowerCase()}/${encodeURIComponent(variant)}/block.yaml`;
     return TextDocument.create(uri, 'yaml', ++this.version, block[kind].lines.join('\n'));
   }
 
@@ -62,10 +72,11 @@ class OpenapiService {
     return { start: map(range.start), end: map(range.end) };
   }
 
-  locate(text, position) {
-    const found = partAtLine(findCodeBlocks(text, 'openapi'), position.line);
+  locate(text, position, groups) {
+    const page = findPageFrontMatter(text);
+    const found = partAtLine([...(page ? [page] : []), ...findCodeBlocks(text, 'openapi')], position.line);
     if (!found || position.character < found.block.indent) return null;
-    const document = this.virtualDocument(found.block, found.kind);
+    const document = this.virtualDocument(found.block, found.kind, groups);
     const inner = {
       line: position.line - found.part.startLine,
       character: position.character - found.block.indent,
@@ -77,8 +88,9 @@ class OpenapiService {
     return partAtLine(findCodeBlocks(text, 'openapi'), line)?.kind === 'body';
   }
 
-  async complete(text, position) {
-    const target = this.locate(text, position);
+  /** @param {string[]} [groups] The navigation groups to suggest for the page */
+  async complete(text, position, groups) {
+    const target = this.locate(text, position, groups);
     if (!target) return [];
     const { items } = await this.yaml.doComplete(target.document, target.inner, false);
     // Without a text edit (e.g. if an incomplete key merges with the following
@@ -107,19 +119,26 @@ class OpenapiService {
     };
   }
 
-  async validate(text) {
+  async validateBlock(block, kind) {
+    const diagnostics = await this.yaml.doValidation(this.virtualDocument(block, kind), false);
+    return diagnostics.map((diagnostic) => ({ ...diagnostic, range: this.mapRange(diagnostic.range, block, block[kind]) }));
+  }
+
+  /** Problems in the `openapi` code blocks */
+  async validateOpenapi(text) {
     const diagnostics = [];
     for (const block of findCodeBlocks(text, 'openapi')) {
-      for (const kind of ['frontMatter', 'body']) {
-        if (!block[kind]) continue;
-        const document = this.virtualDocument(block, kind);
-        for (const diagnostic of await this.yaml.doValidation(document, false)) {
-          diagnostics.push({ ...diagnostic, range: this.mapRange(diagnostic.range, block, block[kind]) });
-        }
-      }
+      if (block.frontMatter) diagnostics.push(...(await this.validateBlock(block, 'frontMatter')));
+      diagnostics.push(...(await this.validateBlock(block, 'body')));
     }
     return diagnostics;
   }
+
+  /** Problems in the front matter of the page in regard to the syntax and structure */
+  async validatePage(text) {
+    const block = findPageFrontMatter(text);
+    return block ? this.validateBlock(block, 'page') : [];
+  }
 }
 
-module.exports = { OpenapiService };
+module.exports = { YamlService };

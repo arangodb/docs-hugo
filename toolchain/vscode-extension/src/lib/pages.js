@@ -86,4 +86,4 @@ function compareEntries(a, b) {
   return a.name.localeCompare(b.name, 'en', { numeric: true });
 }
 
-module.exports = { SECTION_FILE, listFolder, compareEntries, parseFrontMatter };
+module.exports = { SECTION_FILE, compareEntries, listFolder, parseFrontMatter, readFrontMatter };

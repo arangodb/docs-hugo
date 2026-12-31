@@ -2,7 +2,7 @@
   "name": "arango-docs",
   "displayName": "Arango Docs",
   "description": "Editing support for the Arango documentation: pages sorted by weight, AQL highlighting, shortcodes, and OpenAPI descriptions",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "arangodb",
   "private": true,
   "license": "Apache-2.0",
@@ -156,6 +156,16 @@
           ],
           "default": "fileName",
           "description": "How to label the pages in the Docs by Weight view."
+        },
+        "arangoDocs.frontMatter.validate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report problems in the front matter of pages, including suggestions for search engine optimization."
+        },
+        "arangoDocs.frontMatter.showDescriptionLength": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the length of the description next to it."
         },
         "arangoDocs.openapi.validate": {
           "type": "boolean",

@@ -51,7 +51,7 @@ function isClosingFence(line, fence, indent) {
 /** The part of a code block (front matter or code) that a line belongs to */
 function partAtLine(blocks, line) {
   for (const block of blocks) {
-    for (const kind of ['frontMatter', 'body']) {
+    for (const kind of ['page', 'frontMatter', 'body']) {
       const part = block[kind];
       if (part && line >= part.startLine && line < part.startLine + part.lines.length) {
         return { block, kind, part };
@@ -61,4 +61,12 @@ function partAtLine(blocks, line) {
   return null;
 }
 
-module.exports = { findCodeBlocks, partAtLine };
+/** The front matter of the page itself as a block, if any */
+function findPageFrontMatter(text) {
+  const lines = text.split(/\r?\n/);
+  if (!/^\uFEFF?---\s*$/.test(lines[0])) return null;
+  const end = lines.findIndex((line, n) => n > 0 && /^---\s*$/.test(line));
+  return end === -1 ? null : { indent: 0, page: { startLine: 1, lines: lines.slice(1, end) } };
+}
+
+module.exports = { findPageFrontMatter, findCodeBlocks, partAtLine };

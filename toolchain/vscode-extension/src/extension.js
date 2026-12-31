@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vscode = require('vscode');
 const { Site } = require('./lib/site');
-const { OpenapiService } = require('./lib/openapi');
+const { YamlService } = require('./lib/yaml-service');
+const { FrontMatterChecker, MAX_DESCRIPTION, descriptionLength } = require('./lib/front-matter');
 const { completeShortcode, findComments, shortcodeAt } = require('./lib/shortcodes');
 const { registerTree } = require('./tree');
 
@@ -25,17 +26,19 @@ function activate(context) {
   vscode.commands.executeCommand('setContext', 'arangoDocs.active', true);
 
   const site = new Site(root);
-  const openapi = new OpenapiService(site);
+  const yaml = new YamlService(site);
+  const checker = new FrontMatterChecker(site);
   // The pages, not other Markdown files of the workspace like the README
   const pages = { language: 'markdown', scheme: 'file', pattern: new vscode.RelativePattern(vscode.Uri.file(site.content), '**') };
 
   registerTree(context, site.content);
-  registerShortcodes(context, pages, site, openapi);
-  registerOpenapi(context, pages, openapi);
+  registerShortcodes(context, pages, site, yaml);
+  registerYaml(context, pages, yaml, checker);
+  registerFrontMatter(context, pages, checker);
   registerCommentDimming(context, pages);
 }
 
-function registerShortcodes(context, pages, site, openapi) {
+function registerShortcodes(context, pages, site, yaml) {
   const kinds = {
     shortcode: vscode.CompletionItemKind.Function,
     parameter: vscode.CompletionItemKind.Property,
@@ -50,7 +53,7 @@ function registerShortcodes(context, pages, site, openapi) {
         const items = completeShortcode({
           before: text.slice(0, offset),
           after: document.lineAt(position).text.slice(position.character),
-          escaped: openapi.isInBlock(text, position.line),
+          escaped: yaml.isInBlock(text, position.line),
           file: document.uri.fsPath,
           site,
         });
@@ -86,20 +89,28 @@ function registerShortcodes(context, pages, site, openapi) {
 
 const toRange = ({ start, end }) => new vscode.Range(start.line, start.character, end.line, end.character);
 
-function registerOpenapi(context, pages, openapi) {
-  const diagnostics = vscode.languages.createDiagnosticCollection('arango-docs-openapi');
+/** The front matter of pages and `openapi` code blocks */
+function registerYaml(context, pages, yaml, checker) {
+  const diagnostics = vscode.languages.createDiagnosticCollection('arango-docs');
   const timers = new Map();
 
-  const isEnabled = () => vscode.workspace.getConfiguration('arangoDocs').get('openapi.validate');
   const validate = async (document) => {
     if (document.isClosed) return;
     const { version } = document;
-    const found = isEnabled() ? await openapi.validate(document.getText()) : [];
+    const text = document.getText();
+    const config = vscode.workspace.getConfiguration('arangoDocs');
+    const found = [];
+    const add = (source, problems) => problems.forEach((problem) => found.push({ ...problem, source }));
+    if (config.get('frontMatter.validate')) {
+      add('front matter', await yaml.validatePage(text));
+      add('front matter', await checker.check(text, document.uri.fsPath));
+    }
+    if (config.get('openapi.validate')) add('openapi', await yaml.validateOpenapi(text));
     if (document.isClosed || document.version !== version) return;
     diagnostics.set(document.uri, found.map((problem) => {
       // The severities of the language server protocol start at 1
       const result = new vscode.Diagnostic(toRange(problem.range), problem.message, problem.severity - 1);
-      result.source = 'openapi';
+      result.source = problem.source;
       return result;
     }));
   };
@@ -122,7 +133,7 @@ function registerOpenapi(context, pages, openapi) {
     const position = change.range.start.translate(0, 1);
     if (!/^\s*(?:- +)?[a-z]$/i.test(document.lineAt(position).text.slice(0, position.character))) return;
     const { version } = document;
-    const items = await openapi.complete(document.getText(), position);
+    const items = await yaml.complete(document.getText(), position);
     if (items.length && document.version === version) vscode.commands.executeCommand('editor.action.triggerSuggest');
   };
   const validateAll = () => vscode.workspace.textDocuments.forEach((document) => validateSoon(document, 0));
@@ -134,11 +145,12 @@ function registerOpenapi(context, pages, openapi) {
     vscode.workspace.onDidChangeTextDocument(({ document }) => validateSoon(document)),
     vscode.workspace.onDidChangeTextDocument(suggestKeys),
     vscode.workspace.onDidCloseTextDocument((document) => diagnostics.delete(document.uri)),
-    vscode.workspace.onDidChangeConfiguration((event) => event.affectsConfiguration('arangoDocs.openapi') && validateAll()),
+    vscode.workspace.onDidChangeConfiguration((event) => event.affectsConfiguration('arangoDocs') && validateAll()),
 
     vscode.languages.registerCompletionItemProvider(pages, {
       async provideCompletionItems(document, position) {
-        const items = await openapi.complete(document.getText(), position);
+        const groups = await checker.groups(document.uri.fsPath);
+        const items = await yaml.complete(document.getText(), position, groups);
         return items.map((item) => {
           const result = new vscode.CompletionItem(item.label, item.kind === undefined ? undefined : item.kind - 1);
           const { newText, range } = item.textEdit;
@@ -156,12 +168,42 @@ function registerOpenapi(context, pages, openapi) {
 
     vscode.languages.registerHoverProvider(pages, {
       async provideHover(document, position) {
-        const hover = await openapi.hover(document.getText(), position);
+        const hover = await yaml.hover(document.getText(), position);
         return hover && new vscode.Hover(new vscode.MarkdownString(hover.markdown), hover.range && toRange(hover.range));
       },
     })
   );
   validateAll();
+}
+
+function registerFrontMatter(context, pages, checker) {
+  context.subscriptions.push(
+    // Template for new pages
+    vscode.languages.registerCompletionItemProvider(pages, {
+      async provideCompletionItems(document, position) {
+        if (position.line !== 0 || !/^-{0,3}$/.test(document.getText().trim())) return [];
+        const item = new vscode.CompletionItem('front matter', vscode.CompletionItemKind.Snippet);
+        item.detail = 'Front matter for a new page';
+        item.insertText = new vscode.SnippetString(await checker.template(document.uri.fsPath));
+        item.filterText = '---';
+        item.range = document.lineAt(0).range;
+        return [item];
+      },
+    }, '-'),
+
+    vscode.languages.registerInlayHintsProvider(pages, {
+      provideInlayHints(document) {
+        if (!vscode.workspace.getConfiguration('arangoDocs').get('frontMatter.showDescriptionLength')) return [];
+        const description = descriptionLength(document.getText());
+        if (!description) return [];
+        const hint = new vscode.InlayHint(
+          document.lineAt(description.line).range.end, `${description.length}/${MAX_DESCRIPTION} characters`);
+        hint.paddingLeft = true;
+        hint.tooltip = 'Length of the description without markup, and after how many characters search engines typically cut it off';
+        return [hint];
+      },
+    })
+  );
 }
 
 /** Dims `comment` shortcodes with everything in them, including the syntax highlighting */
