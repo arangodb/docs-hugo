@@ -6,7 +6,8 @@
 {{ $gen | safeHTML }}
 {{- $pageDescription := .Description | markdownify | plainify }}
 {{- with $pageDescription }}
-<meta itemprop="description" property="description" content="{{ . }}">
+<meta name="description" content="{{ . }}">
+<meta itemprop="description" content="{{ . }}">
 <meta property="og:description" content="{{ . }}">
 {{- end }}
 <meta property="og:url" content="{{ .Permalink }}">
@@ -39,17 +40,17 @@
     {{- range $i, $e := $splitLink }}
       {{- if gt $i 2 }}{{ $s = $s | append $e }}{{ end }}
     {{- end }}
-    <link rel="canonical" href="{{ delimit $s "/" }}">
+    <link rel="canonical" href="{{ delimit $s "/" | absURL }}">
   {{- else if and (eq (.Page.Store.Get "alias") "devel") (not (hasPrefix .RelPermalink "/arangodb/devel/")) }}
     {{- $splitLink := split .RelPermalink "/" }}
     {{- $s := slice "/arangodb" "devel" }}
     {{- range $i, $e := $splitLink }}
       {{- if gt $i 2 }}{{ $s = $s | append $e }}{{ end }}
     {{- end }}
-    <link rel="canonical" href="{{ delimit $s "/" }}">
+    <link rel="canonical" href="{{ delimit $s "/" | absURL }}">
   {{- else if not $noindex }}
-    <link rel="canonical" href="{{ .RelPermalink }}">
+    <link rel="canonical" href="{{ .Permalink }}">
   {{- end }}
 {{- else }}
-  <link rel="canonical" href="{{ .RelPermalink }}">
+  <link rel="canonical" href="{{ .Permalink }}">
 {{- end }}
