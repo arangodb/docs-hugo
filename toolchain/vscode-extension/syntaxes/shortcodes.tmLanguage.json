@@ -1,0 +1,65 @@
+{
+  "comment": "Hugo shortcodes, including the escaped form {{</* name */>}} for nesting them in openapi code blocks and other shortcodes",
+  "scopeName": "markdown.arango-docs.shortcode",
+  "injectionSelector": "L:text.html.markdown - meta.shortcode",
+  "patterns": [
+    {
+      "name": "meta.shortcode.arango-docs",
+      "begin": "(\\{\\{[<%](?:/\\*)?)\\s*(/)?\\s*([\\w/-]+)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.shortcode.begin.arango-docs"
+        },
+        "2": {
+          "name": "keyword.control.shortcode.close.arango-docs"
+        },
+        "3": {
+          "name": "entity.name.tag.shortcode.arango-docs"
+        }
+      },
+      "end": "/?\\s*(?:\\*/)?[>%]\\}\\}",
+      "endCaptures": {
+        "0": {
+          "name": "keyword.control.shortcode.end.arango-docs"
+        }
+      },
+      "patterns": [
+        {
+          "match": "([\\w-]+)\\s*(=)",
+          "captures": {
+            "1": {
+              "name": "entity.other.attribute-name.arango-docs"
+            },
+            "2": {
+              "name": "punctuation.separator.key-value.arango-docs"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.double.arango-docs",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.arango-docs",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.other.raw.arango-docs",
+          "begin": "`",
+          "end": "`"
+        },
+        {
+          "name": "constant.numeric.arango-docs",
+          "match": "\\b\\d+\\b"
+        },
+        {
+          "name": "string.unquoted.arango-docs",
+          "match": "[^\\s\"`=>%/*}]+"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,522 @@
+{
+  "info": {
+    "description": "Admonition: helpful information to have.",
+    "paired": true,
+    "snippet": "{{< info >}}\n$0\n{{< /info >}}",
+    "escapable": true
+  },
+  "tip": {
+    "description": "Admonition: best practices and features that help users succeed.",
+    "paired": true,
+    "snippet": "{{< tip >}}\n$0\n{{< /tip >}}",
+    "escapable": true
+  },
+  "warning": {
+    "description": "Admonition: restrictions and pitfalls to avoid issues.",
+    "paired": true,
+    "snippet": "{{< warning >}}\n$0\n{{< /warning >}}",
+    "escapable": true
+  },
+  "danger": {
+    "description": "Admonition: critical information to prevent data loss or similarly impactful events.",
+    "paired": true,
+    "snippet": "{{< danger >}}\n$0\n{{< /danger >}}",
+    "escapable": true
+  },
+  "security": {
+    "description": "Admonition: information to keep the system and data safe.",
+    "paired": true,
+    "snippet": "{{< security >}}\n$0\n{{< /security >}}",
+    "escapable": true
+  },
+  "tabs": {
+    "description": "Tabbed interface. Tab groups with the same identifier switch together and should use the same tab labels.",
+    "paired": true,
+    "snippet": "{{< tabs \"${1:group-id}\" >}}\n\n{{< tab \"${2:Label}\" >}}\n$0\n{{< /tab >}}\n\n{{< /tabs >}}",
+    "positional": [
+      {
+        "name": "group",
+        "description": "Group identifier"
+      }
+    ]
+  },
+  "tab": {
+    "description": "A single tab of a `tabs` shortcode.",
+    "paired": true,
+    "snippet": "{{< tab \"${1:Label}\" >}}\n$0\n{{< /tab >}}",
+    "positional": [
+      {
+        "name": "label",
+        "description": "Tab label"
+      }
+    ]
+  },
+  "steps": {
+    "description": "Numbered, visually separated list of instructions, made up of `step` shortcodes.",
+    "paired": true,
+    "snippet": "{{< steps >}}\n\n{{< step title=\"${1:Title}\" >}}\n$0\n{{< /step >}}\n\n{{< /steps >}}",
+    "named": [
+      {
+        "name": "titleSize",
+        "description": "HTML element for the step titles (default: `p`)",
+        "values": [
+          "p",
+          "h2",
+          "h3",
+          "h4",
+          "h5",
+          "h6"
+        ]
+      }
+    ]
+  },
+  "step": {
+    "description": "A single step of a `steps` shortcode.",
+    "paired": true,
+    "snippet": "{{< step title=\"${1:Title}\" >}}\n$0\n{{< /step >}}",
+    "positional": [
+      {
+        "name": "title",
+        "description": "Step title, supports inline Markdown"
+      }
+    ],
+    "named": [
+      {
+        "name": "title",
+        "description": "Step title, supports inline Markdown"
+      },
+      {
+        "name": "icon",
+        "description": "Icon to display instead of the step number",
+        "values": "stepIcons"
+      },
+      {
+        "name": "id",
+        "description": "ID for linking to the step"
+      }
+    ]
+  },
+  "details": {
+    "description": "Collapsible box.",
+    "paired": true,
+    "snippet": "{{< details summary=\"${1:Summary}\" >}}\n\n$0\n\n{{< /details >}}",
+    "named": [
+      {
+        "name": "summary",
+        "description": "Text that is always visible (required)"
+      },
+      {
+        "name": "open",
+        "description": "Whether the box is initially expanded",
+        "values": [
+          "true"
+        ]
+      }
+    ]
+  },
+  "accordion": {
+    "description": "Stacks several `details` shortcodes with a single outline.",
+    "paired": true,
+    "snippet": "{{< accordion >}}\n\n{{< details summary=\"${1:Summary}\" >}}\n$0\n{{< /details >}}\n\n{{< /accordion >}}"
+  },
+  "comment": {
+    "description": "Remark for authors that is not part of the generated output.",
+    "paired": true,
+    "snippet": "{{< comment >}}\n$0\n{{< /comment >}}"
+  },
+  "cards": {
+    "description": "Container for `card` shortcodes.",
+    "paired": true,
+    "snippet": "{{< cards >}}\n\n{{% card title=\"${1:Title}\" link=\"${2:path/}\" %}}\n$0\n{{% /card %}}\n\n{{< /cards >}}"
+  },
+  "card": {
+    "description": "Prominent link to other content, for use in the `cards` shortcode.",
+    "paired": true,
+    "snippet": "{{% card title=\"${1:Title}\" link=\"${2:path/}\" %}}\n$0\n{{% /card %}}",
+    "named": [
+      {
+        "name": "title",
+        "description": "Card title"
+      },
+      {
+        "name": "link",
+        "description": "Page to link to"
+      },
+      {
+        "name": "icon",
+        "description": "File in `site/content/images/`",
+        "values": "images"
+      }
+    ]
+  },
+  "tag": {
+    "description": "Badges, usually below a headline. Accepts multiple labels.",
+    "paired": false,
+    "snippet": "{{< tag \"$1\" >}}",
+    "positional": [
+      {
+        "name": "label",
+        "description": "Badge label",
+        "values": [
+          "Beta",
+          "Experimental",
+          "Limited Release",
+          "AMP",
+          "Platform Suite",
+          "Agentic AI Suite",
+          "Contextual Data Platform",
+          "arangosh",
+          "ArangoDB Enterprise Edition",
+          "Air-gapped system",
+          "Internet-connected system"
+        ],
+        "repeat": true
+      }
+    ]
+  },
+  "endpoint": {
+    "description": "URL of an HTTP API endpoint. Use `{PARAM}` for path parameters and `<PLACEHOLDER>` for other values to substitute.",
+    "paired": false,
+    "snippet": "{{< endpoint \"${1|GET,POST,PUT,PATCH,DELETE,HEAD|}\" \"${2:https://<EXTERNAL_ENDPOINT>:8529/}\" >}}",
+    "positional": [
+      {
+        "name": "method",
+        "description": "HTTP method, or an empty string to omit it",
+        "values": [
+          "GET",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE",
+          "HEAD"
+        ]
+      },
+      {
+        "name": "url",
+        "description": "URL of the endpoint"
+      }
+    ]
+  },
+  "icon": {
+    "description": "Inline icon from `site/content/images/icons/`, to supplement the text.",
+    "paired": false,
+    "snippet": "{{< icon \"$1\" >}}",
+    "positional": [
+      {
+        "name": "icon",
+        "description": "File name without extension",
+        "values": "icons"
+      }
+    ]
+  },
+  "kbd": {
+    "description": "Keyboard shortcut. Separate the keys with spaces.",
+    "paired": false,
+    "snippet": "{{< kbd \"${1:Ctrl Return}\" >}}",
+    "positional": [
+      {
+        "name": "keys",
+        "description": "Keys, separated by spaces"
+      }
+    ]
+  },
+  "image": {
+    "description": "Image with CSS classes or inline styles. Use the native Markdown syntax if you don't need these.",
+    "paired": false,
+    "snippet": "{{< image src=\"$1\" alt=\"$2\" class=\"$3\" >}}",
+    "named": [
+      {
+        "name": "src",
+        "description": "Relative path to the image file",
+        "values": "relativeImages"
+      },
+      {
+        "name": "alt",
+        "description": "Image description for accessibility"
+      },
+      {
+        "name": "class",
+        "description": "CSS classes to apply"
+      },
+      {
+        "name": "style",
+        "description": "CSS inline styles to apply"
+      }
+    ]
+  },
+  "embed-svg": {
+    "description": "Inlines an SVG file so that its text and links are part of the page.",
+    "paired": false,
+    "snippet": "{{< embed-svg \"$1\" >}}",
+    "positional": [
+      {
+        "name": "name",
+        "description": "File in `site/content/images/` without extension",
+        "values": "svgs"
+      },
+      {
+        "name": "caption",
+        "description": "Caption below the figure, supports Markdown"
+      }
+    ]
+  },
+  "diagram": {
+    "description": "Diagram from an image file.",
+    "paired": false,
+    "snippet": "{{< diagram src=\"$1\" alt=\"$2\" >}}",
+    "named": [
+      {
+        "name": "src",
+        "description": "Path like `/images/file.svg`",
+        "values": "absoluteImages"
+      },
+      {
+        "name": "alt",
+        "description": "Image description for accessibility"
+      },
+      {
+        "name": "caption",
+        "description": "Caption below the figure, supports Markdown"
+      },
+      {
+        "name": "maxWidth",
+        "description": "Maximum width, like `600px`"
+      }
+    ]
+  },
+  "video": {
+    "description": "Looping video.",
+    "paired": false,
+    "snippet": "{{< video src=\"$1\" >}}",
+    "named": [
+      {
+        "name": "src",
+        "description": "Path of the video file"
+      },
+      {
+        "name": "size",
+        "description": "Display width",
+        "values": [
+          "small",
+          "medium",
+          "large"
+        ]
+      }
+    ]
+  },
+  "youtube": {
+    "description": "Embedded YouTube video.",
+    "paired": false,
+    "snippet": "{{< youtube id=\"$1\" >}}",
+    "named": [
+      {
+        "name": "id",
+        "description": "ID of the video"
+      }
+    ]
+  },
+  "youtube-playlist": {
+    "description": "Embedded YouTube playlist.",
+    "paired": false,
+    "snippet": "{{< youtube-playlist id=\"$1\" >}}",
+    "positional": [
+      {
+        "name": "id",
+        "description": "ID of the playlist"
+      }
+    ],
+    "named": [
+      {
+        "name": "id",
+        "description": "ID of the playlist"
+      }
+    ]
+  },
+  "api-versions": {
+    "description": "Opens a group of HTTP API version tabs. Only for endpoints that differ between API versions.",
+    "paired": false,
+    "snippet": "{{< api-versions \"${1:v0}\" \"${2:v1}\" >}}\n\n{{< api-version >}}\n\n$0\n\n{{< api-version >}}\n\n{{< api-versions-end >}}",
+    "positional": [
+      {
+        "name": "version",
+        "description": "API version",
+        "values": "apiVersions",
+        "repeat": true
+      }
+    ]
+  },
+  "api-version": {
+    "description": "Starts the next pane of an `api-versions` group.",
+    "paired": false,
+    "snippet": "{{< api-version >}}"
+  },
+  "api-versions-end": {
+    "description": "Closes an `api-versions` group.",
+    "paired": false,
+    "snippet": "{{< api-versions-end >}}"
+  },
+  "full-version": {
+    "description": "Full ArangoDB version of a docs version as set in `site/data/versions.yaml`.",
+    "paired": false,
+    "snippet": "{{< full-version \"$1\" >}}",
+    "positional": [
+      {
+        "name": "version",
+        "description": "Docs version",
+        "values": "versions"
+      }
+    ]
+  },
+  "button": {
+    "description": "Button with a link.",
+    "paired": true,
+    "snippet": "{{< button link=\"$1\" >}}$0{{< /button >}}",
+    "named": [
+      {
+        "name": "link",
+        "description": "Link target"
+      },
+      {
+        "name": "color",
+        "description": "Button color (default: `green`)"
+      }
+    ]
+  },
+  "cloudbanner": {
+    "description": "Banner for the Arango Managed Platform (AMP).",
+    "paired": false,
+    "snippet": "{{< cloudbanner >}}"
+  },
+  "children": {
+    "description": "List of child pages.",
+    "paired": false,
+    "snippet": "{{< children >}}",
+    "named": [
+      {
+        "name": "containerstyle",
+        "description": ""
+      },
+      {
+        "name": "description",
+        "description": ""
+      },
+      {
+        "name": "depth",
+        "description": ""
+      },
+      {
+        "name": "showhidden",
+        "description": ""
+      },
+      {
+        "name": "sort",
+        "description": ""
+      },
+      {
+        "name": "style",
+        "description": ""
+      }
+    ]
+  },
+  "program-options": {
+    "description": "Startup options of an ArangoDB component.",
+    "paired": false,
+    "snippet": "{{% program-options name=\"$1\" %}}",
+    "named": [
+      {
+        "name": "name",
+        "description": "Name of the program",
+        "values": "programs"
+      }
+    ]
+  },
+  "optimizer-rules": {
+    "description": "List of the AQL optimizer rules.",
+    "paired": false,
+    "snippet": "{{% optimizer-rules %}}"
+  },
+  "error-codes": {
+    "description": "List of the server error codes and their meaning.",
+    "paired": false,
+    "snippet": "{{% error-codes %}}"
+  },
+  "exit-codes": {
+    "description": "List of the client and server exit codes and their meaning.",
+    "paired": false,
+    "snippet": "{{% exit-codes %}}"
+  },
+  "metrics": {
+    "description": "List of the ArangoDB server metrics.",
+    "paired": false,
+    "snippet": "{{% metrics %}}"
+  },
+  "llm-models": {
+    "description": "Supported LLM and embedding models, of all core services or a single service.",
+    "paired": false,
+    "snippet": "{{% llm-models %}}",
+    "positional": [
+      {
+        "name": "service",
+        "description": "Only list the models of this service",
+        "values": "llmServices"
+      }
+    ]
+  },
+  "service-versions": {
+    "description": "Service versions of every Arango Contextual Data Platform release.",
+    "paired": false,
+    "snippet": "{{% service-versions %}}",
+    "positional": [
+      {
+        "name": "level",
+        "description": "Headline level (default: 2)"
+      }
+    ]
+  },
+  "rbac-roles": {
+    "description": "Overview of what each predefined AI role grants per service.",
+    "paired": false,
+    "snippet": "{{% rbac-roles %}}"
+  },
+  "rbac-actions": {
+    "description": "RBAC actions of a data platform service.",
+    "paired": false,
+    "snippet": "{{% rbac-actions \"$1\" %}}",
+    "positional": [
+      {
+        "name": "service",
+        "description": "File in `site/data/rbac_services/services/` without extension",
+        "values": "rbacServices"
+      }
+    ]
+  },
+  "rbac-endpoints": {
+    "description": "RBAC permissions of all endpoints of a data platform service.",
+    "paired": false,
+    "snippet": "{{% rbac-endpoints \"$1\" %}}",
+    "positional": [
+      {
+        "name": "service",
+        "description": "File in `site/data/rbac_services/services/` without extension",
+        "values": "rbacServices"
+      }
+    ]
+  },
+  "rbac-endpoint": {
+    "description": "RBAC permissions of a single endpoint of a data platform service. Place it below the `endpoint` shortcode.",
+    "paired": false,
+    "snippet": "{{< rbac-endpoint \"$1\" \"$2\" >}}",
+    "positional": [
+      {
+        "name": "service",
+        "description": "File in `site/data/rbac_services/services/` without extension",
+        "values": "rbacServices"
+      },
+      {
+        "name": "endpoint",
+        "description": "`<METHOD> <path>`, with the path relative to the prefix of the service",
+        "values": "rbacEndpoints"
+      }
+    ]
+  }
+}

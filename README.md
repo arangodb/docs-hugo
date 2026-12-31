@@ -550,6 +550,8 @@ requiring to manually apply changes to different versions as necessary.
     configurations for the `amd64` and `arm64` architectures that are needed for
     the scheduled and example generation build workflows
   - `scripts/` - The toolchain scripts
+  - `vscode-extension/` - An extension for Visual Studio Code with editing support
+    for the documentation, see its [README](toolchain/vscode-extension/README.md)
 
 ### Markup overview
 

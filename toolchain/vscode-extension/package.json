@@ -1,0 +1,184 @@
+{
+  "name": "arango-docs",
+  "displayName": "Arango Docs",
+  "description": "Editing support for the Arango documentation: pages sorted by weight, AQL highlighting, shortcodes, and OpenAPI descriptions",
+  "version": "0.1.0",
+  "publisher": "arangodb",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arangodb/docs-hugo.git",
+    "directory": "toolchain/vscode-extension"
+  },
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "workspaceContains:site/themes/arangodb-docs-theme",
+    "workspaceContains:themes/arangodb-docs-theme"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "aql",
+        "aliases": [
+          "AQL",
+          "ArangoDB Query Language"
+        ],
+        "extensions": [
+          ".aql"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "aql",
+        "scopeName": "source.aql",
+        "path": "./syntaxes/aql.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.arango-docs.codeblock",
+        "path": "./syntaxes/codeblocks.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.aql": "aql",
+          "meta.embedded.block.javascript": "javascript",
+          "meta.embedded.block.yaml": "yaml"
+        }
+      },
+      {
+        "scopeName": "markdown.arango-docs.shortcode",
+        "path": "./syntaxes/shortcodes.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ]
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "arangoDocs.pages",
+          "name": "Docs by Weight",
+          "when": "arangoDocs.active"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "arangoDocs.refresh",
+        "title": "Refresh",
+        "category": "Arango Docs",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "arangoDocs.showTitles",
+        "title": "Show Menu Titles",
+        "category": "Arango Docs",
+        "icon": "$(book)"
+      },
+      {
+        "command": "arangoDocs.showFileNames",
+        "title": "Show File Names",
+        "category": "Arango Docs",
+        "icon": "$(file)"
+      },
+      {
+        "command": "arangoDocs.revealInExplorer",
+        "title": "Reveal in Explorer View",
+        "category": "Arango Docs"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "arangoDocs.showTitles",
+          "when": "view == arangoDocs.pages && config.arangoDocs.tree.label != 'menuTitle'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "arangoDocs.showFileNames",
+          "when": "view == arangoDocs.pages && config.arangoDocs.tree.label == 'menuTitle'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "arangoDocs.refresh",
+          "when": "view == arangoDocs.pages",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "arangoDocs.revealInExplorer",
+          "when": "view == arangoDocs.pages",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "arangoDocs.refresh",
+          "when": "arangoDocs.active"
+        },
+        {
+          "command": "arangoDocs.showTitles",
+          "when": "arangoDocs.active"
+        },
+        {
+          "command": "arangoDocs.showFileNames",
+          "when": "arangoDocs.active"
+        },
+        {
+          "command": "arangoDocs.revealInExplorer",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Arango Docs",
+      "properties": {
+        "arangoDocs.tree.label": {
+          "type": "string",
+          "enum": [
+            "fileName",
+            "menuTitle"
+          ],
+          "enumDescriptions": [
+            "Show the file names, followed by the menu titles",
+            "Show the menu titles, followed by the file names"
+          ],
+          "default": "fileName",
+          "description": "How to label the pages in the Docs by Weight view."
+        },
+        "arangoDocs.openapi.validate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report problems in openapi code blocks."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.js --bundle --platform=node --format=cjs --target=node22 --main-fields=module,main --external:vscode --minify --outfile=dist/extension.js",
+    "pretest": "npm run build",
+    "test": "node --test test/*.test.js",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies --out arango-docs.vsix"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "tm-grammars": "^1.34.8",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1",
+    "yaml": "^2.9.1",
+    "yaml-language-server": "^2.0.0"
+  }
+}

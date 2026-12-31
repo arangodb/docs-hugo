@@ -1,0 +1,198 @@
+{
+  "comment": [
+    "Code blocks of generated examples and API descriptions, with optional YAML front matter.",
+    "The built-in Markdown grammar highlights the front matter in the language of the code block instead, which breaks the highlighting of the code that follows.",
+    "The code pattern lasts until the end of the code block once it starts, so that the front matter pattern can only match at the top. The lookahead keeps it from starting at the end of the line with the opening fence already.",
+    "The 'while' conditions keep unterminated constructs like strings from leaking."
+  ],
+  "scopeName": "markdown.arango-docs.codeblock",
+  "injectionSelector": "L:text.html.markdown - markup.fenced_code - comment",
+  "patterns": [
+    {
+      "include": "#aql"
+    },
+    {
+      "include": "#curl"
+    },
+    {
+      "include": "#js"
+    },
+    {
+      "include": "#openapi"
+    }
+  ],
+  "repository": {
+    "aql": {
+      "name": "markup.fenced_code.block.markdown",
+      "begin": "(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(?i:(aql))((?:\\s+|[,:?{])[^`]*)?$",
+      "beginCaptures": {
+        "3": {
+          "name": "punctuation.definition.markdown"
+        },
+        "4": {
+          "name": "fenced_code.block.language.markdown"
+        },
+        "5": {
+          "name": "fenced_code.block.language.attributes.markdown"
+        }
+      },
+      "end": "(^|\\G|(?<=^ {2}|^ {3}|^ {4}))(\\2|\\s{0,3})(\\3)\\s*$",
+      "endCaptures": {
+        "3": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#example-front-matter"
+        },
+        {
+          "begin": "(^|\\G)(?=.)",
+          "while": "(^|\\G)(?!\\s*([`~]{3,})\\s*$)",
+          "contentName": "meta.embedded.block.aql",
+          "patterns": [
+            {
+              "include": "source.aql"
+            }
+          ]
+        }
+      ]
+    },
+    "curl": {
+      "name": "markup.fenced_code.block.markdown",
+      "begin": "(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(?i:(curl))((?:\\s+|[,:?{])[^`]*)?$",
+      "beginCaptures": {
+        "3": {
+          "name": "punctuation.definition.markdown"
+        },
+        "4": {
+          "name": "fenced_code.block.language.markdown"
+        },
+        "5": {
+          "name": "fenced_code.block.language.attributes.markdown"
+        }
+      },
+      "end": "(^|\\G|(?<=^ {2}|^ {3}|^ {4}))(\\2|\\s{0,3})(\\3)\\s*$",
+      "endCaptures": {
+        "3": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#example-front-matter"
+        },
+        {
+          "begin": "(^|\\G)(?=.)",
+          "while": "(^|\\G)(?!\\s*([`~]{3,})\\s*$)",
+          "contentName": "meta.embedded.block.javascript",
+          "patterns": [
+            {
+              "include": "source.js"
+            }
+          ]
+        }
+      ]
+    },
+    "js": {
+      "name": "markup.fenced_code.block.markdown",
+      "begin": "(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(?i:(js|javascript))((?:\\s+|[,:?{])[^`]*)?$",
+      "beginCaptures": {
+        "3": {
+          "name": "punctuation.definition.markdown"
+        },
+        "4": {
+          "name": "fenced_code.block.language.markdown"
+        },
+        "5": {
+          "name": "fenced_code.block.language.attributes.markdown"
+        }
+      },
+      "end": "(^|\\G|(?<=^ {2}|^ {3}|^ {4}))(\\2|\\s{0,3})(\\3)\\s*$",
+      "endCaptures": {
+        "3": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#example-front-matter"
+        },
+        {
+          "begin": "(^|\\G)(?=.)",
+          "while": "(^|\\G)(?!\\s*([`~]{3,})\\s*$)",
+          "contentName": "meta.embedded.block.javascript",
+          "patterns": [
+            {
+              "include": "source.js"
+            }
+          ]
+        }
+      ]
+    },
+    "openapi": {
+      "name": "markup.fenced_code.block.markdown",
+      "begin": "(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(?i:(openapi))((?:\\s+|[,:?{])[^`]*)?$",
+      "beginCaptures": {
+        "3": {
+          "name": "punctuation.definition.markdown"
+        },
+        "4": {
+          "name": "fenced_code.block.language.markdown"
+        },
+        "5": {
+          "name": "fenced_code.block.language.attributes.markdown"
+        }
+      },
+      "end": "(^|\\G|(?<=^ {2}|^ {3}|^ {4}))(\\2|\\s{0,3})(\\3)\\s*$",
+      "endCaptures": {
+        "3": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#example-front-matter"
+        },
+        {
+          "begin": "(^|\\G)(?=.)",
+          "while": "(^|\\G)(?! {0,3}[`~]{3,}\\s*$)",
+          "contentName": "meta.embedded.block.yaml",
+          "patterns": [
+            {
+              "include": "source.yaml"
+            }
+          ]
+        }
+      ],
+      "comment": "Descriptions can contain code blocks, which are indented by more than three spaces"
+    },
+    "example-front-matter": {
+      "name": "meta.example-front-matter.arango-docs",
+      "begin": "(^|\\G)\\s*(---)\\s*$",
+      "beginCaptures": {
+        "2": {
+          "name": "punctuation.definition.begin.front-matter.arango-docs"
+        }
+      },
+      "end": "(^|\\G)\\s*(---)\\s*$|(?=(^|\\G)\\s*[`~]{3,}\\s*$)",
+      "endCaptures": {
+        "2": {
+          "name": "punctuation.definition.end.front-matter.arango-docs"
+        }
+      },
+      "patterns": [
+        {
+          "begin": "(^|\\G)(?!\\s*(?:---|[`~]{3,})\\s*$)",
+          "while": "(^|\\G)(?!\\s*(?:---|[`~]{3,})\\s*$)",
+          "contentName": "meta.embedded.block.yaml",
+          "patterns": [
+            {
+              "include": "source.yaml"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

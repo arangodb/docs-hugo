@@ -1,0 +1,312 @@
+{
+  "name": "AQL",
+  "comment": "Derived from the AQL lexer of Chroma, which Hugo uses to highlight the code in the documentation: https://github.com/alecthomas/chroma/blob/master/lexers/embedded/arangodb_aql.xml",
+  "scopeName": "source.aql",
+  "patterns": [
+    {
+      "include": "#expression"
+    }
+  ],
+  "repository": {
+    "expression": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#quoted-identifiers"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#bind-parameters"
+        },
+        {
+          "include": "#attribute-access"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#functions"
+        },
+        {
+          "include": "#object"
+        },
+        {
+          "include": "#brackets"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#identifiers"
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.aql",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.aql",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.aql",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.aql",
+              "match": "\\\\(?:u[0-9A-Fa-f]{4}|.)"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.aql",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.aql",
+              "match": "\\\\(?:u[0-9A-Fa-f]{4}|.)"
+            }
+          ]
+        }
+      ]
+    },
+    "quoted-identifiers": {
+      "patterns": [
+        {
+          "name": "variable.other.quoted.aql",
+          "begin": "`",
+          "end": "`",
+          "patterns": [
+            {
+              "name": "constant.character.escape.aql",
+              "match": "\\\\(?:u[0-9A-Fa-f]{4}|.)"
+            }
+          ]
+        },
+        {
+          "name": "variable.other.quoted.aql",
+          "begin": "´",
+          "end": "´",
+          "patterns": [
+            {
+              "name": "constant.character.escape.aql",
+              "match": "\\\\(?:u[0-9A-Fa-f]{4}|.)"
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.binary.aql",
+          "match": "\\b0[bB][01]+\\b"
+        },
+        {
+          "name": "constant.numeric.hex.aql",
+          "match": "\\b0[xX][0-9A-Fa-f]+\\b"
+        },
+        {
+          "name": "constant.numeric.decimal.aql",
+          "match": "(?:(?<![\\w.])\\.[0-9]+|\\b(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?)(?:[eE][-+]?[0-9]+)?\\b"
+        }
+      ]
+    },
+    "bind-parameters": {
+      "patterns": [
+        {
+          "name": "variable.parameter.collection.aql",
+          "match": "@@\\w+"
+        },
+        {
+          "name": "variable.parameter.aql",
+          "match": "@\\w+"
+        }
+      ]
+    },
+    "attribute-access": {
+      "match": "(?<!\\.)(\\.)\\s*((?:\\$?[A-Za-z_][A-Za-z0-9_]*))",
+      "captures": {
+        "1": {
+          "name": "punctuation.accessor.aql"
+        },
+        "2": {
+          "name": "variable.other.property.aql"
+        }
+      }
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "(?i)\\b(WITH)\\s+(COUNT)\\s+(INTO)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.aql"
+            },
+            "2": {
+              "name": "keyword.control.aql"
+            },
+            "3": {
+              "name": "keyword.control.aql"
+            }
+          }
+        },
+        {
+          "name": "storage.type.aql",
+          "match": "(?i)\\bLET\\b"
+        },
+        {
+          "name": "constant.language.aql",
+          "match": "(?i)\\b(?:TRUE|FALSE|NULL)\\b"
+        },
+        {
+          "comment": "LIKE and KEEP are also functions",
+          "name": "keyword.control.aql",
+          "match": "(?i)\\b(?:LIKE|KEEP)\\b(?!\\()"
+        },
+        {
+          "comment": "Not reserved, thus possible as attribute names in object literals",
+          "name": "keyword.control.aql",
+          "match": "(?i)\\b(?:PRUNE|SEARCH|TO|WHERE)\\b(?!\\s*:)"
+        },
+        {
+          "name": "keyword.control.aql",
+          "match": "(?i)\\bOPTIONS(?=\\s*(?:\\{|@|$))"
+        },
+        {
+          "name": "keyword.control.aql",
+          "match": "(?i)\\b(?:AGGREGATE|ALL_SHORTEST_PATHS|ALL|AND|ANY|ASC|AT\\s+LEAST|COLLECT|DESC|DISTINCT|FILTER|FOLD|FOR|GRAPH|IN|INBOUND|INNER_JOIN|INSERT|INTO|K_PATHS|K_SHORTEST_PATHS|LEFT_JOIN|LIMIT|MATCH|NONE|NOT|OR|OUTBOUND|OUTER_JOIN|REMOVE|REPLACE|RETURN|RIGHT_JOIN|SCAN|SHORTEST_PATH|SORT|UNTIL|UPDATE|UPSERT|WHILE|WINDOW|WITH)\\b"
+        },
+        {
+          "name": "variable.language.aql",
+          "match": "\\b(?:CURRENT|NEW|OLD)\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "entity.name.function.user-defined.aql",
+          "match": "\\b\\w+(?:::\\w+)+(?=\\s*\\()"
+        },
+        {
+          "name": "support.function.aql",
+          "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()"
+        }
+      ]
+    },
+    "object": {
+      "name": "meta.object.aql",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.block.begin.aql"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.block.end.aql"
+        }
+      },
+      "patterns": [
+        {
+          "match": "(?:(?<=[{,])|^)\\s*(?:((?:\\$?[A-Za-z_][A-Za-z0-9_]*))|((?:\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|`[^`]*`|´[^´]*´)))\\s*(:)(?!:)",
+          "captures": {
+            "1": {
+              "name": "support.type.property-name.aql"
+            },
+            "2": {
+              "name": "support.type.property-name.aql"
+            },
+            "3": {
+              "name": "punctuation.separator.key-value.aql"
+            }
+          }
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "brackets": {
+      "patterns": [
+        {
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.parens.begin.aql"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.parens.end.aql"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "\\[",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.brackets.begin.aql"
+            }
+          },
+          "end": "\\]",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.brackets.end.aql"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.range.aql",
+          "match": "\\.\\."
+        },
+        {
+          "name": "keyword.operator.aql",
+          "match": "=~|!~|[=!<>]=?|&&|\\|\\|?|[%?:/*+-]"
+        },
+        {
+          "name": "punctuation.separator.aql",
+          "match": ","
+        }
+      ]
+    },
+    "identifiers": {
+      "name": "variable.other.aql",
+      "match": "(?:\\$?[A-Za-z_][A-Za-z0-9_]*)"
+    }
+  }
+}
