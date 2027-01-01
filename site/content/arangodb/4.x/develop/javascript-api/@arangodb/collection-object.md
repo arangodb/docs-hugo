@@ -1298,6 +1298,54 @@ db.example.replaceByExample({ Hello: "world" }, {Hello: "mars"}, false, 5);
 ~db._drop("example");
 ```
 
+### `collection.sample(options)`
+
+<small>Introduced in: v4.1.0</small>
+
+Returns the keys of a uniform random sample of the documents in the collection,
+as an array of strings. Each document is equally likely to be selected, and no
+key is returned more than once. If the collection holds fewer documents than
+requested, the keys of all documents are returned.
+
+`options` can be a number or an object:
+
+- A number: the number of keys to return. The server picks a random seed.
+- An object with the following attributes:
+  - `count` (number, required): the number of keys to return.
+  - `seed` (string, optional): the seed for the random selection, as a string
+    with an unsigned 64-bit integer in decimal notation, like `"4711"`. You can
+    also pass a number up to `Number.MAX_SAFE_INTEGER`.
+    With the same seed and unchanged data, you get the same keys in the same
+    order.
+
+The number of keys must not be greater than the value of the
+[`--collection-sample.max-count`](../../../components/arangodb-server/options.md#--collection-samplemax-count)
+startup option (default: `100000`).
+
+The method doesn't return the seed that the server picked. To repeat a sample,
+pass a seed yourself.
+
+The method calls the
+[`POST /_api/collection/{collection-name}/sample`](../../http-api/collections.md#get-a-random-sample-of-document-keys)
+endpoint. The same sample is also available in AQL via the
+[`COLLECTION_SAMPLE()`](../../../aql/functions/miscellaneous.md#collection_sample)
+function.
+
+**Examples**
+
+```js
+---
+name: collectionSample
+description: |-
+  Get the keys of three random documents, using a fixed seed to get the same
+  keys on every call:
+---
+~db._create("products");
+~for (var i = 1; i <= 10; i++) { db.products.insert({ _key: "p" + i }); }
+db.products.sample({ count: 3, seed: "4711" });
+~db._drop("products");
+```
+
 ### `collection.save(data [, options])`
 
 See [`collection.insert(data [, options])`](#collectioninsertdata--options).

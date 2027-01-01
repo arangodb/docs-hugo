@@ -372,6 +372,71 @@ Vector Search Statistics:
 See [Analyze vector search performance](../../indexes-and-search/indexing/working-with-indexes/vector-indexes.md#analyze-vector-search-performance)
 for how to interpret the statistics.
 
+## Random samples of collections
+
+<small>Introduced in: v4.1.0</small>
+
+You can now get the keys of a uniform random sample of the documents in a
+collection, for example, to inspect a representative part of a large collection
+or to pick test data. Each document is equally likely to be selected, and no key
+is returned more than once.
+
+The sample depends on a seed. If you pass the same seed again and the data
+hasn't changed, you get the same keys in the same order, also in a cluster with a
+different number of shards. If you don't pass a seed, the server picks one.
+
+The sample is available in the following APIs:
+
+- HTTP API: the new [`POST /_api/collection/{collection-name}/sample`](../../develop/http-api/collections.md#get-a-random-sample-of-document-keys)
+  endpoint. The response also contains the seed that was used.
+
+  ```json
+  { "format": "keys", "count": 10, "seed": "4711" }
+  ```
+
+- AQL: the new [`COLLECTION_SAMPLE()`](../../aql/functions/miscellaneous.md#collection_sample)
+  function.
+
+  ```aql
+  RETURN COLLECTION_SAMPLE("products", 10, "4711")
+  ```
+
+- JavaScript API: the new [`collection.sample()`](../../develop/javascript-api/@arangodb/collection-object.md#collectionsampleoptions)
+  method in arangosh.
+
+  ```js
+  db.products.sample({ count: 10, seed: "4711" });
+  ```
+
+Every sample request reads the whole primary index of the collection, even for a
+small number of keys.
+
+The following startup options have been added:
+
+- [`--collection-sample.max-count`](../../components/arangodb-server/options.md#--collection-samplemax-count):
+  The maximum number of keys that a single sample request can return. Requests
+  with a larger count are rejected. The default is `100000`. The option applies
+  to Coordinators and single servers.
+
+- [`--collection-sample.max-memory-usage`](../../components/arangodb-server/options.md#--collection-samplemax-memory-usage):
+  The maximum memory in bytes that all sample requests on a server can use
+  together. Requests that would exceed it fail with HTTP `503` and error `32`
+  (resource limit exceeded), and you can retry them later. The default is 10%
+  of the RAM size minus 2 GiB, and at least 64 MiB. The minimum value you can
+  set is 1 MiB. You can change the value at runtime. The option applies to all
+  server roles.
+
+The following [metrics](../../develop/http-api/monitoring/metrics.md) have been
+added:
+
+| Label | Description |
+|:------|:------------|
+| `arangodb_collection_sample_duration` | Duration of collection sample requests. |
+| `arangodb_collection_sample_memory_usage` | Memory reserved by collection sample requests. |
+| `arangodb_collection_sample_memory_limit_reached_total` | Number of times the collection sample memory limit was reached. |
+| `arangodb_collection_sample_requested_count` | Requested count of collection sample requests. |
+| `arangodb_collection_sample_scanned_entries_total` | Primary index entries read by collection sample requests. |
+
 ## HTTP API versioning
 
 The HTTP API now has a version of its own that is independent of the ArangoDB
