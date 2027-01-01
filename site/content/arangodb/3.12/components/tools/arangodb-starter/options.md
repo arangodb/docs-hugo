@@ -16,6 +16,14 @@ In the directory, a `setup.json` file is created, which is used for restarts,
 as well as a directory for each instance that runs on this machine.
 Different instances of `arangodb` must use different data directories.
 
+- `--configuration=path`, `-c path`
+
+`path` is the configuration file to read Starter options from
+(default `arangodb-starter.conf` in the current working directory).
+Use `none` to not load any configuration file.
+See [Starter configuration file](architecture.md#starter-configuration-file)
+for details.
+
 - `--starter.join=address`
 
 Join a cluster with the leader (_master_) Starter at address `address` (default "").
@@ -78,6 +86,13 @@ would you set this.
 Note that setting this option to `127.0.0.1` makes this starter
 unreachable for other starters, which is only allowed for
 `single` server deployments or when using `--starter.local`.
+
+- `--cluster.advertised-endpoint=endpoint`
+
+`endpoint` is an external endpoint under which clients can reach the deployment,
+for example, the address of a load balancer (default "").
+The Starter sets it as the `--cluster.my-advertised-endpoint` startup option of
+the Coordinator it starts.
 
 - `--docker.image=image`
 
@@ -157,8 +172,24 @@ the `--ssl.auto-key` option.
 
 - `--ssl.auto-organization=name`
 
-The name of the server that is used in the self-signed certificate created by
-the `--ssl.auto-key` option.
+The name of the organization that is used in the self-signed certificate created
+by the `--ssl.auto-key` option (default "ArangoDB").
+
+## Encryption at rest options
+
+To encrypt the data that the servers store on disk, supply an encryption key
+using one of the following Starter options. You need to do this the very first
+time you start the deployment. See
+[Encryption at Rest](../../../operations/security/encryption-at-rest.md) for
+the requirements and how to create a key.
+
+- `--rocksdb.encryption-keyfile=path`
+
+The path to a file that contains the encryption key.
+
+- `--rocksdb.encryption-key-generator=path`
+
+The path to a program that prints the encryption key to the standard output.
 
 ## Passing through other database options
 
@@ -176,9 +207,6 @@ command-line of one or more server instances.
 - `--args.agents.<section>.<key>=<value>` is passed as
   `--<section>.<key>=<value>` to all Agents started by this starter.
 
-Some options are essential to the function of the starter.
-Therefore these options cannot be passed through like this.
-
 Example:
 
 To activate HTTP request logging at debug level for all Coordinators, use a
@@ -188,10 +216,61 @@ command like this:
 arangodb --args.coordinators.log.level=requests=debug
 ```
 
+### Options you cannot pass through
+
+Some _arangod_ options are essential to the function of the Starter.
+If you try to pass them through, the Starter refuses to start with an error like
+`option --database.directory is essential to the starters behavior and cannot be overwritten`.
+
+You can control many of these settings with options of the Starter instead.
+Note that they can have different names:
+
+| _arangod_ option | Starter option to use instead |
+|:-----------------|:------------------------------|
+| `--agency.activate` | `--cluster.start-agent` |
+| `--agency.endpoint` | None, determined from the Starters that [join](#common-options) the cluster (`--starter.join`) |
+| `--agency.my-address` | `--starter.address` for the host, `--starter.port` for the port (indirectly) |
+| `--agency.size` | `--cluster.agency-size` |
+| `--agency.supervision` | None, always enabled for Agents |
+| `--cluster.agency-endpoint` | None, determined from the Starters that [join](#common-options) the cluster (`--starter.join`) |
+| `--cluster.my-address` | `--starter.address` for the host, `--starter.port` for the port (indirectly) |
+| `--cluster.my-role` | `--cluster.start-coordinator` and `--cluster.start-dbserver` to select which servers to start |
+| `--database.directory` | `--starter.data-dir` for the parent directory |
+| `--javascript.app-path` | None, always the `apps` folder in the directory of the server |
+| `--javascript.startup-directory` | `--server.js-dir` |
+| `--log.file` | `--log.dir` for the directory. The `--log.file` option of the Starter is unrelated. It toggles the log file of the Starter itself |
+| `--rocksdb.encryption-keyfile` | `--rocksdb.encryption-keyfile` |
+| `--server.authentication` | `--auth.jwt-secret`, enables authentication if set |
+| `--server.endpoint` | `--starter.port` for the port (indirectly), `--starter.disable-ipv6` for the bind address |
+| `--server.jwt-secret` | `--auth.jwt-secret`, expects the path to a file and not the secret itself |
+| `--server.storage-engine` | `--server.storage-engine`, but RocksDB is the only storage engine |
+| `--ssl.cafile` | `--ssl.cafile` |
+| `--ssl.keyfile` | `--ssl.keyfile` or `--ssl.auto-key` |
+
+The ports of the servers are derived from the port of the Starter. See
+[`--starter.port`](#miscellaneous-options).
+
+The Starter does not reject the following _arangod_ options, but it has its own
+options for these settings that you should use instead of passing them through:
+
+| _arangod_ option | Starter option to use instead |
+|:-----------------|:------------------------------|
+| `--cluster.my-advertised-endpoint` | `--cluster.advertised-endpoint` |
+| `--rocksdb.encryption-key-generator` | `--rocksdb.encryption-key-generator` |
+| `--server.jwt-secret-keyfile`, `--server.jwt-secret-folder` | `--auth.jwt-secret` |
+
+{{< info >}}
+The Starter writes the settings for the endpoint, authentication, TLS/SSL, and
+encryption at rest to the `arangod.conf` file of a server when it starts the
+server for the first time. It does not update the file afterwards. Changing the
+corresponding Starter options later has no effect on the configuration files of
+existing servers.
+{{< /info >}}
+
 ## Passing environment variables
 
-Environment variables by default gonna be passed from _arangodb_ process by
-default. However, variables can be overridden using _arangodb_ command line option.
+By default, environment variables from the _arangodb_ process are passed through.
+You can override them using _arangodb_ command-line options.
 
 - `--envs.<group>.<env name>=<value>`
 - `--envs.all.ARANGODB_OVERRIDE_DETECTED_TOTAL_MEMORY=2G` sets
@@ -200,6 +279,8 @@ default. However, variables can be overridden using _arangodb_ command line opti
   `ARANGODB_OVERRIDE_DETECTED_TOTAL_MEMORY=4G` for all Coordinators started by this starter.
 - `--envs.dbservers.ARANGODB_OVERRIDE_DETECTED_TOTAL_MEMORY=8G` sets
   `ARANGODB_OVERRIDE_DETECTED_TOTAL_MEMORY=8G` for all DB-Servers started by this starter.
+- `--envs.agents.ARANGODB_OVERRIDE_DETECTED_TOTAL_MEMORY=1G` sets
+  `ARANGODB_OVERRIDE_DETECTED_TOTAL_MEMORY=1G` for all Agents started by this starter.
 
 Example:
 
@@ -220,6 +301,17 @@ This is the port used for communication of the `arangodb` instances
 amongst each other.
 
 The Starter uses the subsequent ports for the _arangod_ processes it starts.
+
+- `--starter.id=string`
+
+A unique identifier for this Starter. If you don't specify one, a random
+identifier is generated. It is stored in the `setup.json` file when the Starter
+is started for the first time, and the stored identifier is used for restarts.
+
+- `--starter.instance-up-timeout=duration`
+
+How long to wait for a started server instance to become available
+(default `5m`).
 
 - `--starter.disable-ipv6=bool`
 
@@ -248,6 +340,18 @@ This option only has to be specified if the standard search fails.
 Sets the storage engine used by the _arangod_ servers.
 Defaults to `rocksdb`, which is also the only available option for
 ArangoDB v3.7 and above.
+
+- `--server.threads=int`
+
+Sets the `--server.threads` startup option of the _arangod_ servers, which is a
+legacy option. To limit the number of request handling threads, use
+`--args.all.server.maximal-threads` instead.
+
+- `--cluster.start-agent=bool`
+
+This indicates whether or not an Agent instance should be started.
+By default, as many Starters as specified by `--cluster.agency-size` start an
+Agent in `cluster` mode.
 
 - `--cluster.start-coordinator=bool`
 
@@ -284,6 +388,11 @@ specified using `--starter.data-dir`.
 - `--log.verbose=bool`
 
 show more information (default `false`).
+
+- `--log.time-format=local-datestring|utc-datestring`
+
+Whether to use the local time or UTC for the timestamps in the log output of the
+Starter (default `local-datestring`).
 
 - `--log.dir=path`
 
@@ -335,10 +444,19 @@ Docker Hub.
 
 The default value is `Always` is the `docker.image` has the `:latest` tag or `IfNotPresent` otherwise.
 
+- `--docker.gc-delay=duration`
+
+How long to wait before the Starter removes stopped Docker containers that it
+created (default `10m`).
+
 - `--docker.net-mode=mode`
 
 If `docker.net-mode` is set, all Docker container are started
 with the `--net=<mode>` option.
+
+- `--docker.net-host=bool`
+
+This option is deprecated. Use `--docker.net-mode=host` instead.
 
 - `--docker.privileged=bool`
 
