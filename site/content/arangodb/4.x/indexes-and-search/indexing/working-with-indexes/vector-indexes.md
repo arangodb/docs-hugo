@@ -6,7 +6,7 @@ description: >-
   You can index vector embeddings to allow queries to quickly find semantically
   similar documents
 ---
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 Vector indexes let you index vector embeddings stored in documents. Such
 vectors are arrays of numbers that represent the meaning and relationships of
@@ -337,7 +337,7 @@ counts apply per shard, as each shard trains and builds its own index.
 
 ## Check the number of centroids of a trained index
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 Vector indexes report the number of centroids they have actually been trained
 with as `resolvedNLists`. If you set a fixed `nLists` value, it matches this

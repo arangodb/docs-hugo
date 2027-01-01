@@ -78,7 +78,7 @@ Also see [Known limitations for AQL queries](../../aql/fundamentals/limitations.
 
 ## Validation of traversal collection restrictions
 
-<small>Introduced in: v3.9.11, v3.10.7</small>
+{{< introduced-in "v3.9.11" "v3.10.7" >}}
 
 In AQL graph traversals, you can restrict the vertex and edge collections in the
 traversal options like so:
@@ -199,7 +199,7 @@ meaningless now.
 
 - Changed the encoding of revision IDs returned by the below listed HTTP APIs.
 
-  <small>Introduced in: v3.8.8, v3.9.4</small>
+  {{< introduced-in "v3.8.8" "v3.9.4" >}}
 
   - `GET /_api/collection/<collection-name>/revision`: The revision ID was
     previously returned as numeric value, and now it is returned as

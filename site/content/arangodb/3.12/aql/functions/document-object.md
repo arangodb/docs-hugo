@@ -81,7 +81,7 @@ This is an alias for [`LENGTH()`](#length).
 
 ## ENTRIES()
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 `ENTRIES(document) → pairArray`
 

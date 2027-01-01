@@ -326,7 +326,7 @@ allows you to place a `LIMIT` operation before `RETURN` to potentially stop the
 
 ### `disableIndex`
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 You can disable the `use-index-for-collect` optimization for individual
 `COLLECT` operations by setting this option to `true`.

@@ -133,7 +133,7 @@ The value must not be negative. The default is `1`.
 
 #### `useCache`
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 Whether to use the in-memory cache for edges. The default is `true`.
 

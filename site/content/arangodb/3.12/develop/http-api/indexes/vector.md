@@ -5,7 +5,7 @@ weight: 35
 description: >-
   HTTP interface reference for creating indexes of type `vector`
 ---
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 ## Create a vector index
 
@@ -92,9 +92,9 @@ paths:
                   items:
                     type: string
                 storedValues:
+                  x-introduced-in:
+                    - v3.12.7
                   description: |
-                    <small>Introduced in: v3.12.7</small>
-
                     Store additional attributes in the index.
 
                     The maximum number of attributes that you can use in `storedValues` is 32.
@@ -293,9 +293,9 @@ paths:
                       type: integer
                       default: 25
                     numberOfDocsPerCentroid:
+                      x-introduced-in:
+                        - v3.12.10
                       description: |
-                        <small>Introduced in: v3.12.10</small>
-
                         How many vectors per centroid to include in the random sample used for
                         training. It must be `1` or greater.
 
@@ -378,9 +378,9 @@ paths:
                     type: boolean
                     example: false
                   errorMessage:
+                    x-introduced-in:
+                      - v3.12.9
                     description: |
-                      <small>Introduced in: v3.12.9</small>
-
                       An optional message with details about the
                       training state, for example, `"not enough training data for vector index"`.
                       Only present if there is a problem with the index.
@@ -430,9 +430,9 @@ paths:
                     items:
                       type: string
                   trainingState:
+                    x-introduced-in:
+                      - v3.12.9
                     description: |
-                      <small>Introduced in: v3.12.9</small>
-
                       The current training state of the vector index:
                       - `"unusable"`: The index is not yet trained or cannot be
                         trained, for example, because of insufficient training data.
@@ -492,9 +492,9 @@ paths:
                           in search queries.
                         type: integer
                       numberOfDocsPerCentroid:
+                        x-introduced-in:
+                          - v3.12.10
                         description: |
-                          <small>Introduced in: v3.12.10</small>
-
                           How many vectors per centroid are included in the random
                           sample used for training.
                         type: integer
@@ -535,9 +535,9 @@ paths:
                     type: boolean
                     example: false
                   errorMessage:
+                    x-introduced-in:
+                      - v3.12.9
                     description: |
-                      <small>Introduced in: v3.12.9</small>
-
                       An optional message with details about the
                       training state, for example, `"not enough training data for vector index"`.
                       Only present if there is a problem with the index.
@@ -593,9 +593,9 @@ paths:
                     items:
                       type: string
                   trainingState:
+                    x-introduced-in:
+                      - v3.12.9
                     description: |
-                      <small>Introduced in: v3.12.9</small>
-
                       The current training state of the vector index:
                       - `"unusable"`: The index is not yet trained or cannot be
                         trained, for example, because of insufficient training data.
@@ -655,9 +655,9 @@ paths:
                           in search queries.
                         type: integer
                       numberOfDocsPerCentroid:
+                        x-introduced-in:
+                          - v3.12.10
                         description: |
-                          <small>Introduced in: v3.12.10</small>
-
                           How many vectors per centroid are included in the random
                           sample used for training.
                         type: integer

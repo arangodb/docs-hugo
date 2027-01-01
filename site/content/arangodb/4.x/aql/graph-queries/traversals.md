@@ -477,7 +477,7 @@ versus the whole document.
 
 #### `indexHint`
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 You can provide index hints for traversals to let the optimizer prefer
 the [vertex-centric indexes](../../indexes-and-search/indexing/working-with-indexes/vertex-centric-indexes.md)
@@ -614,7 +614,7 @@ to a negative number, then the query is aborted with an error.
 
 #### `useCache`
 
-<small>Introduced in: v3.12.2</small>
+{{< introduced-in "v3.12.2" >}}
 
 Whether to use the in-memory cache for edges. The default is `true`.
 
@@ -1063,7 +1063,7 @@ All of the above filters can be defined on nodes in the exact same way.
 
 #### Filter a subset of the path
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 An array expansion in a path filter can contain an
 [inline `FILTER`](../operators.md#inline-filter) to restrict which nodes or

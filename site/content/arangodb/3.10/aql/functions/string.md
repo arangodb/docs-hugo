@@ -429,7 +429,7 @@ RETURN FNV64("foobar")
 
 ## IPV4_FROM_NUMBER()
 
-<small>Introduced in: v3.7.2</small>
+{{< introduced-in "v3.7.2" >}}
 
 `IPV4_FROM_NUMBER(numericAddress) → stringAddress`
 
@@ -486,7 +486,7 @@ RETURN IPV4_FROM_NUMBER(-23) // invalid, produces a warning // expectedWarning(E
 
 ## IPV4_TO_NUMBER()
 
-<small>Introduced in: v3.7.2</small>
+{{< introduced-in "v3.7.2" >}}
 
 `IPV4_TO_NUMBER(stringAddress) → numericAddress`
 
@@ -542,7 +542,7 @@ RETURN IPV4_TO_NUMBER("milk") // invalid, produces a warning // expectedWarning(
 
 ## IS_IPV4()
 
-<small>Introduced in: v3.7.2</small>
+{{< introduced-in "v3.7.2" >}}
 
 `IS_IPV4(value) → bool`
 
@@ -963,7 +963,7 @@ RETURN MD5("foobar")
 
 ## NGRAM_POSITIONAL_SIMILARITY()
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 `NGRAM_POSITIONAL_SIMILARITY(input, target, ngramSize) → similarity`
 
@@ -1001,7 +1001,7 @@ RETURN [
 
 ## NGRAM_SIMILARITY()
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 `NGRAM_SIMILARITY(input, target, ngramSize) → similarity`
 
@@ -1489,7 +1489,7 @@ RETURN STARTS_WITH("foobar", "baz")
 
 `STARTS_WITH(text, prefixes, minMatchCount) → startsWith`
 
-<small>Introduced in: v3.7.1</small>
+{{< introduced-in "v3.7.1" >}}
 
 Check if the given string starts with one of the `prefixes`.
 

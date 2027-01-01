@@ -6,7 +6,7 @@ description: >-
   The functions for vector search let you quickly find semantically similar
   documents utilizing indexed vector embeddings
 ---
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 To use vector search, you need to have vector embeddings stored in documents
 and the attribute that stores them needs to be indexed by a
@@ -144,7 +144,7 @@ FOR docOuter IN coll
 
 ### APPROX_NEAR_INNER_PRODUCT()
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 `APPROX_NEAR_INNER_PRODUCT(vector1, vector2, options) → similarity`
 

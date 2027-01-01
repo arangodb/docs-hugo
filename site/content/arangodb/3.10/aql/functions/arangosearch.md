@@ -485,7 +485,7 @@ FOR doc IN viewName
 
 ### NGRAM_MATCH()
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 `NGRAM_MATCH(path, target, threshold, analyzer) → fulfilled`
 
@@ -607,7 +607,7 @@ enabled. The `PHRASE()` function will otherwise not find anything.
 
 #### Object tokens
 
-<small>Introduced in v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 - `{IN_RANGE: [low, high, includeLow, includeHigh]}`:
   see [`IN_RANGE()`](#in_range). *low* and *high* can only be strings.
@@ -801,7 +801,7 @@ that is used outside of `SEARCH` operations.
 
 `STARTS_WITH(path, prefixes, minMatchCount) → startsWith`
 
-<small>Introduced in: v3.7.1</small>
+{{< introduced-in "v3.7.1" >}}
 
 Match the value of the attribute that starts with one of the `prefixes`, or
 optionally with at least `minMatchCount` of the prefixes.
@@ -906,7 +906,7 @@ contains one of the prefixes (`something`).
 
 ### LEVENSHTEIN_MATCH()
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 `LEVENSHTEIN_MATCH(path, target, distance, transpositions, maxTerms, prefix) → fulfilled`
 
@@ -1003,7 +1003,7 @@ FOR doc IN viewName
 
 ### LIKE()
 
-<small>Introduced in: v3.7.2</small>
+{{< introduced-in "v3.7.2" >}}
 
 `LIKE(path, search) → bool`
 
@@ -1068,7 +1068,7 @@ be used in conjunction with ArangoSearch.
 
 ### GEO_CONTAINS()
 
-<small>Introduced in: v3.8.0</small>
+{{< introduced-in "v3.8.0" >}}
 
 `GEO_CONTAINS(geoJsonA, geoJsonB) → bool`
 
@@ -1084,7 +1084,7 @@ fully contains `geoJsonB` (every point in B is also in A).
 
 ### GEO_DISTANCE()
 
-<small>Introduced in: v3.8.0</small>
+{{< introduced-in "v3.8.0" >}}
 
 `GEO_DISTANCE(geoJsonA, geoJsonB) → distance`
 
@@ -1100,7 +1100,7 @@ measured from the `centroid` of each shape.
 
 ### GEO_IN_RANGE()
 
-<small>Introduced in: v3.8.0</small>
+{{< introduced-in "v3.8.0" >}}
 
 `GEO_IN_RANGE(geoJsonA, geoJsonB, low, high, includeLow, includeHigh) → bool`
 
@@ -1124,7 +1124,7 @@ each shape.
 
 ### GEO_INTERSECTS()
 
-<small>Introduced in: v3.8.0</small>
+{{< introduced-in "v3.8.0" >}}
 
 `GEO_INTERSECTS(geoJsonA, geoJsonB) → bool`
 

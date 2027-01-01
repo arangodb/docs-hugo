@@ -523,7 +523,7 @@ FOR doc IN `match`
 
 ## Rclone upgrades possibly requiring configuration changes
 
-<small>Introduced in: v3.12.9-2</small>
+{{< introduced-in "v3.12.9-2" >}}
 
 Rclone is used by ArangoDB for uploading and downloading Hot Backups to and from
 object storage, often using cloud provider services like AWS's S3 or S3-compatible
@@ -707,7 +707,7 @@ been removed.
 
 ### Batch request endpoint removed
 
-<small>Removed in: v3.12.3</small>
+{{< removed-in "v3.12.3" >}}
 
 The `/_api/batch` endpoints that let you send multiple operations in a single
 HTTP request was deprecated in v3.8.0 and has now been removed.

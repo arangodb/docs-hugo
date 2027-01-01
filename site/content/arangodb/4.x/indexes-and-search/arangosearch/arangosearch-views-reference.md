@@ -214,7 +214,7 @@ During view modification the following directives apply:
 
 - **cache** (_optional_; type: `boolean`; default: `false`)
 
-  <small>Introduced in: v3.9.5, v3.10.2</small>
+  {{< introduced-in "v3.9.5" "v3.10.2" >}}
 
   If you enable this option, then field normalization values are always cached
   in memory. This can improve the performance of scoring and ranking queries.
@@ -255,7 +255,7 @@ During view modification the following directives apply:
 
 - **primarySortCache** (_optional_; type: `boolean`; default: `false`; _immutable_)
 
-  <small>Introduced in: v3.9.6, v3.10.2</small>
+  {{< introduced-in "v3.9.6" "v3.10.2" >}}
 
   If you enable this option, then the primary sort columns are always cached in
   memory. This can improve the performance of queries that utilize the
@@ -272,7 +272,7 @@ During view modification the following directives apply:
 
 - **primaryKeyCache** (_optional_; type: `boolean`; default: `false`; _immutable_)
 
-  <small>Introduced in: v3.9.6, v3.10.2</small>
+  {{< introduced-in "v3.9.6" "v3.10.2" >}}
 
   If you enable this option, then the primary key columns are always cached in
   memory. This can improve the performance of queries that return many documents.
@@ -333,7 +333,7 @@ During view modification the following directives apply:
 
 - **optimizeTopK** (_optional_; type: `array`; default: `[]`; _immutable_)
 
-  <small>Introduced in: v3.12.0</small>
+  {{< introduced-in "v3.12.0" >}}
 
   An array of strings defining sort expressions that you want to optimize.
   This is also known as [_WAND optimization_](performance.md#wand-optimization).
@@ -453,7 +453,7 @@ During view modification the following directives apply:
 
   - **maxSkewThreshold** (_optional_; type: `number`; default: `0.4`)
 
-    <small>Introduced in: v3.12.7</small>
+    {{< introduced-in "v3.12.7" >}}
 
     The skew describes how much segment files vary in file size. It is a number
     between `0.0` and `1.0` and is calculated by dividing the largest file size
@@ -479,7 +479,7 @@ During view modification the following directives apply:
 
   - **minDeletionRatio** (_optional_; type: `number`; default: `0.5`)
 
-    <small>Introduced in: v3.12.7</small>
+    {{< introduced-in "v3.12.7" >}}
 
     The `minDeletionRatio` represents the minimum required deletion ratio
     in one or more segments to perform a cleanup of those segments.

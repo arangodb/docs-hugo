@@ -137,9 +137,9 @@ paths:
                           Default: the value defined by the top-level `trackListPositions` option.
                         type: boolean
                       cache:
+                        x-introduced-in:
+                          - v3.10.2
                         description: |
-                          <small>Introduced in: v3.10.2</small>
-
                           Enable this option to always cache the field normalization values in memory
                           for this specific field. This can improve the performance of scoring and
                           ranking queries. Otherwise, these values are memory-mapped and it is up to the
@@ -219,9 +219,9 @@ paths:
                                 Default: the value defined by the top-level `searchField` option.
                               type: boolean
                             cache:
+                              x-introduced-in:
+                                - v3.10.2
                               description: |
-                                <small>Introduced in: v3.10.2</small>
-
                                 Enable this option to always cache the field normalization values in memory
                                 for this specific nested field. This can improve the performance of scoring and
                                 ranking queries. Otherwise, these values are memory-mapped and it is up to the
@@ -269,9 +269,9 @@ paths:
                   type: boolean
                   default: false
                 cache:
+                  x-introduced-in:
+                    - v3.10.2
                   description: |
-                    <small>Introduced in: v3.10.2</small>
-
                     Enable this option to always cache the field normalization values in memory
                     for all fields by default. This can improve the performance of scoring and
                     ranking queries. Otherwise, these values are memory-mapped and it is up to the
@@ -344,9 +344,9 @@ paths:
                         enum: [lz4, none]
                         default: lz4
                       cache:
+                        x-introduced-in:
+                          - v3.10.2
                         description: |
-                          <small>Introduced in: v3.10.2</small>
-
                           Enable this option to always cache stored values in memory. This can improve the
                           query performance if stored values are involved. Otherwise, these values are
                           memory-mapped and it is up to the operating system to load them from disk into
@@ -402,9 +402,9 @@ paths:
                       enum: [lz4, none]
                       default: lz4
                     cache:
+                      x-introduced-in:
+                        - v3.10.2
                       description: |
-                        <small>Introduced in: v3.10.2</small>
-
                         Enable this option to always cache the primary sort columns in memory. This can
                         improve the performance of queries that utilize the primary sort order.
                         Otherwise, these values are memory-mapped and it is up to the operating system
@@ -421,9 +421,9 @@ paths:
                       type: boolean
                       default: false
                 primaryKeyCache:
+                  x-introduced-in:
+                    - v3.10.2
                   description: |
-                    <small>Introduced in: v3.10.2</small>
-
                     Enable this option to always cache the primary key column in memory. This can
                     improve the performance of queries that return many documents. Otherwise, these
                     values are memory-mapped and it is up to the operating system to load them from

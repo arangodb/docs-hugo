@@ -397,3 +397,126 @@ func TestFormatCurlOutput(t *testing.T) {
 		t.Errorf("FormatCurlOutput() output\n got: %q\nwant: %q", output, wantOutput)
 	}
 }
+
+func TestAddVersionRemarks(t *testing.T) {
+	tests := []struct {
+		name    string
+		element map[string]interface{}
+		want    interface{}
+	}{
+		{
+			name:    "no extensions leave the description unchanged",
+			element: map[string]interface{}{"description": "Returns it.\n"},
+			want:    "Returns it.\n",
+		},
+		{
+			name: "several releases with API versions",
+			element: map[string]interface{}{
+				"x-introduced-in": []interface{}{"v3.12.16 (API v1.1-3)", "v4.0.1 (API v1.2-4)"},
+				"description":     "Returns it.\n",
+			},
+			want: "<small>Introduced in: v3.12.16 (API v1.1-3), v4.0.1 (API v1.2-4)</small>\n\nReturns it.\n",
+		},
+		{
+			name: "all remark types in a fixed order",
+			element: map[string]interface{}{
+				"x-removed-in":    []interface{}{"v3.12.7"},
+				"x-deprecated-in": []interface{}{"v3.11.14-1"},
+				"x-introduced-in": []interface{}{"v3.10.2"},
+				"description":     "Returns it.",
+			},
+			want: "<small>Introduced in: v3.10.2</small>\n\n" +
+				"<small>Deprecated in: v3.11.14-1</small>\n\n" +
+				"<small>Removed in: v3.12.7</small>\n\n" +
+				"Returns it.",
+		},
+		{
+			name:    "an element without a description gets one",
+			element: map[string]interface{}{"x-introduced-in": []interface{}{"v3.12.9"}},
+			want:    "<small>Introduced in: v3.12.9</small>",
+		},
+		{
+			name:    "an empty list adds nothing",
+			element: map[string]interface{}{"x-introduced-in": []interface{}{}},
+			want:    nil,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, hadExtension := test.element["x-introduced-in"]
+			AddVersionRemarks(test.element)
+			if got := test.element["description"]; got != test.want {
+				t.Errorf("description\n got: %q\nwant: %q", got, test.want)
+			}
+			if _, kept := test.element["x-introduced-in"]; hadExtension && !kept {
+				t.Errorf("x-introduced-in was removed, but tools should be able to parse it")
+			}
+		})
+	}
+}
+
+func TestEditDescriptionsAddsVersionRemarksToNestedElements(t *testing.T) {
+	block := `
+paths:
+  /_api/activities:
+    get:
+      operationId: getActivities
+      x-introduced-in: [v3.12.8]
+      description: |
+        {{< warning >}}
+        Experimental.
+        {{< /warning >}}
+
+        Returns the activities.
+      parameters:
+        - name: all
+          in: query
+          x-introduced-in: ["v3.12.16 (API v1.1-3)"]
+          description: |
+            Whether to include all.
+      responses:
+        '200':
+          description: |
+            The activities.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  threads:
+                    x-introduced-in: [v3.12.10]
+                    x-removed-in: [v3.12.11]
+                    description: |
+                      The threads.
+                    type: array
+                    items:
+                      type: object
+                      x-introduced-in: [v3.12.11]
+`
+	spec := make(map[string]interface{})
+	if err := yaml.Unmarshal([]byte(block), &spec); err != nil {
+		t.Fatalf("Unmarshal() failed: %s", err.Error())
+	}
+
+	OpenapiFormatter{}.EditDescriptions(spec)
+
+	operation := spec["paths"].(map[string]interface{})["/_api/activities"].(map[string]interface{})["get"].(map[string]interface{})
+	parameter := operation["parameters"].([]interface{})[0].(map[string]interface{})
+	schema := operation["responses"].(map[string]interface{})["200"].(map[string]interface{})["content"].(map[string]interface{})["application/json"].(map[string]interface{})["schema"].(map[string]interface{})
+	threads := schema["properties"].(map[string]interface{})["threads"].(map[string]interface{})
+	checks := []struct {
+		name string
+		got  interface{}
+		want string
+	}{
+		{"operation", operation["description"], "<small>Introduced in: v3.12.8</small>\n\n> **WARNING**\n>\n> Experimental.\n\nReturns the activities."},
+		{"parameter", parameter["description"], "<small>Introduced in: v3.12.16 (API v1.1-3)</small>\n\nWhether to include all.\n"},
+		{"property", threads["description"], "<small>Introduced in: v3.12.10</small>\n\n<small>Removed in: v3.12.11</small>\n\nThe threads.\n"},
+		{"items", threads["items"].(map[string]interface{})["description"], "<small>Introduced in: v3.12.11</small>"},
+	}
+	for _, check := range checks {
+		if check.got != check.want {
+			t.Errorf("%s description\n got: %q\nwant: %q", check.name, check.got, check.want)
+		}
+	}
+}

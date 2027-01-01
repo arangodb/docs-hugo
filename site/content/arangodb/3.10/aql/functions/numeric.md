@@ -139,7 +139,7 @@ COS(RADIANS(45)) // 0.7071067811865476
 
 ## COSINE_SIMILARITY()
 
-<small>Introduced in: v3.9.0</small>
+{{< introduced-in "v3.9.0" >}}
 
 `COSINE_SIMILARITY(x, y) → num`
 
@@ -166,7 +166,7 @@ COSINE_SIMILARITY([-1,0], [1,0]) // -1
 
 ## DECAY_GAUSS()
 
-<small>Introduced in: v3.9.0</small>
+{{< introduced-in "v3.9.0" >}}
 
 `DECAY_GAUSS(value, origin, scale, offset, decay) → score`
 
@@ -192,7 +192,7 @@ DECAY_GAUSS(49.9889, 49.987, 0.001, 0.001, 0.2) // 0.2715403018822964
 
 ## DECAY_EXP()
 
-<small>Introduced in: v3.9.0</small>
+{{< introduced-in "v3.9.0" >}}
 
 `DECAY_EXP(value, origin, scale, offset, decay) → num, array`
 
@@ -218,7 +218,7 @@ DECAY_EXP(49.9889, 50, 0.001, 0.001, 0.2) // 8.717720806626885e-08
 
 ## DECAY_LINEAR()
 
-<small>Introduced in: v3.9.0</small>
+{{< introduced-in "v3.9.0" >}}
 
 `DECAY_LINEAR(value, origin, scale, offset, decay) → score`
 
@@ -357,7 +357,7 @@ LOG10(0) // null
 
 ## L1_DISTANCE()
 
-<small>Introduced in: v3.9.0</small>
+{{< introduced-in "v3.9.0" >}}
 
 `L1_DISTANCE(x, y) → num`
 
@@ -383,7 +383,7 @@ L1_DISTANCE([1.5], [3]) // 1.5
 
 ## L2_DISTANCE()
 
-<small>Introduced in: v3.9.0</small>
+{{< introduced-in "v3.9.0" >}}
 
 `L2_DISTANCE(x,y) → num`
 
@@ -509,7 +509,7 @@ POW( 5, 0 ) // 1
 
 ## PRODUCT()
 
-<small>Introduced in: v3.7.2</small>
+{{< introduced-in "v3.7.2" >}}
 
 `PRODUCT(numArray) → product`
 

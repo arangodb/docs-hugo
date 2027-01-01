@@ -124,9 +124,10 @@ paths:
                   enum: [lz4, none]
                   default: lz4
                 primarySortCache:
+                  x-introduced-in:
+                    - v3.9.6
+                    - v3.10.2
                   description: |
-                    <small>Introduced in: v3.9.6, v3.10.2</small>
-
                     If you enable this option, then the primary sort columns are always cached in
                     memory. This can improve the
                     performance of queries that utilize the primary sort order. Otherwise, these
@@ -143,9 +144,10 @@ paths:
                     (introduced in v3.10.6).
                   type: boolean
                 primaryKeyCache:
+                  x-introduced-in:
+                    - v3.9.6
+                    - v3.10.2
                   description: |
-                    <small>Introduced in: v3.9.6, v3.10.2</small>
-
                     If you enable this option, then the primary key columns are
                     always cached in memory. This can improve the
                     performance of queries that return many documents. Otherwise, these values are
@@ -162,9 +164,9 @@ paths:
                     (introduced in v3.10.6).
                   type: boolean
                 optimizeTopK:
+                  x-introduced-in:
+                    - v3.12.0
                   description: |
-                    <small>Introduced in: v3.12.0</small>
-
                     An array of strings defining sort expressions that you want to optimize.
                     This is also known as _WAND optimization_.
 
@@ -248,9 +250,10 @@ paths:
                         enum: [lz4, none]
                         default: lz4
                       cache:
+                        x-introduced-in:
+                          - v3.9.5
+                          - v3.10.2
                         description: |
-                          <small>Introduced in: v3.9.5, v3.10.2</small>
-
                           Whether to always cache stored values in memory.
                           This can improve the query performance if stored values are involved.
                           Otherwise, these values are memory-mapped and it is up to the operating system
@@ -345,9 +348,9 @@ paths:
                       minimum: 0.0
                       maximum: 1.0
                     segmentsBytesFloor:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         Defines the value (in bytes) to treat all smaller segments
                         as equal for consolidation selection.
                       type: integer
@@ -358,32 +361,32 @@ paths:
                       type: integer
                       default: 8589934592
                     segmentsMax:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         The maximum number of segments that are evaluated as
                         candidates for consolidation.
                       type: integer
                       default: 200
                     segmentsMin:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         The minimum number of segments that are
                         evaluated as candidates for consolidation
                       type: integer
                       default: 50
                     minScore:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         Filter out consolidation candidates with a score less than this.
                       type: integer
                       default: 0
                     maxSkewThreshold:
+                      x-introduced-in:
+                        - v3.12.7
                       description: |
-                        <small>Introduced in: v3.12.7</small>
-
                         The skew describes how much segment files vary in file size. It is a number
                         between `0.0` and `1.0` and is calculated by dividing the largest file size
                         of a set of segment files by the total size. For example, the skew of a
@@ -410,9 +413,9 @@ paths:
                       maximum: 1.0
                       default: 0.4
                     minDeletionRatio:
+                      x-introduced-in:
+                        - v3.12.7
                       description: |
-                        <small>Introduced in: v3.12.7</small>
-
                         The `minDeletionRatio` represents the minimum required deletion ratio
                         in one or more segments to perform a cleanup of those segments.
                         It is a number between `0.0` and `1.0`.
@@ -547,21 +550,23 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory.
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory.
                     type: boolean
                   optimizeTopK:
+                    x-introduced-in:
+                      - v3.12.0
                     description: |
-                      <small>Introduced in: v3.12.0</small>
-
                       An array of strings defining sort expressions that can be optimized.
                       This is also known as _WAND optimization_.
                     type: array
@@ -594,9 +599,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory.
                           type: boolean
                   cleanupIntervalStep:
@@ -646,9 +652,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       segmentsBytesFloor:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Defines the value (in bytes) to treat all smaller segments
                           as equal for consolidation selection.
                         type: integer
@@ -657,29 +663,29 @@ paths:
                           Maximum allowed size of all consolidated segments in bytes.
                         type: integer
                       segmentsMax:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The maximum number of segments that are evaluated as
                           candidates for consolidation.
                         type: integer
                       segmentsMin:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The minimum number of segments that are
                           evaluated as candidates for consolidation
                         type: integer
                       minScore:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Filter out consolidation candidates with a score less than this.
                         type: integer
                       maxSkewThreshold:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The skew describes how much segment files vary in file size. It is a number
                           between `0.0` and `1.0` and is calculated by dividing the largest file size
                           of a set of segment files by the total size. For example, the skew of a
@@ -705,9 +711,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       minDeletionRatio:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The `minDeletionRatio` represents the minimum required deletion ratio
                           in one or more segments to perform a cleanup of those segments.
                           It is a number between `0.0` and `1.0`.
@@ -1102,21 +1108,23 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory.
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory.
                     type: boolean
                   optimizeTopK:
+                    x-introduced-in:
+                      - v3.12.0
                     description: |
-                      <small>Introduced in: v3.12.0</small>
-
                       An array of strings defining sort expressions that can be optimized.
                       This is also known as _WAND optimization_.
                     type: array
@@ -1149,9 +1157,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory.
                           type: boolean
                   cleanupIntervalStep:
@@ -1201,9 +1210,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       segmentsBytesFloor:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Defines the value (in bytes) to treat all smaller segments
                           as equal for consolidation selection.
                         type: integer
@@ -1212,29 +1221,29 @@ paths:
                           Maximum allowed size of all consolidated segments in bytes.
                         type: integer
                       segmentsMax:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The maximum number of segments that are evaluated as
                           candidates for consolidation.
                         type: integer
                       segmentsMin:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The minimum number of segments that are
                           evaluated as candidates for consolidation
                         type: integer
                       minScore:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Filter out consolidation candidates with a score less than this.
                         type: integer
                       maxSkewThreshold:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The skew describes how much segment files vary in file size. It is a number
                           between `0.0` and `1.0` and is calculated by dividing the largest file size
                           of a set of segment files by the total size. For example, the skew of a
@@ -1260,9 +1269,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       minDeletionRatio:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The `minDeletionRatio` represents the minimum required deletion ratio
                           in one or more segments to perform a cleanup of those segments.
                           It is a number between `0.0` and `1.0`.
@@ -1648,9 +1657,9 @@ paths:
                       minimum: 0.0
                       maximum: 1.0
                     segmentsBytesFloor:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         Defines the value (in bytes) to treat all smaller segments
                         as equal for consolidation selection.
                       type: integer
@@ -1661,32 +1670,32 @@ paths:
                       type: integer
                       default: 8589934592
                     segmentsMax:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         The maximum number of segments that are evaluated as
                         candidates for consolidation.
                       type: integer
                       default: 200
                     segmentsMin:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         The minimum number of segments that are
                         evaluated as candidates for consolidation
                       type: integer
                       default: 50
                     minScore:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         Filter out consolidation candidates with a score less than this.
                       type: integer
                       default: 0
                     maxSkewThreshold:
+                      x-introduced-in:
+                        - v3.12.7
                       description: |
-                        <small>Introduced in: v3.12.7</small>
-
                         The skew describes how much segment files vary in file size. It is a number
                         between `0.0` and `1.0` and is calculated by dividing the largest file size
                         of a set of segment files by the total size. For example, the skew of a
@@ -1713,9 +1722,9 @@ paths:
                       maximum: 1.0
                       default: 0.4
                     minDeletionRatio:
+                      x-introduced-in:
+                        - v3.12.7
                       description: |
-                        <small>Introduced in: v3.12.7</small>
-
                         The `minDeletionRatio` represents the minimum required deletion ratio
                         in one or more segments to perform a cleanup of those segments.
                         It is a number between `0.0` and `1.0`.
@@ -1828,21 +1837,23 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory.
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory.
                     type: boolean
                   optimizeTopK:
+                    x-introduced-in:
+                      - v3.12.0
                     description: |
-                      <small>Introduced in: v3.12.0</small>
-
                       An array of strings defining sort expressions that can be optimized.
                       This is also known as _WAND optimization_.
                     type: array
@@ -1875,9 +1886,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory.
                           type: boolean
                   cleanupIntervalStep:
@@ -1927,9 +1939,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       segmentsBytesFloor:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Defines the value (in bytes) to treat all smaller segments
                           as equal for consolidation selection.
                         type: integer
@@ -1938,29 +1950,29 @@ paths:
                           Maximum allowed size of all consolidated segments in bytes.
                         type: integer
                       segmentsMax:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The maximum number of segments that are evaluated as
                           candidates for consolidation.
                         type: integer
                       segmentsMin:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The minimum number of segments that are
                           evaluated as candidates for consolidation
                         type: integer
                       minScore:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Filter out consolidation candidates with a score less than this.
                         type: integer
                       maxSkewThreshold:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The skew describes how much segment files vary in file size. It is a number
                           between `0.0` and `1.0` and is calculated by dividing the largest file size
                           of a set of segment files by the total size. For example, the skew of a
@@ -1986,9 +1998,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       minDeletionRatio:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The `minDeletionRatio` represents the minimum required deletion ratio
                           in one or more segments to perform a cleanup of those segments.
                           It is a number between `0.0` and `1.0`.
@@ -2288,9 +2300,9 @@ paths:
                       minimum: 0.0
                       maximum: 1.0
                     segmentsBytesFloor:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         Defines the value (in bytes) to treat all smaller segments
                         as equal for consolidation selection.
                       type: integer
@@ -2301,32 +2313,32 @@ paths:
                       type: integer
                       default: 8589934592
                     segmentsMax:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         The maximum number of segments that are evaluated as
                         candidates for consolidation.
                       type: integer
                       default: 200
                     segmentsMin:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         The minimum number of segments that are
                         evaluated as candidates for consolidation
                       type: integer
                       default: 50
                     minScore:
+                      x-removed-in:
+                        - v3.12.7
                       description: |
-                        <small>Removed in: v3.12.7</small>
-
                         Filter out consolidation candidates with a score less than this.
                       type: integer
                       default: 0
                     maxSkewThreshold:
+                      x-introduced-in:
+                        - v3.12.7
                       description: |
-                        <small>Introduced in: v3.12.7</small>
-
                         The skew describes how much segment files vary in file size. It is a number
                         between `0.0` and `1.0` and is calculated by dividing the largest file size
                         of a set of segment files by the total size. For example, the skew of a
@@ -2353,9 +2365,9 @@ paths:
                       maximum: 1.0
                       default: 0.4
                     minDeletionRatio:
+                      x-introduced-in:
+                        - v3.12.7
                       description: |
-                        <small>Introduced in: v3.12.7</small>
-
                         The `minDeletionRatio` represents the minimum required deletion ratio
                         in one or more segments to perform a cleanup of those segments.
                         It is a number between `0.0` and `1.0`.
@@ -2468,21 +2480,23 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory.
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory.
                     type: boolean
                   optimizeTopK:
+                    x-introduced-in:
+                      - v3.12.0
                     description: |
-                      <small>Introduced in: v3.12.0</small>
-
                       An array of strings defining sort expressions that can be optimized.
                       This is also known as _WAND optimization_.
                     type: array
@@ -2515,9 +2529,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory.
                           type: boolean
                   cleanupIntervalStep:
@@ -2567,9 +2582,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       segmentsBytesFloor:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Defines the value (in bytes) to treat all smaller segments
                           as equal for consolidation selection.
                         type: integer
@@ -2578,29 +2593,29 @@ paths:
                           Maximum allowed size of all consolidated segments in bytes.
                         type: integer
                       segmentsMax:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The maximum number of segments that are evaluated as
                           candidates for consolidation.
                         type: integer
                       segmentsMin:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The minimum number of segments that are
                           evaluated as candidates for consolidation
                         type: integer
                       minScore:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Filter out consolidation candidates with a score less than this.
                         type: integer
                       maxSkewThreshold:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The skew describes how much segment files vary in file size. It is a number
                           between `0.0` and `1.0` and is calculated by dividing the largest file size
                           of a set of segment files by the total size. For example, the skew of a
@@ -2626,9 +2641,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       minDeletionRatio:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The `minDeletionRatio` represents the minimum required deletion ratio
                           in one or more segments to perform a cleanup of those segments.
                           It is a number between `0.0` and `1.0`.
@@ -2924,21 +2939,23 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory.
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory.
                     type: boolean
                   optimizeTopK:
+                    x-introduced-in:
+                      - v3.12.0
                     description: |
-                      <small>Introduced in: v3.12.0</small>
-
                       An array of strings defining sort expressions that can be optimized.
                       This is also known as _WAND optimization_.
                     type: array
@@ -2971,9 +2988,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory.
                           type: boolean
                   cleanupIntervalStep:
@@ -3023,9 +3041,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       segmentsBytesFloor:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Defines the value (in bytes) to treat all smaller segments
                           as equal for consolidation selection.
                         type: integer
@@ -3034,29 +3052,29 @@ paths:
                           Maximum allowed size of all consolidated segments in bytes.
                         type: integer
                       segmentsMax:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The maximum number of segments that are evaluated as
                           candidates for consolidation.
                         type: integer
                       segmentsMin:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           The minimum number of segments that are
                           evaluated as candidates for consolidation
                         type: integer
                       minScore:
+                        x-removed-in:
+                          - v3.12.7
                         description: |
-                          <small>Removed in: v3.12.7</small>
-
                           Filter out consolidation candidates with a score less than this.
                         type: integer
                       maxSkewThreshold:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The skew describes how much segment files vary in file size. It is a number
                           between `0.0` and `1.0` and is calculated by dividing the largest file size
                           of a set of segment files by the total size. For example, the skew of a
@@ -3082,9 +3100,9 @@ paths:
                         minimum: 0.0
                         maximum: 1.0
                       minDeletionRatio:
+                        x-introduced-in:
+                          - v3.12.7
                         description: |
-                          <small>Introduced in: v3.12.7</small>
-
                           The `minDeletionRatio` represents the minimum required deletion ratio
                           in one or more segments to perform a cleanup of those segments.
                           It is a number between `0.0` and `1.0`.

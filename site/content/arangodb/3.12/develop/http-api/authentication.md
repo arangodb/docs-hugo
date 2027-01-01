@@ -334,9 +334,9 @@ paths:
                     The password of the ArangoDB user or an access token.
                   type: string
                 expiryTime:
+                  x-introduced-in:
+                    - v3.12.6
                   description: |
-                    <small>Introduced in: v3.12.6</small>
-
                     The lifetime of the token in seconds. Fractional values are
                     truncated.
 

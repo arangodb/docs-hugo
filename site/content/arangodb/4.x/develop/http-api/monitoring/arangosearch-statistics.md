@@ -32,9 +32,9 @@ paths:
   /_db/{database-name}/_admin/arangosearch/stats:
     get:
       operationId: getArangoSearchStats
+      x-introduced-in:
+        - v3.12.11
       description: |
-        <small>Introduced in: v3.12.11</small>
-
         {{</* warning */>}}
         The ArangoSearch statistics API is incomplete and thus an experimental
         feature. It is only available on single servers, and the reported data

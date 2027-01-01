@@ -1066,7 +1066,7 @@ db._query(`LET str = 'Test\twith An_EMAIL-address+123@example.org\n蝴蝶。\u20
 
 {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 An Analyzer that computes so called MinHash signatures using a
 locality-sensitive hash function. It applies an Analyzer of your choice before
@@ -1109,7 +1109,7 @@ db._query(`
 
 {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 {{< warning >}}
 This feature is experimental and under active development.
@@ -1169,7 +1169,7 @@ db._query(`LET str = "Which baking dish is best to bake a banana bread ?"
 
 {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 {{< warning >}}
 This feature is experimental and under active development.
@@ -1347,7 +1347,7 @@ db._query(`LET point = GEO_POINT(6.93, 50.94)
 
 {{< tag "ArangoDB Enterprise Edition" "AMP" >}}
 
-<small>Introduced in: v3.10.5</small>
+{{< introduced-in "v3.10.5" >}}
 
 An Analyzer capable of breaking up a GeoJSON object or coordinate array in
 `[longitude, latitude]` order into a set of indexable tokens for further usage

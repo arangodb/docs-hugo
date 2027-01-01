@@ -133,7 +133,7 @@ FOR … IN … OPTIONS { indexHint: … , forceIndexHint: true }
 
 ### `disableIndex`
 
-<small>Introduced in: v3.9.1</small>
+{{< introduced-in "v3.9.1" >}}
 
 In some rare cases it can be beneficial to not do an index lookup or scan,
 but to do a full collection scan.
@@ -176,7 +176,7 @@ this case the optimizer will always prefer the `disableIndex` hint.
 
 ### `maxProjections`
 
-<small>Introduced in: v3.9.1</small>
+{{< introduced-in "v3.9.1" >}}
 
 By default, the query optimizer will consider up to 5 document attributes
 per FOR loop to be used as projections. If more than 5 attributes of a
@@ -213,7 +213,7 @@ Starting with version 3.10, `maxProjections` can be used in
 
 ### `useCache`
 
-<small>Introduced in: v3.10.0</small>
+{{< introduced-in "v3.10.0" >}}
 
 You can disable in-memory caches that you may have enabled for persistent indexes
 on a case-by-case basis. This is useful for queries that access indexes with

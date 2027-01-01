@@ -346,7 +346,7 @@ the global limit with the `--query.global-memory-limit` startup option.
 
 ---
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The memory accounting for AQL queries has been extended to track the memory usage
 of the `MERGE()` function, `RETURN DISTINCT`, and certain uses of the `COLLECT`
@@ -364,7 +364,7 @@ From v3.12.4 onward, the default value is 512 MiB.
 
 ## Exit code adjustments
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 For some fatal errors like a required database upgrade or a failed version check,
 _arangod_ set the generic exit code of `1`. It now returns a different, more
@@ -372,7 +372,7 @@ specific exit code in these cases.
 
 ## Validation of `smartGraphAttribute` in SmartGraphs
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 The attribute defined by the `smartGraphAttribute` graph property is not allowed to be
 changed in the documents of SmartGraph node collections. This is now strictly enforced.
@@ -396,7 +396,7 @@ well to drop the collections.
 
 ## Short-circuiting subquery evaluation
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 Subqueries you use in ternary expressions are no longer executed unconditionally
 before the condition is evaluated. Only the subquery of the branch that is taken
@@ -449,7 +449,7 @@ for more information.
 
 ## Corrected sorting order for numbers in VelocyPack indexes
 
-<small>Introduced in: v3.11.11, v3.12.2</small>
+{{< introduced-in "v3.11.11" "v3.12.2" >}}
 
 - [Issues with the comparison of large indexed numbers](#issues-with-the-comparison-of-large-indexed-numbers)
 - [Check if you are affected](#check-if-you-are-affected)
@@ -662,7 +662,7 @@ the following steps.
 
 ## Changed JSON serialization and VelocyPack format for replication
 
-<small>Introduced in: v3.11.12, v3.12.3</small>
+{{< introduced-in "v3.11.12" "v3.12.3" >}}
 
 While there is only one number type in JSON, the VelocyPack format that ArangoDB
 uses supports different numeric data types. When converting between VelocyPack
@@ -690,7 +690,7 @@ risk of deviations due to the serialization.
 
 ## Corrected sorting order for strings in VelocyPack indexes
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 - [Issues with the sorting order of certain strings](#issues-with-the-sorting-order-of-certain-strings)
 - [Before the upgrade](#before-the-upgrade)
@@ -935,7 +935,7 @@ the following steps.
 
 ## RocksDB upgrade
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The RocksDB library has been upgraded from version 7.2.0 to 9.5.0.
 
@@ -962,7 +962,7 @@ again disabled by default.
 
 ## `PERCENTILE()` AQL function inclusive of lower end 
 
-<small>Introduced in: v3.11.14-1, v3.12.6</small>
+{{< introduced-in "v3.11.14-1" "v3.12.6" >}}
 
 The `PERCENTILE()` AQL function is now inclusive on the lower end, which means
 requesting the 0th percentile no longer raises a query warning. Moreover, when
@@ -978,7 +978,7 @@ PERCENTILE( [1, 2, 3, 4], 20, "interpolation") // 1 as before
 
 ## Optional elevation for GeoJSON Points
 
-<small>Introduced in: v3.11.14-2, v3.12.6</small>
+{{< introduced-in "v3.11.14-2" "v3.12.6" >}}
 
 GeoJSON Point may now have three coordinates: `[longitude, latitude, elevation]`.
 However, ArangoDB does not take any elevation into account in geo-spatial
@@ -993,7 +993,7 @@ Also see [Geo-spatial functions in AQL](../../aql/functions/geo.md).
 
 ## Additional validation by AQL GeoJSON functions
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The following AQL functions to construct GeoJSON objects now validate that the
 provided input uses either two or three coordinates for every point
@@ -1014,7 +1014,7 @@ GEO_MULTILINESTRING([[[1,2,3,4],[5,6]],[[7,8],[9,0]]])
 
 ## Cosine similarity fix for vector indexes
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 A normalization issue has been addressed for the experimental vector index type.
 It was possible for the cosine similarity value returned by `APPROX_NEAR_COSINE()`
@@ -1025,7 +1025,7 @@ after upgrading to v3.12.6 or later.
 
 ## Added error reporting for invalid requests
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 When _arangod_ parses HTTP requests and encounters an unexpected `Content-Length`
 header or an invalid URL, it now sends a response with an error object instead
@@ -1034,7 +1034,7 @@ of 400.
 
 ## Changed consolidation defaults for inverted indexes and `arangosearch` Views
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 The default values for consolidating inverted indexes as well as
 `arangosearch` Views have been changed. By consolidating less often and with
@@ -1049,7 +1049,7 @@ more data, less file descriptors are used.
 
 ## License management changes
 
-<small>Introduced in: v3.12.6</small>
+{{< introduced-in "v3.12.6" >}}
 
 Enterprise Edition license keys are no longer issued directly. Customers receive
 license credentials instead. You can use a command-line tool to either activate
@@ -1066,7 +1066,7 @@ for details.
 
 ## Added and removed consolidation options for inverted indexs and `arangosearch` Views
 
-<small>Introduced in: v3.12.7</small>
+{{< introduced-in "v3.12.7" >}}
 
 The following options for consolidating inverted indexes as well as
 `arangosearch` Views have been removed and are now ignored when specified in a request:
@@ -1089,7 +1089,7 @@ For details, see:
 
 ## Rclone upgrades possibly requiring configuration changes
 
-<small>Introduced in: v3.12.9-2</small>
+{{< introduced-in "v3.12.9-2" >}}
 
 Rclone is used by ArangoDB for uploading and downloading Hot Backups to and from
 object storage, often using cloud provider services like AWS's S3 or S3-compatible
@@ -1140,7 +1140,7 @@ You should check for the following things in particular:
 
 ## Telemetrics removed
 
-<small>Removed in: v3.12.10</small>
+{{< removed-in "v3.12.10" >}}
 
 ArangoDB gathered anonymous information on its usage and feature utilization
 since v3.11.0 unless disabled. These telemetrics have now been removed.
@@ -1151,7 +1151,7 @@ effect anymore.
 
 ## String comparison in `FILTER` condition optimizations
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The `==` and `!=` operators as well as their array comparison variants compare
 strings byte-wise. However, the AQL query optimizer used a Unicode-aware
@@ -1171,7 +1171,7 @@ storing them or in the query.
 
 ## Changed response for vector indexes that cannot be trained
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 If you create a vector index with the `inBackground` option set to `false`, the
 call blocks until the index training has finished. If the training fails
@@ -1203,7 +1203,7 @@ for details.
 
 ## Corrected results for graph traversal path filters
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 Two issues in the `optimize-traversals` query optimizer rule could make graph
 traversals return incorrect results. Affected queries now return the same
@@ -1231,7 +1231,7 @@ results as they do with the optimizer rule disabled.
 
 ## Validation of vector index factory strings
 
-<small>Introduced in: v3.12.12</small>
+{{< introduced-in "v3.12.12" >}}
 
 The optional `factory` string of
 [vector indexes](../../indexes-and-search/indexing/working-with-indexes/vector-indexes.md#vector-index-properties)
@@ -1259,7 +1259,7 @@ set it explicitly in this case. Alternatively, use the `{}` placeholder as in
 
 ## Sessions of deactivated user accounts
 
-<small>Introduced in: v3.12.12</small>
+{{< introduced-in "v3.12.12" >}}
 
 If you deactivate a user account, the
 [JWT session tokens](../../develop/http-api/authentication.md#jwt-session-tokens)
@@ -1269,7 +1269,7 @@ authenticate with such a token fail with an HTTP `401 Unauthorized` error.
 
 ## Case mapping of `UPPER()` and `LOWER()`
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The [`UPPER()`](../../aql/functions/string.md#upper) and
 [`LOWER()`](../../aql/functions/string.md#lower) AQL functions now apply the
@@ -1281,7 +1281,7 @@ Turkish server language.
 
 ## `SUBSTITUTE()` with an empty search string
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The [`SUBSTITUTE()`](../../aql/functions/string.md#substitute) AQL function now
 treats an empty search string as a match at every character position, including
@@ -1291,7 +1291,7 @@ warning in this case.
 
 ## Stricter evaluation of `AT LEAST`
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The [`AT LEAST (<number>)`](../../aql/operators.md#array-comparison-operators)
 array comparison operator now evaluates to `false` if the number is greater than
@@ -1307,7 +1307,7 @@ treated as `0` and fractional numbers are truncated.
 
 ## `REGEX_MATCHES()` evaluates the expression for empty input strings
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The [`REGEX_MATCHES()` AQL function](../../aql/functions/string.md#regex_matches)
 now applies the regular expression to an empty input string as to any other
@@ -1325,7 +1325,7 @@ REGEX_MATCHES("", "^[a-z]+$")  // now null instead of [ "" ]
 
 ## `REVERSE()` AQL function keeps characters above U+FFFF intact
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 The [`REVERSE()` AQL function](../../aql/functions/string.md#reverse) now
 reverses strings by Unicode code point, keeping characters above U+FFFF like
@@ -1341,7 +1341,7 @@ is dropped.
 
 ## Range filters on `_key` and `_id` with floating-point numbers
 
-<small>Introduced in: v3.12.14</small>
+{{< introduced-in "v3.12.14" >}}
 
 AQL range filters on the `_key` or `_id` attribute that compare against a
 floating-point number, like `FILTER doc._key < 1.5`, now return results instead
@@ -1360,7 +1360,7 @@ FOR doc IN coll FILTER doc._key > 1.5 RETURN doc  // all documents
 
 ## Sorted `COLLECT` reuses `SORT` only if it starts with the group variables
 
-<small>Introduced in: v3.12.14</small>
+{{< introduced-in "v3.12.14" >}}
 
 If a [`COLLECT` operation](../../aql/high-level-operations/collect.md) uses the
 `sorted` method, the AQL optimizer no longer reuses a preceding `SORT` operation
@@ -1385,7 +1385,7 @@ Such queries now return each group once.
 
 ## `REPEAT()` counts separators towards the output limit
 
-<small>Introduced in: v3.12.14</small>
+{{< introduced-in "v3.12.14" >}}
 
 The [`REPEAT()` AQL function](../../aql/functions/string.md#repeat) now includes
 the separators when checking the size of the output string against the limit of
@@ -1394,7 +1394,7 @@ limit.
 
 ## `LIMIT` is no longer applied before `WINDOW` if more rows are needed
 
-<small>Introduced in: v3.12.15</small>
+{{< introduced-in "v3.12.15" >}}
 
 The AQL optimizer now keeps a `LIMIT` operation after a
 [`WINDOW` operation](../../aql/high-level-operations/window.md) if the window
@@ -1404,7 +1404,7 @@ preceding rows. Up to v3.12.14, the optimizer could move the `LIMIT` before the
 
 ## `DATE_TRUNC()` with timezones and daylight saving time
 
-<small>Introduced in: v3.12.15</small>
+{{< introduced-in "v3.12.15" >}}
 
 The [`DATE_TRUNC()` AQL function](../../aql/functions/date.md#date_trunc) no
 longer throws an error if you specify a timezone and the truncated local time is
@@ -1417,7 +1417,7 @@ smaller than a day, the UTC offset of the input date is kept.
 
 ## Validation of vector attributes during the index build
 
-<small>Introduced in: v3.12.15</small>
+{{< introduced-in "v3.12.15" >}}
 
 Documents with a missing or malformed vector attribute are now rejected while a
 [vector index](../../indexes-and-search/indexing/working-with-indexes/vector-indexes.md)
@@ -1483,7 +1483,7 @@ server:
 
 ### Batch request endpoint removed
 
-<small>Removed in: v3.12.3</small>
+{{< removed-in "v3.12.3" >}}
 
 The `/_api/batch` endpoints that let you send multiple operations in a single
 HTTP request was deprecated in v3.8.0 and has now been removed.
@@ -1494,7 +1494,7 @@ that can insert, update, replace, or remove arrays of documents.
 
 ### Obsolete replication APIs removed
 
-<small>Removed in: v3.12.10</small>
+{{< removed-in "v3.12.10" >}}
 
 Various endpoints related to replication functionality that is no longer
 used have been removed.
@@ -1521,7 +1521,7 @@ deployment modes, both for single servers.
 
 ### Permission checks for Stream Transactions in cluster
 
-<small>Introduced in: v3.12.10-1</small>
+{{< introduced-in "v3.12.10-1" >}}
 
 Operations that you execute as part of a
 [Stream Transaction](../../develop/http-api/transactions/stream-transactions.md)
@@ -1553,7 +1553,7 @@ Stream Transactions as well as AQL queries are unaffected, too.
 
 ### Access token lifetime
 
-<small>Introduced in: v3.12.10-1</small>
+{{< introduced-in "v3.12.10-1" >}}
 
 When requesting a personal access token via the
 [`POST /_api/token/{user}` endpoint](../../develop/http-api/authentication.md#access-tokens),
@@ -1564,7 +1564,7 @@ startup option. The default is `604800` (1 week).
 
 ### Refactored authorization system
 
-<small>Introduced in: v3.12.11</small>
+{{< introduced-in "v3.12.11" >}}
 
 The authorization system has been refactored to support
 [Role-Based Access Control (RBAC)](whats-new-in-3-12.md#external-service-for-rbac).
@@ -1630,7 +1630,7 @@ request failed with an HTTP `401 Unauthorized` error and the `ERROR_FORBIDDEN`
 
 ### Per-user scoping of the query tracking API
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 Listing and killing AQL queries is now limited to the queries of the user account
 you authenticate with. Previously, any user account with at least `ro` access
@@ -1660,7 +1660,7 @@ still requires a superuser JWT in the `_system` database.
 
 ### Permission checks for the query tracking properties
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 Changing the query tracking properties of a database via the
 [`PUT /_api/query/properties` endpoint](../../develop/http-api/queries/aql-queries.md#update-the-aql-query-tracking-configuration)
@@ -1682,7 +1682,7 @@ the request fails with an HTTP `403 Forbidden` error.
 
 ### Permission checks for reading index definitions
 
-<small>Introduced in: v3.12.13</small>
+{{< introduced-in "v3.12.13" >}}
 
 Reading index definitions via the
 [`GET /_api/index` endpoint](../../develop/http-api/indexes/_index.md#list-all-indexes-of-a-collection)
@@ -1791,7 +1791,7 @@ block cache than before with the `--rocksdb.block-cache-size` startup option.
 
 ### `mmap` log topic removed
 
-<small>Introduced in: v3.12.1</small>
+{{< introduced-in "v3.12.1" >}}
 
 The `mmap` log topic for logging information related to memory mapping has been
 unused since v3.12.0 and has now been removed. Attempts to set the log level for
@@ -1800,7 +1800,7 @@ this topic logs a warning, for example, using a startup option like
 
 ### Daily RocksDB background compactions
 
-<small>Introduced in: v3.12.5</small>
+{{< introduced-in "v3.12.5" >}}
 
 The default value of the `--rocksdb.periodic-compaction-ttl` startup option has
 been changed from 30 days to 24 hours.
@@ -1812,7 +1812,7 @@ usage. You may now observe this daily instead of monthly.
 
 ### RocksDB transaction lock timeout controlled internally
 
-<small>Deprecated in: v3.12.6</small>
+{{< deprecated-in "v3.12.6" >}}
 
 The `--rocksdb.transaction-lock-timeout` startup option has been deprecated.
 It was supposed to let you configure the wait timeout in milliseconds for
@@ -1822,7 +1822,7 @@ a given case.
 
 ### Stricter JavaScript security defaults
 
-<small>Introduced in: v3.12.9</small>
+{{< introduced-in "v3.12.9" >}}
 
 Up to v3.12.8, the default access for server-side JavaScript code like Foxx,
 user-defined AQL functions (UDFs), and JavaScript Transactions was to **allow**
@@ -1853,7 +1853,7 @@ Up to v3.12.9, file access is exclusively controlled by
 
 ### No storage engine selection
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The `--server.storage-engine` startup option is now obsolete. ArangoDB supports
 RocksDB as the only storage engine since v3.7.0 and therefore this option is not
@@ -1864,7 +1864,7 @@ fatal error on startup if you specify it.
 
 ### JavaScript endpoint access validated against request URLs only
 
-<small>Introduced in: v3.12.10</small>
+{{< introduced-in "v3.12.10" >}}
 
 The `--javascript.endpoints-allowlist` and `--javascript.endpoints-denylist`
 startup options are now exclusively matched against the full request URL as
@@ -1888,7 +1888,7 @@ for detailed examples.
 
 ### Replication startup option obsolete
 
-<small>Removed in: v3.12.11</small>
+{{< removed-in "v3.12.11" >}}
 
 The `--replication.auto-start` startup option related to the unused replication
 functionality that has been removed in v3.12.10 is now obsolete. You can still
@@ -1938,7 +1938,7 @@ in exceptional cases now whereas it was not necessary to do so previously.
 
 #### Decreased default batch size
 
-<small>Introduced in: v3.12.4</small>
+{{< introduced-in "v3.12.4" >}}
 
 The default value of the `--batch-size` startup option has been lowered from
 8 MiB to 4 MiB to avoid potential resource limits, in particular when importing
@@ -1953,7 +1953,7 @@ removed from _arangosh_. The feature was mainly for internal purposes.
 
 #### Batch size option removed
 
-<small>Removed in: v3.12.3</small>
+{{< removed-in "v3.12.3" >}}
 
 The `--batch-size` startup option is now ignored by _arangobench_ and no longer
 has an effect. It allowed you to specify the number of operations to issue in

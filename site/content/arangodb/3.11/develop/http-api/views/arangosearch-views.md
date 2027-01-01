@@ -115,9 +115,10 @@ paths:
                   enum: [lz4, none]
                   default: lz4
                 primarySortCache:
+                  x-introduced-in:
+                    - v3.9.6
+                    - v3.10.2
                   description: |
-                    <small>Introduced in: v3.9.6, v3.10.2</small>
-
                     If you enable this option, then the primary sort columns are always cached in
                     memory. This can improve the
                     performance of queries that utilize the primary sort order. Otherwise, these
@@ -136,9 +137,10 @@ paths:
                     (introduced in v3.10.6).
                   type: boolean
                 primaryKeyCache:
+                  x-introduced-in:
+                    - v3.9.6
+                    - v3.10.2
                   description: |
-                    <small>Introduced in: v3.9.6, v3.10.2</small>
-
                     If you enable this option, then the primary key columns are
                     always cached in memory. This can improve the
                     performance of queries that return many documents. Otherwise, these values are
@@ -218,9 +220,10 @@ paths:
                         enum: [lz4, none]
                         default: lz4
                       cache:
+                        x-introduced-in:
+                          - v3.9.5
+                          - v3.10.2
                         description: |
-                          <small>Introduced in: v3.9.5, v3.10.2</small>
-
                           Whether to always cache stored values in memory.
                           This can improve the query performance if stored values are involved.
                           Otherwise, these values are memory-mapped and it is up to the operating system
@@ -444,16 +447,18 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
@@ -484,9 +489,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory
                             (Enterprise Edition only).
                           type: boolean
@@ -918,16 +924,18 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
@@ -958,9 +966,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory
                             (Enterprise Edition only).
                           type: boolean
@@ -1492,16 +1501,18 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
@@ -1532,9 +1543,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory
                             (Enterprise Edition only).
                           type: boolean
@@ -1972,16 +1984,18 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
@@ -2012,9 +2026,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory
                             (Enterprise Edition only).
                           type: boolean
@@ -2341,16 +2356,18 @@ paths:
                     type: string
                     enum: [lz4, none]
                   primarySortCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary sort columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
                   primaryKeyCache:
+                    x-introduced-in:
+                      - v3.9.6
+                      - v3.10.2
                     description: |
-                      <small>Introduced in: v3.9.6, v3.10.2</small>
-
                       Whether the primary key columns are always cached in memory
                       (Enterprise Edition only).
                     type: boolean
@@ -2381,9 +2398,10 @@ paths:
                           type: string
                           enum: [lz4, none]
                         cache:
+                          x-introduced-in:
+                            - v3.9.5
+                            - v3.10.2
                           description: |
-                            <small>Introduced in: v3.9.5, v3.10.2</small>
-
                             Whether stored values are always cached in memory
                             (Enterprise Edition only).
                           type: boolean

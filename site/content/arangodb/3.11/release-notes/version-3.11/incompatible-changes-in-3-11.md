@@ -265,7 +265,7 @@ DNF version.
 
 ## Validation of `smartGraphAttribute` in SmartGraphs
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 The attribute defined by the `smartGraphAttribute` graph property is not allowed to be
 changed in the documents of SmartGraph vertex collections. This is now strictly enforced.
@@ -274,7 +274,7 @@ for details and instructions on how to repair affected attributes.
 
 ## Validation of traversal collection restrictions
 
-<small>Introduced in: v3.9.11, v3.10.7</small>
+{{< introduced-in "v3.9.11" "v3.10.7" >}}
 
 In AQL graph traversals, you can restrict the vertex and edge collections in the
 traversal options like so:
@@ -305,7 +305,7 @@ HTTP status `400 Bad Request`).
 
 ## Batch insertions of documents with key errors no longer fail the entire operation
 
-<small>Introduced in: v3.11.1</small>
+{{< introduced-in "v3.11.1" >}}
 
 When inserting multiple documents/edges at once in a cluster, the Document API
 used to let the entire request fail if any of the documents/edges failed to be
@@ -340,7 +340,7 @@ the result array for the respective documents, along with the successful ones:
 
 ## Exit code adjustments
 
-<small>Introduced in: v3.10.13, v3.11.7</small>
+{{< introduced-in "v3.10.13" "v3.11.7" >}}
 
 For some fatal errors like a required database upgrade or a failed version check,
 _arangod_ set the generic exit code of `1`. It now returns a different, more
@@ -348,7 +348,7 @@ specific exit code in these cases.
 
 ## Batch-reading an empty list of documents succeeds
 
-<small>Introduced in: v3.11.1</small>
+{{< introduced-in "v3.11.1" >}}
 
 Using the Document API for reading multiple documents used to return an error
 if the request body was an empty array. Example:
@@ -362,7 +362,7 @@ Now, a request like this succeeds and returns an empty array as response.
 
 ## Corrected sorting order for numbers in VelocyPack indexes
 
-<small>Introduced in: v3.11.11, v3.12.2</small>
+{{< introduced-in "v3.11.11" "v3.12.2" >}}
 
 - [Issues with the comparison of large indexed numbers](#issues-with-the-comparison-of-large-indexed-numbers)
 - [Check if you are affected](#check-if-you-are-affected)
@@ -588,7 +588,7 @@ the following steps.
 
 ## Changed JSON serialization and VelocyPack format for replication
 
-<small>Introduced in: v3.11.12, v3.12.3</small>
+{{< introduced-in "v3.11.12" "v3.12.3" >}}
 
 While there is only one number type in JSON, the VelocyPack format that ArangoDB
 uses supports different numeric data types. When converting between VelocyPack
@@ -616,7 +616,7 @@ risk of deviations due to the serialization.
 
 ## Datacenter-to-Datacenter Replication (DC2DC) unsupported
 
-<small>Introduced in: v3.11.14-1</small>
+{{< introduced-in "v3.11.14-1" >}}
 
 The Datacenter-to-Datacenter Replication for cluster deployments including the
 _arangosync_ tool is not supported in 3.11 OEM LTS (v3.11.14-1 or later)
@@ -627,7 +627,7 @@ the packages and container images.
 
 ## Pregel unsupported
 
-<small>Deprecated in: v3.11.14-1</small>
+{{< deprecated-in "v3.11.14-1" >}}
 
 The distributed iterative graph processing (Pregel) system is not supported
 in the 3.11 OEM LTS version and unavailable from v3.12 onward.
@@ -644,14 +644,14 @@ In detail, the following functionalities are unsupported:
 
 ## LDAP authentication unsupported
 
-<small>Deprecated in: v3.11.14-1</small>
+{{< deprecated-in "v3.11.14-1" >}}
 
 ArangoDB user authentication with an LDAP server in the
 Enterprise Edition is not supported in 3.11 OEM LTS.
 
 ## `PERCENTILE()` AQL function inclusive of lower end 
 
-<small>Introduced in: v3.11.14-1</small>
+{{< introduced-in "v3.11.14-1" >}}
 
 The `PERCENTILE()` AQL function is now inclusive on the lower end, which means
 requesting the 0th percentile no longer raises a query warning. Moreover, when
@@ -667,7 +667,7 @@ PERCENTILE( [1, 2, 3, 4], 20, "interpolation") // 1 as before
 
 ## Optional elevation for GeoJSON Points
 
-<small>Introduced in: v3.11.14-2</small>
+{{< introduced-in "v3.11.14-2" >}}
 
 GeoJSON Point may now have three coordinates: `[longitude, latitude, elevation]`.
 However, ArangoDB does not take any elevation into account in geo-spatial
@@ -682,7 +682,7 @@ Also see [Geo-spatial functions in AQL](../../aql/functions/geo.md).
 
 ## Rclone upgrade possibly requiring configuration changes
 
-<small>Introduced in: v3.11.14-4</small>
+{{< introduced-in "v3.11.14-4" >}}
 
 Rclone is used by ArangoDB for uploading and downloading Hot Backups to and from
 object storage, often using cloud provider services like AWS's S3 or S3-compatible

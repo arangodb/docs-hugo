@@ -6,7 +6,7 @@ description: >-
   How to enforce attributes and their data types for documents of individual
   collections using JSON Schema
 ---
-<small>Introduced in: v3.7.1</small>
+{{< introduced-in "v3.7.1" >}}
 
 While ArangoDB is schema-less, it allows to enforce certain document structures
 on the collection level. The desired structure can be described in the popular

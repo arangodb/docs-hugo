@@ -360,7 +360,7 @@ as a database only. It may have an effect for Foxx applications that use HTTP
 
 - Changed the encoding of revision IDs returned by the below listed HTTP APIs.
 
-  <small>Introduced in: v3.8.8</small>
+  {{< introduced-in "v3.8.8" >}}
 
   - `GET /_api/collection/<collection-name>/revision`: The revision ID was
     previously returned as numeric value, and now it is returned as

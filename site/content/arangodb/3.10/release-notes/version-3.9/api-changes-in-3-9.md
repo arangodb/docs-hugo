@@ -112,7 +112,7 @@ checked on the receiving Coordinator, before any request forwarding.
 
 #### Cursor API
 
-<small>Introduced in: v3.9.11, v3.10.7</small>
+{{< introduced-in "v3.9.11" "v3.10.7" >}}
 
 In AQL graph traversals (`POST /_api/cursor` endpoint), you can restrict the
 vertex and edge collections in the traversal options like so:
@@ -143,7 +143,7 @@ HTTP status `400 Bad Request`).
 
 #### Document API
 
-<small>Introduced in: v3.9.12</small>
+{{< introduced-in "v3.9.12" >}}
 
 Using the Document API for reading multiple documents used to return an error
 if the request body was an empty array. Example:
@@ -167,7 +167,7 @@ Now, a request like this succeeds and returns an empty array as response.
 
 - Changed the encoding of revision IDs returned by the below listed REST APIs.
 
-  <small>Introduced in: v3.8.8, v3.9.4</small>
+  {{< introduced-in "v3.8.8" "v3.9.4" >}}
 
   - `GET /_api/collection/<collection-name>/revision`: The revision ID was
     previously returned as numeric value, and now it is returned as
@@ -308,13 +308,13 @@ normalized to the new syntax.
 Views of the type `arangosearch` support new caching options in the
 Enterprise Edition.
 
-<small>Introduced in: v3.9.5</small>
+{{< introduced-in "v3.9.5" >}}
 
 - A `cache` option for individual View links or fields (boolean, default: `false`).
 - A `cache` option in the definition of a `storedValues` View property
   (boolean, immutable, default: `false`).
 
-<small>Introduced in: v3.9.6</small>
+{{< introduced-in "v3.9.6" >}}
 
 - A `primarySortCache` View property (boolean, immutable, default: `false`).
 - A `primaryKeyCache` View property (boolean, immutable, default: `false`).
@@ -330,7 +330,7 @@ for details.
 
 #### Document API
 
-<small>Introduced in: v3.9.6</small>
+{{< introduced-in "v3.9.6" >}}
 
 The following endpoints support a new, experimental `refillIndexCaches` query
 parameter to repopulate the edge cache after requests that insert, update,
@@ -345,7 +345,7 @@ It is a boolean option and the default is `false`.
 
 #### Metrics API
 
-<small>Introduced in: v3.8.7, v3.9.2</small>
+{{< introduced-in "v3.8.7" "v3.9.2" >}}
 
 I/O heartbeat metrics have been added:
 
@@ -357,7 +357,7 @@ I/O heartbeat metrics have been added:
 
 ---
 
-<small>Introduced in: v3.9.5</small>
+{{< introduced-in "v3.9.5" >}}
 
 The `GET /_admin/metrics/v2` and `GET /_admin/metrics` endpoints includes a new
 metrics `arangodb_search_columns_cache_size` which reports the ArangoSearch
@@ -365,7 +365,7 @@ column cache size.
 
 ---
 
-<small>Introduced in: v3.8.9, v3.9.6</small>
+{{< introduced-in "v3.8.9" "v3.9.6" >}}
 
 The metrics endpoints include the following new traffic accounting metrics:
 
@@ -375,7 +375,7 @@ The metrics endpoints include the following new traffic accounting metrics:
 
 ---
 
-<small>Introduced in: v3.9.6</small>
+{{< introduced-in "v3.9.6" >}}
 
 The metrics endpoints include the following new edge cache (re-)filling metrics:
 
@@ -385,7 +385,7 @@ The metrics endpoints include the following new edge cache (re-)filling metrics:
 
 ---
 
-<small>Introduced in: v3.9.10</small>
+{{< introduced-in "v3.9.10" >}}
 
 The following metrics for write-ahead log (WAL) file tracking have been added:
 
@@ -401,7 +401,7 @@ The following metrics for write-ahead log (WAL) file tracking have been added:
 The following metrics for diagnosing delays in cluster-internal network requests
 have been added:
 
-<small>Introduced in: v3.9.11</small>
+{{< introduced-in "v3.9.11" >}}
 
 | Label | Description |
 |:------|:------------|
@@ -493,7 +493,7 @@ and are deprecated.
 
 ### AQL queries
 
-<small>Introduced in: v3.9.11, v3.10.7</small>
+{{< introduced-in "v3.9.11" "v3.10.7" >}}
 
 If you specify collections that don't exist in the options of AQL graph traversals
 (`vertexCollections`, `edgeCollections`), queries now fail. In previous versions,

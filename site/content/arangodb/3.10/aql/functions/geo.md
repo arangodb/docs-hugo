@@ -517,7 +517,7 @@ functions.
 
 ### GEO_AREA()
 
-<small>Introduced in: v3.5.1</small>
+{{< introduced-in "v3.5.1" >}}
 
 `GEO_AREA(geoJson, ellipsoid) → area`
 
@@ -598,7 +598,7 @@ second argument. Passing it as the first argument, like
 
 ### GEO_IN_RANGE()
 
-<small>Introduced in: v3.8.0</small>
+{{< introduced-in "v3.8.0" >}}
 
 `GEO_IN_RANGE(geoJsonA, geoJsonB, low, high, includeLow, includeHigh) → bool`
 

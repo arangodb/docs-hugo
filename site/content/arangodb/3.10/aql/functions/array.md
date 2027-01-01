@@ -165,7 +165,7 @@ RETURN FLATTEN( [ 1, 2, [ 3, 4 ], 5, [ 6, 7 ], [ 8, [ 9, 10 ] ] ], 2 )
 
 ## INTERLEAVE()
 
-<small>Introduced in: v3.7.1</small>
+{{< introduced-in "v3.7.1" >}}
 
 `INTERLEAVE(array1, array2, ... arrayN) → newArray`
 
@@ -241,7 +241,7 @@ RETURN INTERSECTION( [2,4,6], [8,10,12], [14,16,18] )
 
 ## JACCARD()
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 `JACCARD(array1, array2) → jaccardIndex`
 
@@ -635,7 +635,7 @@ RETURN REMOVE_NTH( [ "a", "b", "c", "d", "e" ], -2 )
 
 ## REPLACE_NTH()
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 `REPLACE_NTH(anyArray, position, replaceValue, defaultPaddingValue) → newArray`
 

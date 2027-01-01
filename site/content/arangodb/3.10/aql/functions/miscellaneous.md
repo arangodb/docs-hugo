@@ -575,7 +575,7 @@ FOR i IN 1..3 FILTER WARN(i < 2, "i is not smaller 2") RETURN i
 
 ### IN_RANGE()
 
-<small>Introduced in: v3.7.0</small>
+{{< introduced-in "v3.7.0" >}}
 
 `IN_RANGE(value, low, high, includeLow, includeHigh) → included`
 
