@@ -1,0 +1,7 @@
+{{- /*
+  One list item for an llms.txt index: - [Title](Markdown URL): description
+  Returns a string: partials are HTML templates and would escape printed text.
+*/ -}}
+{{- $s := printf "- [%s](%s)" (partial "llms/plain.txt" .Title) (partial "llms/md-url.txt" .) -}}
+{{- with .Description }}{{ $s = printf "%s: %s" $s (partial "llms/plain.txt" .) }}{{ end -}}
+{{- return $s -}}

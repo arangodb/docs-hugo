@@ -1,0 +1,11 @@
+{{- /*
+  Makes root-relative links and images in Markdown absolute, and points links
+  to internal pages to their Markdown copies (/path/ to /path.md, /path/#x to
+  /path.md#x).
+*/ -}}
+{{- $md := . -}}
+{{- $base := strings.TrimSuffix "/" site.BaseURL -}}
+{{- $md = replaceRE `\]\(/([^)\s#]+)/(#[^)\s]*)?\)` (printf "](%s/${1}.md${2})" $base) $md -}}
+{{- $md = replaceRE `\]\(/\)` (printf "](%s/index.md)" $base) $md -}}
+{{- $md = replaceRE `\]\(/` (printf "](%s/" $base) $md -}}
+{{- return $md -}}

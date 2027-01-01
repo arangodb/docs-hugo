@@ -1,0 +1,2 @@
+{{- /* List item for the overview page of a section, without description */ -}}
+{{- return printf "- [%s](%s): Overview" (partial "llms/plain.txt" .Title) (partial "llms/md-url.txt" .) -}}
